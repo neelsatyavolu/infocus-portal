@@ -1,7 +1,16 @@
 import type { PackageApprovalStage } from "@prisma/client";
+import { pacificDateKey } from "@/src/lib/deadlines";
 
 /** Reviewers are reminded after this long, and again every interval after that. */
 export const REVIEW_REMINDER_INTERVAL_MS = 12 * 60 * 60 * 1000;
+
+/** Pacific dates (inclusive) when review reminders to producers, executives and advisers stay quiet. */
+const REVIEW_REMINDER_PAUSES = [{ from: "2026-11-21", to: "2026-11-29" }] as const; // Thanksgiving break
+
+export function reviewRemindersPaused(now: Date) {
+  const today = pacificDateKey(now);
+  return REVIEW_REMINDER_PAUSES.some((pause) => today >= pause.from && today <= pause.to);
+}
 
 export type ReviewStage = "ASSOCIATE_REVIEW" | "ADVISER_REVIEW" | "EXECUTIVE_REVIEW";
 

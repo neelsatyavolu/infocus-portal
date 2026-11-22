@@ -13,6 +13,7 @@ import { getPendingMasterCalendarSyncMonths, syncMasterCalendarMonth } from "@/s
 import { notifyManagersOfReadyVersion } from "@/src/server/notify-media-ready";
 import { discoverYoutubePublications, publishYoutubePackage } from "@/src/server/youtube-publishing-jobs";
 import { runPackageReviewReminders } from "@/src/server/package-review-reminders";
+import { reviewRemindersPaused } from "@/src/lib/package-review-reminders";
 import { runShowRolesConfirmReminders } from "@/src/server/show-roles-confirm";
 import { runShowEditReminders } from "@/src/server/show-editor-notify";
 import { runAnchorReminders, runPaAnnouncerReminders } from "@/src/server/anchor-reminders";
@@ -389,6 +390,7 @@ export const packageReviewRemindersHourly = inngest.createFunction(
     cron: "0 * * * *"
   },
   async ({ step }) => {
+    if (reviewRemindersPaused(new Date())) return { paused: true };
     // One step each, so a slow or failing kind doesn't hold up (or re-send) the others.
     return {
       initialCut: await step.run("initial-cut", () => runPackageReviewReminders()),

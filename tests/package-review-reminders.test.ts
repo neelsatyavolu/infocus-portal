@@ -4,6 +4,7 @@ import {
   isReviewStage,
   reviewReminderKey,
   reviewReminderNumber,
+  reviewRemindersPaused,
   reviewWaitingSince
 } from "@/src/lib/package-review-reminders";
 import { reviewReminderMail } from "@/src/lib/package-stage-events";
@@ -11,6 +12,14 @@ import { reviewReminderMail } from "@/src/lib/package-stage-events";
 const at = (iso: string) => new Date(iso);
 
 describe("package review reminders", () => {
+  it("pauses over Thanksgiving break, Pacific time", () => {
+    expect(reviewRemindersPaused(at("2026-11-21T07:59:00Z"))).toBe(false); // Nov 20 23:59 PST
+    expect(reviewRemindersPaused(at("2026-11-21T08:00:00Z"))).toBe(true);
+    expect(reviewRemindersPaused(at("2026-11-26T20:00:00Z"))).toBe(true);
+    expect(reviewRemindersPaused(at("2026-11-30T07:59:00Z"))).toBe(true); // Nov 29 23:59 PST
+    expect(reviewRemindersPaused(at("2026-11-30T08:00:00Z"))).toBe(false);
+  });
+
   it("only covers the three review stages", () => {
     expect(isReviewStage("ASSOCIATE_REVIEW")).toBe(true);
     expect(isReviewStage("EXECUTIVE_REVIEW")).toBe(true);

@@ -1,8 +1,8 @@
 # Subdomains
 
-Same Next.js app, host-based routing in `middleware.ts`. The Portal answers on two domains (`PORTAL_DOMAINS` in `src/lib/hosts.ts`): **infocuspaly.com**, the original and canonical one again, and **infocusportal.com**.
+Same Next.js app, host-based routing in `middleware.ts`. The Portal answers on two domains (`PORTAL_DOMAINS` in `src/lib/hosts.ts`): **infocusportal.com**, the canonical one, and **infocuspaly.com**, the original.
 
-**infocuspaly.com is canonical again (2026-10-25).** The school network's DNS filter blocks infocusportal.com and every subdomain, most likely because the domain is newly registered (2026-10-24). That broke the Portal, Meetings and Drive on school Wi-Fi and the NAS's calls to the Portal. `APP_BASE_URL` / `NEXT_PUBLIC_APP_URL` (repository variables and Worker secrets), `DRIVE_BASE_URL` and `MEETING_ROOM_URL` point at infocuspaly.com again, so infocusportal.com pages move there. Switch back only after a lookup from the NAS (`getent hosts infocusportal.com`) returns Cloudflare addresses. The host table below shows the infocusportal.com names, and each one works the same on infocuspaly.com.
+**infocusportal.com is canonical again (Nov 2026).** From Oct 25 to the switch, infocuspaly.com was canonical because the school network's Palo Alto filter sinkholed infocusportal.com as a newly registered domain (that category lasts 32 days). Before switching, a lookup from the NAS (`getent hosts infocusportal.com`) must return Cloudflare addresses. `APP_BASE_URL` / `NEXT_PUBLIC_APP_URL` (repository variables and Worker secrets), `DRIVE_BASE_URL` and `MEETING_ROOM_URL` point at infocusportal.com, so infocuspaly.com pages move there. Each host below works the same on infocuspaly.com.
 
 | Host | Surface | Home rewrite |
 |------|---------|--------------|
@@ -12,7 +12,7 @@ Same Next.js app, host-based routing in `middleware.ts`. The Portal answers on t
 | `equipment.infocusportal.com` | equipment | `/equipment` |
 | `meet.infocusportal.com` | meet | `/meetings` (also `/producers` → `/meet/producers`, `/<id>` → `/meet/<id>`) |
 | `applications.infocusportal.com` | applications | `/applications` (every page path maps under `/applications`; sign-in on the main host) |
-| `drive.infocusportal.com` | separate app | InFocus Drive (other repo, Cloudflare Tunnel); canonical is `drive.infocuspaly.com` again (see above), and this name moves browsers there |
+| `drive.infocusportal.com` | separate app | InFocus Drive (other repo, Cloudflare Tunnel); `drive.infocuspaly.com` moves browsers here (Drive's `PUBLIC_BASE_URL`) |
 
 Each of those Portal hosts also exists on infocuspaly.com (`meet.infocuspaly.com`, …).
 

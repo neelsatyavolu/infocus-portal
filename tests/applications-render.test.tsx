@@ -87,11 +87,18 @@ describe("applications pages render", () => {
       application: { id: "a1", name: "Abby Mock", email: null, isMock: true, status: "SUBMITTED", submittedAt: "2026-11-12T00:00:00.000Z", version: 1, answers, extensionUntil: null, extensionNote: null, decisionKey: null, decisionMessage: null },
       notes: [{ id: "t1", kind: "TRANSCRIPT", text: "Formal interview\nQ: Why?", createdAt: "2026-11-12T00:00:00.000Z", authorId: "u1", author: "Pat" }],
       votes: { voters: [voter], byVoter: {}, tally },
-      ai: null
+      ai: null,
+      interview: { answers: [{ key: "why", question: "Why producer?", summary: "Wants to help first-year reporters." }, { key: null, question: "Favorite camera?", summary: "The FX3." }], model: "m", at: "2026-11-12T00:00:00.000Z" },
+      feedbackGrades: { grades: [{ userId: "u1", name: "Pat", score: 82, at: "2026-11-12T00:00:00.000Z" }], average: 82, mine: 82 }
     };
     const html = render(<ApplicantsWorkspace overview={overview} detail={detail} showDetailOnPhone />);
     expect(html).toContain("Interview transcripts");
     expect(html).toContain("Formal interview");
     expect(html).toContain('aria-current="page"');
+    expect(html).toContain("Interview questions");
+    expect(html).toContain("Wants to help first-year reporters.");
+    expect(html).toContain("Other questions asked");
+    expect(html).toContain("Feedback quality");
+    expect(html).not.toContain("Applicant settings");
   });
 });

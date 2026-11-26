@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { ApplicationSummary } from "@/components/applications/application-summary";
 import { PrintButton } from "@/components/applications/print-button";
 import { formatPacific } from "@/src/lib/applications/format";
+import { interviewGuide } from "@/src/lib/applications/interview";
 import { loadApplicationDetail } from "@/src/server/applications/page-data";
 
 export const metadata: Metadata = { title: "Interview sheet" };
@@ -11,8 +12,10 @@ export const metadata: Metadata = { title: "Interview sheet" };
 /** One printable page per applicant: answers, the top-3 summary, AI read and interview questions. */
 export default async function InterviewSheetPage({ params }: { params: Promise<{ roundId: string; applicationId: string }> }) {
   const { roundId, applicationId } = await params;
-  const { application, round, config, notes, ai } = await loadApplicationDetail(roundId, applicationId);
-  const questions = notes.filter((note) => note.kind === "INTERVIEW");
+  const { application, round, config, notes, ai, interview } = await loadApplicationDetail(roundId, applicationId);
+  const guide = interviewGuide(application.answers);
+  const followUps = notes.filter((note) => note.kind === "INTERVIEW");
+  const summaryFor = (key: string) => (interview?.answers ?? []).filter((answer) => answer.key === key).map((answer) => answer.summary).join(" ");
 
   return (
     <article className="mx-auto max-w-[52rem] space-y-6 print:max-w-none print:text-[11pt]">
@@ -31,18 +34,30 @@ export default async function InterviewSheetPage({ params }: { params: Promise<{
 
       <section className="space-y-2 print:break-inside-avoid">
         <h2 className="text-base font-semibold">Interview questions</h2>
-        {questions.length ? (
-          <ol className="list-decimal space-y-3 pl-5 text-sm">
-            {questions.map((question) => (
-              <li key={question.id}>
-                <p className="whitespace-pre-line">{question.text}</p>
-                <div aria-hidden className="mt-2 hidden h-16 border-b border-dashed border-border print:block" />
+        <ol className="list-decimal space-y-3 pl-5 text-sm">
+          {guide.map((question) => {
+            const summary = summaryFor(question.key);
+            return (
+              <li key={question.key}>
+                <p className="whitespace-pre-line">
+                  {question.question} <span className="font-mono text-[12px] text-muted-foreground">({question.minutes} min)</span>
+                </p>
+                <p className="text-[13px] text-muted-foreground">Listen for: {question.listenFor}</p>
+                {summary ? (
+                  <p className="mt-1 whitespace-pre-line">Answer: {summary}</p>
+                ) : (
+                  <div aria-hidden className="mt-2 hidden h-16 border-b border-dashed border-border print:block" />
+                )}
               </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="text-sm text-muted-foreground">No interview questions yet. Add them on the applicant page.</p>
-        )}
+            );
+          })}
+          {followUps.map((question) => (
+            <li key={question.id}>
+              <p className="whitespace-pre-line">{question.text}</p>
+              <div aria-hidden className="mt-2 hidden h-16 border-b border-dashed border-border print:block" />
+            </li>
+          ))}
+        </ol>
       </section>
 
       {ai ? (

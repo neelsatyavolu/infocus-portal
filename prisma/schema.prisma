@@ -2428,29 +2428,33 @@ model ApplicationRound {
 
 /// One applicant's application. Mock applicants (isMock, no user) exist to try the reviewer UI.
 model Application {
-  id              String                  @id @default(cuid())
-  roundId         String
-  userId          String?
-  isMock          Boolean                 @default(false)
-  mockName        String?
-  status          ApplicationStatus       @default(DRAFT)
-  submittedAt     DateTime?
-  version         Int                     @default(0)
-  answers         Json
-  attested        Boolean                 @default(false)
-  extensionUntil  DateTime?
-  extensionNote   String?
-  aiRead          Json?
-  aiReadAt        DateTime?
+  id               String                  @id @default(cuid())
+  roundId          String
+  userId           String?
+  isMock           Boolean                 @default(false)
+  mockName         String?
+  status           ApplicationStatus       @default(DRAFT)
+  submittedAt      DateTime?
+  version          Int                     @default(0)
+  answers          Json
+  attested         Boolean                 @default(false)
+  extensionUntil   DateTime?
+  extensionNote    String?
+  aiRead           Json?
+  aiReadAt         DateTime?
+  /// AI summaries of the applicant's interview answers, per question asked (from pasted transcripts).
+  interviewAnswers Json?
+  /// Each exec's 0–100 grade of the rough-cut feedback quality: { [userId]: { score, at } }.
+  feedbackGrades   Json?
   /// The majority decision, frozen when an exec sets the release (votes lock until it's cancelled).
-  decisionKey     String?
-  decisionMessage String?
-  createdAt       DateTime                @default(now())
-  updatedAt       DateTime                @updatedAt
-  round           ApplicationRound        @relation(fields: [roundId], references: [id], onDelete: Cascade)
-  user            User?                   @relation("ApplicationApplicant", fields: [userId], references: [id], onDelete: Cascade)
-  notes           ApplicationReviewNote[]
-  votes           ApplicationVote[]
+  decisionKey      String?
+  decisionMessage  String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  round            ApplicationRound        @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  user             User?                   @relation("ApplicationApplicant", fields: [userId], references: [id], onDelete: Cascade)
+  notes            ApplicationReviewNote[]
+  votes            ApplicationVote[]
 
   @@unique([roundId, userId])
   @@index([roundId, status])

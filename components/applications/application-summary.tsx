@@ -13,13 +13,15 @@ type Props = {
   onSeek?: (t: number) => void;
   /** Leave out the rough-cut notes (the print sheet shows only the summary). */
   hideNotes?: boolean;
+  /** Leave out the whole rough-cut section (the reviewer page shows it in its own panel). */
+  hideCut?: boolean;
 };
 
 const empty = <span className="text-muted-foreground">Not answered</span>;
 const ENROLLING_LABEL: Record<Exclude<ApplicationAnswers["enrollingNextYear"], "">, string> = { yes: "Yes", maybe: "Maybe", no: "No" };
 
 /** An application, read-only, in the order the applicant filled it in. */
-export function ApplicationSummary({ answers, config, onEdit, onSeek, hideNotes = false }: Props) {
+export function ApplicationSummary({ answers, config, onEdit, onSeek, hideNotes = false, hideCut = false }: Props) {
   return (
     <div className="space-y-6">
       <SummarySection title="Quick facts" section="facts" onEdit={onEdit}>
@@ -60,6 +62,7 @@ export function ApplicationSummary({ answers, config, onEdit, onSeek, hideNotes 
         </div>
       </SummarySection>
 
+      {hideCut ? null : (
       <SummarySection title="Rough-cut feedback" section="cut" onEdit={onEdit}>
         <div className="space-y-5">
           {hideNotes ? null : (
@@ -95,6 +98,7 @@ export function ApplicationSummary({ answers, config, onEdit, onSeek, hideNotes 
           </dl>
         </div>
       </SummarySection>
+      )}
     </div>
   );
 }

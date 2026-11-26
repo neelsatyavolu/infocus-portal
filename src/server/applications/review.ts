@@ -1,5 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { parseAnswers } from "@/src/lib/applications/answers";
+import { interviewGuide, parseInterviewAnswers } from "@/src/lib/applications/interview";
+import { parseFeedbackGrades } from "@/src/server/applications/interview";
 import { parseApplicationConfig } from "@/src/lib/applications/config";
 import { isReleased, normalizePicks, picksProblems, relativeStandings, tallyPicks, tallyVotes, type AiScores } from "@/src/lib/applications/desk";
 import { prisma } from "@/src/lib/prisma";
@@ -179,6 +181,16 @@ export async function getApplicationDetail(viewer: ApplicationsViewer, roundId: 
       byVoter: Object.fromEntries(votes.map((vote) => [vote.voterId, vote.optionKey])),
       tally: tallyVotes(votes.map((vote) => vote.optionKey), voters.length)
     },
+    interview: parseInterviewAnswers(application.interviewAnswers, interviewGuide(parseAnswers(application.answers)).map((question) => question.key)),
+    feedbackGrades: (() => {
+      const names = new Map(voters.map((voter) => [voter.id, voter.name]));
+      const grades = parseFeedbackGrades(application.feedbackGrades)
+        .filter((grade) => names.has(grade.userId))
+        .map((grade) => ({ ...grade, name: names.get(grade.userId) ?? "Producer" }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      const average = grades.length ? Math.round((grades.reduce((sum, grade) => sum + grade.score, 0) / grades.length) * 10) / 10 : null;
+      return { grades, average, mine: grades.find((grade) => grade.userId === viewer.userId)?.score ?? null };
+    })(),
     ai: (() => {
       const read = parseAiRead(application.aiRead);
       return read ? { ...read, readAt: application.aiReadAt?.toISOString() ?? null, standing } : null;

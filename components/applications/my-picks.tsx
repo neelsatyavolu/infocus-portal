@@ -73,6 +73,7 @@ export function MyPicks({
 
   return (
     <Panel
+      eyebrow="Step 1 · Private shortlist"
       title="Your picks"
       status={
         <>
@@ -80,7 +81,7 @@ export function MyPicks({
           <SaveState state={state} />
         </>
       }
-      description={`Pick ${lists.map((list) => `${list.count} for ${list.label}`).join(" and ")}, with a reason for each. Others' picks stay hidden from you until you submit yours.`}
+      description={`Who you think should get each role: pick ${lists.map((list) => `${list.count} for ${list.label}`).join(" and ")}, with a reason for each. Picks don't decide anything on their own; they show up on the vote below once you submit, and you see everyone else's picks then.`}
       footer={
         <>
           <span className="flex flex-wrap gap-3 font-mono tabular-nums">

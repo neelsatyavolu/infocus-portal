@@ -10,7 +10,7 @@ import { ApplicationSummary } from "@/components/applications/application-summar
 import { FeedbackReviewPanel } from "@/components/applications/feedback-review-panel";
 import { InterviewGuidePanel, requestInterviewSummary } from "@/components/applications/interview-guide-panel";
 import { IconButton } from "@/components/kit/icon-button";
-import { Panel } from "@/components/kit/panel";
+import { Panel, PanelLink } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -64,62 +64,30 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
   );
 }
 
+/** Read-only here: picks and votes happen only on the Decision desk, so there's one place to act. */
 function VotePanel({ detail }: { detail: ApplicationDetail }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const { votes, config, viewer, round, application } = detail;
-  const locked = Boolean(round.releaseAt);
-  const mine = votes.byVoter[viewer.userId] ?? null;
+  const { votes, config, round, application } = detail;
   const winner = config.decisions.find((decision) => decision.key === (application.decisionKey ?? votes.tally.winner));
-
-  async function vote(optionKey: string | null) {
-    setBusy(true);
-    try {
-      await send(`/api/applications/entries/${application.id}/vote`, "PUT", { optionKey });
-      router.refresh();
-    } catch (error) {
-      toast.error(errorMessage(error));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <Panel
-      title="Final decision"
+      title="Final vote"
       padding="md"
       status={winner ? <StatusTag tone="success">{winner.label}</StatusTag> : <StatusTag tone="muted">{votes.tally.cast ? "Split" : "No votes"}</StatusTag>}
-      description={`Needs ${votes.tally.needed} of ${votes.voters.length} votes.${locked ? " Votes are locked for release." : ""}`}
+      description={`Needs ${votes.tally.needed} of ${votes.voters.length} votes. Vote on the Decision desk.`}
+      actions={<PanelLink href={`/applications/manage/${round.id}/desk`}>Decision desk</PanelLink>}
     >
-      <div className="space-y-3">
-        {viewer.isVoter ? (
-          <div className="flex flex-wrap gap-2">
-            {config.decisions.map((decision) => (
-              <Button
-                key={decision.key}
-                size="sm"
-                variant={mine === decision.key ? "default" : "outline"}
-                aria-pressed={mine === decision.key}
-                disabled={busy || locked}
-                onClick={() => void vote(mine === decision.key ? null : decision.key)}
-              >
-                {decision.label}
-              </Button>
-            ))}
-          </div>
-        ) : null}
-        <ul className="space-y-1 text-[13px]">
-          {votes.voters.map((voter) => {
-            const pick = config.decisions.find((decision) => decision.key === votes.byVoter[voter.id]);
-            return (
-              <li key={voter.id} className="flex justify-between gap-2">
-                <span>{voter.name}</span>
-                <span className={pick ? "text-foreground" : "text-muted-foreground"}>{pick?.label ?? "No vote"}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <ul className="space-y-1 text-[13px]">
+        {votes.voters.map((voter) => {
+          const pick = config.decisions.find((decision) => decision.key === votes.byVoter[voter.id]);
+          return (
+            <li key={voter.id} className="flex justify-between gap-2">
+              <span>{voter.name}</span>
+              <span className={pick ? "text-foreground" : "text-muted-foreground"}>{pick?.label ?? "No vote"}</span>
+            </li>
+          );
+        })}
+      </ul>
     </Panel>
   );
 }

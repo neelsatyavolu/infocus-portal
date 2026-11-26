@@ -68,12 +68,13 @@ function Board({ overview }: { overview: RoundOverview }) {
 
   return (
     <Panel
-      title="Board"
+      eyebrow="Step 2 · Final vote"
+      title="Vote on each applicant"
       padding="none"
       description={
         seesOthers
-          ? `Everyone's picks, the AI read (reference only) and the final vote. A decision needs ${Math.floor(Math.max(voters.length, 1) / 2) + 1} of ${voters.length} votes.`
-          : "Submit your picks to see everyone else's. Votes are open now."
+          ? `Everyone's picks and the AI read (reference only) for each applicant, then your vote. This vote is what decides: a decision needs ${Math.floor(Math.max(voters.length, 1) / 2) + 1} of ${voters.length} votes.`
+          : `This vote is what decides: a decision needs ${Math.floor(Math.max(voters.length, 1) / 2) + 1} of ${voters.length} votes. You can vote now, but you'll see everyone's picks here only after you submit yours above.`
       }
       status={locked ? <StatusTag tone="info">Votes locked for release</StatusTag> : null}
     >
@@ -177,6 +178,7 @@ function ReleasePanel({ overview }: { overview: RoundOverview }) {
 
   return (
     <Panel
+      eyebrow="Step 3 · Release"
       title="Release decisions"
       description="Releasing freezes each applicant's majority decision and locks votes. Each applicant sees only their own result, on this site."
       status={

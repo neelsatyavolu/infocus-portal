@@ -49,7 +49,7 @@ describe("applications pages render", () => {
         submittedAt={null}
       />
     );
-    expect(html).toContain("Pick 2 for Executive Producer and 3 for Associate Producer");
+    expect(html).toContain("pick 2 for Executive Producer and 3 for Associate Producer");
     expect(html).toContain("Strong plan");
   });
 

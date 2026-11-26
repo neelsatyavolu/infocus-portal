@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { parseAnswers } from "@/src/lib/applications/answers";
 import { interviewGuide, parseInterviewAnswers } from "@/src/lib/applications/interview";
 import { parseFeedbackGrades } from "@/src/server/applications/interview";
+import { myOverviewNote } from "@/src/server/applications/overview-note";
 import { parseApplicationConfig } from "@/src/lib/applications/config";
 import { isReleased, normalizePicks, pickReasonProblems, picksProblems, relativeStandings, tallyPicks, tallyVotes, type AiScores } from "@/src/lib/applications/desk";
 import { prisma } from "@/src/lib/prisma";
@@ -181,6 +182,7 @@ export async function getApplicationDetail(viewer: ApplicationsViewer, roundId: 
       byVoter: Object.fromEntries(votes.map((vote) => [vote.voterId, vote.optionKey])),
       tally: tallyVotes(votes.map((vote) => vote.optionKey), voters.length)
     },
+    overviewNote: myOverviewNote(application.overviewNotes, viewer.userId),
     interview: parseInterviewAnswers(application.interviewAnswers, interviewGuide(parseAnswers(application.answers)).map((question) => question.key)),
     feedbackGrades: (() => {
       const names = new Map(voters.map((voter) => [voter.id, voter.name]));

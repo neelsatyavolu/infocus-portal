@@ -9,6 +9,7 @@ import { errorMessage, send } from "@/components/applications/api";
 import { ApplicationSummary } from "@/components/applications/application-summary";
 import { FeedbackReviewPanel } from "@/components/applications/feedback-review-panel";
 import { InterviewGuidePanel, requestInterviewSummary } from "@/components/applications/interview-guide-panel";
+import { OverviewNote } from "@/components/applications/overview-note";
 import { IconButton } from "@/components/kit/icon-button";
 import { Panel, PanelLink } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
@@ -42,6 +43,8 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
           Interview sheet
         </Link>
       </header>
+
+      <OverviewNote key={application.id} applicationId={application.id} initial={detail.overviewNote} />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
         <div className="space-y-5">

@@ -55,6 +55,9 @@ export function picksProblems(picks: Picks, lists: { key: string; label: string;
 
 export const MAX_PICK_REASON_WORDS = 50;
 
+/** Characters in a reviewer's private quick take on an applicant. */
+export const OVERVIEW_NOTE_MAX = 1000;
+
 /** Every picked applicant needs a reason of 1–50 words. Names keep the messages readable. */
 export function pickReasonProblems(picks: Picks, reasons: Record<string, string>, names: Record<string, string> = {}) {
   const problems: string[] = [];

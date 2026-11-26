@@ -187,6 +187,7 @@ function personaAnswers(persona: MockPersona, roles: string[], skills: string[],
       category: categories[category] ?? categories[categories.length - 1] ?? "Other",
       text
     })),
+    cutReviewDone: !persona.draft,
     cutSummary: persona.summary,
     airDecision: persona.air >= 0 ? (airOptions[persona.air] ?? "") : "",
     airReason: persona.airReason

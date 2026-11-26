@@ -150,6 +150,9 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
           <Field label="Instructions" htmlFor="cut-instructions" span={2}>
             <Textarea id="cut-instructions" rows={2} value={config.roughCut.instructions} onChange={(e) => setCut({ instructions: e.target.value })} />
           </Field>
+          <Field label="Briefing popup" htmlFor="cut-briefing" span={2} hint="Shown when an applicant opens the full-screen package review. Blank lines start new paragraphs.">
+            <Textarea id="cut-briefing" rows={6} value={config.roughCut.briefing} onChange={(e) => setCut({ briefing: e.target.value })} />
+          </Field>
           <Field label="Context" htmlFor="cut-context" span={2} hint='e.g. "Features package, 2:40, airs Friday. The reporter has one more day."'>
             <Textarea id="cut-context" rows={2} value={config.roughCut.context} onChange={(e) => setCut({ context: e.target.value })} />
           </Field>

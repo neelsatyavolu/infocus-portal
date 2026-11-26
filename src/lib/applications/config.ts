@@ -24,6 +24,8 @@ export const applicationConfigSchema = z.object({
   roughCut: z.object({
     instructions: text(1000),
     context: text(1000),
+    /** The popup applicants see when they open the full-screen package review. */
+    briefing: text(3000),
     answerKey: text(4000),
     categories: list(12, 40).min(1),
     minNotes: z.number().int().min(0).max(50),
@@ -60,7 +62,11 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
     "Social media",
     "Web / WordPress",
     "On-air",
-    "Management / scheduling"
+    "Management / scheduling",
+    "Lighting",
+    "Reporting / interviewing",
+    "Photography",
+    "Teaching / mentoring"
   ],
   gradeOptions: ["11", "12"],
   yearsOptions: ["1", "2", "3+"],
@@ -77,6 +83,8 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
     instructions:
       "You're the producer. Watch this rough cut and give the reporter the notes you'd actually give them before it airs. Be specific and prioritize.",
     context: "",
+    briefing:
+      "Hey applicants! Here's a package made by all of the current executive producers. We made it two years ago, so don't be afraid to critique it - we want you to give it feedback like you would any other package!\n\nSome background: we went to San Francisco one day to film a cherry blossom festival, and we filmed b-roll of the festival and some interviews.\n\nIn this review screen, give feedback on things that are timestamp-related. This means you can save your overall, general and broad feedback on the package for later, but time-specific issues, such as framing, technical issues, etc., should be entered in the sidebar.\n\nGood luck!\n\nNote: You'll be asked later whether this package should be aired or not - please assume that we're able to refilm interviews and b-roll.",
     answerKey: "",
     categories: [
       "Story / Structure",
@@ -90,7 +98,7 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
     minNotes: 3,
     maxNotes: 20,
     noteMaxChars: 300,
-    summaryPrompt: "If the reporter could only fix three things before air, what should they be and why?",
+    summaryPrompt: "Your overall feedback on the package",
     summaryMaxWords: 150,
     airOptions: ["Ready to air", "Air after fixes", "Not ready, needs a re-cut"],
     airReasonMaxWords: 40
@@ -110,19 +118,19 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
     {
       key: "accepted_ep",
       label: "Accepted: Executive Producer",
-      message: "Congratulations! You've been selected as an Executive Producer for next year. Please keep your result to yourself until the team is announced.",
+      message: "Congratulations! We're very happy to let you know that you've been selected as an Executive Producer for InFocus next year. Thank you for all the time and effort you put into your application, and we're really excited to work with you.\n\nPlease keep your result to yourself until the full team is announced. If you have any questions before then, feel free to reach out to any of the current executive producers.",
       tone: "success"
     },
     {
       key: "accepted_ap",
       label: "Accepted: Associate Producer",
-      message: "Congratulations! You've been selected as an Associate Producer for next year. Please keep your result to yourself until the team is announced.",
+      message: "Congratulations! We're very happy to let you know that you've been selected as an Associate Producer for InFocus next year. Thank you for all the time and effort you put into your application, and we're really excited to work with you.\n\nPlease keep your result to yourself until the full team is announced. If you have any questions before then, feel free to reach out to any of the current executive producers.",
       tone: "info"
     },
     {
       key: "not_selected",
       label: "Not selected",
-      message: "Thank you for applying. We weren't able to offer you a producer position this year, and we hope you'll keep growing with InFocus.",
+      message: "Thank you so much for applying to be a producer for InFocus next year. We read every application carefully and really appreciate the time and effort you put into yours. Unfortunately, we weren't able to offer you a producer position this year.\n\nWe know this isn't the news you were hoping for, and we hope you'll keep growing with InFocus. If you'd like to talk about your application, feel free to reach out to any of the current executive producers.",
       tone: "neutral"
     }
   ],
@@ -149,6 +157,7 @@ export function applicantConfig(config: ApplicationConfig) {
   const roughCut = {
     instructions: cut.instructions,
     context: cut.context,
+    briefing: cut.briefing,
     categories: cut.categories,
     minNotes: cut.minNotes,
     maxNotes: cut.maxNotes,

@@ -16,6 +16,7 @@ type Props = {
 };
 
 const empty = <span className="text-muted-foreground">Not answered</span>;
+const ENROLLING_LABEL: Record<Exclude<ApplicationAnswers["enrollingNextYear"], "">, string> = { yes: "Yes", maybe: "Maybe", no: "No" };
 
 /** An application, read-only, in the order the applicant filled it in. */
 export function ApplicationSummary({ answers, config, onEdit, onSeek, hideNotes = false }: Props) {
@@ -27,7 +28,7 @@ export function ApplicationSummary({ answers, config, onEdit, onSeek, hideNotes 
           <Item label="Years in InFocus (full)">{answers.years || empty}</Item>
           <Item label="Current role">{answers.currentRole || empty}</Item>
           <Item label="Previous roles">{answers.pastRoles.join(", ") || <span className="text-muted-foreground">None</span>}</Item>
-          <Item label="Enrolling next year">{answers.enrollingNextYear ? (answers.enrollingNextYear === "yes" ? "Yes" : "No") : empty}</Item>
+          <Item label="Enrolling next year">{answers.enrollingNextYear ? ENROLLING_LABEL[answers.enrollingNextYear] : empty}</Item>
           <Item label="Weekly hours on other commitments">{answers.hours || empty}</Item>
           <Item label="Leadership outside InFocus">
             {answers.leadership.length ? (

@@ -81,7 +81,7 @@ export function FactsStep({ answers, config, applicantName, onChange }: Props) {
         </Field>
       </FormSection>
 
-      <FormSection title="Skills" aside="Check at least one">
+      <FormSection title="Skills you're highly proficient in" aside="Check at least one">
         <div className={CHECK_GRID}>
           {config.skills.map((skill) => (
             <Checkbox key={skill} labelClassName={CHECK_ROW} checked={answers.skills.includes(skill)} onCheckedChange={(on) => onChange({ skills: toggle(answers.skills, skill, on) })}>
@@ -93,13 +93,14 @@ export function FactsStep({ answers, config, applicantName, onChange }: Props) {
       </FormSection>
 
       <FormSection title="Next year">
-        <Field label="Are you enrolling in InFocus next year?" required hint="Answer Yes only if you know for sure (100%).">
+        <Field label="Are you enrolling in InFocus next year?" required hint="Answer Yes only if you know for sure (100%). If you’re not sure yet, pick Maybe.">
           <SegmentedControl
             ariaLabel="Enrolling in InFocus next year"
             value={answers.enrollingNextYear}
             onChange={(enrollingNextYear) => onChange({ enrollingNextYear })}
             options={[
               { value: "yes", label: "Yes" },
+              { value: "maybe", label: "Maybe" },
               { value: "no", label: "No" }
             ]}
             className="w-fit"

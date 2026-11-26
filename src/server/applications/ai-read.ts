@@ -47,7 +47,7 @@ export async function runAiRead(viewer: ApplicationsViewer, applicationId: strin
     "Rough-cut notes (timestamp, category, note):",
     ...answers.cutNotes.map((note) => `- ${formatTimestamp(note.t)} [${note.category}] ${note.text}`),
     "",
-    `Top-three summary (${config.roughCut.summaryPrompt}): ${answers.cutSummary}`,
+    `Overall feedback (${config.roughCut.summaryPrompt}): ${answers.cutSummary}`,
     `Air decision: ${answers.airDecision}. Reason: ${answers.airReason}`
   ].join("\n");
 

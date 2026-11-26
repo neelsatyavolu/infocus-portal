@@ -29,7 +29,11 @@ describe("applications pages render", () => {
     const noop = () => undefined;
     expect(render(<FactsStep answers={answers} config={config} applicantName="Abby" onChange={noop} />)).toContain("Skills");
     expect(render(<AnswersStep answers={answers} config={config} onChange={noop} />)).toContain("Question 1");
-    expect(render(<CutStep roundId="r1" hasRoughCut={false} answers={answers} config={config} onChange={noop} />)).toContain("1:05");
+    const cut = render(<CutStep roundId="r1" hasRoughCut answers={answers} config={config} onChange={noop} />);
+    expect(cut).toContain("Continue the review");
+    expect(cut).toContain("1 note");
+    expect(cut).not.toContain("Air decision");
+    expect(render(<CutStep roundId="r1" hasRoughCut answers={{ ...answers, cutReviewDone: true }} config={config} onChange={noop} />)).toContain("Air decision");
     const summary = render(<ApplicationSummary answers={answers} config={config} />);
     expect(summary).not.toContain("Role preferences");
   });

@@ -31,10 +31,12 @@ export const answersSchema = z.object({
   /** Skills the applicant typed in themselves (up to MAX_CUSTOM_SKILLS, CUSTOM_SKILL_MAX chars each). */
   customSkills: z.array(z.string().max(CUSTOM_SKILL_MAX)).max(MAX_CUSTOM_SKILLS).default([]),
   /** "yes" only if they know for sure they're taking InFocus next year. */
-  enrollingNextYear: z.enum(["", "yes", "no"]).default(""),
+  enrollingNextYear: z.enum(["", "yes", "maybe", "no"]).default(""),
   answer1: str(10_000),
   answer2: str(10_000),
   cutNotes: z.array(cutNoteSchema).max(50).default([]),
+  /** Set when they press "I'm done with the review"; the overall feedback and air call open after it. */
+  cutReviewDone: z.boolean().default(false),
   cutSummary: str(10_000),
   airDecision: str(60),
   airReason: str(2000)
@@ -111,9 +113,10 @@ export function validateForSubmit(answers: ApplicationAnswers, config: Applicant
     else if (plainText(note.text).length > cut.noteMaxChars) cutProblem("cutNotes", `Note ${index + 1} is over ${cut.noteMaxChars} characters.`);
     if (!cut.categories.includes(note.category)) cutProblem("cutNotes", `Pick a category for note ${index + 1}.`);
   });
+  if (!answers.cutReviewDone) cutProblem("cutReviewDone", "Finish the package review: open it and press I'm done with the review.");
   const summaryWords = countWords(answers.cutSummary);
-  if (summaryWords === 0) cutProblem("cutSummary", "Write the top-three summary.");
-  else if (summaryWords > cut.summaryMaxWords) cutProblem("cutSummary", `The summary is ${summaryWords} words; the limit is ${cut.summaryMaxWords}.`);
+  if (summaryWords === 0) cutProblem("cutSummary", "Write your overall feedback on the package.");
+  else if (summaryWords > cut.summaryMaxWords) cutProblem("cutSummary", `Your overall feedback is ${summaryWords} words; the limit is ${cut.summaryMaxWords}.`);
   if (!cut.airOptions.includes(answers.airDecision)) cutProblem("airDecision", "Pick an air decision.");
   const reasonWords = countWords(answers.airReason);
   if (reasonWords === 0) cutProblem("airReason", "Give one sentence of reasoning for your air decision.");

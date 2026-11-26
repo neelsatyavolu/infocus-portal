@@ -78,9 +78,9 @@ function Board({ overview }: { overview: RoundOverview }) {
       status={locked ? <StatusTag tone="info">Votes locked for release</StatusTag> : null}
     >
       {rows.length === 0 ? (
-        <p className="px-4 pb-4 text-sm text-muted-foreground md:px-5">No submitted applications yet.</p>
+        <p className="px-4 py-4 text-sm text-muted-foreground md:px-5">No submitted applications yet.</p>
       ) : (
-        <ul className="divide-y divide-border border-t border-border">
+        <ul className="divide-y divide-border">
           {rows.map((row) => {
             const winner = decisions.find((decision) => decision.key === (row.decisionKey ?? row.tally.winner));
             return (

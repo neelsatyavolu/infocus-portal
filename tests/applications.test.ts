@@ -21,6 +21,7 @@ function complete(): ApplicationAnswers {
     answer1: words(100),
     answer2: words(120),
     cutNotes: [1, 2, 3].map((n) => ({ id: `n${n}`, t: n * 10, category: "Audio", text: "Fix the levels" })),
+    cutReviewDone: true,
     cutSummary: words(80),
     airDecision: "Air after fixes",
     airReason: "The story works but the audio needs fixing."
@@ -36,6 +37,10 @@ describe("applicant answers", () => {
 
   it("accepts a complete application", () => {
     expect(validateForSubmit(complete(), config, true)).toEqual([]);
+  });
+
+  it("needs the package review marked done", () => {
+    expect(validateForSubmit({ ...complete(), cutReviewDone: false }, config, true).map((p) => p.field)).toEqual(["cutReviewDone"]);
   });
 
   it("enforces word, note and attestation limits on the server rule", () => {

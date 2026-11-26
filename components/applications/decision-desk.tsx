@@ -191,6 +191,7 @@ function ReleasePanel({ overview }: { overview: RoundOverview }) {
         )
       }
     >
+      <FinalList overview={overview} />
       {round.releaseAt ? (
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm">
@@ -227,5 +228,44 @@ function ReleasePanel({ overview }: { overview: RoundOverview }) {
         </div>
       )}
     </Panel>
+  );
+}
+
+/** Who lands where: each decision's applicants (the frozen decision once released, else the majority), then anyone still split. */
+function FinalList({ overview }: { overview: RoundOverview }) {
+  const submitted = overview.applications.filter((row) => row.status === "SUBMITTED");
+  const outcome = (row: (typeof submitted)[number]) => row.decisionKey ?? row.tally.winner ?? null;
+  const groups = [
+    ...overview.decisions.map((decision) => ({ key: decision.key, label: decision.label, rows: submitted.filter((row) => outcome(row) === decision.key) })),
+    { key: "split", label: "No majority yet", rows: submitted.filter((row) => !outcome(row)) }
+  ].filter((group) => group.key !== "split" || group.rows.length);
+
+  return (
+    <div className="mb-5 grid gap-x-6 gap-y-4 border-b border-border pb-5 sm:grid-cols-2 xl:grid-cols-4">
+      {groups.map((group) => (
+        <section key={group.key} className="min-w-0 space-y-2">
+          <div className="flex items-baseline gap-2">
+            <h3 className="text-sm font-semibold">{group.label}</h3>
+            <span className="font-mono text-[13px] tabular-nums text-muted-foreground">{group.rows.length}</span>
+          </div>
+          {group.rows.length ? (
+            <ul className="space-y-1 text-sm">
+              {[...group.rows]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((row) => (
+                  <li key={row.id} className="flex items-center gap-2">
+                    <Link href={`/applications/manage/${overview.round.id}/a/${row.id}` as never} className="truncate hover:underline">
+                      {row.name}
+                    </Link>
+                    {row.isMock ? <StatusTag size="sm" tone="review">Mock</StatusTag> : null}
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nobody yet</p>
+          )}
+        </section>
+      ))}
+    </div>
   );
 }

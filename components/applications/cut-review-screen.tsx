@@ -88,11 +88,14 @@ export function CutReviewScreen({ open, roundId, notes, config, briefFirst, onBr
             </div>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
-            <div ref={playerBox} className="p-4 md:p-5 lg:overflow-y-auto">
-              <RoughCutPlayer roundId={roundId} videoRef={videoRef} className="rounded-md" />
-              {!enough ? (
-                <p className="mt-3 text-[13px] text-muted-foreground">Add at least {config.minNotes} notes before you finish the review.</p>
-              ) : null}
+            {/* The video fits the screen's height and centres, so no band of empty space sits under it. */}
+            <div ref={playerBox} className="p-4 md:p-5 lg:flex lg:flex-col lg:justify-center lg:overflow-y-auto">
+              <div className="mx-auto w-full lg:max-w-[calc((100dvh-7rem)*16/9)]">
+                <RoughCutPlayer roundId={roundId} videoRef={videoRef} className="rounded-md" />
+                {!enough ? (
+                  <p className="mt-3 text-[13px] text-muted-foreground">Add at least {config.minNotes} notes before you finish the review.</p>
+                ) : null}
+              </div>
             </div>
             <div className="border-t border-border p-4 md:p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
               <CutNotes

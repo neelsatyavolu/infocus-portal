@@ -155,8 +155,10 @@ function ReviewViewer({ detail, open, onClose }: { detail: ApplicationDetail; op
             </div>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
-            <div className="p-4 md:p-5 lg:overflow-y-auto">
-              <RoughCutPlayer roundId={round.id} src={round.roughCutUrl} videoRef={videoRef} className="rounded-md" />
+            <div className="p-4 md:p-5 lg:flex lg:flex-col lg:justify-center lg:overflow-y-auto">
+              <div className="mx-auto w-full lg:max-w-[calc((100dvh-7rem)*16/9)]">
+                <RoughCutPlayer roundId={round.id} src={round.roughCutUrl} videoRef={videoRef} className="rounded-md" />
+              </div>
             </div>
             <div className="border-t border-border p-4 md:p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
               <p className={`${label} mb-3`}>Notes ({application.answers.cutNotes.length})</p>

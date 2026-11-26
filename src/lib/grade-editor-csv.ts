@@ -3,6 +3,7 @@ import type { GradeScoreState } from "@prisma/client";
 import { editorWeightedPercentage } from "@/src/lib/grade-editor-summary";
 import { MAX_CHECK_IN_POINTS_PER_CYCLE } from "@/src/lib/package-stages";
 import { csvLine } from "@/src/lib/csv";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 const MAX_PACKAGE_PER_CYCLE = 50;
 const MAX_LIVESTREAM = 40;
@@ -143,7 +144,7 @@ export function buildTotalGradesCsv({
     csvLine([
       "Name",
       "Email",
-      ...cycles.map((cycle) => `Cycle ${String(cycle.cycleNumber).padStart(2, "0")}`),
+      ...cycles.map((cycle) => `Cycle ${String(cycleNumberInSemester(cycle.cycleNumber)).padStart(2, "0")}`),
       "Check-Ins",
       "Livestream",
       "Participation",

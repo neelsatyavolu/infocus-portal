@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { LAST_S1_CYCLE_NUMBER, cycleSemesterTerm } from "@/src/lib/package-grades";
+import { cycleSemesterTerm, semesterCycleNumberFilter } from "@/src/lib/package-grades";
 import { prisma } from "@/src/lib/prisma";
 import { CUSTOM_QUEUE_CYCLE_NUMBER } from "@/src/lib/publishing-queue";
 import { resolveActiveCycleNumber } from "@/src/server/package-cycle-stage";
@@ -19,7 +19,7 @@ export class SemesterResetError extends Error {
 
 /** S1 is stored as cycles 1–3, S2 as cycles 4 and up (src/lib/package-grades.ts). */
 function cycleRange(term: SemesterTerm): Prisma.IntFilter {
-  return term === 1 ? { gte: 1, lte: LAST_S1_CYCLE_NUMBER } : { gt: LAST_S1_CYCLE_NUMBER };
+  return semesterCycleNumberFilter(term);
 }
 
 /**

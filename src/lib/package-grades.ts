@@ -30,17 +30,17 @@ export const MAX_EFFORT_POINTS = 50;
 export const MAX_TEAMWORK_POINTS = 15;
 export const MAX_TOTAL_POINTS = MAX_EFFORT_POINTS;
 
-export function parseCycleNumber(value: string | null) {
-  if (!value) {
-    return PACKAGE_CYCLE_NUMBERS[0];
-  }
+/** Stored cycle numbers in semester `term`, as a Prisma filter: S1 is 1–3, S2 is 4 and up. */
+export function semesterCycleNumberFilter(term: 1 | 2) {
+  return term === 1 ? { gte: 1, lte: LAST_S1_CYCLE_NUMBER } : { gt: LAST_S1_CYCLE_NUMBER };
+}
 
+/** The requested stored cycle when it is in semester `term`, else that semester's first cycle. */
+export function cycleNumberInTerm(value: string | null, term: 1 | 2) {
+  const first = term === 1 ? 1 : LAST_S1_CYCLE_NUMBER + 1;
   const parsed = Number(value);
-  if (!Number.isInteger(parsed) || !PACKAGE_CYCLE_NUMBERS.includes(parsed as (typeof PACKAGE_CYCLE_NUMBERS)[number])) {
-    throw new Error("BAD_REQUEST");
-  }
-
-  return parsed;
+  if (!value || !Number.isInteger(parsed) || parsed < 1) return first;
+  return cycleSemesterTerm(parsed) === term ? parsed : first;
 }
 
 export function gradeTotal(effortPoints: number, _teamworkPoints = 0) {

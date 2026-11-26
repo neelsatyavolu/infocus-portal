@@ -1,7 +1,7 @@
 import { numericGradeScore } from "@/src/lib/grade-score";
 import { editorWeightedPercentage, packageSubtotal } from "@/src/lib/grade-editor-summary";
 import { defaultTotalsAdjustments, type TotalsAdjustments } from "@/src/lib/grade-editor-csv";
-import { PACKAGE_CYCLE_NUMBERS } from "@/src/lib/package-grades";
+import { SEMESTER_TWO_CYCLE_NUMBERS } from "@/src/lib/package-grades";
 import type { StatusTone } from "@/components/kit/tone";
 import {
   MAX_CHECK_INS_PER_CYCLE,
@@ -16,6 +16,8 @@ import {
   type TotalsRow,
   type ViewMode
 } from "./grade-editor-types";
+
+const LAST_S2_CYCLE_NUMBER = SEMESTER_TWO_CYCLE_NUMBERS[SEMESTER_TWO_CYCLE_NUMBERS.length - 1];
 
 /** Pure helpers for the Grade Editor (no React, no fetching). */
 
@@ -433,7 +435,8 @@ export function parseViewKey(value: unknown): { viewMode: ViewMode; cycleNumber:
   if (typeof value !== "string") return null;
   const match = /^cycle:(\d{1,2})$/.exec(value);
   const cycleNumber = match ? Number(match[1]) : NaN;
-  if (!(PACKAGE_CYCLE_NUMBERS as readonly number[]).includes(cycleNumber)) return null;
+  // Any stored cycle (S1 1–3, S2 4–6); the server falls back to this semester's first one.
+  if (!Number.isInteger(cycleNumber) || cycleNumber < 1 || cycleNumber > LAST_S2_CYCLE_NUMBER) return null;
   return { viewMode: "cycle", cycleNumber };
 }
 

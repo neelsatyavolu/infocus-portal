@@ -30,6 +30,8 @@ Producer view: `/grade-editor`, with view tabs across the top: **Cycle 1**, **Cy
 
 A missed Final Cut shows as **0** in Grade Editor, the same as the student gradebook: once the member's effective deadline has passed with no approved Final Cut and no score entered, the cycle tab tags the row **Missed** and shows 0.0% in red beside the Score box, and the Total grade tab shows that cycle as a dashed box with a red 0 and counts it as 0/50. Typing a score there is a what-if: it changes that row's Subtotal, total grade and the CSV only, nothing is saved, and clearing the box restores 0. The Score box stays empty (placeholder 0) and nothing is saved or published until a producer types a score. **Ungraded** and **Exempt** still exclude it, and an associate is not zeroed for a cycle they skipped.
 
+Grade Editor shows only the current semester's cycles, numbered from 1 in each semester: in semester 1 it lists Cycles 1–3, and from January 5 it lists semester 2's three cycles, again as Cycles 1–3. The Total grade tab and the CSV cover the same cycles. Semester 2's cycles can have dates on **Cycle Dates** early without appearing here.
+
 In Grade Editor cycle tabs, **Ungraded** means no grade has been assigned; **Exempt** means the work is excused. Both remove that item's earned and possible points from totals, including after its deadline. Zero remains a graded zero. Check-in **Automatic** is separate: it restores deadline-based scoring.
 
 **Final Cut** scores in Grade Editor cycle tabs are typed text fields, not a dropdown (the dropdown is only for check-in columns). To mark a final cut:

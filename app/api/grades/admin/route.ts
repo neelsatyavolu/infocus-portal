@@ -10,10 +10,12 @@ import {
   MAX_TEAMWORK_POINTS,
   MAX_TOTAL_POINTS,
   PACKAGE_CYCLE_NUMBERS,
+  cycleNumberInTerm,
   gradePercentage,
   gradeTotal,
-  parseCycleNumber
+  semesterCycleNumberFilter
 } from "@/src/lib/package-grades";
+import { semesterForDate } from "@/src/lib/livestream";
 import {
   approvedExtensionDaysFor,
   calculateLatePenalty,
@@ -285,6 +287,9 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const view = searchParams.get("view");
     const nonGradableEmails = await loadNonGradableEmails();
+    // Only the current semester's cycles: S2's stored 4–6 show up (as its Cycles 1–3) from Jan 5.
+    const term = semesterForDate().term;
+    const semesterCycles = { cycleNumber: semesterCycleNumberFilter(term) };
 
     if (view === "totals") {
       const [users, cycles, allGrades, totalNotes] = await Promise.all([
@@ -292,6 +297,7 @@ export async function GET(request: Request) {
           select: { id: true, name: true, nickname: true, email: true }
         }),
         prisma.packageCycle.findMany({
+          where: semesterCycles,
           orderBy: { cycleNumber: "asc" },
           select: {
             cycleNumber: true,
@@ -393,6 +399,7 @@ export async function GET(request: Request) {
           select: { id: true, name: true, nickname: true, email: true }
         }),
         prisma.packageCycle.findMany({
+          where: semesterCycles,
           orderBy: { cycleNumber: "asc" },
           select: { cycleNumber: true, focus: true }
         }),
@@ -482,7 +489,7 @@ export async function GET(request: Request) {
       });
     }
 
-    const activeCycleNumber = parseCycleNumber(searchParams.get("cycle"));
+    const activeCycleNumber = cycleNumberInTerm(searchParams.get("cycle"), term);
 
     const [users, cycles, cycleGrades, publishedGrades] = await Promise.all([
       prisma.user.findMany({
@@ -494,6 +501,7 @@ export async function GET(request: Request) {
         }
       }),
       prisma.packageCycle.findMany({
+        where: semesterCycles,
         orderBy: { cycleNumber: "asc" },
         select: {
           cycleNumber: true,

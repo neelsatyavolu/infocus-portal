@@ -45,6 +45,7 @@ import { TotalsGradesTable, type TotalsRowHandlers, type TotalsRowView } from ".
 import { TotalsGradesList } from "./totals-grades-list";
 import GradeEditorLoading from "./loading";
 import { ParticipationToolbarSkeleton, ParticipationWeekSkeleton } from "./participation/participation-skeleton";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 const ParticipationClient = dynamic(() => import("./participation/participation-client"), {
   ssr: false,
@@ -533,7 +534,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
       const blockedReason = cycleSwitchBlockedReason(cycle.cycleNumber);
       return {
         value: `cycle:${cycle.cycleNumber}`,
-        label: `Cycle ${cycle.cycleNumber}`,
+        label: `Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`,
         title: blockedReason ?? (cycle.focus?.trim() || undefined),
         disabled: blockedReason !== null,
         count,

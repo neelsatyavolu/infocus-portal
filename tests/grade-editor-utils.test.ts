@@ -289,10 +289,13 @@ describe("views", () => {
     expect(parseViewKey("participation")).toEqual({ viewMode: "participation", cycleNumber: null });
     expect(viewKey("participation", 3)).toBe("participation");
     expect(parseViewKey("cycle:2")).toEqual({ viewMode: "cycle", cycleNumber: 2 });
+    expect(parseViewKey("cycle:6")).toEqual({ viewMode: "cycle", cycleNumber: 6 });
   });
 
   it("rejects unknown or out-of-range views", () => {
     expect(parseViewKey("cycle:9")).toBeNull();
+    expect(parseViewKey("cycle:7")).toBeNull();
+    expect(parseViewKey("cycle:0")).toBeNull();
     expect(parseViewKey("cycle:")).toBeNull();
     expect(parseViewKey("grades")).toBeNull();
     expect(parseViewKey(3)).toBeNull();

@@ -31,6 +31,7 @@ import {
   ScorePercent,
   TurnedInField
 } from "./row-fields";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
   return (
@@ -81,7 +82,7 @@ export function CycleRowSheet({
       }}
       side="bottom"
       title={rowLabel(row)}
-      description={`Cycle ${cycleNumber} · ${emailLocalPart(row.email)}`}
+      description={`Cycle ${cycleNumberInSemester(cycleNumber)} · ${emailLocalPart(row.email)}`}
       headerExtra={
         <>
           <RowStatusTag row={row} size="md" />

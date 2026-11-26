@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { MissingPayload, MissingPerson, MissingStatus } from "./grade-editor-types";
 import { matchesSearch, personLabel, STATUS_TONE } from "./grade-editor-utils";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /** Same words and tones as the row tags and filter chips in the cycle table. */
 const STATUS_TAG: Record<MissingStatus, { label: string; tone: (typeof STATUS_TONE)[keyof typeof STATUS_TONE] }> = {
@@ -170,7 +171,7 @@ export function MissingGradesSheet({
               <div className="flex min-h-8 items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h3 id={`missing-cycle-${group.cycleNumber}`} className="truncate text-sm font-semibold text-foreground">
-                    Cycle {group.cycleNumber}
+                    Cycle {cycleNumberInSemester(group.cycleNumber)}
                     {group.focus ? <span className="font-normal text-muted-foreground"> · {group.focus}</span> : null}
                   </h3>
                   <p className="text-xs text-muted-foreground">

@@ -15,6 +15,7 @@ import { SheetStepButtons } from "./sheet-step-buttons";
 import { PortfolioCell, usePortfolioGrades } from "./portfolio-column";
 import { CheckInsTotalField, CycleTotalField, ExtraField, LivestreamField } from "./totals-fields";
 import type { TotalsRowView } from "./totals-grades-table";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 function Line({ label, children, title }: { label: string; children: ReactNode; title?: string }) {
   return (
@@ -86,7 +87,7 @@ export function TotalsRowSheet({
             Packages
           </SectionLabel>
           {row.cycleTotals.map((entry) => (
-            <Line key={entry.cycleNumber} label={`Cycle ${entry.cycleNumber}`}>
+            <Line key={entry.cycleNumber} label={`Cycle ${cycleNumberInSemester(entry.cycleNumber)}`}>
               <CycleTotalField row={row} entry={entry} adjustments={adjustments} update={update} size="touch" />
             </Line>
           ))}

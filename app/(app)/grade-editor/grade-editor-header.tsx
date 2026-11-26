@@ -7,6 +7,7 @@ import { CountBadge, SaveState, StatusTag, type SaveStateValue } from "@/compone
 import { Button } from "@/components/ui/button";
 import { MAX_PACKAGE_PER_CYCLE, type CycleTab, type ViewMode } from "./grade-editor-types";
 import { formatLongDate, formatPercent } from "./grade-editor-utils";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /** The cycle's numbers for the context line. Null while another cycle is still loading. */
 export type CycleStats = {
@@ -82,7 +83,7 @@ export function GradeEditorHeader({
       "Student gradebook"
     ) : (
       <>
-        Package Cycle {cycleNumber}
+        Package Cycle {cycleNumberInSemester(cycleNumber)}
         {focus ? <span className="text-muted-foreground"> · {focus}</span> : null}
       </>
     );

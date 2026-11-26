@@ -35,6 +35,7 @@ import {
 } from "./grade-editor-table";
 import { PORTFOLIO_COLUMN, PortfolioCell, usePortfolioGrades, type PortfolioEntry } from "./portfolio-column";
 import { CheckInsTotalField, CycleTotalField, ExtraField, LivestreamField } from "./totals-fields";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 function totalsGroups(cycles: CycleTab[]): HeaderGroup[] {
   return [
@@ -48,7 +49,7 @@ function totalsGroups(cycles: CycleTab[]): HeaderGroup[] {
       label: "Packages",
       hint: `/${MAX_PACKAGE_PER_CYCLE} each`,
       columns: [
-        ...cycles.map((cycle) => ({ label: `Cycle ${cycle.cycleNumber}`, width: 64, align: "right" as const })),
+        ...cycles.map((cycle) => ({ label: `Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`, width: 64, align: "right" as const })),
         { label: "Subtotal", width: 80, align: "right" as const }
       ]
     },

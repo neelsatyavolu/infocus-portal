@@ -3,7 +3,7 @@ import { parseAnswers } from "@/src/lib/applications/answers";
 import { interviewGuide, parseInterviewAnswers } from "@/src/lib/applications/interview";
 import { parseFeedbackGrades } from "@/src/server/applications/interview";
 import { parseApplicationConfig } from "@/src/lib/applications/config";
-import { isReleased, normalizePicks, picksProblems, relativeStandings, tallyPicks, tallyVotes, type AiScores } from "@/src/lib/applications/desk";
+import { isReleased, normalizePicks, pickReasonProblems, picksProblems, relativeStandings, tallyPicks, tallyVotes, type AiScores } from "@/src/lib/applications/desk";
 import { prisma } from "@/src/lib/prisma";
 import { listVoters, type ApplicationsViewer } from "@/src/server/applications/access";
 import { audit, getRoundOrThrow, roughCutPlayback, roughCutSourceText } from "@/src/server/applications/rounds";
@@ -229,7 +229,7 @@ export async function saveRanking(
   const ids = pool.map((row) => row.id);
   const order = normalizePicks(input.picks, ids, pickLists);
   if (input.submit) {
-    const problems = picksProblems(order, pickLists, ids.length);
+    const problems = [...picksProblems(order, pickLists, ids.length), ...pickReasonProblems(order, input.reasons)];
     if (problems.length) throw new Error(problems[0]!);
   }
   const reasons = Object.fromEntries(Object.entries(input.reasons).filter(([id, reason]) => ids.includes(id) && reason.trim()));

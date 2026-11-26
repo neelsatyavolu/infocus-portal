@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cleanAnswers, countWords, EMPTY_ANSWERS, formatTimestamp, parseTimestamp, validateForSubmit, type ApplicationAnswers } from "@/src/lib/applications/answers";
 import { applicantConfig, DEFAULT_APPLICATION_CONFIG, parseApplicationConfig } from "@/src/lib/applications/config";
 import { applicationsHostPath, resolveAppSurface } from "@/src/lib/hosts";
-import { normalizePicks, ordinal, picksProblems, tallyPicks, relativeStandings, tallyVotes, windowState } from "@/src/lib/applications/desk";
+import { MAX_PICK_REASON_WORDS, normalizePicks, ordinal, pickReasonProblems, picksProblems, tallyPicks, relativeStandings, tallyVotes, windowState } from "@/src/lib/applications/desk";
 
 const config = applicantConfig(DEFAULT_APPLICATION_CONFIG);
 const words = (n: number) => Array.from({ length: n }, () => "word").join(" ");
@@ -100,6 +100,17 @@ describe("decision desk", () => {
     expect(picksProblems(picks, lists, ids.length)).toEqual(["Pick 3 for AP (you have 2)."]);
     expect(picksProblems({ ep: ["a"], ap: [] }, lists, 1)).toEqual([]);
     expect(tallyPicks([picks, { ep: ["a"], ap: ["b"] }], ["a", "b"], ["ep", "ap"]).get("a")).toEqual({ ep: 2, ap: 0 });
+  });
+
+  it("needs a short reason for every pick", () => {
+    const picks = { ep: ["a"], ap: ["b", "c"] };
+    const names = { a: "Abby", b: "Otto", c: "Sage" };
+    const long = Array.from({ length: MAX_PICK_REASON_WORDS + 1 }, () => "w").join(" ");
+    expect(pickReasonProblems(picks, { a: "Calm under pressure", b: "  ", c: long }, names)).toEqual([
+      "Add a short reason for Otto.",
+      `Keep the reason for Sage to ${MAX_PICK_REASON_WORDS} words (it's ${MAX_PICK_REASON_WORDS + 1}).`
+    ]);
+    expect(pickReasonProblems(picks, { a: "x", b: "y", c: "z" }, names)).toEqual([]);
   });
 
   it("places AI totals relative to the pool, ties sharing a place", () => {

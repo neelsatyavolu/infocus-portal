@@ -1,3 +1,5 @@
+import { countWords } from "@/src/lib/applications/answers";
+
 /**
  * Decision desk math: majority votes, average ranks, the AI read's relative standings, and the
  * application window. Pure, so tests and both sides of the wire share it.
@@ -47,6 +49,20 @@ export function picksProblems(picks: Picks, lists: { key: string; label: string;
     const have = picks[list.key]?.length ?? 0;
     if (have < needed) problems.push(`Pick ${needed} for ${list.label} (you have ${have}).`);
     left -= have;
+  }
+  return problems;
+}
+
+export const MAX_PICK_REASON_WORDS = 50;
+
+/** Every picked applicant needs a reason of 1–50 words. Names keep the messages readable. */
+export function pickReasonProblems(picks: Picks, reasons: Record<string, string>, names: Record<string, string> = {}) {
+  const problems: string[] = [];
+  for (const id of Object.values(picks).flat()) {
+    const name = names[id] ?? "each pick";
+    const words = countWords(reasons[id] ?? "");
+    if (words === 0) problems.push(`Add a short reason for ${name}.`);
+    else if (words > MAX_PICK_REASON_WORDS) problems.push(`Keep the reason for ${name} to ${MAX_PICK_REASON_WORDS} words (it's ${words}).`);
   }
   return problems;
 }

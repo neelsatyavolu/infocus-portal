@@ -9,8 +9,9 @@ import { SegmentedControl } from "@/components/kit/segmented-control";
 import { SaveState, StatusTag, type SaveStateValue } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { WordCount } from "@/components/applications/word-count";
 import type { PickList } from "@/src/lib/applications/config";
-import { ordinal, picksProblems, type Picks } from "@/src/lib/applications/desk";
+import { MAX_PICK_REASON_WORDS, ordinal, pickReasonProblems, picksProblems, type Picks } from "@/src/lib/applications/desk";
 import { cn } from "@/src/lib/utils";
 
 type Applicant = { id: string; name: string; isMock: boolean; ai: { place: number; of: number } | null };
@@ -48,7 +49,8 @@ export function MyPicks({
   const [reasons, setReasons] = useState(initialReasons);
   const [state, setState] = useState<SaveStateValue>(submittedAt ? "saved" : "idle");
   const listOf = (id: string) => lists.find((list) => picks[list.key]?.includes(id))?.key ?? "";
-  const problems = picksProblems(picks, lists, applicants.length);
+  const names = Object.fromEntries(applicants.map((applicant) => [applicant.id, applicant.name]));
+  const problems = [...picksProblems(picks, lists, applicants.length), ...pickReasonProblems(picks, reasons, names)];
 
   function choose(id: string, key: string) {
     setPicks((current) => {
@@ -81,7 +83,7 @@ export function MyPicks({
           <SaveState state={state} />
         </>
       }
-      description={`Who you think should get each role: pick ${lists.map((list) => `${list.count} for ${list.label}`).join(" and ")}, with a reason for each. Picks don't decide anything on their own; they show up on the vote below once you submit, and you see everyone else's picks then.`}
+      description={`Who you think should get each role: pick ${lists.map((list) => `${list.count} for ${list.label}`).join(" and ")}, with a short reason for each (up to ${MAX_PICK_REASON_WORDS} words). Picks don't decide anything on their own; they show up on the vote below once you submit, and you see everyone else's picks then.`}
       footer={
         <>
           <span className="flex flex-wrap gap-3 font-mono tabular-nums">
@@ -90,6 +92,7 @@ export function MyPicks({
                 {list.label} {picks[list.key]?.length ?? 0}/{list.count}
               </span>
             ))}
+            {problems[0] ? <span className="font-sans text-muted-foreground">{problems[0]}</span> : null}
           </span>
           <span className="flex gap-2">
             {!submittedAt ? (
@@ -111,7 +114,7 @@ export function MyPicks({
           {applicants.map((applicant) => {
             const current = listOf(applicant.id);
             return (
-              <li key={applicant.id} className="grid gap-2 px-3 py-2.5 lg:grid-cols-[minmax(10rem,14rem)_auto_minmax(0,1fr)] lg:items-center">
+              <li key={applicant.id} className="grid gap-2 px-3 py-2.5 lg:grid-cols-[minmax(10rem,14rem)_minmax(0,1fr)] lg:items-center">
                 <div className="min-w-0">
                   <span className="flex items-center gap-2 truncate text-sm font-medium">
                     {applicant.name}
@@ -135,20 +138,22 @@ export function MyPicks({
                   className="w-fit max-w-full"
                 />
                 {current ? (
-                  <Input
-                    aria-label={`Why ${applicant.name}`}
-                    value={reasons[applicant.id] ?? ""}
-                    maxLength={2000}
-                    placeholder={`Why ${shortLabel(lists.find((list) => list.key === current)?.label ?? "")}?`}
-                    onChange={(event) => {
-                      setReasons((all) => ({ ...all, [applicant.id]: event.target.value }));
-                      setState("dirty");
-                    }}
-                    className="h-8"
-                  />
-                ) : (
-                  <span aria-hidden className="max-lg:hidden" />
-                )}
+                  <div className="space-y-1 lg:col-start-2">
+                    <Input
+                      aria-label={`Why ${applicant.name} for ${lists.find((list) => list.key === current)?.label ?? ""}`}
+                      aria-describedby={`pick-reason-${applicant.id}`}
+                      value={reasons[applicant.id] ?? ""}
+                      maxLength={2000}
+                      placeholder={`Why ${applicant.name.split(" ")[0]} for ${lists.find((list) => list.key === current)?.label ?? ""}? (required)`}
+                      onChange={(event) => {
+                        setReasons((all) => ({ ...all, [applicant.id]: event.target.value }));
+                        setState("dirty");
+                      }}
+                      className="h-8"
+                    />
+                    <WordCount id={`pick-reason-${applicant.id}`} value={reasons[applicant.id] ?? ""} max={MAX_PICK_REASON_WORDS} />
+                  </div>
+                ) : null}
               </li>
             );
           })}

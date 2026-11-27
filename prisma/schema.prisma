@@ -2448,6 +2448,8 @@ model Application {
   feedbackGrades   Json?
   /// Each reviewer's private one-line take on the applicant: { [userId]: { text, at } }.
   overviewNotes    Json?
+  /// The interview slot id from the round config's interviewSlots, or null.
+  interviewSlot    String?
   /// The majority decision, frozen when an exec sets the release (votes lock until it's cancelled).
   decisionKey      String?
   decisionMessage  String?

@@ -33,6 +33,7 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
             <h2 className="text-xl font-semibold leading-tight tracking-[-0.01em]">{application.name}</h2>
             {application.isMock ? <StatusTag tone="review">Mock</StatusTag> : null}
             {application.status === "SUBMITTED" ? <StatusTag tone="success">Submitted</StatusTag> : <StatusTag tone="warning">Draft</StatusTag>}
+            {detail.interviewSlot ? <StatusTag tone="info">Interview {detail.interviewSlot}</StatusTag> : null}
           </div>
           <p className="text-sm text-muted-foreground">
             {application.submittedAt ? `Submitted ${formatPacific(application.submittedAt)} · version ${application.version}` : "Not submitted yet"}

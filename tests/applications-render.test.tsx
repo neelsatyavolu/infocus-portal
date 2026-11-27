@@ -7,11 +7,13 @@ import { ApplicantsWorkspace } from "@/components/applications/applicants-worksp
 import { ApplicationSummary } from "@/components/applications/application-summary";
 import { CutStep } from "@/components/applications/cut-step";
 import { FactsStep } from "@/components/applications/facts-step";
+import { InterviewSchedule } from "@/components/applications/interview-schedule";
 import { MyPicks } from "@/components/applications/my-picks";
 import { RoundSettingsForm } from "@/components/applications/round-settings-form";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { EMPTY_ANSWERS } from "@/src/lib/applications/answers";
 import { applicantConfig, DEFAULT_APPLICATION_CONFIG } from "@/src/lib/applications/config";
+import { numberedSlots } from "@/src/lib/applications/interviews";
 import type { ApplicationDetail, RoundOverview } from "@/src/server/applications/review";
 
 // The applications shell provides TooltipProvider (IconButton needs it); render the same way.
@@ -67,8 +69,9 @@ describe("applications pages render", () => {
     const voter = { id: "u1", name: "Pat" };
     const tally = { counts: {}, winner: null, needed: 1, cast: 0 };
     const overview: RoundOverview = {
-      round: { id: "r1", title: "T", positionLabel: "EP", status: "DRAFT", opensAt: null, dueAt: "2027-03-01T07:59:00.000Z", releaseAt: null, released: false },
+      round: { id: "r1", title: "T", positionLabel: "EP", status: "DRAFT", opensAt: null, dueAt: "2027-03-01T07:59:00.000Z", releaseAt: null, released: false, closed: false },
       decisions: DEFAULT_APPLICATION_CONFIG.decisions,
+      interviewSlots: numberedSlots(DEFAULT_APPLICATION_CONFIG.interviewSlots),
       rubric: DEFAULT_APPLICATION_CONFIG.rubric,
       voters: [voter],
       viewer: { userId: "u1", canManage: true, isVoter: true },
@@ -77,7 +80,7 @@ describe("applications pages render", () => {
       seesOthers: false,
       rankers: [],
       applications: [
-        { id: "a1", name: "Abby Mock", isMock: true, status: "SUBMITTED", submittedAt: "2026-11-12T00:00:00.000Z", updatedAt: "2026-11-12T00:00:00.000Z", grade: "11", notes: 0, picks: null, ai: null, tally, myVote: null, decisionKey: null, extensionUntil: null }
+        { id: "a1", name: "Abby Mock", isMock: true, status: "SUBMITTED", submittedAt: "2026-11-12T00:00:00.000Z", updatedAt: "2026-11-12T00:00:00.000Z", grade: "11", notes: 0, picks: null, ai: null, tally, myVote: null, decisionKey: null, interviewSlot: "s1", extensionUntil: null }
       ]
     };
     const detail: ApplicationDetail = {
@@ -90,8 +93,14 @@ describe("applications pages render", () => {
       ai: null,
       interview: { answers: [{ key: "why", question: "Why producer?", summary: "Wants to help first-year reporters." }, { key: null, question: "Favorite camera?", summary: "The FX3." }], model: "m", at: "2026-11-12T00:00:00.000Z" },
       overviewNote: "Strong, a few issues",
+      interviewSlot: "Thu, Mar 4 · Slot 1",
       feedbackGrades: { grades: [{ userId: "u1", name: "Pat", score: 82, at: "2026-11-12T00:00:00.000Z" }], average: 82, mine: 82 }
     };
+    const schedule = render(<InterviewSchedule overview={overview} />);
+    expect(schedule).toContain("Interview schedule");
+    expect(schedule).toContain("Thu, Mar 4");
+    expect(schedule).toContain("Slot 14");
+    expect(schedule).toContain("Everyone scheduled");
     const html = render(<ApplicantsWorkspace overview={overview} detail={detail} showDetailOnPhone />);
     expect(html).toContain("Interview transcripts");
     expect(html).toContain("Formal interview");
@@ -102,6 +111,7 @@ describe("applications pages render", () => {
     expect(html).toContain("Feedback quality");
     expect(html).not.toContain("Applicant settings");
     expect(html).toContain("Your quick take");
+    expect(html).toContain("Interview Thu, Mar 4 · Slot 1");
     expect(html).toContain("Strong, a few issues");
   });
 });

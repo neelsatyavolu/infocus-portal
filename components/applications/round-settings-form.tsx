@@ -215,6 +215,37 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
         </div>
       </Panel>
 
+      <Panel title="Interview slots" count={config.interviewSlots.length} description="Slots are numbered in date order. Time is optional and shows to the applicant in that slot. Removing a slot frees whoever was in it.">
+        <div className="space-y-2">
+          {config.interviewSlots.map((slot, index) => {
+            const update = (patch: Partial<typeof slot>) =>
+              setConfig({ interviewSlots: config.interviewSlots.map((item, i) => (i === index ? { ...item, ...patch } : item)) });
+            return (
+              <div key={slot.id} className="flex flex-wrap items-center gap-2">
+                <span className="w-14 shrink-0 font-mono text-[13px] tabular-nums text-muted-foreground">#{index + 1}</span>
+                <Input type="date" aria-label={`Slot ${index + 1} date`} value={slot.date} onChange={(e) => update({ date: e.target.value })} className="w-44" />
+                <Input aria-label={`Slot ${index + 1} time`} value={slot.time} maxLength={40} placeholder="Time (optional)" onChange={(e) => update({ time: e.target.value })} className="w-40" />
+                <IconButton label={`Remove slot ${index + 1}`} icon={X} size="sm" variant="ghost" onClick={() => setConfig({ interviewSlots: config.interviewSlots.filter((_, i) => i !== index) })} />
+              </div>
+            );
+          })}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={config.interviewSlots.length >= 60}
+            onClick={() =>
+              setConfig({
+                interviewSlots: [...config.interviewSlots, { id: `s${Date.now().toString(36)}`, date: config.interviewSlots.at(-1)?.date ?? "", time: "" }]
+              })
+            }
+          >
+            <Plus aria-hidden />
+            Add slot
+          </Button>
+        </div>
+      </Panel>
+
       <Panel title="Decisions" description="The outcomes execs vote on and applicants see after release. Each applicant sees only their own label and message.">
         <div className="space-y-4">
           {config.decisions.map((decision, index) => {

@@ -2,6 +2,7 @@ import type { Application, ApplicationRound, Prisma } from "@prisma/client";
 import { answersSchema, cleanAnswers, parseAnswers, validateForSubmit } from "@/src/lib/applications/answers";
 import { applicantConfig, parseApplicationConfig } from "@/src/lib/applications/config";
 import { isReleased, windowState } from "@/src/lib/applications/desk";
+import { numberedSlots, slotDay, slotLabel } from "@/src/lib/applications/interviews";
 import { prisma } from "@/src/lib/prisma";
 import type { ApplicationsViewer } from "@/src/server/applications/access";
 import { applicantRound, audit, getRoundOrThrow } from "@/src/server/applications/rounds";
@@ -86,8 +87,16 @@ export async function getMyApplication(viewer: ApplicationsViewer, roundId: stri
           updatedAt: application.updatedAt.toISOString()
         }
       : null,
-    decision: application ? releasedDecision(round, application) : null
+    decision: application ? releasedDecision(round, application) : null,
+    interview: application ? applicantInterview(round, application) : null
   };
+}
+
+/** The applicant's interview slot, once they've submitted and been placed in one. */
+function applicantInterview(round: ApplicationRound, application: Application) {
+  if (application.status !== "SUBMITTED" || !application.interviewSlot) return null;
+  const slot = numberedSlots(parseApplicationConfig(round.config).interviewSlots).find((item) => item.id === application.interviewSlot);
+  return slot ? { day: slotDay(slot.date), number: slot.number, time: slot.time.trim(), label: slotLabel(slot) } : null;
 }
 
 export type MyApplicationView = Awaited<ReturnType<typeof getMyApplication>>;

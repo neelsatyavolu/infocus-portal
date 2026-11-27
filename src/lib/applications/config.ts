@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_INTERVIEW_SLOTS } from "@/src/lib/applications/interviews";
 
 /**
  * The editable content of an application round (the fixed 3-section template; see
@@ -43,7 +44,11 @@ export const applicationConfigSchema = z.object({
     .array(z.object({ key: text(40).min(1), label: text(80).min(1), message: text(2000), tone: decisionToneSchema }))
     .min(1)
     .max(8),
-  attestation: text(300).min(1)
+  attestation: text(300).min(1),
+  /** Dated interview slots; applicants are placed in them after the deadline. */
+  interviewSlots: z
+    .array(z.object({ id: text(40).min(1), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: text(40) }))
+    .max(60)
 });
 
 export type ApplicationConfig = z.infer<typeof applicationConfigSchema>;
@@ -134,7 +139,8 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
       tone: "neutral"
     }
   ],
-  attestation: "I wrote this myself and followed the InFocus AI policy."
+  attestation: "I wrote this myself and followed the InFocus AI policy.",
+  interviewSlots: DEFAULT_INTERVIEW_SLOTS
 };
 
 /** A stored config, repaired against the defaults so older rows keep working after fields are added. */

@@ -80,6 +80,11 @@ function ReadOnlyApplication({ view }: { view: MyApplicationView }) {
     <div className="space-y-5">
       <Header view={view} status={application?.status === "SUBMITTED" ? <StatusTag tone="success">Submitted</StatusTag> : <StatusTag tone="muted">Closed</StatusTag>} />
       {view.decision ? <DecisionCard title={round.title} decision={view.decision} /> : null}
+      {view.interview && !view.decision ? (
+        <Alert tone="info" title={`Your interview: ${view.interview.day}${view.interview.time ? `, ${view.interview.time}` : ""}`}>
+          You&apos;re in interview slot {view.interview.number}. Please be on time, and let the executive producers know right away if you can&apos;t make it.
+        </Alert>
+      ) : null}
       {application?.status === "SUBMITTED" ? (
         <Alert
           tone="success"

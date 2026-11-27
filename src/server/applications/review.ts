@@ -3,6 +3,7 @@ import { parseAnswers } from "@/src/lib/applications/answers";
 import { interviewGuide, parseInterviewAnswers } from "@/src/lib/applications/interview";
 import { parseFeedbackGrades } from "@/src/server/applications/interview";
 import { myOverviewNote } from "@/src/server/applications/overview-note";
+import { numberedSlots, slotLabel } from "@/src/lib/applications/interviews";
 import { parseApplicationConfig } from "@/src/lib/applications/config";
 import { isReleased, normalizePicks, pickReasonProblems, picksProblems, relativeStandings, tallyPicks, tallyVotes, type AiScores } from "@/src/lib/applications/desk";
 import { prisma } from "@/src/lib/prisma";
@@ -67,9 +68,12 @@ export async function getRoundOverview(viewer: ApplicationsViewer, roundId: stri
       opensAt: round.opensAt?.toISOString() ?? null,
       dueAt: round.dueAt.toISOString(),
       releaseAt: round.releaseAt?.toISOString() ?? null,
-      released: isReleased(round.releaseAt)
+      released: isReleased(round.releaseAt),
+      /** Applications are closed (deadline passed or round closed), so interviews can be assigned. */
+      closed: round.status === "CLOSED" || round.dueAt.getTime() <= Date.now()
     },
     decisions: config.decisions,
+    interviewSlots: numberedSlots(config.interviewSlots),
     rubric: config.rubric,
     pickLists: config.pickLists,
     voters,
@@ -110,6 +114,7 @@ export async function getRoundOverview(viewer: ApplicationsViewer, roundId: stri
         tally: { counts: tally.counts, winner: tally.winner, needed: tally.needed, cast: tally.cast },
         myVote: application.votes.find((vote) => vote.voterId === viewer.userId)?.optionKey ?? null,
         decisionKey: application.decisionKey,
+        interviewSlot: application.interviewSlot,
         extensionUntil: application.extensionUntil?.toISOString() ?? null
       };
     })
@@ -183,6 +188,10 @@ export async function getApplicationDetail(viewer: ApplicationsViewer, roundId: 
       tally: tallyVotes(votes.map((vote) => vote.optionKey), voters.length)
     },
     overviewNote: myOverviewNote(application.overviewNotes, viewer.userId),
+    interviewSlot: (() => {
+      const slot = numberedSlots(config.interviewSlots).find((item) => item.id === application.interviewSlot);
+      return slot ? slotLabel(slot) : null;
+    })(),
     interview: parseInterviewAnswers(application.interviewAnswers, interviewGuide(parseAnswers(application.answers)).map((question) => question.key)),
     feedbackGrades: (() => {
       const names = new Map(voters.map((voter) => [voter.id, voter.name]));

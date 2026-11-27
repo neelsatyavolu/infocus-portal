@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { errorMessage, send } from "@/components/applications/api";
+import { InterviewSchedule } from "@/components/applications/interview-schedule";
 import { MyPicks, shortLabel } from "@/components/applications/my-picks";
 import { Alert } from "@/components/kit/alert";
 import { Panel } from "@/components/kit/panel";
@@ -23,6 +24,7 @@ export function DecisionDesk({ overview }: { overview: RoundOverview }) {
 
   return (
     <div className="space-y-5">
+      <InterviewSchedule overview={overview} />
       {viewer.canManage ? (
         <MyPicks
           key={myPicks?.submittedAt ?? "draft"}

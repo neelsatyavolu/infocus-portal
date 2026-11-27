@@ -22,28 +22,28 @@ export function finalCutTurnedIn(row: { finalCut: boolean; finalCutMediaItemId: 
   return row.finalCut || row.finalCutMediaItemId !== null;
 }
 
-/** The person's package group in the prize cycle (Cycle 2), if they're on one. */
-export function prizeRowFor(userId: string) {
+/** The person's package group in the prize cycle (Thanksgiving's Cycle 2 unless `cycle` says otherwise), if they're on one. */
+export function prizeRowFor(userId: string, cycle: number = HARVEST_CONTEST.prizeCycle) {
   return prisma.packageProgressRow.findFirst({
-    where: { cycleNumber: HARVEST_CONTEST.prizeCycle, members: { some: { userId } } },
+    where: { cycleNumber: cycle, members: { some: { userId } } },
     select: PRIZE_ROW_SELECT
   });
 }
 
 /**
  * A pre-approved extension for the whole group, filed in the winner's name: a group's extension
- * is its longest grant, so this is the longest whole-group grant it has plus the prize days.
- * Returns the grant's id.
+ * is its longest grant, so this is the longest whole-group grant it has plus the prize days
+ * (Thanksgiving's unless `prizeDays` is given). Returns the grant's id.
  */
 export async function createPrizeGrant(
   tx: Prisma.TransactionClient,
-  input: { winnerId: string; row: PrizeRow; reason: string; now: Date }
+  input: { winnerId: string; row: PrizeRow; reason: string; now: Date; prizeDays?: number }
 ): Promise<string> {
-  const { winnerId, row, reason, now } = input;
+  const { winnerId, row, reason, now, prizeDays = HARVEST_CONTEST.prizeDays } = input;
   const wholeGroupDays = row.extension
     ? row.extensionRequests.filter((grant) => grant.grantedUserIds.length === 0).map((grant) => grant.grantedDays ?? grant.requestedDays)
     : [];
-  const days = prizeGrantDays(wholeGroupDays);
+  const days = prizeGrantDays(wholeGroupDays, prizeDays);
   const grant = await tx.packageExtensionRequest.create({
     data: {
       userId: winnerId,

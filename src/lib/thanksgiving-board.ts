@@ -1,4 +1,5 @@
 import { MAX_EXTENSION_DAYS } from "@/src/lib/package-extensions";
+import { phaseOf, type ContestPhase } from "@/src/lib/seasonal-contest";
 
 /**
  * The Thanksgiving leaderboard (/thanksgiving): what each person caught this November, counted on
@@ -133,18 +134,11 @@ export type ContestResult = {
   total: number;
 };
 
-/**
- * open: the board is public. blind: the last hour, people see only their own points. closed:
- * locked in, waiting for the reveal (still blind). revealed: the winner is out, the board public again.
- */
-export type ContestPhase = "open" | "blind" | "closed" | "revealed";
+/** The contest clock (src/lib/seasonal-contest.ts, shared with Christmas). */
+export type { ContestPhase };
 
 export function contestPhase(now: Date): ContestPhase {
-  const time = now.getTime();
-  if (time >= HARVEST_CONTEST.revealAt.getTime()) return "revealed";
-  if (time > HARVEST_CONTEST.closesAt.getTime()) return "closed";
-  if (time >= HARVEST_CONTEST.hiddenFrom.getTime()) return "blind";
-  return "open";
+  return phaseOf(HARVEST_CONTEST, now);
 }
 
 /** The viewer's own points, ranked or disqualified (0 when they haven't caught anything). */

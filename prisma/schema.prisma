@@ -167,6 +167,8 @@ model User {
   signature                           UserSignature?                  @relation("UserSignatureOwner")
   thanksgivingScores                  ThanksgivingScore[]
   thanksgivingCatches                 ThanksgivingCatch[]
+  seasonalScores                      SeasonalScore[]
+  seasonalCatches                     SeasonalCatch[]
   applications                        Application[]                   @relation("ApplicationApplicant")
   applicationReviewNotes              ApplicationReviewNote[]         @relation("ApplicationReviewNoteAuthor")
   applicationRankings                 ApplicationRanking[]            @relation("ApplicationRankingReviewer")
@@ -2378,6 +2380,71 @@ model ThanksgivingContest {
   settledAt     DateTime  @default(now())
   /// When the winner was announced and the prize granted (src/server/thanksgiving-contest.ts); null until then.
   revealedAt    DateTime?
+}
+
+/// One person's catches in one season and year (Christmas, Halloween, ...): counts by kind (src/server/seasonal-scores.ts).
+model SeasonalScore {
+  id              String    @id @default(cuid())
+  userId          String
+  /// christmas | halloween (src/lib/seasonal-config.ts)
+  season          String
+  year            Int
+  /// Accepted catches by kind, e.g. { "gifts": 12, "stars": 1 }.
+  counts          Json      @default("{}")
+  /// Extra points beyond each catch's worth.
+  bonus           Int       @default(0)
+  /// Set when the cheat checks (src/lib/thanksgiving-guard.ts) or an exec flag the account: off the board, can't win.
+  flaggedAt       DateTime?
+  flagReason      String?
+  /// An exec cleared the flag; only rejections after this count toward a new one.
+  reviewClearedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, season, year])
+  @@index([season, year])
+}
+
+/// Every seasonal catch a browser or app reported, with its verdict, for the cheat checks and the board at a past time.
+model SeasonalCatch {
+  id         String   @id @default(cuid())
+  userId     String
+  season     String
+  year       Int
+  kind       String
+  /// 1 for a catch; more for a "carry-over" row.
+  count      Int      @default(1)
+  /// When it was caught (the device's time, moved onto the server's clock).
+  caughtAt   DateTime
+  receivedAt DateTime @default(now())
+  /// How long the visitor had been on screen when it was caught; null for bulk rows.
+  reactionMs Int?
+  /// play | carry-over (a device's counts from before the board)
+  source     String   @default("play")
+  accepted   Boolean  @default(true)
+  /// Why it didn't count (src/lib/thanksgiving-guard.ts RejectReason).
+  reason     String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([season, year, caughtAt])
+  @@index([userId, season, year, caughtAt])
+}
+
+/// A seasonal leaderboard contest's result, written once when it closes (src/server/seasonal-contest.ts).
+model SeasonalContest {
+  season        String
+  year          Int
+  /// Everyone ranked first at the close (more than one only on an exact tie).
+  winnerUserIds String[]  @default([])
+  winningTotal  Int       @default(0)
+  /// The pre-approved prize extensions created for (or given away by) the winners.
+  grantIds      String[]  @default([])
+  settledAt     DateTime  @default(now())
+  /// When the winner was announced and the prize granted; null until then.
+  revealedAt    DateTime?
+
+  @@id([season, year])
 }
 
 // ── Applicant Portal (applications.<domain>; docs/superpowers/specs/2026-11-12-applicant-portal-design.md) ──

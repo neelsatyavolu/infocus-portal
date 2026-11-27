@@ -6,6 +6,7 @@ import type { HubTabWithStatus } from "@/components/hub-tabs";
 import { useGradesSeen } from "@/components/shell/nav-seen";
 import { hasRole } from "@/components/shell/shell-route";
 import { useNavStatus } from "@/components/shell/use-nav-status";
+import { useChristmasActive } from "@/src/lib/use-christmas";
 import { useThanksgivingActive } from "@/src/lib/use-thanksgiving";
 import {
   buildCycleCard,
@@ -47,6 +48,7 @@ export function useShellNav({
   const showCycleTabs = !isProducer || Boolean(pkg?.hasRow);
   const unlocked = pkg?.unlocked ?? null;
   const thanksgiving = useThanksgivingActive();
+  const christmas = useChristmasActive();
   const navContext = useMemo(
     () => ({
       isProducer,
@@ -55,9 +57,10 @@ export function useShellNav({
       canManageAdmin: canManageGrades,
       sampleOnly,
       myPackageHref: myPackageHref(unlocked),
-      thanksgiving
+      thanksgiving,
+      christmas
     }),
-    [isProducer, showCycleTabs, canManageGrades, sampleOnly, unlocked, thanksgiving]
+    [isProducer, showCycleTabs, canManageGrades, sampleOnly, unlocked, thanksgiving, christmas]
   );
   const sections = useMemo(() => buildSidebarNav(navContext), [navContext]);
   const phoneTabs = useMemo(() => (chrome ? buildPhoneTabs(navContext) : []), [chrome, navContext]);

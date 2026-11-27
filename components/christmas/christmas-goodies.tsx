@@ -19,8 +19,10 @@ import { useChristmasActive, useChristmasPrefs } from "@/src/lib/use-christmas";
 import { ChristmasDecor } from "./christmas-decor";
 import { ChristmasSprite, type Sprite } from "./christmas-sprite";
 import { playChristmasSound, type ChristmasSound } from "./christmas-sounds";
+import { christmasTally } from "./christmas-tally";
 import { GIFT_PILE_AT } from "./christmas-village";
-import { ChristmasWelcome } from "./christmas-welcome";
+import { ChristmasLeaderboardPopup } from "./christmas-leaderboard-popup";
+import { ChristmasWelcome, needsWelcome } from "./christmas-welcome";
 import { GIFT_VARIANT_COUNT, ORNAMENT_VARIANT_COUNT } from "./sprites";
 import "./christmas.css";
 
@@ -109,6 +111,11 @@ function once(key: string, value: string, show: () => void) {
   show();
 }
 
+/** The number to show: the synced total once the server has answered (plus what's unsent), else this browser's own. */
+function shown(synced: number | undefined, local: number): number {
+  return synced ?? local;
+}
+
 function sleeps(days: number): string {
   return days === 1 ? "1 sleep until Christmas" : `${days} sleeps until Christmas`;
 }
@@ -125,16 +132,25 @@ export function ChristmasGoodies() {
 function Christmas() {
   const [sprites, setSprites] = useState<Sprite[]>([]);
   const [lightShow, setLightShow] = useState(false);
+  // The leaderboard popup waits for the welcome (when there is one) to close.
+  const [welcomeDone, setWelcomeDone] = useState(() => !needsWelcome());
   const { muted, snowOff } = useChristmasPrefs();
   const still = useMediaQuery("(prefers-reduced-motion: reduce)", false);
   const nextId = useRef(0);
   const timers = useRef(new Set<number>());
   const keys = useRef<string[]>([]);
   const onScreen = useRef<Sprite[]>([]);
+  /** When each visitor appeared, for the leaderboard's reaction-time check (christmas-tally.ts). */
+  const born = useRef(new Map<number, number>());
 
   useEffect(() => {
     onScreen.current = sprites;
   }, [sprites]);
+
+  // Bring this browser's old counts over (once), then show the synced totals.
+  useEffect(() => {
+    void christmasTally.load();
+  }, []);
 
   const later = useCallback((run: () => void, ms: number) => {
     const timer = window.setTimeout(() => {
@@ -144,11 +160,15 @@ function Christmas() {
     timers.current.add(timer);
   }, []);
 
-  const remove = useCallback((id: number) => setSprites((all) => all.filter((sprite) => sprite.id !== id)), []);
+  const remove = useCallback((id: number) => {
+    born.current.delete(id);
+    setSprites((all) => all.filter((sprite) => sprite.id !== id));
+  }, []);
 
   const spawn = useCallback(
     (make: (id: number) => Sprite, lifetimeMs: number) => {
       const id = (nextId.current += 1);
+      born.current.set(id, Date.now());
       setSprites((all) => [...all, make(id)]);
       later(() => remove(id), lifetimeMs);
       return id;
@@ -159,7 +179,7 @@ function Christmas() {
   const sound = useCallback((name: ChristmasSound, volume = 1) => (muted ? undefined : playChristmasSound(name, volume)), [muted]);
 
   const dropGifts = useCallback(
-    (count: number, fromX?: () => number) => {
+    (count: number, fromX?: () => number, typed = false) => {
       for (let i = 0; i < count; i += 1) {
         const golden = Math.random() < GOLDEN_GIFT_CHANCE;
         const duration = golden ? between(7, 9) : between(10, 15);
@@ -173,7 +193,8 @@ function Christmas() {
                 duration,
                 sway: between(16, 40),
                 variant: giftColor(),
-                golden
+                golden,
+                typed
               }),
               duration * 1000 + 100
             ),
@@ -222,16 +243,16 @@ function Christmas() {
     [later, sound, spawn]
   );
 
-  /** Santa flies across the top third, dropping presents along the way. */
+  /** Santa flies across the top third, dropping presents along the way (`typed`: called by a secret, so they don't count). */
   const flySleigh = useCallback(
-    (volume = AMBIENT_VOLUME) => {
+    (volume = AMBIENT_VOLUME, typed = false) => {
       const duration = between(9, 12);
       const rtl = Math.random() < 0.5;
       sound("sleighBells", volume);
-      spawn((id) => ({ id, kind: "sleigh", rtl, top: Math.round(between(0.08, 0.3) * window.innerHeight), duration, greeted: false }), duration * 1000 + 100);
+      spawn((id) => ({ id, kind: "sleigh", rtl, top: Math.round(between(0.08, 0.3) * window.innerHeight), duration, greeted: false, typed }), duration * 1000 + 100);
       [0.3, 0.5, 0.7].forEach((share) => {
         const x = (rtl ? 1 - share : share) * window.innerWidth;
-        later(() => dropGifts(1, () => x), duration * 1000 * share);
+        later(() => dropGifts(1, () => x, typed), duration * 1000 * share);
       });
     },
     [dropGifts, later, sound, spawn]
@@ -363,7 +384,7 @@ function Christmas() {
           return;
         case "santa":
           if (still) sound("hoHoHo");
-          else flySleigh(1);
+          else flySleigh(1, true);
           return;
         case "jingle":
           sound("tune");
@@ -402,9 +423,25 @@ function Christmas() {
     later(() => remove(id), removeAfter);
   }
 
+  /** Counts a catch for the leaderboard, unless a typed secret made it. */
+  function count(kind: "gifts" | "gingerbread" | "cocoa" | "stars", spriteId: number, typed = false) {
+    if (!typed) christmasTally.tally(kind, born.current.get(spriteId));
+  }
+
+  /** Presents, or treats (gingerbread and cocoa), to show after a catch. */
+  function presents(local: number) {
+    return shown(christmasTally.totals()?.gifts, local);
+  }
+
+  function treats(local: number) {
+    const totals = christmasTally.totals();
+    return shown(totals ? totals.gingerbread + totals.cocoa : undefined, local);
+  }
+
   function hit(sprite: Sprite, at: DOMRect) {
     switch (sprite.kind) {
       case "gift": {
+        count("gifts", sprite.id, sprite.typed);
         remove(sprite.id);
         burst(at.left + at.width / 2, at.top + at.height / 2, sprite.golden ? 24 : 6);
         if (sprite.golden) {
@@ -415,25 +452,28 @@ function Christmas() {
           return;
         }
         sound("chime");
-        const total = bump("gifts");
+        const local = bump("gifts");
+        const total = presents(local);
         cheer(at, `+1 · ${total} presents`);
-        if (total === GIFT_PILE_AT) toast(`${total} presents caught`, { description: "Scroll to the bottom of any page: they're piling up in the village." });
+        if (local === GIFT_PILE_AT) toast(`${local} presents caught here`, { description: "Scroll to the bottom of any page: they're piling up in the village." });
         else if (total % 25 === 0) toast(`${total} presents caught`, { description: "Santa's running out of room in the sleigh." });
         return;
       }
       case "gingerbread": {
         if (sprite.caught) return;
         mark(sprite.id, { caught: true }, CAUGHT_MS);
+        count("gingerbread", sprite.id);
         sound("crunch");
-        const total = bump("treats");
+        const total = treats(bump("treats"));
         cheer(at, `Caught him! · ${total} treats`);
         return;
       }
       case "cocoa": {
         if (sprite.gone) return;
         mark(sprite.id, { gone: true }, GONE_MS);
+        count("cocoa", sprite.id);
         sound("sip");
-        const total = bump("treats");
+        const total = treats(bump("treats"));
         cheer(at, `Ahh · ${total} treats`);
         return;
       }
@@ -445,10 +485,11 @@ function Christmas() {
         setSprites((all) => all.map((s) => (s.id === sprite.id ? { ...sprite, greeted: true } : s)));
         sound("hoHoHo");
         cheer(at, "Ho ho ho!");
-        dropGifts(5, () => at.left + between(0, at.width));
+        dropGifts(5, () => at.left + between(0, at.width), sprite.typed);
         return;
       }
       case "star":
+        count("stars", sprite.id);
         remove(sprite.id);
         sound("twinkle");
         cheer(at, "Make a wish");
@@ -474,7 +515,8 @@ function Christmas() {
           <ChristmasSprite key={sprite.id} sprite={sprite} onHit={hit} />
         ))}
       </div>
-      <ChristmasWelcome />
+      <ChristmasWelcome onClosed={() => setWelcomeDone(true)} />
+      <ChristmasLeaderboardPopup ready={welcomeDone} />
     </>
   );
 }

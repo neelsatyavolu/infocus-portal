@@ -10,11 +10,14 @@ import { PrizePicker, type PrizeChooser, type PrizeOption } from "./prize-picker
 export function PrizePanel({
   choosers,
   options,
-  viewerId
+  viewerId,
+  season
 }: {
   choosers: PrizeChooser[];
   options: PrizeOption[];
   viewerId: string;
+  /** Another season's prize (Christmas): its route, days and cycle. Thanksgiving's by default. */
+  season?: { endpoint: string; prizeDays: number; cycle: number };
 }) {
   const router = useRouter();
   if (choosers.length === 0) return null;
@@ -25,7 +28,13 @@ export function PrizePanel({
           <h2 className="text-base font-semibold text-foreground">
             {chooser.userId === viewerId ? "Give your prize" : `Give ${chooser.name}'s prize`}
           </h2>
-          <PrizePicker chooser={chooser} options={options} forSelf={chooser.userId === viewerId} onGiven={() => router.refresh()} />
+          <PrizePicker
+            chooser={chooser}
+            options={options}
+            forSelf={chooser.userId === viewerId}
+            onGiven={() => router.refresh()}
+            {...season}
+          />
         </div>
       ))}
     </section>

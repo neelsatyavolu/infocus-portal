@@ -7,6 +7,7 @@ import {
   type ClassBoardDeadline,
   type ClassBoardLivestream
 } from "@/src/lib/class-board";
+import { CHRISTMAS_CONTEST } from "@/src/lib/christmas-board";
 import { HARVEST_CONTEST } from "@/src/lib/thanksgiving-board";
 import { cn } from "@/src/lib/utils";
 import { CAPACITY_TONE, CREW_OPEN, dayKindTag, splitRoleLine } from "./board-format";
@@ -42,8 +43,12 @@ const DUE_ROW = cn(
  * Tablet: Due next over Livestreams on the left, Calendar down the right. lg: one column; Due
  * next takes its rows, then Livestreams and Calendar share the rest (see below).
  */
-/** The Thanksgiving leaderboard's top five for the classroom (November only; page.tsx loads it). */
+/**
+ * The seasonal leaderboard's top five for the classroom (page.tsx loads it): Thanksgiving's in
+ * November, Christmas's (`season: "christmas"`) from Nov 29 until its reveal.
+ */
 export type BoardHarvest = {
+  season?: "thanksgiving" | "christmas";
   rows: Array<{ userId: string; name: string; total: number; rank: number }>;
   contestOpen: boolean;
   harvestHourLive: boolean;
@@ -163,26 +168,30 @@ function DueNext({ deadlines }: { deadlines: ClassBoardDeadline[] }) {
 }
 
 /**
- * The Thanksgiving leaderboard's top five, refreshed with the rest of the board. Hidden when this
- * screen has the Thanksgiving theme off (.thanksgiving-show). On a tablet it spans both columns
+ * The seasonal leaderboard's top five, refreshed with the rest of the board. Hidden when this
+ * screen has that season's theme off (.thanksgiving-show / .christmas-show). On a tablet it spans both columns
  * under the rest of the rail.
  */
 function Leaderboard({ harvest }: { harvest: BoardHarvest }) {
+  const christmas = harvest.season === "christmas";
+  const contest = christmas ? CHRISTMAS_CONTEST : HARVEST_CONTEST;
   const meta = harvest.hidden
     ? "Board is dark"
     : harvest.harvestHourLive
       ? "Harvest hour · 2× points"
       : harvest.contestOpen
-      ? `Closes ${HARVEST_CONTEST.closesLabel}`
-        : "Thanksgiving";
+      ? `Closes ${contest.closesLabel}`
+        : christmas
+          ? "Christmas"
+          : "Thanksgiving";
   return (
     <RailSection
       id="class-board-leaderboard"
       title="Leaderboard"
       meta={meta}
-      className="thanksgiving-show border-t border-border md:col-span-2 md:row-start-3 lg:shrink-0"
+      className={cn(christmas ? "christmas-show" : "thanksgiving-show", "border-t border-border md:col-span-2 md:row-start-3 lg:shrink-0")}
     >
-      {harvest.hidden ? <RailEmpty>{`Standings are hidden. Winner revealed ${HARVEST_CONTEST.revealLabel}.`}</RailEmpty> : null}
+      {harvest.hidden ? <RailEmpty>{`Standings are hidden. Winner revealed ${contest.revealLabel}.`}</RailEmpty> : null}
       <ol>
         {harvest.rows.map((row) => (
           <li key={row.userId} className={HARVEST_ROW}>

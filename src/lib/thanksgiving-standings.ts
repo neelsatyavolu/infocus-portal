@@ -22,7 +22,10 @@ function nameList(names: readonly string[]) {
 }
 
 /** The viewer's distance from first ("You're 12 points behind Abby for first."), or null when they aren't ranked. */
-export function viewerGapLine(rows: readonly RankedEntry[], viewerId: string): string | null {
+type GapRow = Pick<RankedEntry, "userId" | "name" | "rank" | "total">;
+
+/** `tiebreak`: what breaks a tie on points (Thanksgiving: pardons; Christmas: shooting stars). */
+export function viewerGapLine(rows: readonly GapRow[], viewerId: string, tiebreak = "pardons"): string | null {
   const mine = rows.find((row) => row.userId === viewerId);
   if (!mine) return null;
   const firsts = rows.filter((row) => row.rank === 1);
@@ -34,8 +37,8 @@ export function viewerGapLine(rows: readonly RankedEntry[], viewerId: string): s
     return next ? `You're in first, ${points(mine.total - next.total)} ahead of ${next.name}.` : "You're in first.";
   }
   const gap = leader.total - mine.total;
-  // Level on points but behind on the pardons tiebreak.
-  if (gap === 0) return `You're level with ${leader.name} on points; more pardons puts them first.`;
+  // Level on points but behind on the tiebreak.
+  if (gap === 0) return `You're level with ${leader.name} on points; more ${tiebreak} puts them first.`;
   return `You're ${points(gap)} behind ${leader.name} for first.`;
 }
 

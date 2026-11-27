@@ -16,6 +16,7 @@ import { HalloweenMusic } from "./halloween-music";
 import { HalloweenHauntings } from "./halloween-hauntings";
 import { HalloweenScare } from "./halloween-scare";
 import { HalloweenWelcome } from "./halloween-welcome";
+import { halloweenTally } from "./halloween-tally";
 import { HauntingSprite, type Sprite } from "./haunting-sprite";
 import { playSpookySound, type SpookySound } from "./spooky-sounds";
 import { CANDY_VARIANT_COUNT, CobwebSprite, PUMPKIN_FACE_COUNT } from "./sprites";
@@ -65,12 +66,17 @@ function isTyping(target: EventTarget | null) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 }
 
-/** Adds one to a saved count and returns the new total. */
+/**
+ * Adds one to this browser's saved count and returns the number to show: the person's synced
+ * total (every device, from /api/halloween, plus what's unsent) once the server has answered,
+ * else this browser's own.
+ */
 function bump(field: "smashed" | "candy"): number {
   const prefs = readHalloweenPrefs();
   const total = prefs[field] + 1;
   writeHalloweenPrefs({ ...prefs, [field]: total });
-  return total;
+  const synced = halloweenTally.totals();
+  return synced ? (field === "smashed" ? synced.pumpkins : synced.candy) : total;
 }
 
 /**
@@ -89,10 +95,17 @@ function Haunting() {
   const timers = useRef(new Set<number>());
   const keys = useRef<string[]>([]);
   const onScreen = useRef<Sprite[]>([]);
+  /** When each visitor appeared, for the server's reaction-time check (halloween-tally.ts). */
+  const born = useRef(new Map<number, number>());
 
   useEffect(() => {
     onScreen.current = sprites;
   }, [sprites]);
+
+  // Bring this browser's old counts over (once), then show the synced totals.
+  useEffect(() => {
+    void halloweenTally.load();
+  }, []);
 
   const later = useCallback((run: () => void, ms: number) => {
     const timer = window.setTimeout(() => {
@@ -102,11 +115,15 @@ function Haunting() {
     timers.current.add(timer);
   }, []);
 
-  const remove = useCallback((id: number) => setSprites((all) => all.filter((sprite) => sprite.id !== id)), []);
+  const remove = useCallback((id: number) => {
+    born.current.delete(id);
+    setSprites((all) => all.filter((sprite) => sprite.id !== id));
+  }, []);
 
   const spawn = useCallback(
     (make: (id: number) => Sprite, lifetimeMs: number) => {
       const id = (nextId.current += 1);
+      born.current.set(id, Date.now());
       setSprites((all) => [...all, make(id)]);
       later(() => remove(id), lifetimeMs);
       return id;
@@ -132,7 +149,9 @@ function Haunting() {
                 left: between(0.03, 0.95) * window.innerWidth,
                 duration,
                 sway: between(18, 48),
-                variant: Math.floor(Math.random() * CANDY_VARIANT_COUNT)
+                variant: Math.floor(Math.random() * CANDY_VARIANT_COUNT),
+                // Only the typed "treat" shower falls fast.
+                typed: fast
               }),
               duration * 1000 + 100
             ),
@@ -315,6 +334,7 @@ function Haunting() {
   function hit(sprite: Sprite, at: DOMRect) {
     switch (sprite.kind) {
       case "pumpkin": {
+        halloweenTally.tally("pumpkins", born.current.get(sprite.id));
         remove(sprite.id);
         sound("splat");
         const smashed = bump("smashed");
@@ -327,6 +347,7 @@ function Haunting() {
         return;
       }
       case "candy": {
+        if (!sprite.typed) halloweenTally.tally("candy", born.current.get(sprite.id));
         remove(sprite.id);
         sound("chime");
         const candy = bump("candy");

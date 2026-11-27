@@ -113,6 +113,12 @@ to pick a Cycle 2 group that hasn't turned in its Final Cut, and that group gets
 grant, filed in the winner's name, with the reason "Thanksgiving leaderboard prize from ..."). They
 can also pick on `/thanksgiving`, and execs, the adviser and super admin can pick there for them. The
 choice can't be undone.
+The Christmas leaderboard winner (first at 11:59 PM Pacific, Fri Dec 11, 2026) is revealed at
+8:00 AM Saturday, Dec 12, and gets the same kind of prize: 1 day on top of the group's longest
+whole-group extension, for their package group in the cycle that was running at the close (the
+first cycle whose Final Cut date hadn't passed then), with the reason "Christmas leaderboard prize".
+If that group already turned in its Final Cut, the winner picks a group in the same cycle that hasn't,
+from a dialog, on `/christmas`, or an exec picks for them, the same way.
 
 Students also see an **Extension** tag under **My package** in the sidebar while a request needs
 their answer (unless that line already shows **Revisions**).

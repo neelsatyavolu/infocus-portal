@@ -11,7 +11,7 @@ const WELCOMED_KEY = "infocus-christmas-welcome";
 
 const WHAT_HAPPENS = [
   ["The Portal is decorated.", "A garland of lights under the top bar, snow on the cards, and a little snowy village along the bottom of the window."],
-  ["Visitors drop by.", "Presents float down, a gingerbread man runs along the bottom and cocoa turns up at the edges. Catch, chase and sip; the Portal keeps count, and your presents pile up under the tree."],
+  ["Visitors drop by.", "Presents float down, a gingerbread man runs along the bottom and cocoa turns up at the edges. Catch, chase and sip; every catch counts on the Christmas leaderboard, and your presents pile up under the tree."],
   ["Look up.", "Santa's sleigh flies over now and then. Wave at him. Shooting stars are rarer, and the middle bow on the garland does something."],
   ["Work still works.", "Everything stays clickable underneath. Sleigh bells start after your first click."]
 ] as const;
@@ -36,12 +36,13 @@ function markWelcomed() {
  * The first time a browser opens the Portal each Christmas season (from Nov 29): what the Christmas theme does, a hint
  * that there are secrets to find, and where to turn things off (Settings → Appearance).
  */
-export function ChristmasWelcome() {
+export function ChristmasWelcome({ onClosed }: { onClosed?: () => void }) {
   const [open, setOpen] = useState(needsWelcome);
 
   function close() {
     markWelcomed();
     setOpen(false);
+    onClosed?.();
   }
 
   return (

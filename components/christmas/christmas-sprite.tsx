@@ -13,12 +13,13 @@ import {
 type Side = "left" | "right";
 
 export type Sprite =
-  | { id: number; kind: "gift"; left: number; duration: number; sway: number; variant: number; golden?: boolean }
+  /** `typed`: dropped by a typed secret (Santa called by name), so it never counts on the leaderboard. */
+  | { id: number; kind: "gift"; left: number; duration: number; sway: number; variant: number; golden?: boolean; typed?: boolean }
   | { id: number; kind: "giftrain"; left: number; duration: number; r: number; variant: number }
   | { id: number; kind: "bell"; left: number; duration: number; r: number }
   | { id: number; kind: "gingerbread"; rtl: boolean; duration: number; caught: boolean }
   | { id: number; kind: "cocoa"; side: Side; top: number; gone: boolean }
-  | { id: number; kind: "sleigh"; rtl: boolean; top: number; duration: number; greeted: boolean }
+  | { id: number; kind: "sleigh"; rtl: boolean; top: number; duration: number; greeted: boolean; typed?: boolean }
   | { id: number; kind: "star"; top: number; duration: number }
   | { id: number; kind: "flurry"; top: number; duration: number; size: number; r: number }
   | { id: number; kind: "burst"; x: number; y: number; dx: number; dy: number; r: number; duration: number; variant: number }

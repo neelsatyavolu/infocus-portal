@@ -25,6 +25,7 @@ import { useShellLink } from "@/components/shell/use-shell-link";
 import { useShellNav } from "@/components/shell/use-shell-nav";
 import { setClientCacheOwner } from "@/src/lib/client-cache";
 import { isRailRoute, isWideRoute } from "@/src/lib/sidebar-nav";
+import { CHRISTMAS_CONTEST } from "@/src/lib/christmas-board";
 import { useChristmasActive } from "@/src/lib/use-christmas";
 import { useHalloweenActive } from "@/src/lib/use-halloween";
 import { useSeasonalGoodiesOn } from "@/src/lib/use-seasonal-goodies";
@@ -62,7 +63,11 @@ const ContestCountdown = dynamic(
   () => import("@/components/thanksgiving/contest-countdown").then((m) => m.ContestCountdown),
   { ssr: false }
 );
-// After the Thanksgiving contest's reveal: the winner picks who gets the prize (any theme).
+// The Christmas contest's final-hour strip, the same way.
+const ChristmasCountdown = dynamic(() => import("@/components/christmas/christmas-countdown").then((m) => m.ChristmasCountdown), {
+  ssr: false
+});
+// After the Thanksgiving or Christmas contest's reveal: the winner picks who gets the prize (any theme).
 const PrizeChoiceDialog = dynamic(
   () => import("@/components/thanksgiving/prize-choice-dialog").then((m) => m.PrizeChoiceDialog),
   { ssr: false }
@@ -70,6 +75,15 @@ const PrizeChoiceDialog = dynamic(
 const CreateFolderDialog = dynamic(() => import("@/components/shell/create-folder-dialog").then((m) => m.CreateFolderDialog), {
   ssr: false
 });
+
+/** The Christmas prize dialog: from the reveal through December (src/lib/christmas-board.ts). */
+const CHRISTMAS_PRIZE_DIALOG = {
+  name: "Christmas",
+  endpoint: "/api/christmas/prize",
+  prizeDays: CHRISTMAS_CONTEST.prizeDays,
+  askFrom: CHRISTMAS_CONTEST.revealAt,
+  askUntil: new Date("2027-01-01T00:00:00-08:00")
+};
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -233,7 +247,9 @@ export function AppShell({
                 showSearch={!sampleOnly}
                 onSearch={() => setPaletteOpen(true)}
                 tabs={nav.hubTabs ? <HubTabs tabs={nav.hubTabs} /> : undefined}
-                notice={thanksgiving && seasonalDecor ? <ContestCountdown /> : undefined}
+                notice={
+                  christmas && seasonalDecor ? <ChristmasCountdown /> : thanksgiving && seasonalDecor ? <ContestCountdown /> : undefined
+                }
                 account={
                   <AccountMenu
                     currentUser={currentUser}
@@ -324,6 +340,7 @@ export function AppShell({
         {thanksgiving && seasonalGoodies ? <ThanksgivingGoodies /> : null}
         {christmas && seasonalGoodies ? <ChristmasGoodies /> : null}
         {chrome && !onMeetHost && !sampleOnly ? <PrizeChoiceDialog /> : null}
+        {chrome && !onMeetHost && !sampleOnly ? <PrizeChoiceDialog season={CHRISTMAS_PRIZE_DIALOG} /> : null}
         {canViewAs && viewAsMounted ? (
           <ViewAsMenu currentUser={currentUser} canViewAs={canViewAs} viewingAs={viewingAs} open={viewAsOpen} onOpenChange={setViewAsOpen} />
         ) : null}

@@ -29,14 +29,14 @@ function rejectedSummary(rejected: Record<string, number>) {
  * Execs only, on /thanksgiving: who the cheat checks rejected catches from, who's flagged and why,
  * and a button to flag someone (off the board, can't win the contest) or clear them.
  */
-export function ReviewPanel({ initialRows }: { initialRows: ReviewRow[] }) {
+export function ReviewPanel({ initialRows, endpoint = "/api/thanksgiving/review" }: { initialRows: ReviewRow[]; endpoint?: string }) {
   const [rows, setRows] = useState(initialRows);
   const [busy, setBusy] = useState<string | null>(null);
 
   async function setFlag(row: ReviewRow, flagged: boolean) {
     setBusy(row.userId);
     try {
-      const response = await fetch("/api/thanksgiving/review", {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: row.userId, flagged })

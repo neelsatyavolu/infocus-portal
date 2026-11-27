@@ -32,7 +32,7 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 }
 
 /** Runs `run` now and every POLL_MS while `active`, skipping a hidden tab. */
-function usePoll(active: boolean, run: () => void) {
+export function usePoll(active: boolean, run: () => void) {
   useEffect(() => {
     if (!active) return;
     run();

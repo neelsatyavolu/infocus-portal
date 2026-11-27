@@ -33,7 +33,7 @@ const KIND_ICONS: Record<HarvestKind, ComponentType<{ className?: string }>> = {
 const NUMBER = "font-mono-broadcast tabular-nums";
 
 /** ▲3 / ▼1 / New since 24 hours ago; nothing when the place hasn't changed. */
-function MoveTag({ move }: { move: RankMove | undefined }) {
+export function MoveTag({ move }: { move: RankMove | undefined }) {
   if (move === undefined || move === 0) return null;
   if (move === "new") {
     return (

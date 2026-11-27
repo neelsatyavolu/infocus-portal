@@ -2,6 +2,7 @@ import type { PlatformRole } from "@prisma/client";
 import { pacificDateKey } from "@/src/lib/deadlines";
 import { teleprompterAppOrigin } from "@/src/lib/hosts";
 import { meetingsHomeUrl } from "@/src/lib/meetings/links";
+import { isChristmasLeaderboardOpen } from "@/src/lib/christmas-board";
 import { isLeaderboardOpen } from "@/src/lib/thanksgiving-board";
 import type { StageCommentUnread } from "@/src/lib/package-stage-comments";
 import type { CycleStageStatus } from "@/src/lib/package-stage-status";
@@ -69,6 +70,11 @@ export type SidebarNavContext = {
    * contest year until the winner is revealed (isLeaderboardOpen).
    */
   thanksgiving?: boolean;
+  /**
+   * Christmas is on in this browser (src/lib/christmas.ts): the Leaderboard link goes to
+   * /christmas from Nov 29 until the winner is revealed (isChristmasLeaderboardOpen).
+   */
+  christmas?: boolean;
   /** The time the leaderboard window is checked against (tests); defaults to now. */
   now?: Date;
 };
@@ -133,6 +139,14 @@ function item(id: SidebarNavItemId, href: string, label: string, extra: Partial<
   return { id, href, label, ...extra };
 }
 
+/** The seasonal Leaderboard link: Christmas's while it runs (it outranks Thanksgiving), else Thanksgiving's, else none. */
+function leaderboardItem(context: SidebarNavContext): SidebarNavItem | false {
+  const now = context.now ?? new Date();
+  if (context.christmas && isChristmasLeaderboardOpen(now)) return item("leaderboard", "/christmas", "Leaderboard");
+  if (context.thanksgiving && isLeaderboardOpen(now)) return item("leaderboard", "/thanksgiving", "Leaderboard");
+  return false;
+}
+
 function section(label: string | null, items: Array<SidebarNavItem | false>): SidebarNavSection | null {
   const visible = items.filter((entry): entry is SidebarNavItem => entry !== false);
   return visible.length > 0 ? { label, items: visible } : null;
@@ -183,9 +197,7 @@ export function buildSidebarNav(context: SidebarNavContext): SidebarNavSection[]
       item("managers", "/managers", "Managers"),
       // Open to anyone signed in (the classroom screen also unlocks it with a PIN).
       item("class-board", "/class-board", "Class Board"),
-      Boolean(context.thanksgiving) &&
-        isLeaderboardOpen(context.now ?? new Date()) &&
-        item("leaderboard", "/thanksgiving", "Leaderboard")
+      leaderboardItem(context)
     ]),
     // Livestreams is its own item for everyone; producers also get The Show (with Publishing Queue).
     section("Production", [

@@ -27,7 +27,8 @@ export type Sprite =
   | { id: number; kind: "witch"; top: number; rtl: boolean; duration: number; gone: boolean }
   | { id: number; kind: "eyes"; side: Side; top: number; gone: boolean }
   | { id: number; kind: "hand"; left: number; gone: boolean }
-  | { id: number; kind: "candy"; left: number; duration: number; sway: number; variant: number };
+  /** `typed`: from the typed "treat" shower, so it never counts toward the synced totals. */
+  | { id: number; kind: "candy"; left: number; duration: number; sway: number; variant: number; typed?: boolean };
 
 /** Called with the sprite and where it was on screen when someone clicked it. */
 export type SpriteHit = (sprite: Sprite, at: DOMRect) => void;

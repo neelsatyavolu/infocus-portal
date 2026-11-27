@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, FlaskConical, Sparkles, Trash2, Users } from "lucide-react";
+import { Download, FlaskConical, Printer, Sparkles, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage, send } from "@/components/applications/api";
 import { ApplicantReview } from "@/components/applications/applicant-review";
 import { shortLabel } from "@/components/applications/my-picks";
+import { RoundTabs } from "@/components/applications/round-header";
+import { Toolbar } from "@/components/kit/action-bar";
 import { EmptyState } from "@/components/kit/empty-state";
 import { FilterChips } from "@/components/kit/filter-chips";
 import { ListDetail } from "@/components/kit/layout";
@@ -35,15 +37,40 @@ export function ApplicantsWorkspace({
   showDetailOnPhone: boolean;
 }) {
   const router = useRouter();
+  const [status, setStatus] = useState<StatusFilter>("all");
   const base = `/applications/manage/${overview.round.id}`;
 
   return (
-    <ListDetail
+    <div className="space-y-5">
+      {/* Tabs, the list filter, round tools and the interview sheet share one row. */}
+      <Toolbar
+        aria-label="Round"
+        size="sm"
+        className="justify-between"
+        start={
+          <>
+            <RoundTabs roundId={overview.round.id} tab="applicants" />
+            <StatusFilterChips overview={overview} value={status} onChange={setStatus} />
+          </>
+        }
+        end={
+          <>
+            <RoundActions overview={overview} />
+            {detail ? (
+              <Link href={`${base}/a/${detail.application.id}/print` as never} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                <Printer aria-hidden />
+                Interview sheet
+              </Link>
+            ) : null}
+          </>
+        }
+      />
+      <ListDetail
         listWidth="20rem"
         showDetailOnPhone={showDetailOnPhone}
         onBack={() => router.push(base as never)}
         backLabel="All applicants"
-        list={<ApplicantList overview={overview} selectedId={detail?.application.id ?? null} />}
+        list={<ApplicantList overview={overview} status={status} selectedId={detail?.application.id ?? null} />}
         detail={
           detail ? (
             <ApplicantReview key={detail.application.id} detail={detail} />
@@ -52,18 +79,36 @@ export function ApplicantsWorkspace({
           )
         }
       />
+    </div>
   );
 }
 
-function ApplicantList({ overview, selectedId }: { overview: RoundOverview; selectedId: string | null }) {
-  const [status, setStatus] = useState<StatusFilter>("all");
-  const { applications, decisions, voters, viewer } = overview;
+function StatusFilterChips({ overview, value, onChange }: { overview: RoundOverview; value: StatusFilter; onChange: (value: StatusFilter) => void }) {
+  const { applications, viewer } = overview;
   const counts = {
     all: applications.length,
     submitted: applications.filter((row) => row.status === "SUBMITTED").length,
     draft: applications.filter((row) => row.status === "DRAFT").length,
     mine: applications.filter((row) => row.status === "SUBMITTED" && !row.myVote).length
   };
+  return (
+    <FilterChips
+      ariaLabel="Show"
+      size="sm"
+      value={value}
+      onChange={(next) => onChange(next as StatusFilter)}
+      options={[
+        { value: "all", label: "All", count: counts.all },
+        { value: "submitted", label: "Submitted", count: counts.submitted },
+        { value: "draft", label: "Drafts", count: counts.draft, hideWhenZero: true },
+        ...(viewer.isVoter ? [{ value: "mine" as const, label: "No vote from me", count: counts.mine, hideWhenZero: true }] : [])
+      ]}
+    />
+  );
+}
+
+function ApplicantList({ overview, status, selectedId }: { overview: RoundOverview; status: StatusFilter; selectedId: string | null }) {
+  const { applications, decisions, voters } = overview;
   const rows = applications.filter((row) => {
     if (status === "submitted" && row.status !== "SUBMITTED") return false;
     if (status === "draft" && row.status !== "DRAFT") return false;
@@ -73,18 +118,6 @@ function ApplicantList({ overview, selectedId }: { overview: RoundOverview; sele
 
   return (
     <nav aria-label="Applicants" className="space-y-3">
-      <FilterChips
-        ariaLabel="Show"
-        size="sm"
-        value={status}
-        onChange={(value) => setStatus(value as StatusFilter)}
-        options={[
-          { value: "all", label: "All", count: counts.all },
-          { value: "submitted", label: "Submitted", count: counts.submitted },
-          { value: "draft", label: "Drafts", count: counts.draft, hideWhenZero: true },
-          ...(viewer.isVoter ? [{ value: "mine" as const, label: "No vote from me", count: counts.mine, hideWhenZero: true }] : [])
-        ]}
-      />
       {rows.length === 0 ? (
         <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Nobody matches.</p>
       ) : (

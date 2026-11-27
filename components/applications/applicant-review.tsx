@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Printer, Sparkles, Trash2 } from "lucide-react";
+import { Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage, send } from "@/components/applications/api";
 import { ApplicationSummary } from "@/components/applications/application-summary";
@@ -13,7 +12,7 @@ import { OverviewNote } from "@/components/applications/overview-note";
 import { IconButton } from "@/components/kit/icon-button";
 import { Panel, PanelLink } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ordinal } from "@/src/lib/applications/desk";
 import { formatPacific } from "@/src/lib/applications/format";
@@ -21,8 +20,7 @@ import type { ApplicationDetail } from "@/src/server/applications/review";
 
 /** One applicant, for reviewers: answers beside the rough cut, AI read, votes, notes and interview prep. */
 export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
-  const { application, round, config } = detail;
-  const base = `/applications/manage/${round.id}`;
+  const { application, config } = detail;
 
   return (
     <div className="space-y-5">
@@ -39,10 +37,6 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
             {application.submittedAt ? `Submitted ${formatPacific(application.submittedAt)} · version ${application.version}` : "Not submitted yet"}
           </p>
         </div>
-        <Link href={`${base}/a/${application.id}/print` as never} className={buttonVariants({ variant: "outline", size: "sm" })}>
-          <Printer aria-hidden />
-          Interview sheet
-        </Link>
       </header>
 
       <OverviewNote key={application.id} applicationId={application.id} initial={detail.overviewNote} />

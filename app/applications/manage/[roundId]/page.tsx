@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ApplicantsWorkspace, RoundActions } from "@/components/applications/applicants-workspace";
+import { ApplicantsWorkspace } from "@/components/applications/applicants-workspace";
 import { RoundHeader } from "@/components/applications/round-header";
 import { loadApplicationDetail, loadRoundOverview } from "@/src/server/applications/page-data";
 
@@ -13,7 +13,7 @@ export default async function RoundApplicantsPage({ params }: { params: Promise<
   const detail = first ? await loadApplicationDetail(roundId, first.id) : null;
   return (
     <div className="space-y-5">
-      <RoundHeader round={overview.round} tab="applicants" toolbar={<RoundActions overview={overview} />} />
+      <RoundHeader round={overview.round} tab="applicants" toolbar={null} />
       <ApplicantsWorkspace overview={overview} detail={detail} showDetailOnPhone={false} />
     </div>
   );

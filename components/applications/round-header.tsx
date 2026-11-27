@@ -24,11 +24,10 @@ export function RoundHeader({
 }: {
   round: { id: string; title: string; positionLabel: string; status: "DRAFT" | "PUBLISHED" | "CLOSED"; dueAt: string; releaseAt: string | null };
   tab: RoundTab;
-  /** Round-level tools on the right of the tab row (h-8). */
-  toolbar?: ReactNode;
+  /** Round-level tools on the right of the tab row (h-8). null: the page draws its own tab row with RoundTabs. */
+  toolbar?: ReactNode | null;
 }) {
   const status = STATUS[round.status];
-  const base = `/applications/manage/${round.id}`;
   return (
     <div className="space-y-4">
       <PageHeader
@@ -53,24 +52,24 @@ export function RoundHeader({
           </Link>
         }
       />
-      <Toolbar
-        aria-label="Round"
-        size="sm"
-        className="justify-between"
-        start={
-          <SegmentedControl
-            ariaLabel="Round views"
-            size="sm"
-            value={tab}
-            options={[
-              { value: "applicants", label: "Applicants", href: base },
-              { value: "desk", label: "Decision desk", href: `${base}/desk` },
-              { value: "settings", label: "Settings", href: `${base}/settings` }
-            ]}
-          />
-        }
-        end={toolbar}
-      />
+      {toolbar === null ? null : <Toolbar aria-label="Round" size="sm" className="justify-between" start={<RoundTabs roundId={round.id} tab={tab} />} end={toolbar} />}
     </div>
+  );
+}
+
+/** Applicants / Decision desk / Settings. */
+export function RoundTabs({ roundId, tab }: { roundId: string; tab: RoundTab }) {
+  const base = `/applications/manage/${roundId}`;
+  return (
+    <SegmentedControl
+      ariaLabel="Round views"
+      size="sm"
+      value={tab}
+      options={[
+        { value: "applicants", label: "Applicants", href: base },
+        { value: "desk", label: "Decision desk", href: `${base}/desk` },
+        { value: "settings", label: "Settings", href: `${base}/settings` }
+      ]}
+    />
   );
 }

@@ -1,4 +1,5 @@
 import { HALLOWEEN_CLASS } from "@/src/lib/halloween";
+import { monthDay, type SeasonWindow } from "@/src/lib/season-window";
 
 /**
  * Christmas season: November 29 through December 31 (the viewer's local time) the Portal wears the
@@ -23,6 +24,8 @@ const THANKSGIVING_CLASS_NAME = "thanksgiving";
 const SEASON_MONTH = 11;
 /** The season opens on November 29 (0-based month 10), taking over the end of Thanksgiving. */
 const OPENS = { month: 10, day: 29 };
+/** The same days as "MM-DD" bounds, for GET /api/public/seasons (src/lib/seasons.ts). */
+export const CHRISTMAS_WINDOW: SeasonWindow = { start: monthDay(OPENS.month, OPENS.day), end: monthDay(SEASON_MONTH, 31) };
 
 export type ChristmasPrefs = {
   /** The viewer turned the season off in this browser. */

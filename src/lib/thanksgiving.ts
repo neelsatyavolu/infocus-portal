@@ -1,5 +1,6 @@
 import { applyChristmasClass, CHRISTMAS_CLASS } from "@/src/lib/christmas";
 import { applyHalloweenClass, HALLOWEEN_CLASS } from "@/src/lib/halloween";
+import { monthDay, type SeasonWindow } from "@/src/lib/season-window";
 
 /**
  * Thanksgiving season: November 1 through November 30 (the viewer's local time) the Portal wears
@@ -16,6 +17,8 @@ export const THANKSGIVING_CHANGE_EVENT = "infocus-thanksgiving-change";
 
 /** November (0-based month 10), every day of it. */
 const SEASON_MONTH = 10;
+/** The same days as "MM-DD" bounds, for GET /api/public/seasons (src/lib/seasons.ts). */
+export const THANKSGIVING_WINDOW: SeasonWindow = { start: monthDay(SEASON_MONTH, 1), end: monthDay(SEASON_MONTH, 30) };
 
 export type ThanksgivingPrefs = {
   /** The viewer turned the season off in this browser. */

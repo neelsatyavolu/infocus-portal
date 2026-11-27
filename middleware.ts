@@ -51,8 +51,9 @@ const publicRoutePatterns = [
   /^\/api\/auth\/app\/token$/,
   // Personal calendar feed: the signed token in the path is the credential (src/server/calendar-feed-token.ts).
   /^\/api\/calendar\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.ics$/,
-  // Public InFocus iPhone app: shows, livestreams, show announcements, alert sign-up (src/server/public-feed.ts).
-  /^\/api\/public\/(?:shows|live|news-devices)(?:\/.*)?$/,
+  // Public InFocus iPhone app: shows, livestreams, show announcements, alert sign-up (src/server/public-feed.ts),
+  // and the seasonal-theme windows both iPhone apps check (src/lib/seasons.ts).
+  /^\/api\/public\/(?:shows|live|news-devices|seasons)(?:\/.*)?$/,
   // Vercel Cron (CRON_SECRET bearer, checked in the handler).
   /^\/api\/cron\/news-alerts$/,
   /^\/api\/platform\/access-requests$/,

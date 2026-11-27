@@ -7,6 +7,8 @@
  * counts live in localStorage.
  */
 
+import { monthDay, type SeasonWindow } from "@/src/lib/season-window";
+
 export const HALLOWEEN_CLASS = "halloween";
 export const HALLOWEEN_STORAGE_KEY = "infocus-halloween";
 export const HALLOWEEN_CHANGE_EVENT = "infocus-halloween-change";
@@ -14,6 +16,11 @@ export const HALLOWEEN_CHANGE_EVENT = "infocus-halloween-change";
 /** Inclusive month/day bounds (months are 0-based, like Date). */
 const SEASON_START = { month: 9, day: 15 };
 const SEASON_END = { month: 9, day: 31 };
+/** The same days as "MM-DD" bounds, for GET /api/public/seasons (src/lib/seasons.ts). */
+export const HALLOWEEN_WINDOW: SeasonWindow = {
+  start: monthDay(SEASON_START.month, SEASON_START.day),
+  end: monthDay(SEASON_END.month, SEASON_END.day)
+};
 
 export type HalloweenPrefs = {
   /** The viewer turned the season off in this browser. */

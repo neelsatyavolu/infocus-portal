@@ -31,7 +31,32 @@ export type HarvestImageInput = {
   footer: string;
 };
 
-function Row({ row, last }: { row: RankedEntry; last: boolean }) {
+/** A season's look for the picture (Thanksgiving's by default; Christmas in src/server/christmas-slack.ts). */
+export type LeaderboardImageTheme = {
+  heading: string;
+  /** Under public/, 1200 × 321 like the Thanksgiving one. */
+  wordmarkPath: string;
+  /** First place's rank, points and highlight. */
+  accent: string;
+  accentWash: string;
+  /** The dot by the heading and the bar by the footer. */
+  dot: string;
+  bar: string;
+};
+
+export const HARVEST_IMAGE_THEME: LeaderboardImageTheme = {
+  heading: "THANKSGIVING LEADERBOARD",
+  wordmarkPath: "thanksgiving/brand-wordmark-white.png",
+  accent: GOLD,
+  accentWash: "rgba(242,169,59,0.10)",
+  dot: CRANBERRY,
+  bar: MAPLE
+};
+
+/** One row of the picture: `detail` is the line under the name. */
+export type ImageRow = { userId: string; name: string; rank: number; total: number; detail: string };
+
+function Row({ row, last, theme }: { row: ImageRow; last: boolean; theme: LeaderboardImageTheme }) {
   const first = row.rank === 1;
   return (
     <div
@@ -42,27 +67,37 @@ function Row({ row, last }: { row: RankedEntry; last: boolean }) {
         gap: 32,
         padding: "0 40px",
         borderBottom: last ? "none" : `1px solid ${LINE}`,
-        background: first ? "rgba(242,169,59,0.10)" : "transparent"
+        background: first ? theme.accentWash : "transparent"
       }}
     >
-      <span style={{ width: 90, display: "flex", justifyContent: "flex-end", fontSize: 56, fontWeight: 600, color: first ? GOLD : MIST }}>
+      <span style={{ width: 90, display: "flex", justifyContent: "flex-end", fontSize: 56, fontWeight: 600, color: first ? theme.accent : MIST }}>
         {`#${row.rank}`}
       </span>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
         <span style={{ ...oneLine, maxWidth: 1000, fontSize: 44, fontWeight: 600, color: SOFT_WHITE }}>{row.name}</span>
         <span style={{ ...oneLine, maxWidth: 1000, fontSize: 22, color: MIST, marginTop: 6 }}>
-          {[harvestBreakdown(row), row.bonus > 0 ? `+${row.bonus} harvest hour` : ""].filter(Boolean).join(" · ")}
+          {row.detail}
         </span>
       </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-        <span style={{ fontSize: 60, fontWeight: 600, color: first ? GOLD : SOFT_WHITE }}>{String(row.total)}</span>
+        <span style={{ fontSize: 60, fontWeight: 600, color: first ? theme.accent : SOFT_WHITE }}>{String(row.total)}</span>
         <span style={{ ...caps, fontSize: 18, color: INK_5 }}>pts</span>
       </div>
     </div>
   );
 }
 
-export function HarvestSlackImage({ rows, title, stamp, footer, wordmark }: HarvestImageInput & { wordmark: string }) {
+type ImageProps = { rows: ImageRow[]; title: string; stamp: string; footer: string; wordmark: string; theme: LeaderboardImageTheme };
+
+function harvestDetail(row: RankedEntry) {
+  return [harvestBreakdown(row), row.bonus > 0 ? `+${row.bonus} harvest hour` : ""].filter(Boolean).join(" · ");
+}
+
+export function HarvestSlackImage({ rows, ...rest }: HarvestImageInput & { wordmark: string }) {
+  return <LeaderboardSlackImage {...rest} theme={HARVEST_IMAGE_THEME} rows={rows.map((row) => ({ ...row, detail: harvestDetail(row) }))} />;
+}
+
+function LeaderboardSlackImage({ rows, title, stamp, footer, wordmark, theme }: ImageProps) {
   return (
     <div
       style={{
@@ -78,9 +113,9 @@ export function HarvestSlackImage({ rows, title, stamp, footer, wordmark }: Harv
     >
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 24, fontWeight: 600, letterSpacing: "0.18em", color: GOLD }}>
-            <div style={{ width: 14, height: 14, borderRadius: 999, background: CRANBERRY }} />
-            THANKSGIVING LEADERBOARD
+          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 24, fontWeight: 600, letterSpacing: "0.18em", color: theme.accent }}>
+            <div style={{ width: 14, height: 14, borderRadius: 999, background: theme.dot }} />
+            {theme.heading}
           </div>
           <span style={{ fontSize: 50, fontWeight: 600, marginTop: 10 }}>{title}</span>
         </div>
@@ -91,23 +126,28 @@ export function HarvestSlackImage({ rows, title, stamp, footer, wordmark }: Harv
       </div>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", background: CARD, border: `1px solid ${LINE}`, borderRadius: 8 }}>
         {rows.map((row, index) => (
-          <Row key={row.userId} row={row} last={index === rows.length - 1} />
+          <Row key={row.userId} row={row} last={index === rows.length - 1} theme={theme} />
         ))}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 24, color: SOFT_WHITE }}>
-        <div style={{ width: 6, height: 28, borderRadius: 3, background: MAPLE }} />
+        <div style={{ width: 6, height: 28, borderRadius: 3, background: theme.bar }} />
         {footer}
       </div>
     </div>
   );
 }
 
-/** The top-five PNG. */
-export async function renderHarvestSlackImage(input: HarvestImageInput) {
-  const [wordmark, fonts] = await Promise.all([readPublicFile("thanksgiving/brand-wordmark-white.png"), loadThumbnailFonts()]);
+/** A season's top-five PNG in its own colors. */
+export async function renderLeaderboardSlackImage(input: Omit<ImageProps, "wordmark">) {
+  const [wordmark, fonts] = await Promise.all([readPublicFile(input.theme.wordmarkPath), loadThumbnailFonts()]);
   const response = new ImageResponse(
-    <HarvestSlackImage {...input} wordmark={`data:image/png;base64,${wordmark.toString("base64")}`} />,
+    <LeaderboardSlackImage {...input} wordmark={`data:image/png;base64,${wordmark.toString("base64")}`} />,
     { ...HARVEST_IMAGE_SIZE, fonts: fonts.length ? fonts : undefined }
   );
   return new Uint8Array(await response.arrayBuffer());
+}
+
+/** The Thanksgiving top-five PNG. */
+export function renderHarvestSlackImage(input: HarvestImageInput) {
+  return renderLeaderboardSlackImage({ ...input, theme: HARVEST_IMAGE_THEME, rows: input.rows.map((row) => ({ ...row, detail: harvestDetail(row) })) });
 }

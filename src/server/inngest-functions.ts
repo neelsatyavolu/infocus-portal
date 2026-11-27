@@ -28,6 +28,7 @@ import { birthdayCardNames } from "@/src/lib/birthday-slack";
 import { findTodaysBirthdays, postBirthdayGif } from "@/src/server/birthday-slack";
 import { renderBirthdayGif } from "@/src/server/birthday-slack-gif";
 import { runClassBoardSlackPost } from "@/src/server/class-board-slack";
+import { runChristmasSlackPost } from "@/src/server/christmas-slack";
 import { runHarvestSlackPost } from "@/src/server/thanksgiving-slack";
 import { MEETING_CALENDAR_EVENT, runMeetingCalendarJob } from "@/src/server/meetings-google-calendar";
 import { reticketScribes } from "@/src/server/meetings-housekeeping";
@@ -538,6 +539,28 @@ export const thanksgivingSlackStandings = inngest.createFunction(
   }
 );
 
+/**
+ * Noon Pacific Nov 29 through Dec 11, and 9 PM Dec 11 (src/lib/christmas-slack.ts): the Christmas
+ * leaderboard's top five in Slack #announcements; then 8:00 AM Sat Dec 12, the reveal (which also
+ * grants the prize) with the final top five. The event posts one now (for testing).
+ */
+export const christmasSlackStandings = inngest.createFunction(
+  {
+    id: "christmas-slack-standings",
+    concurrency: 1
+  },
+  [
+    { cron: "TZ=America/Los_Angeles 0 12 29,30 11 *" },
+    { cron: "TZ=America/Los_Angeles 0 12 1-11 12 *" },
+    { cron: "TZ=America/Los_Angeles 0 21 11 12 *" },
+    { cron: "TZ=America/Los_Angeles 0 8 12 12 *" },
+    { event: "christmas/slack.requested" }
+  ],
+  async () => {
+    return runChristmasSlackPost();
+  }
+);
+
 /** 00:00 Pacific: happy birthday in Slack #announcements for everyone born today. The event posts today's now (for testing). */
 export const birthdaySlackDaily = inngest.createFunction(
   {
@@ -653,6 +676,7 @@ export const inngestFunctions = [
   anchorRemindersMorningOf,
   classBoardSlackStandings,
   thanksgivingSlackStandings,
+  christmasSlackStandings,
   birthdaySlackDaily,
   producerMeetingScheduleDaily,
   meetingInvitesSend,

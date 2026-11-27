@@ -13,7 +13,7 @@ function subscribeNever() {
 
 /**
  * Settings → Appearance from November 29 (or while a super admin previews it): turn the Christmas look
- * and decorations off in this browser, mute the sleigh bells or stop the snow. Super admins also
+ * and decorations off in this browser, mute the sleigh bells, stop the snow or the visitors. Super admins also
  * get a Preview switch all year, which turns it on in their browser only.
  */
 export function ChristmasCells({ onSaved }: { onSaved: () => void }) {
@@ -75,6 +75,20 @@ export function ChristmasCells({ onSaved }: { onSaved: () => void }) {
               checked={!prefs.snowOff}
               disabled={prefs.off || !goodiesOn}
               onCheckedChange={(on) => update({ snowOff: !on })}
+            />
+          </SettingsCell>
+          <SettingsCell
+            inline
+            title="Visitors"
+            description="Presents, gingerbread, cocoa and the sleigh crossing the screen. Lights, snow and typed secrets stay."
+            htmlFor="pref-christmas-visitors"
+            className="min-h-16"
+          >
+            <Switch
+              id="pref-christmas-visitors"
+              checked={!prefs.visitorsOff}
+              disabled={prefs.off || !goodiesOn}
+              onCheckedChange={(on) => update({ visitorsOff: !on })}
             />
           </SettingsCell>
         </>

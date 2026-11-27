@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildChristmasModeCookie,
   CHRISTMAS_INIT_SCRIPT,
   daysUntilChristmas,
   DEFAULT_CHRISTMAS_PREFS,
@@ -9,7 +10,9 @@ import {
   isChristmasSeason,
   matchChristmasSecret,
   needsChristmasWelcome,
-  parseChristmasPrefs
+  parseChristmasPrefs,
+  readChristmasModeCookie,
+  withChristmasModeCookie
 } from "@/src/lib/christmas";
 import { isThanksgivingSeason } from "@/src/lib/thanksgiving";
 
@@ -68,10 +71,13 @@ describe("parseChristmasPrefs and isChristmasOn", () => {
   });
 
   it("keeps only real switches and whole positive counts", () => {
-    expect(parseChristmasPrefs('{"off":"yes","muted":true,"snowOff":true,"preview":1,"gifts":12.7,"treats":-3}')).toEqual({
+    expect(
+      parseChristmasPrefs('{"off":"yes","muted":true,"snowOff":true,"visitorsOff":true,"preview":1,"gifts":12.7,"treats":-3}')
+    ).toEqual({
       off: false,
       muted: true,
       snowOff: true,
+      visitorsOff: true,
       preview: false,
       gifts: 12,
       treats: 0
@@ -86,6 +92,30 @@ describe("parseChristmasPrefs and isChristmasOn", () => {
     expect(isChristmasOn({ ...DEFAULT_CHRISTMAS_PREFS, preview: true }, november)).toBe(true);
     expect(isChristmasOn({ ...DEFAULT_CHRISTMAS_PREFS, preview: true, off: true }, november)).toBe(false);
     expect(isChristmasOn({ ...DEFAULT_CHRISTMAS_PREFS, off: true }, december)).toBe(false);
+  });
+});
+
+describe("the shared Christmas mode cookie", () => {
+  it("reads off and preview from the two digits, and nothing else", () => {
+    expect(readChristmasModeCookie("a=1; infocus-christmas-mode=01; b=2")).toEqual({ off: false, preview: true });
+    expect(readChristmasModeCookie("infocus-christmas-mode=10")).toEqual({ off: true, preview: false });
+    expect(readChristmasModeCookie("infocus-christmas-mode=1")).toBeNull();
+    expect(readChristmasModeCookie("x-infocus-christmas-mode=11")).toBeNull();
+    expect(readChristmasModeCookie("")).toBeNull();
+  });
+
+  it("wins over this subdomain's stored switches and keeps the rest", () => {
+    const stored = { ...DEFAULT_CHRISTMAS_PREFS, off: true, muted: true, gifts: 4 };
+    expect(withChristmasModeCookie(stored, "infocus-christmas-mode=01")).toEqual({ ...stored, off: false, preview: true });
+    expect(withChristmasModeCookie(stored, "")).toBe(stored);
+  });
+
+  it("is written for every subdomain of the session domain", () => {
+    const cookie = buildChristmasModeCookie({ off: false, preview: true }, "meet.infocusportal.com", true);
+    expect(cookie).toContain("infocus-christmas-mode=01");
+    expect(cookie).toContain("domain=.infocusportal.com");
+    expect(cookie).toContain("secure");
+    expect(readChristmasModeCookie(cookie)).toEqual({ off: false, preview: true });
   });
 });
 
@@ -105,7 +135,7 @@ describe("matchChristmasSecret", () => {
 });
 
 describe("CHRISTMAS_INIT_SCRIPT", () => {
-  function run(now: Date, stored: string | null, initial: string[] = []) {
+  function run(now: Date, stored: string | null, initial: string[] = [], cookie = "") {
     const classes = new Set<string>(initial);
     const fakeDate = class extends Date {
       constructor() {
@@ -114,6 +144,7 @@ describe("CHRISTMAS_INIT_SCRIPT", () => {
     };
     const fn = new Function("Date", "localStorage", "document", CHRISTMAS_INIT_SCRIPT);
     fn(fakeDate, { getItem: () => stored }, {
+      cookie,
       documentElement: { classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) } }
     });
     return classes;
@@ -135,5 +166,12 @@ describe("CHRISTMAS_INIT_SCRIPT", () => {
     expect(classes.has("thanksgiving")).toBe(false);
     expect(classes.has("halloween")).toBe(false);
     expect(run(new Date(2026, 10, 20), null, ["thanksgiving"]).has("thanksgiving")).toBe(true);
+  });
+
+  it("follows the shared cookie over localStorage (a preview set on the main host reaches meet.)", () => {
+    expect(run(new Date(2026, 10, 20), null, [], "infocus-christmas-mode=01").has("christmas")).toBe(true);
+    expect(run(new Date(2026, 10, 20), '{"preview":true}', [], "infocus-christmas-mode=00").has("christmas")).toBe(false);
+    expect(run(new Date(2026, 11, 5), null, [], "infocus-christmas-mode=10").has("christmas")).toBe(false);
+    expect(run(new Date(2026, 11, 5), '{"off":true}', [], "infocus-christmas-mode=00").has("christmas")).toBe(true);
   });
 });

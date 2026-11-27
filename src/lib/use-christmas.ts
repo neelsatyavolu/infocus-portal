@@ -7,6 +7,7 @@ import {
   CHRISTMAS_STORAGE_KEY,
   DEFAULT_CHRISTMAS_PREFS,
   parseChristmasPrefs,
+  withChristmasModeCookie,
   type ChristmasPrefs
 } from "@/src/lib/christmas";
 
@@ -34,8 +35,8 @@ function subscribePrefs(onChange: () => void) {
   };
 }
 
-// useSyncExternalStore needs the same object back until the stored string changes.
-let cached: { raw: string | null; prefs: ChristmasPrefs } = { raw: null, prefs: DEFAULT_CHRISTMAS_PREFS };
+// useSyncExternalStore needs the same object back until the stored string or the cookie changes.
+let cached: { raw: string | null; cookie: string; prefs: ChristmasPrefs } = { raw: null, cookie: "", prefs: DEFAULT_CHRISTMAS_PREFS };
 
 function getPrefsSnapshot(): ChristmasPrefs {
   let raw: string | null = null;
@@ -44,7 +45,10 @@ function getPrefsSnapshot(): ChristmasPrefs {
   } catch {
     return cached.prefs;
   }
-  if (raw !== cached.raw) cached = { raw, prefs: parseChristmasPrefs(raw) };
+  const cookie = document.cookie;
+  if (raw !== cached.raw || cookie !== cached.cookie) {
+    cached = { raw, cookie, prefs: withChristmasModeCookie(parseChristmasPrefs(raw), cookie) };
+  }
   return cached.prefs;
 }
 

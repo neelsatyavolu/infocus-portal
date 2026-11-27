@@ -228,7 +228,7 @@ export function AppShell({
 
         <div
           className={cn(
-            route.hideChrome ? "h-full min-h-0 min-w-0" : "min-h-screen min-w-0 lg:h-screen lg:overflow-y-auto lg:scroll-pt-16",
+            route.hideChrome ? "h-full min-h-0 min-w-0" : "min-h-screen min-w-0 lg:h-screen lg:overflow-y-auto lg:overscroll-y-none lg:scroll-pt-16",
             route.isBareReview && "max-xl:overflow-y-auto",
             route.isProjectAssetsRoute && "lg:grid lg:grid-cols-[240px_1fr]"
           )}

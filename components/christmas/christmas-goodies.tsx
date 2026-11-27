@@ -46,6 +46,9 @@ const VISIT_SPREAD_MS = 20_000;
 const COCOA_STAYS_MS = 15_000;
 const MAX_COCOA = 2;
 const GOLDEN_GIFT_CHANCE = 1 / 60;
+/** About once every 75 minutes of an open tab (one visit every 30 s on average). */
+const BIG_DELIVERY_CHANCE = 1 / 150;
+const BIG_DELIVERY_GIFTS = 12;
 const AMBIENT_VOLUME = 0.35;
 const GONE_MS = 500;
 const CAUGHT_MS = 700;
@@ -122,8 +125,8 @@ function sleeps(days: number): string {
 
 /**
  * Lights, snow and a snowy hill, plus visitors (presents, a gingerbread man, cocoa, Santa's sleigh,
- * snow flurries, a rare shooting star) and typed secrets, for the signed-in shell while Christmas
- * is on (src/lib/christmas.ts).
+ * snow flurries, a rare shooting star, and very rarely Santa's big delivery) and typed secrets, for
+ * the signed-in shell while Christmas is on (src/lib/christmas.ts). Settings can turn the visitors off.
  */
 export function ChristmasGoodies() {
   return useChristmasActive() ? <Christmas /> : null;
@@ -134,7 +137,7 @@ function Christmas() {
   const [lightShow, setLightShow] = useState(false);
   // The leaderboard popup waits for the welcome (when there is one) to close.
   const [welcomeDone, setWelcomeDone] = useState(() => !needsWelcome());
-  const { muted, snowOff } = useChristmasPrefs();
+  const { muted, snowOff, visitorsOff } = useChristmasPrefs();
   const still = useMediaQuery("(prefers-reduced-motion: reduce)", false);
   const nextId = useRef(0);
   const timers = useRef(new Set<number>());
@@ -258,8 +261,35 @@ function Christmas() {
     [dropGifts, later, sound, spawn]
   );
 
+  const startLightShow = useCallback(() => {
+    sound("twinkle");
+    setLightShow(true);
+    window.dispatchEvent(new CustomEvent(CHRISTMAS_LIGHT_SHOW_EVENT, { detail: true }));
+    later(() => {
+      setLightShow(false);
+      window.dispatchEvent(new CustomEvent(CHRISTMAS_LIGHT_SHOW_EVENT, { detail: false }));
+    }, LIGHT_SHOW_MS);
+  }, [later, sound]);
+
+  /**
+   * The rare big one: the garland's light show, then Santa flies low and slow with sleigh bells
+   * ringing down, and drops a load of presents across the whole screen (they count like any other).
+   */
+  const bigDelivery = useCallback(() => {
+    startLightShow();
+    toast("Santa's big delivery!", { description: "Catch as many presents as you can." });
+    flySleigh(1);
+    rain("bell", 14);
+    const width = window.innerWidth;
+    dropGifts(BIG_DELIVERY_GIFTS, () => between(0.04, 0.92) * width);
+  }, [dropGifts, flySleigh, rain, startLightShow]);
+
   const visit = useCallback(() => {
-    if (document.hidden || isRunModeOpen()) return;
+    if (document.hidden || isRunModeOpen() || visitorsOff) return;
+    if (!still && Math.random() < BIG_DELIVERY_CHANCE) {
+      bigDelivery();
+      return;
+    }
     let visitor = still ? "cocoa" : pickVisitor();
     if (visitor === "cocoa" && onScreen.current.filter((sprite) => sprite.kind === "cocoa").length >= MAX_COCOA) {
       if (still) return;
@@ -292,7 +322,7 @@ function Christmas() {
         return;
       }
     }
-  }, [blowFlurry, dropGifts, flySleigh, spawn, still]);
+  }, [bigDelivery, blowFlurry, dropGifts, flySleigh, spawn, still, visitorsOff]);
 
   // The visitors' schedule.
   useEffect(() => {
@@ -356,16 +386,6 @@ function Christmas() {
     },
     [spawn, still]
   );
-
-  const startLightShow = useCallback(() => {
-    sound("twinkle");
-    setLightShow(true);
-    window.dispatchEvent(new CustomEvent(CHRISTMAS_LIGHT_SHOW_EVENT, { detail: true }));
-    later(() => {
-      setLightShow(false);
-      window.dispatchEvent(new CustomEvent(CHRISTMAS_LIGHT_SHOW_EVENT, { detail: false }));
-    }, LIGHT_SHOW_MS);
-  }, [later, sound]);
 
   // Secrets: "snow" a blizzard, "santa" the sleigh, "jingle" the song, "gift" a present rain,
   // "merry" an ornament burst and "rudolph" a foggy night with a red nose to guide the sleigh.

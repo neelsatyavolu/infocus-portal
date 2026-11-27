@@ -1,4 +1,5 @@
 import { HALLOWEEN_CLASS } from "@/src/lib/halloween";
+import { resolveSessionCookieDomain } from "@/src/lib/hosts";
 import { monthDay, type SeasonWindow } from "@/src/lib/season-window";
 
 /**
@@ -9,12 +10,17 @@ import { monthDay, type SeasonWindow } from "@/src/lib/season-window";
  * a gingerbread man, cocoa, Santa's sleigh, a rare shooting star) plus typed secrets
  * (components/christmas/). Christmas outranks Thanksgiving and Halloween: while it is on they
  * step aside. Each browser can turn it or its sounds off in Settings → Appearance, and super
- * admins can preview it in their own browser any day of the year. Everything lives in localStorage.
+ * admins can preview it in their own browser any day of the year. Everything lives in localStorage,
+ * except the on/off and preview switches, which are also a cookie on the shared session domain so
+ * the Portal's subdomains (meet., grades. and the rest) agree with the main host.
  */
 
 export const CHRISTMAS_CLASS = "christmas";
 export const CHRISTMAS_STORAGE_KEY = "infocus-christmas";
 export const CHRISTMAS_CHANGE_EVENT = "infocus-christmas-change";
+/** `off` and `preview` as two digits ("10" = turned off, "01" = previewing), shared across subdomains. */
+export const CHRISTMAS_MODE_COOKIE = "infocus-christmas-mode";
+const MODE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 /** Fired with `detail: true` when the garland's light show starts and `false` when it ends. */
 export const CHRISTMAS_LIGHT_SHOW_EVENT = "infocus-christmas-light-show";
 /** Named here (not imported) so thanksgiving.ts can import this file without a cycle. */
@@ -34,6 +40,8 @@ export type ChristmasPrefs = {
   muted: boolean;
   /** The viewer turned the falling snow off. */
   snowOff: boolean;
+  /** The viewer turned the visitors off (presents, gingerbread, sleigh and the rest crossing the screen). */
+  visitorsOff: boolean;
   /** A super admin turned the theme on in this browser outside the season. */
   preview: boolean;
   /** Presents caught in this browser, ever. */
@@ -46,6 +54,7 @@ export const DEFAULT_CHRISTMAS_PREFS: ChristmasPrefs = {
   off: false,
   muted: false,
   snowOff: false,
+  visitorsOff: false,
   preview: false,
   gifts: 0,
   treats: 0
@@ -93,6 +102,7 @@ export function parseChristmasPrefs(raw: string | null | undefined): ChristmasPr
       off: parsed?.off === true,
       muted: parsed?.muted === true,
       snowOff: parsed?.snowOff === true,
+      visitorsOff: parsed?.visitorsOff === true,
       preview: parsed?.preview === true,
       gifts: count(parsed?.gifts),
       treats: count(parsed?.treats)
@@ -102,12 +112,36 @@ export function parseChristmasPrefs(raw: string | null | undefined): ChristmasPr
   }
 }
 
+/** The shared cookie's `off` and `preview`, or null when this browser has never set it. */
+export function readChristmasModeCookie(cookieHeader: string): Pick<ChristmasPrefs, "off" | "preview"> | null {
+  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${CHRISTMAS_MODE_COOKIE}=([01])([01])(?:;|$)`));
+  return match ? { off: match[1] === "1", preview: match[2] === "1" } : null;
+}
+
+/** The stored preferences with the shared cookie's switches on top (they win: the latest choice on any subdomain). */
+export function withChristmasModeCookie(prefs: ChristmasPrefs, cookieHeader: string): ChristmasPrefs {
+  const mode = readChristmasModeCookie(cookieHeader);
+  return mode ? { ...prefs, ...mode } : prefs;
+}
+
+export function buildChristmasModeCookie(prefs: Pick<ChristmasPrefs, "off" | "preview">, hostname: string, secure: boolean): string {
+  const domain = resolveSessionCookieDomain(hostname);
+  return [
+    `${CHRISTMAS_MODE_COOKIE}=${prefs.off ? 1 : 0}${prefs.preview ? 1 : 0}`,
+    "path=/",
+    `max-age=${MODE_COOKIE_MAX_AGE_SECONDS}`,
+    "samesite=lax",
+    ...(domain ? [`domain=${domain}`] : []),
+    ...(secure ? ["secure"] : [])
+  ].join("; ");
+}
+
 /**
  * Runs in <head> before first paint, after the Halloween and Thanksgiving scripts, so Christmas
- * pages never flash another season. Same rule as isChristmasOn; while it is on, the other two
- * seasons step aside.
+ * pages never flash another season. Same rule as isChristmasOn (the shared cookie's switches win over
+ * localStorage's); while it is on, the other two seasons step aside.
  */
-export const CHRISTMAS_INIT_SCRIPT = `(function(){try{var p=null;try{p=JSON.parse(localStorage.getItem("${CHRISTMAS_STORAGE_KEY}")||"null")}catch(e){}if(p&&p.off===true)return;var d=new Date(),m=d.getMonth();if(m!==${SEASON_MONTH}&&!(m===${OPENS.month}&&d.getDate()>=${OPENS.day})&&!(p&&p.preview===true))return;var c=document.documentElement.classList;c.add("${CHRISTMAS_CLASS}");c.remove("${THANKSGIVING_CLASS_NAME}");c.remove("${HALLOWEEN_CLASS}");}catch(e){}})();`;
+export const CHRISTMAS_INIT_SCRIPT = `(function(){try{var p=null;try{p=JSON.parse(localStorage.getItem("${CHRISTMAS_STORAGE_KEY}")||"null")}catch(e){}var k=document.cookie.match(/(?:^|;\\s*)${CHRISTMAS_MODE_COOKIE}=([01])([01])(?:;|$)/);var off=k?k[1]==="1":!!(p&&p.off===true),pv=k?k[2]==="1":!!(p&&p.preview===true);if(off)return;var d=new Date(),m=d.getMonth();if(m!==${SEASON_MONTH}&&!(m===${OPENS.month}&&d.getDate()>=${OPENS.day})&&!pv)return;var c=document.documentElement.classList;c.add("${CHRISTMAS_CLASS}");c.remove("${THANKSGIVING_CLASS_NAME}");c.remove("${HALLOWEEN_CLASS}");}catch(e){}})();`;
 
 /** Words typed outside a text box that set off a secret. */
 export type ChristmasSecret = "snow" | "santa" | "jingle" | "gift" | "merry" | "rudolph";
@@ -123,7 +157,7 @@ export function matchChristmasSecret(keys: readonly string[]): ChristmasSecret |
 
 export function readChristmasPrefs(): ChristmasPrefs {
   try {
-    return parseChristmasPrefs(window.localStorage.getItem(CHRISTMAS_STORAGE_KEY));
+    return withChristmasModeCookie(parseChristmasPrefs(window.localStorage.getItem(CHRISTMAS_STORAGE_KEY)), document.cookie);
   } catch {
     return DEFAULT_CHRISTMAS_PREFS;
   }
@@ -148,6 +182,7 @@ export function writeChristmasPrefs(next: ChristmasPrefs) {
   } catch {
     // Private windows can block storage; the choice still applies until the page reloads.
   }
+  document.cookie = buildChristmasModeCookie(next, window.location.hostname, window.location.protocol === "https:");
   applyChristmasClass(next);
   window.dispatchEvent(new CustomEvent(CHRISTMAS_CHANGE_EVENT, { detail: next }));
 }

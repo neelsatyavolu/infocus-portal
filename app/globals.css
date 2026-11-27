@@ -354,6 +354,13 @@ html {
   border-color: hsl(var(--border));
 }
 
+/* On <html>, not only <body>: the page's own scroll reads it from the root element. Without it the
+   desktop shell's inner scroller chains into a rubber-band bounce of the whole page, which slides the
+   top bar and sticky bars out from under fixed layers (the Christmas garland). */
+html {
+  overscroll-behavior: none;
+}
+
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));

@@ -63,3 +63,16 @@ export function parseAccountInviteInput(rawEmail: string, fallbackName?: string 
 
   return [...deduped.values()];
 }
+
+/** Admin → Add person → Paste a list: already-split people, checked and de-duplicated by email (last one wins). */
+export function parseAccountInviteList(people: Array<{ email: string; name?: string | null }>) {
+  const deduped = new Map<string, ParsedAccountInvite>();
+  for (const person of people) {
+    const parsed = parseNamedEmailEntry(person.email, person.name ?? null);
+    deduped.set(parsed.email, parsed);
+  }
+  if (deduped.size === 0) {
+    throw new Error("BAD_REQUEST");
+  }
+  return [...deduped.values()];
+}

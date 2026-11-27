@@ -29,6 +29,7 @@ import { useAdminConfiguration } from "./use-admin-configuration";
 import { useAdminData, type AdminInitialData } from "./use-admin-data";
 import { useAdminIntegrations } from "./use-admin-integrations";
 import { useAdminNavigation } from "./use-admin-navigation";
+import { useDirectoryReturn } from "./use-directory-return";
 
 const TABS_ID = "admin";
 const ROOT_CLASS = "route-enter @container space-y-5";
@@ -70,6 +71,7 @@ export default function AdminClient({ initialData }: { initialData: AdminInitial
   const integrations = useAdminIntegrations(ready && canSystem);
   const navigation = useAdminNavigation({ enabled: ready, canSystem });
   const [addOpen, setAddOpen] = useState(false);
+  useDirectoryReturn();
 
   const backupsRemote: Remote<BackupStatus> = data.backups
     ? { state: "ready", data: data.backups }

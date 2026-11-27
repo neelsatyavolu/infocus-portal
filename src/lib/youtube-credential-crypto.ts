@@ -37,9 +37,10 @@ export function decryptRefreshToken(payload: string, secret: string) {
 
 /**
  * `purpose` tells flows sharing the one registered Google redirect (/api/admin/youtube/callback)
- * apart. YouTube states carry none (unchanged format); Google Calendar states carry "calendar".
+ * apart. YouTube states carry none (unchanged format); Google Calendar states carry "calendar";
+ * the school directory (Admin → Add person) carries "directory".
  */
-export type ConnectPurpose = "calendar";
+export type ConnectPurpose = "calendar" | "directory";
 
 type ConnectState = { userId: string; nonce: string; expiresAt: number; purpose?: ConnectPurpose };
 

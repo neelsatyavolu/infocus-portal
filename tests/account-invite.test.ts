@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAccountInviteInput } from "@/src/lib/account-invite";
+import { parseAccountInviteInput, parseAccountInviteList } from "@/src/lib/account-invite";
 
 describe("parseAccountInviteInput", () => {
   it("takes a plain email plus a separate name", () => {
@@ -29,5 +29,25 @@ describe("parseAccountInviteInput", () => {
 
   it("rejects invalid email", () => {
     expect(() => parseAccountInviteInput("not-an-email", "Ada")).toThrow("BAD_REQUEST");
+  });
+});
+
+describe("parseAccountInviteList", () => {
+  it("keeps each person's own name and drops repeated emails", () => {
+    expect(
+      parseAccountInviteList([
+        { email: "Abby@Example.edu", name: "Abby Example" },
+        { email: "otto@example.edu", name: null },
+        { email: "abby@example.edu", name: "Abby E." }
+      ])
+    ).toEqual([
+      { email: "abby@example.edu", name: "Abby E." },
+      { email: "otto@example.edu", name: null }
+    ]);
+  });
+
+  it("rejects an empty list or a bad email", () => {
+    expect(() => parseAccountInviteList([])).toThrow("BAD_REQUEST");
+    expect(() => parseAccountInviteList([{ email: "nope", name: "Sage" }])).toThrow("BAD_REQUEST");
   });
 });

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { handleRouteError } from "@/src/lib/api-errors";
 import { verifyConnectState } from "@/src/lib/youtube-credential-crypto";
 import { finishGoogleCalendarConnect, GOOGLE_CALENDAR_CONNECT_COOKIE } from "@/src/server/google-calendar-credential";
+import { finishGoogleDirectoryConnect, GOOGLE_DIRECTORY_CONNECT_COOKIE } from "@/src/server/google-directory";
 import { forgetYoutubeAuthorizationStatus } from "@/src/server/youtube-client";
 import { requireRealPlatformAdmin } from "@/src/server/youtube-connect-access";
 import {
@@ -23,7 +24,8 @@ function finish(message?: string) {
 /**
  * Google's redirect after Reconnect YouTube: check it's ours, then save the InFocus channel's authorization.
  * This is the OAuth client's only registered redirect, so Connect Google Calendar comes back here too:
- * a state signed with purpose "calendar" (and its own nonce cookie) is handed to the Calendar flow.
+ * a state signed with purpose "calendar" (and its own nonce cookie) is handed to the Calendar flow,
+ * and one signed "directory" to the school directory flow (Admin → Add person).
  */
 export async function GET(request: Request) {
   try {
@@ -36,6 +38,13 @@ export async function GET(request: Request) {
       verifyConnectState(params.get("state"), { userId, cookieNonce: calendarNonce, secret: credentialSecret(), purpose: "calendar" })
     ) {
       return finishGoogleCalendarConnect(params, userId);
+    }
+    const directoryNonce = cookieStore.get(GOOGLE_DIRECTORY_CONNECT_COOKIE)?.value;
+    if (
+      directoryNonce &&
+      verifyConnectState(params.get("state"), { userId, cookieNonce: directoryNonce, secret: credentialSecret(), purpose: "directory" })
+    ) {
+      return finishGoogleDirectoryConnect(params, userId);
     }
 
     if (params.get("error")) return finish("Google sign-in was cancelled. Nothing changed.");

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { parseAccountInviteInput, type ParsedAccountInvite } from "@/src/lib/account-invite";
+import { parseAccountInviteInput, parseAccountInviteList, type ParsedAccountInvite } from "@/src/lib/account-invite";
 import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { sendAccountInviteEmail } from "@/src/lib/email";
@@ -23,11 +23,21 @@ import { normalizeNickname, userDisplayName } from "@/src/lib/user-display";
  * Adding email + name creates a User account that may sign in with Google.
  */
 
-const payloadSchema = z.object({
-  email: z.string().min(1),
-  name: z.string().max(120).optional(),
-  sendInvite: z.boolean().optional()
-});
+const MAX_PEOPLE_PER_REQUEST = 200;
+
+// One person (email + name), or Paste a list (`people`, each with its own name).
+const payloadSchema = z
+  .object({
+    email: z.string().min(1).optional(),
+    name: z.string().max(120).optional(),
+    people: z
+      .array(z.object({ email: z.string().min(1).max(320), name: z.string().max(120).nullable().optional() }))
+      .min(1)
+      .max(MAX_PEOPLE_PER_REQUEST)
+      .optional(),
+    sendInvite: z.boolean().optional()
+  })
+  .refine((payload) => Boolean(payload.email) !== Boolean(payload.people), { message: "Send email or people, not both." });
 
 const updatePayloadSchema = z.object({
   id: z.string().min(1),
@@ -145,7 +155,9 @@ export async function POST(request: Request) {
     }
 
     const payload = payloadSchema.parse(await request.json());
-    const emails = parseAccountInviteInput(payload.email, payload.name ?? null);
+    const emails = payload.people
+      ? parseAccountInviteList(payload.people)
+      : parseAccountInviteInput(payload.email ?? "", payload.name ?? null);
     const sendInvite = payload.sendInvite !== false;
     const signInUrl = `${getAppBaseUrl(request).replace(/\/$/, "")}/sign-in`;
     const inviterName = userDisplayName(user) || user.email || "An InFocus producer";

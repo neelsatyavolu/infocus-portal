@@ -9,6 +9,7 @@ import {
   SnowflakeSprite,
   StarSprite
 } from "./sprites";
+import { BigDelivery } from "./big-delivery";
 
 type Side = "left" | "right";
 
@@ -25,6 +26,7 @@ export type Sprite =
   | { id: number; kind: "burst"; x: number; y: number; dx: number; dy: number; r: number; duration: number; variant: number }
   | { id: number; kind: "fog"; lasts: number }
   | { id: number; kind: "rudolph"; duration: number }
+  | { id: number; kind: "delivery" }
   | { id: number; kind: "plus"; x: number; y: number; text: string };
 
 /** Called with the sprite and where it was on screen when someone clicked it. */
@@ -149,6 +151,8 @@ export function ChristmasSprite({ sprite, onHit }: { sprite: Sprite; onHit: Spri
           <SleighSprite />
         </div>
       );
+    case "delivery":
+      return <BigDelivery />;
     case "plus":
       return (
         <span className="xm-plus-one" style={{ left: sprite.x, top: sprite.y }}>

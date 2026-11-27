@@ -144,9 +144,10 @@ export function buildChristmasModeCookie(prefs: Pick<ChristmasPrefs, "off" | "pr
 export const CHRISTMAS_INIT_SCRIPT = `(function(){try{var p=null;try{p=JSON.parse(localStorage.getItem("${CHRISTMAS_STORAGE_KEY}")||"null")}catch(e){}var k=document.cookie.match(/(?:^|;\\s*)${CHRISTMAS_MODE_COOKIE}=([01])([01])(?:;|$)/);var off=k?k[1]==="1":!!(p&&p.off===true),pv=k?k[2]==="1":!!(p&&p.preview===true);if(off)return;var d=new Date(),m=d.getMonth();if(m!==${SEASON_MONTH}&&!(m===${OPENS.month}&&d.getDate()>=${OPENS.day})&&!pv)return;var c=document.documentElement.classList;c.add("${CHRISTMAS_CLASS}");c.remove("${THANKSGIVING_CLASS_NAME}");c.remove("${HALLOWEEN_CLASS}");}catch(e){}})();`;
 
 /** Words typed outside a text box that set off a secret. */
-export type ChristmasSecret = "snow" | "santa" | "jingle" | "gift" | "merry" | "rudolph";
+/** "delivery" summons Santa's big delivery, for super admins only (christmas-goodies.tsx checks). */
+export type ChristmasSecret = "snow" | "santa" | "jingle" | "gift" | "merry" | "rudolph" | "delivery";
 
-const SECRET_WORDS: readonly ChristmasSecret[] = ["rudolph", "jingle", "santa", "merry", "snow", "gift"];
+const SECRET_WORDS: readonly ChristmasSecret[] = ["delivery", "rudolph", "jingle", "santa", "merry", "snow", "gift"];
 /** How many recent keys the matcher needs to see. */
 export const CHRISTMAS_SECRET_MEMORY = Math.max(...SECRET_WORDS.map((word) => word.length));
 

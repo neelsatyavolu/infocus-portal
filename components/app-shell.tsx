@@ -338,7 +338,7 @@ export function AppShell({
         ) : null}
         {halloween && seasonalGoodies ? <HalloweenGoodies /> : null}
         {thanksgiving && seasonalGoodies ? <ThanksgivingGoodies /> : null}
-        {christmas && seasonalGoodies ? <ChristmasGoodies /> : null}
+        {christmas && seasonalGoodies ? <ChristmasGoodies canSummonDelivery={canViewAs} /> : null}
         {chrome && !onMeetHost && !sampleOnly ? <PrizeChoiceDialog /> : null}
         {chrome && !onMeetHost && !sampleOnly ? <PrizeChoiceDialog season={CHRISTMAS_PRIZE_DIALOG} /> : null}
         {canViewAs && viewAsMounted ? (

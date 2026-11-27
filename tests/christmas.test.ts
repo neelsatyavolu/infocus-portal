@@ -129,6 +129,7 @@ describe("matchChristmasSecret", () => {
     expect(matchChristmasSecret(typed("gift"))).toBe("gift");
     expect(matchChristmasSecret(typed("merry"))).toBe("merry");
     expect(matchChristmasSecret(typed("rudolph"))).toBe("rudolph");
+    expect(matchChristmasSecret(typed("delivery"))).toBe("delivery");
     expect(matchChristmasSecret(typed("sant"))).toBeNull();
     expect(matchChristmasSecret(typed("snowy"))).toBeNull();
   });

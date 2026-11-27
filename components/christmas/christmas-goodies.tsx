@@ -16,6 +16,7 @@ import {
   writeChristmasPrefs
 } from "@/src/lib/christmas";
 import { useChristmasActive, useChristmasPrefs } from "@/src/lib/use-christmas";
+import { DELIVERY_MS, deliverySackX, FIREWORK_TIMES_MS, FLIGHT_MS, FLIGHT_START_MS } from "./big-delivery";
 import { ChristmasDecor } from "./christmas-decor";
 import { ChristmasSprite, type Sprite } from "./christmas-sprite";
 import { playChristmasSound, type ChristmasSound } from "./christmas-sounds";
@@ -48,7 +49,9 @@ const MAX_COCOA = 2;
 const GOLDEN_GIFT_CHANCE = 1 / 60;
 /** About once every 75 minutes of an open tab (one visit every 30 s on average). */
 const BIG_DELIVERY_CHANCE = 1 / 150;
-const BIG_DELIVERY_GIFTS = 12;
+/** Where in the flight a present drops from the sack (12 presents, all while it is over the window). */
+const BIG_DELIVERY_DROPS = Array.from({ length: 12 }, (_, index) => 0.28 + index * 0.06);
+const BIG_DELIVERY_LIGHT_SHOWS_MS = [0, 4_500, 9_000] as const;
 const AMBIENT_VOLUME = 0.35;
 const GONE_MS = 500;
 const CAUGHT_MS = 700;
@@ -128,11 +131,12 @@ function sleeps(days: number): string {
  * snow flurries, a rare shooting star, and very rarely Santa's big delivery) and typed secrets, for
  * the signed-in shell while Christmas is on (src/lib/christmas.ts). Settings can turn the visitors off.
  */
-export function ChristmasGoodies() {
-  return useChristmasActive() ? <Christmas /> : null;
+export function ChristmasGoodies({ canSummonDelivery = false }: { canSummonDelivery?: boolean }) {
+  return useChristmasActive() ? <Christmas canSummonDelivery={canSummonDelivery} /> : null;
 }
 
-function Christmas() {
+/** `canSummonDelivery`: super admins can type d-e-l-i-v-e-r-y to see the big delivery now (it doesn't count). */
+function Christmas({ canSummonDelivery }: { canSummonDelivery: boolean }) {
   const [sprites, setSprites] = useState<Sprite[]>([]);
   const [lightShow, setLightShow] = useState(false);
   // The leaderboard popup waits for the welcome (when there is one) to close.
@@ -272,17 +276,24 @@ function Christmas() {
   }, [later, sound]);
 
   /**
-   * The rare big one: the garland's light show, then Santa flies low and slow with sleigh bells
-   * ringing down, and drops a load of presents across the whole screen (they count like any other).
+   * The rare big one (big-delivery.tsx): night falls, Jingle Bells plays, the garland's light show
+   * runs three times, Santa's full team crosses the window and drops a present from the sack every
+   * so often (they count like any other), with fireworks and a "Ho ho ho" on the way.
    */
-  const bigDelivery = useCallback(() => {
-    startLightShow();
-    toast("Santa's big delivery!", { description: "Catch as many presents as you can." });
-    flySleigh(1);
-    rain("bell", 14);
-    const width = window.innerWidth;
-    dropGifts(BIG_DELIVERY_GIFTS, () => between(0.04, 0.92) * width);
-  }, [dropGifts, flySleigh, rain, startLightShow]);
+  const bigDelivery = useCallback((typed = false) => {
+    spawn((id) => ({ id, kind: "delivery" }), DELIVERY_MS);
+    sound("tune", AMBIENT_VOLUME);
+    BIG_DELIVERY_LIGHT_SHOWS_MS.forEach((at) => later(startLightShow, at));
+    later(() => sound("sleighBells"), FLIGHT_START_MS);
+    later(() => sound("hoHoHo"), FLIGHT_START_MS + FLIGHT_MS * 0.5);
+    FIREWORK_TIMES_MS.forEach((at) => later(() => sound("pop", AMBIENT_VOLUME), at));
+    BIG_DELIVERY_DROPS.forEach((share) => {
+      later(() => {
+        const x = Math.min(Math.max(deliverySackX(share), 0.03), 0.93) * window.innerWidth;
+        dropGifts(1, () => x, typed);
+      }, FLIGHT_START_MS + FLIGHT_MS * share);
+    });
+  }, [dropGifts, later, sound, spawn, startLightShow]);
 
   const visit = useCallback(() => {
     if (document.hidden || isRunModeOpen() || visitorsOff) return;
@@ -427,11 +438,14 @@ function Christmas() {
           later(() => spawn((id) => ({ id, kind: "rudolph", duration: 6 }), 6_100), 600);
           toast("Foggy Christmas Eve", { description: "Rudolph, with your nose so bright…" });
           return;
+        case "delivery":
+          if (canSummonDelivery && !still) bigDelivery(true);
+          return;
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [blowFlurry, burst, flySleigh, later, rain, sound, spawn, still]);
+  }, [bigDelivery, blowFlurry, burst, canSummonDelivery, flySleigh, later, rain, sound, spawn, still]);
 
   function cheer(at: DOMRect, text: string) {
     const x = Math.min(Math.max(at.left + at.width / 2, 70), window.innerWidth - 70);

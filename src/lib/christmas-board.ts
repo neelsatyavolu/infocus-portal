@@ -41,8 +41,9 @@ export const CHRISTMAS_GAME: SeasonGame<ChristmasKind> = {
     cocoa: { minAgeMs: 200, perMinute: 4, perHour: 40, perDay: 250 },
     stars: { minAgeMs: 200, perMinute: 2, perHour: 15, perDay: 80 }
   },
-  // Presents and treats a device counted before the board existed (treats come over as gingerbread).
-  carryOverCap: { gifts: 150, gingerbread: 40 },
+  // No carry-over: nobody has Christmas counts from before the board (only super-admin previews), and
+  // a device's own count is easy to edit, so it would be free contest points.
+  carryOverCap: {},
   tiebreak: "stars",
   yearOf: christmasYear
 };
@@ -52,9 +53,12 @@ export function christmasCarryOverKinds(carry: { gifts: number; treats: number }
   return { gifts: carry.gifts, gingerbread: carry.treats };
 }
 
-/** Catches count only in season (Pacific, a day of slack either side), so a preview never scores. */
+/**
+ * Catches count only in season: from November 29 (Pacific, no slack, so a preview the day before never
+ * scores) through January 1 (a day of slack at the end).
+ */
 export function acceptsChristmasCatches(now: Date): boolean {
-  return inWindowPacific(CHRISTMAS_WINDOW, now, 1);
+  return pacificDay(now).slice(5) !== "11-28" && inWindowPacific(CHRISTMAS_WINDOW, now, 1);
 }
 
 /**

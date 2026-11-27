@@ -86,18 +86,16 @@ describe("Christmas kinds and points", () => {
 });
 
 describe("Christmas carry-over", () => {
-  it("brings presents and treats (as gingerbread), capped", () => {
-    expect(cappedCarryOver(CHRISTMAS_GAME, christmasCarryOverKinds({ gifts: 12, treats: 4 }))).toEqual({ gifts: 12, gingerbread: 4 });
-    expect(cappedCarryOver(CHRISTMAS_GAME, christmasCarryOverKinds({ gifts: 9_999, treats: 9_999 }))).toEqual({ gifts: 150, gingerbread: 40 });
-    expect(cappedCarryOver(CHRISTMAS_GAME, christmasCarryOverKinds({ gifts: -3, treats: 0 }))).toEqual({});
+  it("brings nothing over: a device's own counts would be free contest points", () => {
+    expect(cappedCarryOver(CHRISTMAS_GAME, christmasCarryOverKinds({ gifts: 150, treats: 40 }))).toEqual({});
   });
 
   it("never carries over kinds without a cap", () => {
     expect(cappedCarryOver(CHRISTMAS_GAME, { stars: 50, cocoa: 3 })).toEqual({});
   });
 
-  it("caps Halloween's pumpkins and candy", () => {
-    expect(cappedCarryOver(HALLOWEEN_GAME, halloweenCarryOverKinds({ smashed: 1_000, candy: 7 }))).toEqual({ pumpkins: 150, candy: 7 });
+  it("brings no Halloween counts over", () => {
+    expect(cappedCarryOver(HALLOWEEN_GAME, halloweenCarryOverKinds({ smashed: 1_000, candy: 7 }))).toEqual({});
   });
 });
 
@@ -154,9 +152,10 @@ describe("in-season acceptance (Pacific, a day of slack)", () => {
     expect(acceptsHalloweenCatches(at("2026-11-26T12:00:00-08:00"))).toBe(false);
   });
 
-  it("takes Christmas catches Nov 28 through Jan 1 only", () => {
+  it("takes Christmas catches Nov 29 through Jan 1 only", () => {
     expect(acceptsChristmasCatches(at("2026-11-27T12:00:00-08:00"))).toBe(false);
-    expect(acceptsChristmasCatches(at("2026-11-28T00:00:00-08:00"))).toBe(true);
+    expect(acceptsChristmasCatches(at("2026-11-28T23:59:00-08:00"))).toBe(false);
+    expect(acceptsChristmasCatches(at("2026-11-29T00:00:00-08:00"))).toBe(true);
     expect(acceptsChristmasCatches(at("2027-01-01T12:00:00-08:00"))).toBe(true);
     expect(acceptsChristmasCatches(at("2027-01-02T00:00:00-08:00"))).toBe(false);
   });

@@ -27,7 +27,8 @@ export const HALLOWEEN_GAME: SeasonGame<HalloweenKind> = {
     pumpkins: { minAgeMs: 200, perMinute: 8, perHour: 150, perDay: 600 },
     candy: { minAgeMs: 200, perMinute: 30, perHour: 500, perDay: 2_000 }
   },
-  carryOverCap: { pumpkins: 150, candy: 300 },
+  // No carry-over: 2026's season ended before the server kept counts, so 2027 starts fresh.
+  carryOverCap: {},
   tiebreak: null,
   yearOf: pacificYear
 };

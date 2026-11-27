@@ -85,10 +85,18 @@ describe("recordSeasonCatches", () => {
   });
 });
 
+/** carryOverSeason's own behavior, with caps (Christmas itself takes no carry-over). */
+const CAPPED_GAME = { ...CHRISTMAS_GAME, carryOverCap: { gifts: 150, gingerbread: 40 } };
+
 describe("carryOverSeason", () => {
+  it("adds nothing for Christmas, which has no caps", async () => {
+    expect(await carryOverSeason(CHRISTMAS_GAME, "sage", { gifts: 5 }, NOW)).toBe(false);
+    expect(mocks.catchCreateMany).not.toHaveBeenCalled();
+  });
+
   it("adds the capped counts once, treats as gingerbread", async () => {
     mocks.scoreFindUnique.mockResolvedValue(null);
-    const added = await carryOverSeason(CHRISTMAS_GAME, "sage", christmasCarryOverKinds({ gifts: 999, treats: 4 }), NOW);
+    const added = await carryOverSeason(CAPPED_GAME, "sage", christmasCarryOverKinds({ gifts: 999, treats: 4 }), NOW);
     expect(added).toBe(true);
     expect(mocks.catchCreateMany.mock.calls[0][0].data).toEqual([
       expect.objectContaining({ kind: "gifts", count: 150, source: "carry-over", season: "christmas" }),
@@ -99,7 +107,7 @@ describe("carryOverSeason", () => {
 
   it("does nothing the second time", async () => {
     mocks.catchFindFirst.mockResolvedValue({ id: "earlier" });
-    expect(await carryOverSeason(CHRISTMAS_GAME, "sage", { gifts: 5 }, NOW)).toBe(false);
+    expect(await carryOverSeason(CAPPED_GAME, "sage", { gifts: 5 }, NOW)).toBe(false);
     expect(mocks.catchCreateMany).not.toHaveBeenCalled();
   });
 

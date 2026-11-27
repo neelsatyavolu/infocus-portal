@@ -372,13 +372,17 @@ export async function runHubBackup(opts: {
 
 const RETRYABLE_DB_CODES = new Set(["ENOTFOUND", "ECONNREFUSED", "ETIMEDOUT", "EAI_AGAIN", "ENETUNREACH", "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "CERT_HAS_EXPIRED"]);
 
-export function pgDumpClientOptions(connectionString: string): {
+export function pgDumpClientOptions(
+  connectionString: string,
+  { viaHyperdrive = false }: { viaHyperdrive?: boolean } = {}
+): {
   connectionString: string;
   ssl?: { rejectUnauthorized: boolean };
 } {
   const stripped = stripQueryParams(connectionString, ["sslmode", "ssl"]);
-  // Hyperdrive (Cloudflare Workers) is a local proxy that does its own TLS to the database.
-  if (/localhost|127\.0\.0\.1|\.hyperdrive\.local/i.test(stripped)) {
+  // Hyperdrive (Cloudflare Workers) is a local proxy that does its own TLS to the database
+  // and refuses TLS from the Worker. Its host is not always *.hyperdrive.local, so the caller says.
+  if (viaHyperdrive || /localhost|127\.0\.0\.1|\.hyperdrive\.local/i.test(stripped)) {
     return { connectionString: stripped };
   }
   return { connectionString: stripped, ssl: { rejectUnauthorized: false } };
@@ -465,7 +469,7 @@ export async function collectPublicTableDumpFromEnv(
   let lastError: unknown;
   for (const url of urls) {
     try {
-      return await collectPublicTableDump(url, tracked);
+      return await collectPublicTableDump(url, tracked, { viaHyperdrive: url === source.HYPERDRIVE_URL?.trim() });
     } catch (error) {
       lastError = error;
       // Once part of the dump has gone out, another URL would repeat it.
@@ -479,8 +483,12 @@ export async function collectPublicTableDumpFromEnv(
 }
 
 /** Streams every public table through a cursor inside one REPEATABLE READ snapshot. */
-export async function collectPublicTableDump(connectionString: string, write: DumpWriter): Promise<void> {
-  const client = new Client(pgDumpClientOptions(connectionString));
+export async function collectPublicTableDump(
+  connectionString: string,
+  write: DumpWriter,
+  options: { viaHyperdrive?: boolean } = {}
+): Promise<void> {
+  const client = new Client(pgDumpClientOptions(connectionString, options));
   await client.connect();
   try {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ");

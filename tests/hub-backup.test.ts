@@ -339,6 +339,11 @@ describe("backup database urls", () => {
     expect(options).toEqual({ connectionString: "postgres://user:pass@abc123.hyperdrive.local:5432/postgres" });
   });
 
+  it("never asks Hyperdrive for TLS, whatever host its connection string uses", () => {
+    const options = pgDumpClientOptions("postgres://user:pass@example-proxy.internal:5432/postgres", { viaHyperdrive: true });
+    expect(options).toEqual({ connectionString: "postgres://user:pass@example-proxy.internal:5432/postgres" });
+  });
+
   it("skips blanks and duplicates", () => {
     expect(
       backupDatabaseUrls({

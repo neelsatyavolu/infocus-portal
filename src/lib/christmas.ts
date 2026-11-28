@@ -3,7 +3,7 @@ import { resolveSessionCookieDomain } from "@/src/lib/hosts";
 import { monthDay, type SeasonWindow } from "@/src/lib/season-window";
 
 /**
- * Christmas season: November 29 through December 31 (the viewer's local time) the Portal wears the
+ * Christmas season: November 28 through December 31 (the viewer's local time) the Portal wears the
  * InFocus Christmas 2026 Package (`<html class="christmas">`, globals.css: holly green, scarlet,
  * the Santa-hat logos in public/christmas/) and the signed-in shell is decorated: a string of
  * lights along the top, falling snow, a snowy hill with trees, and visitors (falling presents,
@@ -28,8 +28,8 @@ const THANKSGIVING_CLASS_NAME = "thanksgiving";
 
 /** December (0-based month 11). */
 const SEASON_MONTH = 11;
-/** The season opens on November 29 (0-based month 10), taking over the end of Thanksgiving. */
-const OPENS = { month: 10, day: 29 };
+/** The season opens on November 28 (0-based month 10), taking over the end of Thanksgiving. */
+const OPENS = { month: 10, day: 28 };
 /** The same days as "MM-DD" bounds, for GET /api/public/seasons (src/lib/seasons.ts). */
 export const CHRISTMAS_WINDOW: SeasonWindow = { start: monthDay(OPENS.month, OPENS.day), end: monthDay(SEASON_MONTH, 31) };
 

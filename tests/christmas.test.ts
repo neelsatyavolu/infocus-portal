@@ -17,9 +17,9 @@ import {
 import { isThanksgivingSeason } from "@/src/lib/thanksgiving";
 
 describe("isChristmasSeason", () => {
-  it("runs from November 29 through December 31", () => {
-    expect(isChristmasSeason(new Date(2026, 10, 28, 23, 59))).toBe(false);
-    expect(isChristmasSeason(new Date(2026, 10, 29, 0, 0))).toBe(true);
+  it("runs from November 28 through December 31", () => {
+    expect(isChristmasSeason(new Date(2026, 10, 27, 23, 59))).toBe(false);
+    expect(isChristmasSeason(new Date(2026, 10, 28, 0, 0))).toBe(true);
     expect(isChristmasSeason(new Date(2026, 10, 30, 23, 59))).toBe(true);
     expect(isChristmasSeason(new Date(2026, 11, 1, 0, 0))).toBe(true);
     expect(isChristmasSeason(new Date(2026, 9, 29))).toBe(false);
@@ -27,11 +27,11 @@ describe("isChristmasSeason", () => {
     expect(isChristmasSeason(new Date(2027, 0, 1, 0, 0))).toBe(false);
   });
 
-  it("takes over the last two days of Thanksgiving's November", () => {
+  it("takes over the last three days of Thanksgiving's November", () => {
+    expect(isThanksgivingSeason(new Date(2026, 10, 27))).toBe(true);
+    expect(isChristmasSeason(new Date(2026, 10, 27))).toBe(false);
     expect(isThanksgivingSeason(new Date(2026, 10, 28))).toBe(true);
-    expect(isChristmasSeason(new Date(2026, 10, 28))).toBe(false);
-    expect(isThanksgivingSeason(new Date(2026, 10, 29))).toBe(true);
-    expect(isChristmasSeason(new Date(2026, 10, 29))).toBe(true);
+    expect(isChristmasSeason(new Date(2026, 10, 28))).toBe(true);
   });
 });
 
@@ -151,10 +151,10 @@ describe("CHRISTMAS_INIT_SCRIPT", () => {
     return classes;
   }
 
-  it("adds the class from November 29 unless this browser turned it off", () => {
-    expect(run(new Date(2026, 10, 29), null, ["thanksgiving"]).has("christmas")).toBe(true);
-    expect(run(new Date(2026, 10, 29), null, ["thanksgiving"]).has("thanksgiving")).toBe(false);
-    expect(run(new Date(2026, 10, 28), null, ["thanksgiving"]).has("christmas")).toBe(false);
+  it("adds the class from November 28 unless this browser turned it off", () => {
+    expect(run(new Date(2026, 10, 28), null, ["thanksgiving"]).has("christmas")).toBe(true);
+    expect(run(new Date(2026, 10, 28), null, ["thanksgiving"]).has("thanksgiving")).toBe(false);
+    expect(run(new Date(2026, 10, 27), null, ["thanksgiving"]).has("christmas")).toBe(false);
     expect(run(new Date(2026, 11, 5), null).has("christmas")).toBe(true);
     expect(run(new Date(2026, 11, 5), '{"off":true}').has("christmas")).toBe(false);
     expect(run(new Date(2026, 11, 5), "broken").has("christmas")).toBe(true);

@@ -37,7 +37,7 @@ const REVIEW_ROUTE = "/api/christmas/review";
 /**
  * Christmas leaderboard: everyone's presents, gingerbread men, cocoa and shooting stars this
  * season (src/lib/christmas-board.ts), the same page as /thanksgiving. Open to everyone signed in
- * from Nov 29 until the reveal (8:00 AM Sat, Dec 12). While the board is dark everyone sees only
+ * from Nov 28 until the reveal (8:00 AM Sat, Dec 12). While the board is dark everyone sees only
  * their own points except the super admin. After the reveal the page is gone, except for a winner
  * still picking a group for their prize, or an exec picking for them.
  */

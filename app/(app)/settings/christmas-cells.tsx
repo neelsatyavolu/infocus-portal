@@ -12,7 +12,7 @@ function subscribeNever() {
 }
 
 /**
- * Settings → Appearance from November 29 (or while a super admin previews it): turn the Christmas look
+ * Settings → Appearance from November 28 (or while a super admin previews it): turn the Christmas look
  * and decorations off in this browser, mute the sleigh bells, stop the snow or the visitors. Super admins also
  * get a Preview switch all year, which turns it on in their browser only.
  */

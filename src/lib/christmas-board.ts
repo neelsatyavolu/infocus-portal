@@ -54,11 +54,11 @@ export function christmasCarryOverKinds(carry: { gifts: number; treats: number }
 }
 
 /**
- * Catches count only in season: from November 29 (Pacific, no slack, so a preview the day before never
+ * Catches count only in season: from November 28 (Pacific, no slack, so a preview the day before never
  * scores) through January 1 (a day of slack at the end).
  */
 export function acceptsChristmasCatches(now: Date): boolean {
-  return pacificDay(now).slice(5) !== "11-28" && inWindowPacific(CHRISTMAS_WINDOW, now, 1);
+  return pacificDay(now).slice(5) !== "11-27" && inWindowPacific(CHRISTMAS_WINDOW, now, 1);
 }
 
 /**
@@ -70,7 +70,7 @@ export function acceptsChristmasCatches(now: Date): boolean {
 export const CHRISTMAS_CONTEST: ContestSchedule & { opensAt: Date } = {
   year: 2026,
   /** The season's first day (Pacific): the board, its link and the popup start here. */
-  opensAt: new Date("2026-11-29T00:00:00-08:00"),
+  opensAt: new Date("2026-11-28T00:00:00-08:00"),
   closesAt: new Date("2026-12-11T23:59:59.999-08:00"),
   closesLabel: "11:59 PM Fri, Dec 11",
   hiddenFrom: new Date("2026-12-11T23:00:00-08:00"),

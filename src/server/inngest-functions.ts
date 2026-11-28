@@ -540,7 +540,7 @@ export const thanksgivingSlackStandings = inngest.createFunction(
 );
 
 /**
- * Noon Pacific Nov 29 through Dec 11, and 9 PM Dec 11 (src/lib/christmas-slack.ts): the Christmas
+ * Noon Pacific every 3 days, Dec 1, 4, 7 and 10 (src/lib/christmas-slack.ts): the Christmas
  * leaderboard's top five in Slack #announcements; then 8:00 AM Sat Dec 12, the reveal (which also
  * grants the prize) with the final top five. The event posts one now (for testing).
  */
@@ -550,9 +550,7 @@ export const christmasSlackStandings = inngest.createFunction(
     concurrency: 1
   },
   [
-    { cron: "TZ=America/Los_Angeles 0 12 29,30 11 *" },
-    { cron: "TZ=America/Los_Angeles 0 12 1-11 12 *" },
-    { cron: "TZ=America/Los_Angeles 0 21 11 12 *" },
+    { cron: "TZ=America/Los_Angeles 0 12 1,4,7,10 12 *" },
     { cron: "TZ=America/Los_Angeles 0 8 12 12 *" },
     { event: "christmas/slack.requested" }
   ],

@@ -6,7 +6,7 @@ import { THANKSGIVING_WINDOW } from "@/src/lib/thanksgiving";
 /**
  * Which seasonal themes exist and when, for the iPhone apps (GET /api/public/seasons). An app turns
  * a season on only if it is listed here; it checks the window in the device's local time, and when
- * several are in window the first in `priority` wins (Christmas takes over Nov 29–30). The windows
+ * several are in window the first in `priority` wins (Christmas takes over Nov 28–30). The windows
  * come from the same constants as the web's own checks (src/lib/halloween.ts, thanksgiving.ts,
  * christmas.ts).
  */

@@ -5,8 +5,8 @@ describe("christmasSlackPostKind", () => {
   const at = (iso: string) => christmasSlackPostKind(new Date(iso));
 
   it("posts standings from the season's start until the board goes dark", () => {
-    expect(at("2026-11-28T12:00:00-08:00")).toBeNull();
-    expect(at("2026-11-29T12:00:00-08:00")).toBe("standings");
+    expect(at("2026-11-27T12:00:00-08:00")).toBeNull();
+    expect(at("2026-11-28T12:00:00-08:00")).toBe("standings");
     expect(at("2026-12-11T21:00:00-08:00")).toBe("standings");
     expect(at("2026-12-11T23:00:00-08:00")).toBeNull();
   });

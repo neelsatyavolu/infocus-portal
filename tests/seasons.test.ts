@@ -14,7 +14,7 @@ describe("season windows", () => {
       seasons: [
         { id: "halloween", start: "10-15", end: "10-31" },
         { id: "thanksgiving", start: "11-01", end: "11-30" },
-        { id: "christmas", start: "11-29", end: "12-31" }
+        { id: "christmas", start: "11-28", end: "12-31" }
       ],
       priority: ["christmas", "thanksgiving", "halloween"]
     });
@@ -30,8 +30,8 @@ describe("season windows", () => {
   });
 
   it("lets the first season in priority win where windows overlap", () => {
-    expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 10, 28))).toBe("thanksgiving");
-    expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 10, 29))).toBe("christmas");
+    expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 10, 27))).toBe("thanksgiving");
+    expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 10, 28))).toBe("christmas");
     expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 10, 30))).toBe("christmas");
     expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 11, 31))).toBe("christmas");
     expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 9, 15))).toBe("halloween");

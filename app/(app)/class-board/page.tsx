@@ -50,7 +50,7 @@ async function loadBoardHarvest(now = new Date()): Promise<BoardHarvest | null> 
   }
 }
 
-/** From Nov 29 until its reveal, the Christmas leaderboard's top five instead. */
+/** From Nov 28 until its reveal, the Christmas leaderboard's top five instead. */
 async function loadBoardChristmas(now: Date): Promise<BoardHarvest | null> {
   const base = { season: "christmas" as const, contestOpen: isChristmasContestOpen(now), harvestHourLive: false };
   if (isChristmasBoardHidden(now)) return { ...base, rows: [], hidden: true };

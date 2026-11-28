@@ -125,9 +125,9 @@ describe("Christmas contest phases (Pacific)", () => {
     expect(CHRISTMAS_CONTEST.prizeDays).toBe(1);
   });
 
-  it("shows the leaderboard from Nov 29 until the reveal, in 2026 only", () => {
-    expect(isChristmasLeaderboardOpen(at("2026-11-28T23:59:59-08:00"))).toBe(false);
-    expect(isChristmasLeaderboardOpen(at("2026-11-29T00:00:00-08:00"))).toBe(true);
+  it("shows the leaderboard from Nov 28 until the reveal, in 2026 only", () => {
+    expect(isChristmasLeaderboardOpen(at("2026-11-27T23:59:59-08:00"))).toBe(false);
+    expect(isChristmasLeaderboardOpen(at("2026-11-28T00:00:00-08:00"))).toBe(true);
     expect(isChristmasLeaderboardOpen(at("2026-12-12T07:59:59-08:00"))).toBe(true);
     expect(isChristmasLeaderboardOpen(at("2026-12-12T08:00:00-08:00"))).toBe(false);
     expect(christmasContestFor(at("2026-12-20T12:00:00-08:00"))).toBe(CHRISTMAS_CONTEST);
@@ -152,10 +152,10 @@ describe("in-season acceptance (Pacific, a day of slack)", () => {
     expect(acceptsHalloweenCatches(at("2026-11-26T12:00:00-08:00"))).toBe(false);
   });
 
-  it("takes Christmas catches Nov 29 through Jan 1 only", () => {
-    expect(acceptsChristmasCatches(at("2026-11-27T12:00:00-08:00"))).toBe(false);
-    expect(acceptsChristmasCatches(at("2026-11-28T23:59:00-08:00"))).toBe(false);
-    expect(acceptsChristmasCatches(at("2026-11-29T00:00:00-08:00"))).toBe(true);
+  it("takes Christmas catches Nov 28 through Jan 1 only", () => {
+    expect(acceptsChristmasCatches(at("2026-11-26T12:00:00-08:00"))).toBe(false);
+    expect(acceptsChristmasCatches(at("2026-11-27T23:59:00-08:00"))).toBe(false);
+    expect(acceptsChristmasCatches(at("2026-11-28T00:00:00-08:00"))).toBe(true);
     expect(acceptsChristmasCatches(at("2027-01-01T12:00:00-08:00"))).toBe(true);
     expect(acceptsChristmasCatches(at("2027-01-02T00:00:00-08:00"))).toBe(false);
   });

@@ -33,7 +33,7 @@ function markWelcomed() {
 }
 
 /**
- * The first time a browser opens the Portal each Christmas season (from Nov 29): what the Christmas theme does, a hint
+ * The first time a browser opens the Portal each Christmas season (from Nov 28): what the Christmas theme does, a hint
  * that there are secrets to find, and where to turn things off (Settings → Appearance).
  */
 export function ChristmasWelcome({ onClosed }: { onClosed?: () => void }) {

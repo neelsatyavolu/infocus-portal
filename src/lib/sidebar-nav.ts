@@ -72,7 +72,7 @@ export type SidebarNavContext = {
   thanksgiving?: boolean;
   /**
    * Christmas is on in this browser (src/lib/christmas.ts): the Leaderboard link goes to
-   * /christmas from Nov 29 until the winner is revealed (isChristmasLeaderboardOpen).
+   * /christmas from Nov 28 until the winner is revealed (isChristmasLeaderboardOpen).
    */
   christmas?: boolean;
   /** The time the leaderboard window is checked against (tests); defaults to now. */

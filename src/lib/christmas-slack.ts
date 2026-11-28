@@ -1,11 +1,10 @@
 import { CHRISTMAS_CONTEST, christmasContestFor } from "@/src/lib/christmas-board";
 
 /**
- * The Christmas leaderboard's top five in Slack #announcements: once a day at noon Pacific from
- * Nov 29 through Dec 11, and at 9 PM on Dec 11 (the last before the board goes dark at 11 PM),
- * then at the reveal (8:00 AM Sat, Dec 12) the winner with the final top five
- * (src/server/christmas-slack.ts, scheduled in src/server/inngest-functions.ts). Fewer posts than
- * Thanksgiving's five-day contest, since this one runs two weeks.
+ * The Christmas leaderboard's top five in Slack #announcements: every 3 days at noon Pacific
+ * (Dec 1, 4, 7 and 10), then at the reveal (8:00 AM Sat, Dec 12) the winner with the final top five
+ * (src/server/christmas-slack.ts, scheduled in src/server/inngest-functions.ts). Nothing is posted
+ * when the season opens.
  */
 
 /** How long after the reveal its post may still go out (a late or retried run). */

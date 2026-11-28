@@ -45,7 +45,7 @@ const DUE_ROW = cn(
  */
 /**
  * The seasonal leaderboard's top five for the classroom (page.tsx loads it): Thanksgiving's in
- * November, Christmas's (`season: "christmas"`) from Nov 29 until its reveal.
+ * November, Christmas's (`season: "christmas"`) from Nov 28 until its reveal.
  */
 export type BoardHarvest = {
   season?: "thanksgiving" | "christmas";

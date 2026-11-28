@@ -287,7 +287,11 @@ button.xm-bow:hover svg { transform: scale(1.12); }
 /* ---------- Dressing the Portal itself ---------- */
 
 /* A soft cap of snow along the top edge of each card. */
-:root.christmas main :is(.rounded-md, .rounded-lg).border.bg-card { position: relative; }
+/* In Tailwind's base layer so a card's own position utility wins: a sticky bar with `top-[…]`
+   (the stage decision bar) made relative here would shift down over the content below it. */
+@layer base {
+  :root.christmas main :is(.rounded-md, .rounded-lg).border.bg-card { position: relative; }
+}
 :root.christmas main :is(.rounded-md, .rounded-lg).border.bg-card::before {
   content: "";
   position: absolute;

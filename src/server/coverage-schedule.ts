@@ -1,6 +1,7 @@
 import { inngest } from "@/src/lib/inngest";
 import { storyTitleKeys } from "@/src/lib/coverage";
 import {
+  attachYoutubeVideos,
   dedupeSiteAndPackages,
   loadPackageCandidates,
   loadWebsiteCandidates,
@@ -42,8 +43,9 @@ export const syncCoverageDaily = inngest.createFunction(
     // A YouTube failure keeps yesterday's videos and still lets the tagger run.
     const youtube = await step.run("sync-youtube", async () => {
       try {
-        const candidates = await loadYoutubeCandidates({ videoIds: new Set(site.videoIds), websiteTitles: new Set(site.titles) });
-        return await saveCoverageCandidates("youtube", candidates);
+        const { candidates, titleMatches } = await loadYoutubeCandidates({ videoIds: new Set(site.videoIds), websiteTitles: new Set(site.titles) });
+        const saved = await saveCoverageCandidates("youtube", candidates);
+        return { ...saved, videosAttached: await attachYoutubeVideos(titleMatches) };
       } catch (error) {
         console.error("Coverage: YouTube sync failed", error instanceof Error ? error.message : error);
         return { status: "failed" as const };

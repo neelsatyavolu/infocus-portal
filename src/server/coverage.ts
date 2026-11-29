@@ -6,6 +6,7 @@ import {
   coverageTagText,
   normalizeStoryTitle,
   parseCoverageTagReply,
+  storyTitleKeys,
   type CoverageGap,
   type CoverageSource,
   type CoverageStoryView,
@@ -167,7 +168,9 @@ export async function saveCoverageCandidates(source: CoverageSource, candidates:
   });
   const byKey = new Map(existing.map((story) => [story.sourceKey, story]));
   const keep = new Set(candidates.map((candidate) => candidate.sourceKey));
-  const changed = candidates.filter((candidate) => {
+  // A post with no video of its own keeps one borrowed from its YouTube copy (attachYoutubeVideos).
+  const withVideo = candidates.map((candidate) => ({ ...candidate, videoId: candidate.videoId ?? byKey.get(candidate.sourceKey)?.videoId ?? null }));
+  const changed = withVideo.filter((candidate) => {
     const story = byKey.get(candidate.sourceKey);
     return !story || story.title !== candidate.title || story.text !== candidate.text || story.url !== candidate.url
       || story.storyDate.getTime() !== candidate.storyDate.getTime() || story.inProgress !== candidate.inProgress
@@ -180,6 +183,24 @@ export async function saveCoverageCandidates(source: CoverageSource, candidates:
   }
   if (removed.length) await prisma.coverageStory.deleteMany({ where: { id: { in: removed } } });
   return { source, stories: candidates.length, changed: changed.length, removed: removed.length };
+}
+
+/**
+ * Website posts and packages with no video borrow the video of the YouTube upload with the same
+ * title, so the lean check can read their captions ("Iran's Regime Change" was posted without one).
+ */
+export async function attachYoutubeVideos(matches: { key: string; videoId: string }[]) {
+  if (!matches.length) return 0;
+  const byKey = new Map(matches.map((match) => [match.key, match.videoId]));
+  const bare = await prisma.coverageStory.findMany({ where: { videoId: null, source: { in: ["website", "package"] } }, select: { id: true, title: true } });
+  let attached = 0;
+  for (const story of bare) {
+    const videoId = storyTitleKeys(story.title).map((key) => byKey.get(key)).find(Boolean);
+    if (!videoId) continue;
+    await prisma.coverageStory.update({ where: { id: story.id }, data: { videoId } });
+    attached += 1;
+  }
+  return attached;
 }
 
 /** One source's saved stories, for dedupe when that source can't be read today. */

@@ -73,13 +73,15 @@ describe("loadYoutubeCandidates", () => {
           item("i", "Iran's Regime Change | Protests and Power")
         ]
       });
-    const candidates = await loadYoutubeCandidates({
+    const { candidates, titleMatches } = await loadYoutubeCandidates({
       videoIds: new Set(["e"]),
       websiteTitles: new Set([normalizeStoryTitle("Paly's Dance Team"), ...storyTitleKeys("Iran’s Regime Change")])
     });
     expect(m.read.mock.calls[0][0]).toContain("playlistId=UUabc123");
     expect(m.read.mock.calls[1][0]).toContain("pageToken=p2");
     expect(candidates.map((candidate) => candidate.sourceKey)).toEqual(["youtube:a", "youtube:g"]);
+    // The website post titled "Iran’s Regime Change" (no video) can borrow this one's.
+    expect(titleMatches).toContainEqual({ key: normalizeStoryTitle("Iran’s Regime Change"), videoId: "i" });
     expect(candidates[0]).toMatchObject({ source: "youtube", url: "https://www.youtube.com/watch?v=a", storyDate: new Date("2025-12-01T18:00:00Z") });
   });
 });

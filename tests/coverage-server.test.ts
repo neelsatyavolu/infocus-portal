@@ -31,6 +31,7 @@ vi.mock("@/src/server/wordpress-client", () => ({
 }));
 
 import {
+  attachYoutubeVideos,
   dedupeSiteAndPackages,
   loadPackageCandidates,
   loadWebsiteCandidates,
@@ -148,5 +149,20 @@ describe("dedupeSiteAndPackages", () => {
     });
     expect(result.posts.map((post) => post.sourceKey)).toEqual(["website:10", "website:11"]);
     expect(result.packages.map((pkg) => pkg.sourceKey)).toEqual(["package:auto", "package:working", "package:unique"]);
+  });
+});
+
+describe("attachYoutubeVideos", () => {
+  it("gives a post with no video the video of its same-titled YouTube upload", async () => {
+    m.storyFindMany.mockResolvedValue([{ id: "s1", title: "Iran’s Regime Change" }, { id: "s2", title: "Something else" }]);
+    const { normalizeStoryTitle } = await import("@/src/lib/coverage");
+    await expect(attachYoutubeVideos([{ key: normalizeStoryTitle("Iran's Regime Change"), videoId: "vid" }])).resolves.toBe(1);
+    expect(m.update).toHaveBeenCalledWith({ where: { id: "s1" }, data: { videoId: "vid" } });
+  });
+
+  it("keeps a borrowed video when the site still sends the post without one", async () => {
+    m.storyFindMany.mockResolvedValue([{ id: "s1", sourceKey: "website:1", title: "A", text: "A", url: null, storyDate: now, inProgress: false, videoId: "vid", opinion: false }]);
+    const result = await saveCoverageCandidates("website", [{ sourceKey: "website:1", source: "website", title: "A", text: "A", url: null, storyDate: now, inProgress: false, videoId: null, opinion: false }]);
+    expect(result.changed).toBe(0);
   });
 });

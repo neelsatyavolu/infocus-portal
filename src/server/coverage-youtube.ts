@@ -56,9 +56,9 @@ type PlaylistItem = {
  * Every story-like public video, minus ones already on the map as a package (`videoIds`) or as a
  * website post with the same title (`websiteTitles`, normalized).
  */
-export async function loadYoutubeCandidates(skip: { videoIds: Set<string>; websiteTitles: Set<string> }): Promise<CoverageCandidate[]> {
+export async function loadYoutubeCandidates(skip: { videoIds: Set<string>; websiteTitles: Set<string> }) {
   const uploads = uploadsPlaylistId(channelId());
-  if (!uploads) return [];
+  if (!uploads) return { candidates: [] as CoverageCandidate[], titleMatches: [] as { key: string; videoId: string }[] };
   const read = await youtubeRead();
   const items: PlaylistItem[] = [];
   let pageToken = "";
@@ -71,7 +71,9 @@ export async function loadYoutubeCandidates(skip: { videoIds: Set<string>; websi
     if (typeof data.nextPageToken !== "string") break;
     pageToken = data.nextPageToken;
   }
-  return items.flatMap((item): CoverageCandidate[] => {
+  // Videos skipped because a post or package has the same title: that story can borrow the video.
+  const titleMatches: { key: string; videoId: string }[] = [];
+  const candidates = items.flatMap((item): CoverageCandidate[] => {
     const videoId = item.contentDetails?.videoId ?? item.snippet?.resourceId?.videoId;
     const title = (item.snippet?.title ?? "").replace(/\s+/g, " ").trim();
     const published = item.contentDetails?.videoPublishedAt ?? item.snippet?.publishedAt;
@@ -81,7 +83,12 @@ export async function loadYoutubeCandidates(skip: { videoIds: Set<string>; websi
     if (UNAVAILABLE.has(title.toLowerCase()) || isFullShowTitle(title)) return [];
     // Shorts ("… #protest #breakingnews") are re-cuts of a package, not stories of their own.
     if (/(^|\s)#[a-z]/i.test(title)) return [];
-    if (skip.videoIds.has(videoId) || storyTitleKeys(title).some((key) => skip.websiteTitles.has(key))) return [];
+    if (skip.videoIds.has(videoId)) return [];
+    const matched = storyTitleKeys(title).filter((key) => skip.websiteTitles.has(key));
+    if (matched.length) {
+      titleMatches.push(...matched.map((key) => ({ key, videoId })));
+      return [];
+    }
     return [{
       sourceKey: `youtube:${videoId}`,
       source: "youtube",
@@ -94,4 +101,5 @@ export async function loadYoutubeCandidates(skip: { videoIds: Set<string>; websi
       opinion: false
     }];
   });
+  return { candidates, titleMatches };
 }

@@ -318,6 +318,12 @@ export function normalizeStoryTitle(title: string) {
   return title.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\bpt\b/g, "part").trim();
 }
 
+/** Keys a story matches on: its whole title and, for "Main title | subtitle", the main title. */
+export function storyTitleKeys(title: string) {
+  const main = title.split(/\s[|–]\s/)[0];
+  return [...new Set([normalizeStoryTitle(title), normalizeStoryTitle(main)])].filter((key) => key.length >= 6);
+}
+
 // ——— Formatting ———
 
 export function formatMonthsSince(monthsSince: number | null) {

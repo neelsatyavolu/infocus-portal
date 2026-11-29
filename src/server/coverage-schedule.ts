@@ -1,5 +1,5 @@
 import { inngest } from "@/src/lib/inngest";
-import { normalizeStoryTitle } from "@/src/lib/coverage";
+import { storyTitleKeys } from "@/src/lib/coverage";
 import {
   dedupeSiteAndPackages,
   loadPackageCandidates,
@@ -35,7 +35,7 @@ export const syncCoverageDaily = inngest.createFunction(
         packages,
         website,
         videoIds: [...videoIds, ...known.flatMap((story) => (story.videoId ? [story.videoId] : []))],
-        titles: known.map((story) => normalizeStoryTitle(story.title))
+        titles: known.flatMap((story) => storyTitleKeys(story.title))
       };
     });
     // Videos that are already on the map as a package or a website post count once.

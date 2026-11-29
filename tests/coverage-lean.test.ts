@@ -8,6 +8,7 @@ import {
   parseLeanScreenReply,
   parseLeanStoryReply,
   screenOnlyReading,
+  sourcingScore,
   storyLean,
   type LeanStoryReading
 } from "@/src/lib/coverage-lean";
@@ -147,5 +148,31 @@ describe("report", () => {
     expect(report.oneSided).toEqual([{ issue: "immigration enforcement", side: "left", stories: 6 }]);
     expect(report.evidence[0].id).toBe("op");
     expect(report.topicMix.map((row) => row.area)).toEqual(["world", "sports"]);
+  });
+});
+
+describe("calibration fixes", () => {
+  it("doesn't let unquoted one-sided sourcing carry a story past Lean", () => {
+    expect(sourcingScore(-2, 4, 0, 0)).toBe(-1);
+    expect(sourcingScore(-2, 4, -1, 0)).toBe(-2);
+    expect(sourcingScore(2, 0, 1, 1)).toBe(0);
+  });
+
+  it("caps an event-coverage reading (sources only) at Lean Left", () => {
+    const reply = JSON.stringify({
+      relevance: "partisan_issue", opinion: false, issues: ["immigration enforcement"],
+      position: { score: 0, quotes: [] }, language: { score: 0, terms: [] },
+      sourcing: { score: -2, sources: [{ role: "student", side: "left", seconds: 30 }, { role: "student", side: "left", seconds: 20 }] },
+      flags: [], omission: null, confidence: "medium", summary: "A walkout."
+    });
+    expect(storyLean(parseLeanStoryReply(reply, { segments, title: "Walkout" }))).toBe(-1);
+  });
+
+  it("reports how the stories spread, not just the average", () => {
+    const bucket = scoreBucket([...Array(6)].map(() => ({ lean: 0, confidence: "medium" as const })).concat([-4, -2, -2].map((lean) => ({ lean, confidence: "medium" as const }))));
+    expect(bucket.sides).toEqual({ left: 3, center: 6, right: 0 });
+    expect(bucket.spread[6]).toBe(6);
+    expect(bucket.spread[2]).toBe(1);
+    expect(bucket.spread).toHaveLength(13);
   });
 });

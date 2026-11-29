@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock("@/src/server/public-feed", () => ({ channelId: () => "UCabc123", youtubeRead: async () => m.read }));
 
+import { storyTitleKeys } from "@/src/lib/coverage";
 import { descriptionLead, isFullShowTitle, loadYoutubeCandidates, normalizeStoryTitle } from "@/src/server/coverage-youtube";
 
 describe("isFullShowTitle", () => {
@@ -58,7 +59,7 @@ describe("loadYoutubeCandidates", () => {
     ...extra
   });
 
-  it("pages through uploads and skips shows, private videos, packages and website duplicates", async () => {
+  it("pages through uploads and skips shows, Shorts, private videos, packages and website duplicates", async () => {
     m.read
       .mockResolvedValueOnce({ items: [item("a", "Football Package"), item("b", "InFocus News | Friday, May 1st, 2026")], nextPageToken: "p2" })
       .mockResolvedValueOnce({
@@ -67,10 +68,15 @@ describe("loadYoutubeCandidates", () => {
           item("d", "Secret", { status: { privacyStatus: "unlisted" } }),
           item("e", "Already a package"),
           item("f", "Paly’s Dance Team"),
-          item("g", "PALY Varsity Girls' Volleyball Vs Cupertino")
+          item("g", "PALY Varsity Girls' Volleyball Vs Cupertino"),
+          item("h", "Palo Alto High School I.C.E Walkout #infocusnews #protest #breakingnews"),
+          item("i", "Iran's Regime Change | Protests and Power")
         ]
       });
-    const candidates = await loadYoutubeCandidates({ videoIds: new Set(["e"]), websiteTitles: new Set([normalizeStoryTitle("Paly's Dance Team")]) });
+    const candidates = await loadYoutubeCandidates({
+      videoIds: new Set(["e"]),
+      websiteTitles: new Set([normalizeStoryTitle("Paly's Dance Team"), ...storyTitleKeys("Iran’s Regime Change")])
+    });
     expect(m.read.mock.calls[0][0]).toContain("playlistId=UUabc123");
     expect(m.read.mock.calls[1][0]).toContain("pageToken=p2");
     expect(candidates.map((candidate) => candidate.sourceKey)).toEqual(["youtube:a", "youtube:g"]);

@@ -39,6 +39,10 @@ export type LeanBucket = {
   high: number | null;
   label: LeanLabel | null;
   confidence: LeanBucketConfidence;
+  /** Stories at each whole lean from -6 to +6 (13 bins), so the average never hides the spread. */
+  spread: number[];
+  /** Stories in the left bands (≤ -1), Center, and the right bands (≥ +1). */
+  sides: { left: number; center: number; right: number };
 };
 
 export type LeanEvidence = {
@@ -106,7 +110,13 @@ const round = (value: number) => Math.round(value * 100) / 100;
 
 export function scoreBucket(points: { lean: number; confidence: LeanConfidence }[]): LeanBucket {
   const count = points.length;
-  if (count < LEAN_MIN_RATED) return { count, score: null, low: null, high: null, label: null, confidence: "not_rated" };
+  const spread = Array.from({ length: 13 }, (_, index) => points.filter((point) => Math.round(point.lean) === index - 6).length);
+  const sides = {
+    left: points.filter((point) => point.lean <= -1).length,
+    center: points.filter((point) => point.lean > -1 && point.lean < 1).length,
+    right: points.filter((point) => point.lean >= 1).length
+  };
+  if (count < LEAN_MIN_RATED) return { count, score: null, low: null, high: null, label: null, confidence: "not_rated", spread, sides };
   const weighted = points.map((point) => ({ lean: point.lean, weight: WEIGHT[point.confidence] }));
   const score = weightedMean(weighted);
   const random = mulberry32(count * 7919 + Math.round(score * 1000));
@@ -119,7 +129,7 @@ export function scoreBucket(points: { lean: number; confidence: LeanConfidence }
   const shaky = points.filter((point) => point.confidence === "low").length > count / 4;
   // Without a student panel checking the model, Medium is the ceiling (AllSides' High needs more methods).
   const confidence: LeanBucketConfidence = count >= LEAN_MEDIUM_AT && steady && !shaky ? "medium" : "low";
-  return { count, score: round(score), low: round(low), high: round(high), label: leanLabel(score), confidence };
+  return { count, score: round(score), low: round(low), high: round(high), label: leanLabel(score), confidence, spread, sides };
 }
 
 function areaOf(groups: string[]): CoverageArea | null {

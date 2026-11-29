@@ -1,4 +1,4 @@
-import { coverageTagText, normalizeStoryTitle } from "@/src/lib/coverage";
+import { coverageTagText, storyTitleKeys } from "@/src/lib/coverage";
 import { uploadsPlaylistId } from "@/src/lib/public-feed";
 import type { CoverageCandidate } from "@/src/server/coverage";
 import { channelId, youtubeRead } from "@/src/server/public-feed";
@@ -79,7 +79,9 @@ export async function loadYoutubeCandidates(skip: { videoIds: Set<string>; websi
     if (!videoId || !title || !storyDate || Number.isNaN(storyDate.getTime())) return [];
     if (item.status?.privacyStatus && item.status.privacyStatus !== "public") return [];
     if (UNAVAILABLE.has(title.toLowerCase()) || isFullShowTitle(title)) return [];
-    if (skip.videoIds.has(videoId) || skip.websiteTitles.has(normalizeStoryTitle(title))) return [];
+    // Shorts ("… #protest #breakingnews") are re-cuts of a package, not stories of their own.
+    if (/(^|\s)#[a-z]/i.test(title)) return [];
+    if (skip.videoIds.has(videoId) || storyTitleKeys(title).some((key) => skip.websiteTitles.has(key))) return [];
     return [{
       sourceKey: `youtube:${videoId}`,
       source: "youtube",

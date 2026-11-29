@@ -179,6 +179,15 @@ const storyReplySchema = z.object({
 });
 
 /**
+ * Sourcing has no quotes to check, so it can't carry a story on its own: with no position or
+ * language evidence, one-sided sourcing moves a story at most one point (Lean, never Left/Right).
+ */
+export function sourcingScore(score: number, sources: number, position: number, language: number) {
+  if (!sources) return 0;
+  return position === 0 && language === 0 ? Math.max(-1, Math.min(1, score)) : score;
+}
+
+/**
  * Validates a full reading against the transcript: quotes that aren't in it are dropped, and a
  * nonzero position or language score with no quote left falls to 0. Without a transcript the
  * reading is low confidence.
@@ -214,7 +223,7 @@ export function parseLeanStoryReply(content: string, input: { segments: Transcri
     positionQuotes,
     language: loadedTerms.length ? reply.language.score : 0,
     loadedTerms,
-    sourcing: reply.sourcing.sources.length ? reply.sourcing.score : 0,
+    sourcing: sourcingScore(reply.sourcing.score, reply.sourcing.sources.length, positionQuotes.length ? reply.position.score : 0, loadedTerms.length ? reply.language.score : 0),
     sources: reply.sourcing.sources,
     flags,
     omission: reply.omission?.trim() || null,

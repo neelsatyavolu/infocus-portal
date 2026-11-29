@@ -63,6 +63,33 @@ export function LeanMeter({ bucket, label }: { bucket: LeanBucket; label: string
   );
 }
 
+/**
+ * How the stories behind the score are spread on the same -6..+6 scale: a mean of a few left
+ * stories and many center ones reads as Lean Left, and this shows that's what happened.
+ */
+function LeanSpread({ bucket }: { bucket: LeanBucket }) {
+  // Older reports (before the spread was saved) have none.
+  if (!bucket.spread || !bucket.sides) return null;
+  const most = Math.max(1, ...bucket.spread);
+  const { left, center, right } = bucket.sides;
+  return (
+    <div>
+      <div aria-hidden className="flex h-8 items-end gap-px">
+        {bucket.spread.map((count, index) => (
+          <span key={index} className="flex h-full flex-1 flex-col justify-end" title={`${formatLean(index - 6)}: ${count}`}>
+            {count ? <span className="block rounded-t-sm bg-[var(--brand-green)]/55" style={{ height: `${(count / most) * 100}%` }} /> : null}
+          </span>
+        ))}
+      </div>
+      <p className="mt-1.5 text-[13px] text-[var(--ink-text)]">
+        <span className="font-mono tabular-nums text-foreground">{left}</span> lean left ·{" "}
+        <span className="font-mono tabular-nums text-foreground">{center}</span> center ·{" "}
+        <span className="font-mono tabular-nums text-foreground">{right}</span> lean right
+      </p>
+    </div>
+  );
+}
+
 const CONFIDENCE_LABEL = { low: "Low confidence", medium: "Medium confidence", not_rated: "Not rated" } as const;
 
 /** News or Commentary: the label, the number, the confidence and how many stories it rests on. */
@@ -82,6 +109,7 @@ export function LeanScore({ title, bucket, note }: { title: string; bucket: Lean
         <p className="text-lg font-semibold text-foreground">Not enough political coverage to rate</p>
       )}
       <LeanMeter bucket={bucket} label={title} />
+      {bucket.count ? <LeanSpread bucket={bucket} /> : null}
       <p className="text-[13px] leading-snug text-muted-foreground">
         {note}
         {bucket.low !== null && bucket.high !== null ? ` Likely between ${formatLean(bucket.low)} and ${formatLean(bucket.high)}.` : ""}

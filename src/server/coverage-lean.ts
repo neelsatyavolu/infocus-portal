@@ -110,7 +110,9 @@ export async function storiesToRead(windowStart: Date) {
     .filter((story) => {
       const reading = story.leanAnalysis ? asReading(story.leanAnalysis.reading) : null;
       if (!reading || story.leanAnalysis?.inputHash !== storyHash(story)) return false;
-      if (reading.depth === "screen") return reading.relevance === "partisan_issue" || reading.opinion;
+      // The title screen misses partisan stories (a surveillance-camera story, gas prices and a
+      // war), so local civic ones are read in full too; only clearly apolitical ones are skipped.
+      if (reading.depth === "screen") return reading.relevance !== "none" || reading.opinion;
       return !reading.transcript && Boolean(story.videoId);
     })
     .map((story) => story.id);

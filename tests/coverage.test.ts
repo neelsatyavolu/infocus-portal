@@ -14,7 +14,8 @@ import {
   type CoverageStoryView,
   type CoverageTagInput
 } from "@/src/lib/coverage";
-import { COVERAGE_GROUPS, coverageGroup, isInSeason } from "@/src/lib/coverage-groups";
+import { COVERAGE_GROUPS, coverageGroup } from "@/src/lib/coverage-groups";
+import { coverageWhen, isActive, months, moment, upcomingMoments } from "@/src/lib/coverage-timing";
 
 // Nov 28, 2026, Pacific afternoon: the 2026–27 school year, football in season, baseball not.
 const now = new Date("2026-11-28T22:00:00Z");
@@ -45,12 +46,35 @@ describe("school years", () => {
 });
 
 describe("the taxonomy", () => {
-  it("has unique ids and a season for every team sport", () => {
+  it("has unique ids, and every team has a season", () => {
     expect(new Set(COVERAGE_GROUPS.map((entry) => entry.id)).size).toBe(COVERAGE_GROUPS.length);
+    expect(COVERAGE_GROUPS.filter((entry) => entry.team).every((entry) => entry.active?.length)).toBe(true);
     const football = coverageGroup("football")!;
-    expect(isInSeason(football, 10)).toBe(true);
-    expect(isInSeason(football, 3)).toBe(false);
-    expect(isInSeason(coverageGroup("theatre")!, 3)).toBe(true);
+    expect(isActive(football, 10)).toBe(true);
+    expect(isActive(football, 3)).toBe(false);
+    expect(isActive(coverageGroup("music")!, 3)).toBe(true);
+  });
+});
+
+describe("timing", () => {
+  it("spans months across the new year", () => {
+    expect(months("Nov", "Feb")).toEqual([10, 11, 0, 1]);
+    expect(months("Aug", "Aug")).toEqual([7]);
+  });
+
+  it("says why a group matters this month", () => {
+    const play = { active: months("Aug", "May"), moments: [moment("Dec", "Play-in-a-Day"), moment("Apr", "Spamalot")] };
+    expect(coverageWhen(play, 11)).toEqual({ urgency: 0, note: "Now: Play-in-a-Day" });
+    expect(coverageWhen(play, 10)).toEqual({ urgency: 0, note: "Dec: Play-in-a-Day" });
+    expect(coverageWhen({ active: months("Feb", "May"), team: true }, 10)).toEqual({ urgency: 3, note: "Season starts in Feb" });
+    expect(coverageWhen({ active: months("Feb", "May"), team: true }, 2)).toEqual({ urgency: 0, note: "In season now" });
+    expect(coverageWhen({ moments: [moment("Jan", "Winter Rally")] }, 11)).toEqual({ urgency: 1, note: "Jan: Winter Rally" });
+    expect(coverageWhen({}, 4)).toEqual({ urgency: 2, note: null });
+  });
+
+  it("lists moments in the next two months, soonest first, across the new year", () => {
+    const timing = { moments: [moment("Feb", "B"), moment("Jan", "A"), moment("Apr", "C")] };
+    expect(upcomingMoments(timing, 11).map((entry) => entry.label)).toEqual(["A", "B"]);
   });
 });
 
@@ -83,11 +107,12 @@ describe("buildCoverageMap", () => {
     const map = buildCoverageMap(stories, "year", now);
     const theatre = group(map, "theatre");
     expect(theatre).toMatchObject({ isGap: true, count: 0, total: 1, monthsSince: 12 });
-    expect(group(map, "baseball-softball")).toMatchObject({ isGap: true, offSeason: true, monthsSince: null });
-    expect(map.gaps.some((gap) => gap.id === "baseball-softball")).toBe(false);
-    // Never-covered groups come before one covered a year ago.
+    expect(group(map, "baseball")).toMatchObject({ isGap: true, monthsSince: null, when: { urgency: 3, note: "Season starts in Feb" } });
+    expect(map.gaps.some((gap) => gap.id === "baseball")).toBe(false);
+    // Happening now first: theatre has Play-in-a-Day in December, the next month.
     const ids = map.gaps.map((gap) => gap.id);
-    expect(ids.indexOf("theatre")).toBeGreaterThan(ids.indexOf("dance"));
+    expect(ids.indexOf("theatre")).toBeLessThan(ids.indexOf("english"));
+    expect(map.gaps.slice(0, 5).every((gap) => gap.when.urgency === 0)).toBe(true);
     expect(COVERAGE_GAP_MONTHS).toBe(4);
   });
 
@@ -103,11 +128,12 @@ describe("buildCoverageMap", () => {
     expect(group(map, "theatre").count).toBe(1);
   });
 
-  it("hands the ideas prompt the in-season gaps, most overdue first", () => {
+  it("hands the ideas prompt the gaps happening now, with their timing and angles", () => {
     const gaps = coverageGapsForIdeas(stories, now);
     expect(gaps.length).toBe(8);
-    expect(gaps.every((gap) => gap.lastCovered === null)).toBe(true);
     expect(gaps.map((gap) => gap.id)).not.toContain("football");
+    expect(gaps.every((gap) => gap.note)).toBe(true);
+    expect(gaps[0].angles?.length).toBeGreaterThan(0);
   });
 });
 

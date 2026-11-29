@@ -2,14 +2,16 @@
 
 Route: `/coverage` (sidebar → Producing → **Coverage**). Associate producers, executive producers, the adviser and super admin can open it. Reporters can't; they see the gaps through the Ideas page instead (`ideas.md`).
 
-The Coverage Map answers "what are we missing?". It files every InFocus story under the campus groups it is about (football, theatre, ASB, PAUSD and the board, local businesses, and so on) and shows which groups haven't had a story in months.
+The Coverage Map answers "what are we missing?". It files every InFocus story under 78 groups Paly and its community actually have (each varsity team, Paly Theatre, Robotics, the district budget, Caltrain crossings, heritage months, and so on) and shows which haven't had a story in months, and which of those have something happening now.
+
+The group list was researched in November 2026 from palyathletics.com, the 2026–27 course catalog, Paly Theatre, the student publications, PAUSD and the City of Palo Alto. Each group knows the months it is active (a team's season, Robotics' build and competition season) and this school year's dated moments (A Wrinkle in Time in November, Play-in-a-Day on Dec 19, AP exams May 3–14).
 
 ## What you see
 
-- **The map.** Groups sit under six areas: Sports, Arts and media, Clubs and student life, Academics, School and district, and Community. Each group is one row with a square per month, August to June. A darker green square means more stories that month (1, 2, or 3 or more). A square with a green outline has a package **in the works** (on the Package Cycle roster but not aired yet). Dashed squares are months still ahead. The row ends with the number of stories this school year and how long ago the group was last covered.
+- **The map.** Groups sit under seven areas: Sports, Arts and media, Clubs and student life, Academics, School and district, Palo Alto and the Bay Area, and Nation and world. Each group is one row with a square per month, August to June. A darker green square means more stories that month (1, 2, or 3 or more). A square with a green outline has a package **in the works** (on the Package Cycle roster but not aired yet). Lighter squares are months the group isn't active, such as a team's off season. Dashed squares are months still ahead. The row ends with the number of stories this school year and how long ago the group was last covered.
 - **This year / All years** in the page header switches the squares from months to school years, going back to the oldest story on infocusnews.tv (2021).
-- **Gaps to pitch.** A list beside the map (above it on phones) of groups with no aired story in 4 or more months and nothing in the works, never-covered groups first. Sports teams only count as gaps while they are in season; off-season teams say **Off season** on the map instead.
-- Select a group (on the map or in the gap list) to open its stories, newest first, with links to infocusnews.tv or YouTube. It shows how many stories the group had this year and in all, and when it was last covered.
+- **Gaps to pitch.** A list beside the map (above it on phones) of groups with no aired story in 4 or more months and nothing in the works. Each says why it matters now ("Now: Play-in-a-Day (Dec 19)", "In season now", "Jan: Winter Rally"). Groups with something happening this month come first, then ones with something in the next two months, then year-round groups, each most overdue first. A group that's quiet until later (a team out of season) stays off the list and says when it picks up on the map ("Season starts in Feb").
+- Select a group (on the map or in the gap list) to open it: how many stories it had this year and in all, when it was last covered, this year's calendar for it (the next two months marked **Soon**), story starters, the teams, clubs or programs it includes, and its stories, newest first, with links to infocusnews.tv or YouTube.
 
 ## Where the data comes from
 
@@ -23,10 +25,11 @@ Every afternoon (2:30pm Pacific in standard time, 3:30pm in daylight time) Porta
 
 ## How it feeds Ideas
 
-Each Ideas run gets the 8 most overdue in-season gaps and is asked to write about 3 of its ideas about them. Those ideas say **Coverage gap** on the Ideas page.
+Each Ideas run gets the first 8 gaps on the list, with why each matters now and two story starters, and is asked to write about 3 of its ideas about them, using only those dates and angles. Those ideas say **Coverage gap** on the Ideas page.
 
 ## For admins
 
 - The tagger needs `NVIDIA_API_KEY` (`docs/ENVIRONMENT.md`). Without it, stories are still copied but not filed, and the map says how many are still being filed.
 - infocusnews.tv is read through InFocus Drive, the same way stories are posted (`publishing-queue.md`).
 - Changing the group list (`COVERAGE_TAXONOMY_VERSION` in `src/lib/coverage-groups.ts`) files every story again on the next run.
+- The calendar is for one school year (`COVERAGE_CALENDAR_YEAR`). Each August, update the dated moments and story starters (new fall play, new results) in `src/lib/coverage-groups.ts`.

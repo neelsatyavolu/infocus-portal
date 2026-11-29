@@ -132,13 +132,15 @@ Reply with JSON only, in this shape:
 
 const GAP_RULES = `
 
-The list may end with "Coverage gaps": campus groups InFocus has not covered in months. Write about ${IDEA_GAP_IDEAS} of the ${IDEAS_PER_BATCH} ideas about different gap groups, as story starting points a student could report (a season, a profile, a tradition, behind the scenes). A gap idea adds "gap" with the group's id and may have no sources unless a headline fits. Still invent no facts, names or dates about the group.`;
+The list may end with "Coverage gaps": campus groups InFocus has not covered in months. Write about ${IDEA_GAP_IDEAS} of the ${IDEAS_PER_BATCH} ideas about different gap groups, as story starting points a student could report (a season, a profile, a tradition, behind the scenes). A gap idea adds "gap" with the group's id and may have no sources unless a headline fits. Prefer gaps with something happening now. You may use the dates and angles the gap lists; invent no other facts, names or dates about the group.`;
 
 const pacificMonthYear = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "long", year: "numeric" });
 
 function gapLine(gap: CoverageGap) {
   const last = gap.lastCovered ? `last covered ${pacificMonthYear.format(new Date(gap.lastCovered))}` : "never covered";
-  return `- ${gap.id}: ${gap.label} (${gap.hint}; ${last})`;
+  const note = gap.note ? `; ${gap.note}` : "";
+  const angles = gap.angles?.length ? ` Possible angles: ${gap.angles.join("; ")}.` : "";
+  return `- ${gap.id}: ${gap.label} (${gap.hint}; ${last}${note}).${angles}`;
 }
 
 export function buildIdeaMessages(items: FeedItem[], now: Date, gaps: CoverageGap[] = []) {

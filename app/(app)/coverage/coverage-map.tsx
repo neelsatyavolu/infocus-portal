@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Lightbulb, Sparkles } from "lucide-react";
 import { InlineNote } from "@/components/kit/alert";
 import { Sheet } from "@/components/kit/sheet";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
-import { COVERAGE_AREA_LABELS } from "@/src/lib/coverage-groups";
+import { COVERAGE_AREA_LABELS, COVERAGE_CALENDAR_YEAR } from "@/src/lib/coverage-groups";
+import { MONTH_SHORT } from "@/src/lib/coverage-timing";
 import {
   formatCoverageMonth,
   formatMonthsSince,
@@ -35,14 +36,17 @@ function cellTitle(column: CoverageColumn, aired: number, pending: number) {
   return `${column.label}: ${parts.filter(Boolean).join(", ")}`;
 }
 
-function Cell({ column, aired, pending }: { column: CoverageColumn; aired: number; pending: number }) {
+function Cell({ column, aired, pending, quiet }: { column: CoverageColumn; aired: number; pending: number; quiet: boolean }) {
   return (
     <span
       title={cellTitle(column, aired, pending)}
       style={heatStyle(aired)}
       className={cn(
         "block h-6 rounded-sm",
-        column.future ? "border border-dashed border-border" : aired === 0 && "bg-[var(--ink-3)]",
+        // Months the group isn't active (a team's off season) read as lighter, so the season shows.
+        column.future
+          ? cn("border border-dashed", quiet ? "border-border/50" : "border-[var(--ink-4)]")
+          : aired === 0 && (quiet ? "bg-[var(--ink-2)]" : "bg-[var(--ink-3)]"),
         // In the works: an inset outline, so it reads on an empty cell and on a filled one.
         pending > 0 && PENDING_RING
       )}
@@ -50,8 +54,12 @@ function Cell({ column, aired, pending }: { column: CoverageColumn; aired: numbe
   );
 }
 
+function isQuiet(group: CoverageGroupSummary, column: CoverageColumn) {
+  return column.month !== undefined && group.active !== null && !group.active.includes(column.month);
+}
+
 function rowLabel(group: CoverageGroupSummary, columns: number) {
-  const status = group.isGap ? (group.offSeason ? "gap, off season" : "gap") : `${group.count} stories`;
+  const status = group.isGap ? (group.when.urgency === 3 ? `gap, ${group.when.note?.toLowerCase()}` : "gap") : `${group.count} stories`;
   return `${group.label}: ${status}, last covered ${formatMonthsSince(group.monthsSince).toLowerCase()}${group.inProgress ? `, ${group.inProgress} in the works` : ""}. ${columns} columns. Open stories.`;
 }
 
@@ -66,16 +74,16 @@ function GroupRow({ group, columns, onOpen }: { group: CoverageGroupSummary; col
       >
         <span className="flex min-w-0 flex-col py-1.5 sm:flex-row sm:items-center sm:gap-2">
           <span className="truncate text-sm font-medium text-foreground">{group.label}</span>
-          {group.isGap && !group.offSeason ? (
+          {group.isGap && group.when.urgency < 3 ? (
             <StatusTag tone="warning" size="sm" className="self-start sm:self-auto">Gap</StatusTag>
           ) : null}
-          {group.isGap && group.offSeason ? <span className="text-xs text-muted-foreground">Off season</span> : null}
+          {group.isGap && group.when.urgency === 3 ? <span className="truncate text-xs text-muted-foreground">{group.when.note}</span> : null}
         </span>
         {columns.map((column, index) => (
-          <Cell key={column.key} column={column} aired={group.cells[index]} pending={group.pendingCells[index]} />
+          <Cell key={column.key} column={column} aired={group.cells[index]} pending={group.pendingCells[index]} quiet={isQuiet(group, column)} />
         ))}
         <span className="hidden text-right font-mono text-[13px] tabular-nums text-foreground sm:block">{group.count || "–"}</span>
-        <span className={cn("hidden truncate text-xs md:block", group.isGap && !group.offSeason ? "text-[var(--brand-amber)]" : "text-muted-foreground")}>
+        <span className={cn("hidden truncate text-xs md:block", group.isGap && group.when.urgency < 3 ? "text-[var(--brand-amber)]" : "text-muted-foreground")}>
           {formatMonthsSince(group.monthsSince)}
         </span>
       </button>
@@ -88,6 +96,7 @@ function Legend() {
   return (
     <ul aria-label="Legend" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
       <li className="flex items-center gap-1.5"><span className={cn(swatch, "bg-[var(--ink-3)]")} />None</li>
+      <li className="flex items-center gap-1.5"><span className={cn(swatch, "bg-[var(--ink-2)] outline outline-1 -outline-offset-1 outline-border")} />Off season</li>
       {[1, 2, 3].map((count) => (
         <li key={count} className="flex items-center gap-1.5">
           <span className={swatch} style={heatStyle(count)} />
@@ -114,7 +123,7 @@ function GapsPanel({ gaps, gapMonths, onOpen }: { gaps: CoverageGroupSummary[]; 
         </h2>
         <p className="mt-1 text-[13px] leading-snug text-muted-foreground">
           {gaps.length
-            ? `No story in ${gapMonths}+ months. The next Ideas set suggests a few of these.`
+            ? `No story in ${gapMonths}+ months, what's happening now first. The next Ideas set suggests a few.`
             : `Every group has a story from the last ${gapMonths} months, or one in the works.`}
         </p>
       </div>
@@ -129,7 +138,9 @@ function GapsPanel({ gaps, gapMonths, onOpen }: { gaps: CoverageGroupSummary[]; 
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium text-foreground">{gap.label}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{COVERAGE_AREA_LABELS[gap.area]}</span>
+                  <span className={cn("block truncate text-xs", gap.when.urgency === 0 ? "text-[var(--brand-green)]" : "text-muted-foreground")}>
+                    {gap.when.note ?? COVERAGE_AREA_LABELS[gap.area]}
+                  </span>
                 </span>
                 <span className={cn("shrink-0 text-xs", gap.monthsSince === null ? "text-[var(--brand-amber)]" : "text-[var(--ink-text)]")}>
                   {gap.lastCovered ? formatCoverageMonth(gap.lastCovered) : "Never"}
@@ -150,6 +161,58 @@ function GapsPanel({ gaps, gapMonths, onOpen }: { gaps: CoverageGroupSummary[]; 
   );
 }
 
+const sheetLabel = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
+
+/** What the research says about the group: when it happens, what's in it, and where to start. */
+function GroupBrief({ group }: { group: CoverageGroupSummary }) {
+  // Compared by value: the map crosses from the server as JSON, so object identity is lost.
+  const soon = new Set(group.upcoming.map((entry) => `${entry.month}:${entry.label}`));
+  const isSoon = (entry: { month: number; label: string }) => soon.has(`${entry.month}:${entry.label}`);
+  return (
+    <>
+      {group.moments.length ? (
+        <section aria-label={`${COVERAGE_CALENDAR_YEAR} calendar`}>
+          <h3 className={sheetLabel}>{COVERAGE_CALENDAR_YEAR} calendar</h3>
+          <ul className="mt-2 space-y-1.5">
+            {group.moments.map((entry) => (
+              <li key={`${entry.month}-${entry.label}`} className="flex items-baseline gap-3 text-sm">
+                <span className={cn("w-9 shrink-0 font-mono text-xs tabular-nums", isSoon(entry) ? "text-[var(--brand-green)]" : "text-muted-foreground")}>
+                  {MONTH_SHORT[entry.month]}
+                </span>
+                <span className={isSoon(entry) ? "text-foreground" : "text-[var(--ink-text)]"}>{entry.label}</span>
+                {isSoon(entry) ? <StatusTag tone="info" size="sm">Soon</StatusTag> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {group.angles.length ? (
+        <section aria-label="Story starters">
+          <h3 className={sheetLabel}>Story starters</h3>
+          <ul className="mt-2 space-y-2">
+            {group.angles.map((angle) => (
+              <li key={angle} className="flex gap-2 text-sm leading-snug text-foreground">
+                <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden />
+                <span>{angle}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {group.includes.length ? (
+        <section aria-label="Includes">
+          <h3 className={sheetLabel}>Includes</h3>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {group.includes.map((name) => (
+              <li key={name}><StatusTag tone="neutral" wrap>{name}</StatusTag></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
 function GroupSheet({ group, open, map, onClose }: { group: CoverageGroupSummary | null; open: boolean; map: CoverageMap; onClose: () => void }) {
   const stories = group ? group.storyIds.flatMap((id) => (map.stories[id] ? [map.stories[id]] : [])) : [];
   const rangeLabel = map.view === "year" ? "This year" : "All years";
@@ -161,10 +224,11 @@ function GroupSheet({ group, open, map, onClose }: { group: CoverageGroupSummary
       title={group?.label ?? ""}
       description={group ? `Filed here: ${group.hint}.` : undefined}
       headerExtra={
-        group && (group.isGap || group.inProgress > 0) ? (
+        group && (group.isGap || group.inProgress > 0 || group.when.note) ? (
           <div className="flex flex-wrap gap-1.5">
-            {group.isGap ? <StatusTag tone={group.offSeason ? "muted" : "warning"}>{group.offSeason ? "Gap · off season" : "Gap"}</StatusTag> : null}
+            {group.isGap ? <StatusTag tone={group.when.urgency === 3 ? "muted" : "warning"}>Gap</StatusTag> : null}
             {group.inProgress > 0 ? <StatusTag tone="success">{group.inProgress} in the works</StatusTag> : null}
+            {group.when.note ? <StatusTag tone={group.when.urgency === 0 ? "info" : "neutral"}>{group.when.note}</StatusTag> : null}
           </div>
         ) : null
       }
@@ -183,6 +247,8 @@ function GroupSheet({ group, open, map, onClose }: { group: CoverageGroupSummary
               </div>
             ))}
           </dl>
+          <GroupBrief group={group} />
+          <h3 className={cn(sheetLabel, "-mb-3")}>Stories</h3>
           {stories.length ? (
             <ol className="divide-y divide-border">
               {stories.map((story) => {

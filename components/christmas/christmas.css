@@ -104,7 +104,11 @@
 .xm-bulb-blue  { --xm-bulb: #86C5F7; --xm-glow: rgb(134 197 247 / 0.4); }
 .xm-bulb-gold  { --xm-bulb: #F7CC5C; --xm-glow: rgb(247 204 92 / 0.45); }
 .xm-bulb-white { --xm-bulb: #FBF4E2; --xm-glow: rgb(251 244 226 / 0.4); }
-.light .xm-bulb { box-shadow: 0 0 3px var(--xm-glow); }
+/* Light: a fine glass edge so pale bulbs (white, blue, gold) don't melt into the page. */
+.light .xm-bulb { box-shadow: 0 0 3px var(--xm-glow), inset 0 0 0 0.75px rgb(15 17 15 / 0.22); }
+.light .xm-bulb-white { --xm-bulb: #F6EBCB; --xm-glow: rgb(214 170 60 / 0.4); }
+.light .xm-bulb-blue  { --xm-bulb: #6FB4EE; }
+.light .xm-bow svg { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.18)); }
 /* A slow, gentle shimmer, not a blink. */
 @keyframes xm-twinkle {
   0%, 100% { opacity: 1; }
@@ -223,7 +227,19 @@ button.xm-bow:hover svg { transform: scale(1.12); }
   opacity: 0.55;
   rotate: -20deg;
 }
-.light .xm-sky { display: none; }
+/* Light: a winter day instead of the night. A pale icy wash at the top and a low sun where the
+   moon hangs; no stars. */
+.light .xm-sky { background: linear-gradient(to bottom, rgb(200 220 238 / 0.6), rgb(200 220 238 / 0) 50%); }
+.light .xm-sky-star { display: none; }
+.light .xm-moon {
+  width: 54px;
+  height: 54px;
+  box-shadow: none;
+  background: radial-gradient(circle, #FFF8E2 0 40%, #FBE3A0 68%, rgb(251 227 160 / 0) 71%);
+  filter: drop-shadow(0 0 22px rgb(247 204 92 / 0.5));
+  opacity: 0.95;
+  rotate: none;
+}
 
 .xm-snow { position: absolute; inset: 0; }
 .xm-flake {
@@ -270,8 +286,14 @@ button.xm-bow:hover svg { transform: scale(1.12); }
 }
 .xm-hill-back { height: 30px; fill: #1D3527; }
 .xm-hill-front { height: 14px; fill: #E9ECEA; }
-.light .xm-hill-back { fill: #DCE5EC; }
-.light .xm-hill-front { fill: #F4F7FA; filter: drop-shadow(0 -1px 2px rgb(15 17 15 / 0.08)); }
+/* Light: the page is near-white, so the snow needs cool shading to read as hills and snowmen. */
+.light .xm-scene { background: linear-gradient(to top, rgb(222 233 243) 0, hsl(var(--background)) 70%, hsl(var(--background) / 0)); }
+.light .xm-hill-back { fill: #C6D6E4; }
+.light .xm-hill-front { fill: #FFFFFF; filter: drop-shadow(0 -1px 2px rgb(60 90 120 / 0.22)); }
+.light .xm-snowman svg,
+.light .xm-cabin svg,
+.light .xm-piled svg,
+.light .xm-welcome-art > svg { filter: drop-shadow(0 0 0.6px rgb(60 80 100 / 0.7)) drop-shadow(0 1px 1px rgb(60 80 100 / 0.18)); }
 .xm-scene-tree {
   position: absolute;
   aspect-ratio: 80 / 110;
@@ -355,7 +377,11 @@ button.xm-bow:hover svg { transform: scale(1.12); }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 7' preserveAspectRatio='none'%3E%3Cpath d='M0 0H90V3Q84 7 76 4T60 5Q52 2 44 5T28 4Q20 7 12 4T0 4Z'/%3E%3C/svg%3E") top left / 90px 7px repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 7' preserveAspectRatio='none'%3E%3Cpath d='M0 0H90V3Q84 7 76 4T60 5Q52 2 44 5T28 4Q20 7 12 4T0 4Z'/%3E%3C/svg%3E") top left / 90px 7px repeat-x;
 }
-:root.christmas.light main :is(.rounded-md, .rounded-lg).border.bg-card::before { background: #D3DEE8; opacity: 1; }
+/* Light: on a white card, snow is white with cool shade under each drift, not a flat grey band. */
+:root.christmas.light main :is(.rounded-md, .rounded-lg).border.bg-card::before {
+  background: linear-gradient(to bottom, #F2F6FA 0 40%, #BFD0DF 100%);
+  opacity: 1;
+}
 
 /* A Santa hat on the account button. */
 :root.christmas button[aria-label^="Account:"] { position: relative; }
@@ -370,6 +396,8 @@ button.xm-bow:hover svg { transform: scale(1.12); }
   rotate: -22deg;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 24C7 11 18 3 29 6c5 2 8 8 6 15' fill='%23D42B2B'/%3E%3Ccircle cx='34' cy='23' r='4.5' fill='%23F4F1E8'/%3E%3Crect x='1' y='21' width='30' height='9' rx='4.5' fill='%23F4F1E8'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+/* Light: outline the white trim and pompom so they show on the white top bar. */
+:root.christmas.light button[aria-label^="Account:"]::after { filter: drop-shadow(0 0 0.6px rgb(15 17 15 / 0.55)); }
 
 /* ---------- Visitors ---------- */
 
@@ -398,6 +426,8 @@ button.xm-bow:hover svg { transform: scale(1.12); }
   -webkit-mask: linear-gradient(#000, #000) top / 100% 70% no-repeat, linear-gradient(90deg, transparent 6px, #000 6px 7px, transparent 7px 39px, #000 39px 40px, transparent 40px) bottom / 100% 30% no-repeat;
   mask: linear-gradient(#000, #000) top / 100% 70% no-repeat, linear-gradient(90deg, transparent 6px, #000 6px 7px, transparent 7px 39px, #000 39px 40px, transparent 40px) bottom / 100% 30% no-repeat;
 }
+/* Light: the white present needs an edge on a white page. */
+.light .xm-gift svg { filter: drop-shadow(0 0 0.6px rgb(60 80 100 / 0.7)) drop-shadow(0 2px 3px rgb(15 17 15 / 0.25)); }
 .xm-gift-golden { width: 50px; }
 .xm-gift-golden .xm-chute { background: repeating-linear-gradient(90deg, #FFF4C2 0 9px, #E8B730 9px 18px); }
 .xm-gift-golden svg {
@@ -530,6 +560,9 @@ button.xm-bow:hover svg { transform: scale(1.12); }
 }
 .xm-star button { display: block; width: 100%; }
 .xm-star svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 8px rgb(255 230 140 / 0.9)); }
+/* Light: a pale gold glow vanishes on white; a deeper amber one keeps the streak visible. */
+.light .xm-star svg { filter: drop-shadow(0 0 1px rgb(150 100 10 / 0.6)) drop-shadow(0 0 6px rgb(214 150 30 / 0.55)); }
+.light .xm-tree-star { filter: drop-shadow(0 0 1px rgb(150 100 10 / 0.6)) drop-shadow(0 0 3px rgb(214 150 30 / 0.5)); }
 @keyframes xm-shoot {
   from { transform: translate(0, 0) rotate(12deg); opacity: 0; }
   10%  { opacity: 1; }

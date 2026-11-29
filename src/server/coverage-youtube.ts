@@ -1,4 +1,4 @@
-import { coverageTagText } from "@/src/lib/coverage";
+import { coverageTagText, normalizeStoryTitle } from "@/src/lib/coverage";
 import { uploadsPlaylistId } from "@/src/lib/public-feed";
 import type { CoverageCandidate } from "@/src/server/coverage";
 import { channelId, youtubeRead } from "@/src/server/public-feed";
@@ -35,10 +35,7 @@ export function isFullShowTitle(title: string) {
   return FULL_SHOW.some((pattern) => pattern.test(title.trim()));
 }
 
-/** For matching a video to the same story on infocusnews.tv. */
-export function normalizeStoryTitle(title: string) {
-  return title.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-}
+export { normalizeStoryTitle } from "@/src/lib/coverage";
 
 /** The first real line of a description: no links, no boilerplate, short. */
 export function descriptionLead(description: string) {
@@ -90,7 +87,9 @@ export async function loadYoutubeCandidates(skip: { videoIds: Set<string>; websi
       text: coverageTagText([title, descriptionLead(item.snippet?.description ?? "")]),
       url: `https://www.youtube.com/watch?v=${videoId}`,
       storyDate,
-      inProgress: false
+      inProgress: false,
+      videoId,
+      opinion: false
     }];
   });
 }

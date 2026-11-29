@@ -30,7 +30,14 @@ vi.mock("@/src/server/wordpress-client", () => ({
   listWordpressPublishedPosts: m.posts
 }));
 
-import { loadPackageCandidates, loadWebsiteCandidates, saveCoverageCandidates, tagCoverageBatch } from "@/src/server/coverage";
+import {
+  dedupeSiteAndPackages,
+  loadPackageCandidates,
+  loadWebsiteCandidates,
+  saveCoverageCandidates,
+  tagCoverageBatch,
+  type CoverageCandidate
+} from "@/src/server/coverage";
 
 const now = new Date("2026-11-28T22:00:00Z");
 
@@ -79,7 +86,7 @@ describe("loadWebsiteCandidates", () => {
 
 describe("saveCoverageCandidates", () => {
   it("writes only new or changed stories and removes stories that are gone", async () => {
-    const same = { sourceKey: "website:1", source: "website" as const, title: "A", text: "A", url: null, storyDate: now, inProgress: false };
+    const same = { sourceKey: "website:1", source: "website" as const, title: "A", text: "A", url: null, storyDate: now, inProgress: false, videoId: null, opinion: false };
     m.storyFindMany.mockResolvedValue([{ id: "s1", ...same }, { id: "s2", ...same, sourceKey: "website:2" }]);
     const result = await saveCoverageCandidates("website", [same, { ...same, sourceKey: "website:3", title: "New" }]);
     expect(result).toEqual({ source: "website", stories: 2, changed: 1, removed: 1 });
@@ -112,5 +119,34 @@ describe("tagCoverageBatch", () => {
       where: { sourceKey: "website:1" },
       data: { groups: ["football"], taggedHash: coverageTagHash("Paly football") }
     });
+  });
+});
+
+describe("dedupeSiteAndPackages", () => {
+  const candidate = (sourceKey: string, title: string, extra: Partial<CoverageCandidate> = {}): CoverageCandidate => ({
+    sourceKey, source: sourceKey.startsWith("package") ? "package" : "website", title, text: title, url: null, storyDate: now,
+    inProgress: false, videoId: null, opinion: false, ...extra
+  });
+
+  it("keeps one row per story across packages and website posts", () => {
+    const result = dedupeSiteAndPackages({
+      packages: [
+        candidate("package:auto", "End of an era", { videoId: "v1" }),
+        candidate("package:old", "Breaking The ICE Pt.2"),
+        candidate("package:working", "Gas Prices", { inProgress: true }),
+        candidate("package:unique", "Water polo")
+      ],
+      posts: [
+        candidate("website:2706", "End of an Era"),
+        candidate("website:9", "Same video", { videoId: "v1" }),
+        candidate("website:10", "Breaking the ICE Part 2", { videoId: "v2" }),
+        candidate("website:11", "Gas Prices", { videoId: "v3" }),
+        candidate("website:12", "End Of An Era!")
+      ],
+      postIds: new Set([2706]),
+      videoIds: new Set(["v1"])
+    });
+    expect(result.posts.map((post) => post.sourceKey)).toEqual(["website:10", "website:11"]);
+    expect(result.packages.map((pkg) => pkg.sourceKey)).toEqual(["package:auto", "package:working", "package:unique"]);
   });
 });

@@ -9,6 +9,7 @@ import { runEquipmentOverdueJob } from "@/src/server/equipment-overdue";
 import { syncSchoolCalendarDaily } from "@/src/server/school-calendar-schedule";
 import { generateIdeasDaily } from "@/src/server/ideas-schedule";
 import { syncCoverageDaily } from "@/src/server/coverage-schedule";
+import { coverageLeanCheck } from "@/src/server/coverage-lean-schedule";
 import { runConfiguredHubBackup } from "@/src/server/hub-backup-run";
 import { getPendingMasterCalendarSyncMonths, syncMasterCalendarMonth } from "@/src/server/master-calendar-sync";
 import { notifyManagersOfReadyVersion } from "@/src/server/notify-media-ready";
@@ -682,6 +683,7 @@ export const inngestFunctions = [
   meetingsScribeReticket,
   generateIdeasDaily,
   syncCoverageDaily,
+  coverageLeanCheck,
   syncSchoolCalendarDaily,
   meetingScribeRekeyRetry,
   newsAlertsEveryTenMinutes

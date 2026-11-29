@@ -313,6 +313,11 @@ export function parseCoverageTagReply(content: string, stories: CoverageTagInput
   }, new Map<string, string[]>());
 }
 
+/** For matching one story across sources: case, punctuation and "Pt." vs "Part" don't count. */
+export function normalizeStoryTitle(title: string) {
+  return title.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\bpt\b/g, "part").trim();
+}
+
 // ——— Formatting ———
 
 export function formatMonthsSince(monthsSince: number | null) {

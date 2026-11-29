@@ -481,28 +481,79 @@ model IdeaBatch {
 /// One story on the Coverage Map (/coverage): an infocusnews.tv post or a Portal package, with the
 /// campus groups AI filed it under (src/lib/coverage-groups.ts). Rebuilt by the daily coverage sync.
 model CoverageStory {
-  id         String    @id @default(cuid())
+  id           String                @id @default(cuid())
   /// "website:<post id>" or "package:<row id>". Unique, so a sync never adds a story twice.
-  sourceKey  String    @unique
+  sourceKey    String                @unique
   /// "website" | "package"
-  source     String
-  title      String
+  source       String
+  title        String
   /// What the tagger reads (title, topic, toss).
-  text       String
-  url        String?
+  text         String
+  url          String?
   /// Post date, or the package's show date (else its cycle's Final Cut date).
-  storyDate  DateTime
+  storyDate    DateTime
   /// A package not yet aired: "in the works", not counted as covered.
-  inProgress Boolean   @default(false)
+  inProgress   Boolean               @default(false)
   /// Group ids. Empty until tagged, or when no group fits.
-  groups     String[]  @default([])
+  groups       String[]              @default([])
   /// coverageTagHash of the text the groups came from. Null or different = tag again.
-  taggedHash String?
-  taggedAt   DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  taggedHash   String?
+  taggedAt     DateTime?
+  /// The story's YouTube video, for its transcript (political-lean check).
+  videoId      String?
+  /// Commentary or editorial: a website Commentary/Editorial post or a COMMENTARY package.
+  opinion      Boolean               @default(false)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  leanAnalysis CoverageLeanAnalysis?
 
   @@index([storyDate])
+}
+
+/// A YouTube video's captions, read once through InFocus Drive (app/youtube_transcripts.py).
+model CoverageTranscript {
+  videoId   String   @id
+  /// [{ start: seconds, text }]. Empty when the video has no English captions.
+  segments  Json
+  automatic Boolean?
+  fetchedAt DateTime @default(now())
+}
+
+/// The political-lean reading of one story (src/lib/coverage-lean.ts). Redone when inputHash changes
+/// (a new transcript, title or rubric version).
+model CoverageLeanAnalysis {
+  storyId    String        @id
+  inputHash  String
+  /// "none" | "local_civic" | "partisan_issue"
+  relevance  String
+  opinion    Boolean
+  /// -6..+6 after quote checks; null unless relevance is partisan_issue.
+  lean       Float?
+  /// "low" | "medium" | "high"
+  confidence String
+  /// LeanStoryReading JSON: sub-scores, verified quotes, sources, craft notes.
+  reading    Json
+  analyzedAt DateTime      @default(now())
+  story      CoverageStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
+}
+
+/// One on-demand political-lean check (Coverage → Political lean), run by an executive producer.
+model CoverageLeanRun {
+  id            String    @id @default(cuid())
+  /// "running" | "done" | "failed"
+  status        String    @default("running")
+  requestedById String?
+  /// Stories from this date on (the past two school years).
+  windowStart   DateTime
+  /// Short progress line while running ("Reading 12 of 40 stories").
+  progress      String    @default("")
+  /// LeanReport JSON (src/lib/coverage-lean.ts) once done.
+  report        Json?
+  error         String?
+  createdAt     DateTime  @default(now())
+  finishedAt    DateTime?
+
+  @@index([createdAt])
 }
 
 model Project {

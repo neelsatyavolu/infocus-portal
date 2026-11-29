@@ -4,6 +4,7 @@ import {
   coverageGapsForIdeas,
   coverageTagHash,
   coverageTagText,
+  normalizeStoryTitle,
   parseCoverageTagReply,
   type CoverageGap,
   type CoverageSource,
@@ -30,7 +31,19 @@ export type CoverageCandidate = {
   url: string | null;
   storyDate: Date;
   inProgress: boolean;
+  /** The story's YouTube video, for the political-lean check. */
+  videoId: string | null;
+  /** Commentary or editorial. */
+  opinion: boolean;
 };
+
+const OPINION_CATEGORIES = new Set(["commentary", "editorial"]);
+const YOUTUBE_ID = /(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
+
+/** The YouTube id in a website post's video field (an embed code or a watch URL). */
+export function youtubeIdIn(value: unknown): string | null {
+  return typeof value === "string" ? value.match(YOUTUBE_ID)?.[1] ?? null : null;
+}
 
 // The site's daily announcements and full-show episodes are not stories about anyone.
 const NOT_A_STORY = /^(bulletin\b|infocus news \|)/i;
@@ -44,7 +57,10 @@ export async function loadWebsiteCandidates(): Promise<CoverageCandidate[] | nul
   const config = wordpressConfig();
   if (!config) return null;
   const categories = await listWordpressCategories(config);
-  const skipped = new Set(categories.filter((category) => SKIPPED_CATEGORIES.has(category.name.trim().toLowerCase())).map((category) => category.id));
+  const idsNamed = (names: Set<string>) =>
+    new Set(categories.filter((category) => names.has(category.name.trim().toLowerCase())).map((category) => category.id));
+  const skipped = idsNamed(SKIPPED_CATEGORIES);
+  const opinionIds = idsNamed(OPINION_CATEGORIES);
   const posts = [];
   for (let page = 1; page <= MAX_WEBSITE_PAGES; page++) {
     try {
@@ -62,7 +78,10 @@ export async function loadWebsiteCandidates(): Promise<CoverageCandidate[] | nul
     const storyDate = new Date(`${post.date_gmt}Z`);
     const onlySkipped = post.categories.length > 0 && post.categories.every((id) => skipped.has(id));
     if (!title || NOT_A_STORY.test(title) || onlySkipped || Number.isNaN(storyDate.getTime()) || storyDate.getUTCFullYear() < 2000) return [];
-    return [{ sourceKey: `website:${post.id}`, source: "website", title, text: coverageTagText([title]), url: post.link, storyDate, inProgress: false }];
+    return [{
+      sourceKey: `website:${post.id}`, source: "website", title, text: coverageTagText([title]), url: post.link, storyDate, inProgress: false,
+      videoId: youtubeIdIn(post.meta?.video), opinion: post.categories.some((id) => opinionIds.has(id))
+    }];
   });
 }
 
@@ -75,7 +94,7 @@ export async function loadPackageCandidates(now = new Date()) {
   const [rows, cycles] = await Promise.all([
     prisma.packageProgressRow.findMany({
       select: {
-        id: true, cycleNumber: true, groupTopic: true, finalCutToss: true, queuedForShowDate: true, createdAt: true,
+        id: true, cycleNumber: true, groupTopic: true, finalCutToss: true, queuedForShowDate: true, createdAt: true, category: true,
         youtubePublication: { select: { status: true, title: true, videoId: true, publishedAt: true, wordpressUrl: true, wordpressPostId: true } }
       }
     }),
@@ -103,10 +122,38 @@ export async function loadPackageCandidates(now = new Date()) {
       text: coverageTagText([row.groupTopic, publication?.title, row.finalCutToss]),
       url,
       storyDate,
-      inProgress: !aired
+      inProgress: !aired,
+      videoId: publication?.videoId ?? null,
+      opinion: row.category === "COMMENTARY"
     }];
   });
   return { candidates, postIds, videoIds };
+}
+
+/**
+ * One story, one row: a website post that a package became (by post id or video) is dropped for
+ * the package; an aired package with no YouTube upload of its own (older packages, posted by
+ * hand) is dropped for the website post with the same title, which has the video and the link.
+ */
+export function dedupeSiteAndPackages(input: {
+  packages: CoverageCandidate[];
+  posts: CoverageCandidate[];
+  postIds: Set<number>;
+  videoIds: Set<string>;
+}) {
+  // Same title: the copy with the video wins (a package with an upload beats a post without one).
+  const packagesWithVideo = new Set(input.packages.filter((pkg) => pkg.videoId).map((pkg) => normalizeStoryTitle(pkg.title)));
+  const posts = input.posts.filter(
+    (post) =>
+      !input.postIds.has(Number(post.sourceKey.split(":")[1])) &&
+      !(post.videoId && input.videoIds.has(post.videoId)) &&
+      !(!post.videoId && packagesWithVideo.has(normalizeStoryTitle(post.title)))
+  );
+  const postTitles = new Set(posts.map((post) => normalizeStoryTitle(post.title)));
+  const packages = input.packages.filter(
+    (pkg) => pkg.inProgress || pkg.videoId !== null || !postTitles.has(normalizeStoryTitle(pkg.title))
+  );
+  return { packages, posts };
 }
 
 /**
@@ -116,14 +163,15 @@ export async function loadPackageCandidates(now = new Date()) {
 export async function saveCoverageCandidates(source: CoverageSource, candidates: CoverageCandidate[]) {
   const existing = await prisma.coverageStory.findMany({
     where: { source },
-    select: { id: true, sourceKey: true, title: true, text: true, url: true, storyDate: true, inProgress: true }
+    select: { id: true, sourceKey: true, title: true, text: true, url: true, storyDate: true, inProgress: true, videoId: true, opinion: true }
   });
   const byKey = new Map(existing.map((story) => [story.sourceKey, story]));
   const keep = new Set(candidates.map((candidate) => candidate.sourceKey));
   const changed = candidates.filter((candidate) => {
     const story = byKey.get(candidate.sourceKey);
     return !story || story.title !== candidate.title || story.text !== candidate.text || story.url !== candidate.url
-      || story.storyDate.getTime() !== candidate.storyDate.getTime() || story.inProgress !== candidate.inProgress;
+      || story.storyDate.getTime() !== candidate.storyDate.getTime() || story.inProgress !== candidate.inProgress
+      || story.videoId !== candidate.videoId || story.opinion !== candidate.opinion;
   });
   const removed = existing.filter((story) => !keep.has(story.sourceKey)).map((story) => story.id);
   for (const candidate of changed) {
@@ -132,6 +180,11 @@ export async function saveCoverageCandidates(source: CoverageSource, candidates:
   }
   if (removed.length) await prisma.coverageStory.deleteMany({ where: { id: { in: removed } } });
   return { source, stories: candidates.length, changed: changed.length, removed: removed.length };
+}
+
+/** One source's saved stories, for dedupe when that source can't be read today. */
+export async function savedStories(source: CoverageSource) {
+  return prisma.coverageStory.findMany({ where: { source }, select: { title: true, videoId: true } });
 }
 
 /** The next stories to tag: never tagged, or their text changed since. */

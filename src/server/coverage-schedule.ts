@@ -1,6 +1,14 @@
 import { inngest } from "@/src/lib/inngest";
-import { loadPackageCandidates, loadWebsiteCandidates, saveCoverageCandidates, tagCoverageBatch } from "@/src/server/coverage";
-import { loadYoutubeCandidates, normalizeStoryTitle } from "@/src/server/coverage-youtube";
+import { normalizeStoryTitle } from "@/src/lib/coverage";
+import {
+  dedupeSiteAndPackages,
+  loadPackageCandidates,
+  loadWebsiteCandidates,
+  saveCoverageCandidates,
+  savedStories,
+  tagCoverageBatch
+} from "@/src/server/coverage";
+import { loadYoutubeCandidates } from "@/src/server/coverage-youtube";
 
 /** Asks for a coverage sync now. */
 export const COVERAGE_SYNC_EVENT = "coverage/sync.requested";
@@ -13,23 +21,28 @@ export const syncCoverageDaily = inngest.createFunction(
   // 22:30 UTC, an hour before the ideas run, so its coverage gaps are fresh.
   [{ cron: "30 22 * * *" }, { event: COVERAGE_SYNC_EVENT }],
   async ({ step }) => {
-    const packages = await step.run("sync-packages", async () => {
+    // Packages and website posts together, so a story that is both counts once.
+    const site = await step.run("sync-packages-and-website", async () => {
       const { candidates, postIds, videoIds } = await loadPackageCandidates();
-      return { ...(await saveCoverageCandidates("package", candidates)), postIds: [...postIds], videoIds: [...videoIds] };
-    });
-    const website = await step.run("sync-website", async () => {
-      const candidates = await loadWebsiteCandidates();
-      if (!candidates) return { status: "not_configured" as const, titles: [] as string[] };
-      // A package that became a website post is already on the map as the package.
-      const fromPackages = new Set(packages.postIds.map((id) => `website:${id}`));
-      const kept = candidates.filter((candidate) => !fromPackages.has(candidate.sourceKey));
-      return { ...(await saveCoverageCandidates("website", kept)), titles: kept.map((candidate) => normalizeStoryTitle(candidate.title)) };
+      const posts = await loadWebsiteCandidates();
+      const kept = dedupeSiteAndPackages({ packages: candidates, posts: posts ?? [], postIds, videoIds });
+      const packages = await saveCoverageCandidates("package", kept.packages);
+      // Without the site, yesterday's posts stay.
+      const website = posts ? await saveCoverageCandidates("website", kept.posts) : { status: "not_configured" as const };
+      // YouTube dedupes against every package and post, including yesterday's posts when the site is down.
+      const known = [...kept.packages, ...(posts ? kept.posts : await savedStories("website"))];
+      return {
+        packages,
+        website,
+        videoIds: [...videoIds, ...known.flatMap((story) => (story.videoId ? [story.videoId] : []))],
+        titles: known.map((story) => normalizeStoryTitle(story.title))
+      };
     });
     // Videos that are already on the map as a package or a website post count once.
     // A YouTube failure keeps yesterday's videos and still lets the tagger run.
     const youtube = await step.run("sync-youtube", async () => {
       try {
-        const candidates = await loadYoutubeCandidates({ videoIds: new Set(packages.videoIds), websiteTitles: new Set(website.titles) });
+        const candidates = await loadYoutubeCandidates({ videoIds: new Set(site.videoIds), websiteTitles: new Set(site.titles) });
         return await saveCoverageCandidates("youtube", candidates);
       } catch (error) {
         console.error("Coverage: YouTube sync failed", error instanceof Error ? error.message : error);
@@ -42,11 +55,6 @@ export const syncCoverageDaily = inngest.createFunction(
       batches.push(result);
       if (result.status !== "tagged") break;
     }
-    return {
-      packages: { ...packages, postIds: packages.postIds.length, videoIds: packages.videoIds.length },
-      website: { ...website, titles: website.titles.length },
-      youtube,
-      batches
-    };
+    return { packages: site.packages, website: site.website, youtube, batches };
   }
 );

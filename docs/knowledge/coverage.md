@@ -31,6 +31,20 @@ Each Ideas run gets the first 8 gaps on the list, with why each matters now and 
 ## For admins
 
 - The tagger needs `NVIDIA_API_KEY` (`docs/ENVIRONMENT.md`). Without it, stories are still copied but not filed, and the map says how many are still being filed.
-- infocusnews.tv is read through InFocus Drive, the same way stories are posted (`publishing-queue.md`).
+- infocusnews.tv is read through InFocus Drive, the same way stories are posted (`publishing-queue.md`). YouTube captions for the lean check also come through Drive (`/api/service/youtube/transcript/<id>`, using `DRIVE_SERVICE_TOKEN`).
+- The lean rubric is versioned (`LEAN_RUBRIC_VERSION` in `src/lib/coverage-lean-prompts.ts`); changing a prompt re-reads every story on the next check.
 - Changing the group list (`COVERAGE_TAXONOMY_VERSION` in `src/lib/coverage-groups.ts`) files every story again on the next run.
 - The calendar is for one school year (`COVERAGE_CALENDAR_YEAR`). Each August, update the dated moments and story starters (new fall play, new results) in `src/lib/coverage-groups.ts`.
+
+## Political lean
+
+Executive producers, the adviser and super admin see a second tab, **Political lean** (`/coverage?tab=lean`). Associate producers and students don't. It is a newsroom self-check, run on demand with **Run check**, never automatically.
+
+It rates InFocus the way AllSides rates news outlets, on AllSides' scale from −6 (left) to +6 (right) with five bands: Left, Lean Left, Center, Lean Right, Right.
+
+- **What it reads:** every aired story from the past two school years. An AI model (Nemotron on NVIDIA) sorts each by title into no political issue, a local civic issue (school, district or city with no national party split), or a partisan issue (one where elected Democrats and Republicans take opposite sides). Partisan stories and every commentary or editorial are then read in full from their YouTube captions, which InFocus Drive downloads on the NAS.
+- **How a story is scored:** three scores from −2 to +2, whether the story argues a side, loaded words in InFocus's own narration (what interviewees say doesn't count), and whether its sources lean one way. Their sum is the story's lean. Partisan stories are read three times and the middle reading is kept. Any quote the model gives is checked word for word against the transcript; made-up quotes are dropped, and a score left without a quote falls to 0.
+- **News and Commentary** are scored separately, like a paper's news and opinion pages, each with a 90% range and a confidence: fewer than 5 partisan pieces is **Not rated**; Medium is the highest until a student panel checks the model. Stories with no partisan issue never count toward a score, so a sports-heavy year doesn't read as "very Center".
+- **Also on the tab:** what the coverage was about (by area, with how much was political; topic choice is shown, never scored), issues where only one side was quoted, every partisan story with its scores and the quotes behind them (timestamps open the video at that moment), and craft notes such as opinion stated as fact or sensationalism, which are separate from lean.
+- **Timing:** the first check reads every political story and takes about half an hour; you can leave the page. Later checks reuse saved readings and transcripts and only read new or changed stories. One check runs at a time.
+- Center doesn't mean unbiased, and this isn't for grading reporters: it reports at the story and newsroom level.

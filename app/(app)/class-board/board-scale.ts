@@ -10,7 +10,8 @@
  *
  * Tailwind only sees literal class names, so the tokens are spelled out here. The board root
  * (and the loading skeleton) carry BOARD_SCALE; children read the tokens with
- * text-[length:var(--b-*)] or the BOARD_TEXT classes below.
+ * a text length class over one of the --b-… tokens, or the BOARD_TEXT classes below. (Don't write
+ * the class out with a * here: Tailwind reads comments too, and that one is invalid CSS.)
  */
 export const BOARD_SCALE = [
   "[--b:15px] lg:[--b:clamp(13px,min(1.6dvh,1vw),26px)]",

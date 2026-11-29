@@ -162,6 +162,14 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     audiences: ALL
   },
   {
+    id: "coverage",
+    label: "Coverage Map",
+    href: "/coverage",
+    hint: "Left sidebar, under Producing",
+    aliases: ["coverage", "coverage map", "coverage gaps", "what we covered", "what are we missing", "campus groups"],
+    audiences: PRODUCERS
+  },
+  {
     id: "story-maker",
     label: "Instagram Post Maker",
     href: "/managers/social-media",

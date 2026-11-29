@@ -29,6 +29,7 @@ export type SidebarNavItemId =
   | "livestreams"
   | "announcements"
   | "ideas"
+  | "coverage"
   | "managers"
   | "class-board"
   | "leaderboard"
@@ -187,6 +188,7 @@ export function buildSidebarNav(context: SidebarNavContext): SidebarNavSection[]
         item("people", "/members", "People"),
         item("meetings", meetingsHomeUrl(), "Meetings", { external: true }),
         item("extension-requests", "/extension-requests", "Extension Requests"),
+        item("coverage", "/coverage", "Coverage"),
         context.canManageGrades && item("grade-editor", "/grade-editor", "Grade Editor")
       ]),
     // Class sits between Producing and Production (the mockup's order), so the two look-alike

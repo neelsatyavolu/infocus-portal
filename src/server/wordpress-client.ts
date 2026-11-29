@@ -87,6 +87,14 @@ export async function uploadWordpressImage(config: WordpressConfig, image: { byt
   return media.id;
 }
 
+export type WordpressPublishedPost = { id: number; date_gmt: string; link: string; title: { rendered: string }; categories: number[] };
+
+/** One page (100) of published posts, newest first, for the Coverage Map. */
+export async function listWordpressPublishedPosts(config: WordpressConfig, page: number) {
+  return wordpressRequest<WordpressPublishedPost[]>(config,
+    `/wp/v2/posts?status=publish&per_page=100&page=${page}&orderby=date&order=desc&_fields=id,date_gmt,link,title,categories`);
+}
+
 export type WordpressPost = { id: number; link: string; status: string; meta?: Record<string, unknown> };
 
 /** A draft, so a story whose SNO fields did not save is never published. */

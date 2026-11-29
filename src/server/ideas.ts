@@ -1,3 +1,4 @@
+import type { CoverageGap } from "@/src/lib/coverage";
 import { IDEA_FEEDS, parseFeed, type FeedItem, type IdeaFeed } from "@/src/lib/idea-feeds";
 import {
   IDEA_MAX_OUTPUT_TOKENS,
@@ -64,12 +65,13 @@ export async function loadIdeaFeedItems(now = new Date()): Promise<FeedItem[]> {
 }
 
 /** The one model call of a run. */
-export async function requestIdeas(items: FeedItem[], now = new Date()) {
+/** `gaps`: campus groups the Coverage Map says need a story (src/server/coverage.ts). */
+export async function requestIdeas(items: FeedItem[], now = new Date(), gaps: CoverageGap[] = []) {
   const config = workersAiConfig();
   if (!config) throw new Error("Workers AI is not configured.");
-  const { system, user } = buildIdeaMessages(items, now);
+  const { system, user } = buildIdeaMessages(items, now, gaps);
   const reply = await workersAiJsonChat(config, { system, user, maxTokens: IDEA_MAX_OUTPUT_TOKENS });
-  return { ideas: parseIdeaResponse(reply.content, items), inputTokens: reply.inputTokens, outputTokens: reply.outputTokens };
+  return { ideas: parseIdeaResponse(reply.content, items, gaps), inputTokens: reply.inputTokens, outputTokens: reply.outputTokens };
 }
 
 export async function storeIdeaBatch(input: {

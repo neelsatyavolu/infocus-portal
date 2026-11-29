@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CoverageGap } from "@/src/lib/coverage";
 import type { FeedItem } from "@/src/lib/idea-feeds";
 
 /** The three kinds of package a group pitches (/information#package-pitching). */
@@ -13,12 +14,17 @@ export const IDEA_CATEGORY_LABELS: Record<IdeaCategory, string> = {
 
 export type IdeaSource = { title: string; outlet: string; url: string };
 
+/** A campus group the Coverage Map says InFocus hasn't covered in a while (/coverage). */
+export type IdeaGap = { id: string; label: string };
+
 export type IdeaSuggestion = {
   title: string;
   pitch: string;
   angle: string;
   category: IdeaCategory;
+  /** Empty only for a gap idea, which comes from the Coverage Map instead of a headline. */
   sources: IdeaSource[];
+  gap?: IdeaGap;
 };
 
 /** A new batch at most this often. */
@@ -40,6 +46,8 @@ export const IDEA_MAX_OUTPUT_TOKENS = 4096;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_SOURCES = 3;
+/** Ideas a run writes for coverage gaps, out of IDEAS_PER_BATCH. */
+export const IDEA_GAP_IDEAS = 3;
 const utf8 = new TextEncoder();
 
 function dateKeyTime(dateKey: string) {
@@ -122,9 +130,24 @@ Reply with JSON only, in this shape:
 - category: "news" (timely and factual), "feature" (people, places, culture, events) or "commentary" (an opinion a student could argue).
 - sources: the numbers of 1 to ${MAX_SOURCES} list items the idea is based on.`;
 
-export function buildIdeaMessages(items: FeedItem[], now: Date) {
+const GAP_RULES = `
+
+The list may end with "Coverage gaps": campus groups InFocus has not covered in months. Write about ${IDEA_GAP_IDEAS} of the ${IDEAS_PER_BATCH} ideas about different gap groups, as story starting points a student could report (a season, a profile, a tradition, behind the scenes). A gap idea adds "gap" with the group's id and may have no sources unless a headline fits. Still invent no facts, names or dates about the group.`;
+
+const pacificMonthYear = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "long", year: "numeric" });
+
+function gapLine(gap: CoverageGap) {
+  const last = gap.lastCovered ? `last covered ${pacificMonthYear.format(new Date(gap.lastCovered))}` : "never covered";
+  return `- ${gap.id}: ${gap.label} (${gap.hint}; ${last})`;
+}
+
+export function buildIdeaMessages(items: FeedItem[], now: Date, gaps: CoverageGap[] = []) {
   const lines = items.map((item, index) => itemLine(item, index + 1));
-  return { system: SYSTEM_PROMPT, user: `Today is ${pacificToday.format(now)}.\n\n${lines.join("\n")}` };
+  const gapSection = gaps.length ? `\n\nCoverage gaps:\n${gaps.map(gapLine).join("\n")}` : "";
+  return {
+    system: gaps.length ? `${SYSTEM_PROMPT}${GAP_RULES}` : SYSTEM_PROMPT,
+    user: `Today is ${pacificToday.format(now)}.\n\n${lines.join("\n")}${gapSection}`
+  };
 }
 
 function tidy(max: number) {
@@ -137,7 +160,8 @@ const modelIdeaSchema = z.object({
   angle: tidy(400),
   category: z.string().transform((text) => text.trim().toLowerCase()).pipe(z.enum(IDEA_CATEGORIES)),
   // Item numbers; some replies quote them ("3").
-  sources: z.array(z.union([z.number(), z.string().trim().regex(/^\d+$/).transform(Number)]).pipe(z.number().int()))
+  sources: z.array(z.union([z.number(), z.string().trim().regex(/^\d+$/).transform(Number)]).pipe(z.number().int())).default([]),
+  gap: z.string().trim().toLowerCase().optional().catch(undefined)
 });
 
 function parseJsonObject(content: string): unknown {
@@ -156,7 +180,8 @@ function parseJsonObject(content: string): unknown {
  * numbers; links come from our own list, so it cannot invent a source. Ideas without a real
  * source are dropped.
  */
-export function parseIdeaResponse(content: string, items: FeedItem[]): IdeaSuggestion[] {
+export function parseIdeaResponse(content: string, items: FeedItem[], gaps: CoverageGap[] = []): IdeaSuggestion[] {
+  const gapsById = new Map(gaps.map((gap) => [gap.id, { id: gap.id, label: gap.label }]));
   const parsed = z.object({ ideas: z.array(z.unknown()) }).safeParse(parseJsonObject(content));
   const ideas = (parsed.success ? parsed.data.ideas : []).flatMap((raw): IdeaSuggestion[] => {
     const idea = modelIdeaSchema.safeParse(raw);
@@ -165,7 +190,11 @@ export function parseIdeaResponse(content: string, items: FeedItem[]): IdeaSugge
       .flatMap((number) => (items[number - 1] ? [items[number - 1]] : []))
       .slice(0, MAX_SOURCES)
       .map((item) => ({ title: item.title, outlet: item.outlet, url: item.url }));
-    return sources.length ? [{ ...idea.data, sources }] : [];
+    // A gap only counts when it is one the prompt named.
+    const { gap: gapId, ...fields } = idea.data;
+    const gap = gapId ? gapsById.get(gapId) : undefined;
+    if (!sources.length && !gap) return [];
+    return [gap ? { ...fields, sources, gap } : { ...fields, sources }];
   });
   if (!ideas.length) throw new Error("The model returned no usable ideas.");
   return ideas.slice(0, IDEAS_PER_BATCH);
@@ -176,8 +205,9 @@ const storedIdeasSchema = z.array(z.object({
   pitch: z.string().min(1),
   angle: z.string().min(1),
   category: z.enum(IDEA_CATEGORIES),
-  sources: z.array(z.object({ title: z.string(), outlet: z.string(), url: z.string().regex(/^https?:\/\//i) })).min(1)
-}));
+  sources: z.array(z.object({ title: z.string(), outlet: z.string(), url: z.string().regex(/^https?:\/\//i) })),
+  gap: z.object({ id: z.string().min(1), label: z.string().min(1) }).optional()
+}).refine((idea) => idea.sources.length > 0 || idea.gap !== undefined));
 
 /** Reads `IdeaBatch.ideas`. A row that does not match is treated as empty, never rendered raw. */
 export function parseStoredIdeas(value: unknown): IdeaSuggestion[] {

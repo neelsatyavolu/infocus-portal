@@ -209,3 +209,40 @@ describe("helpers", () => {
     ]);
   });
 });
+
+describe("coverage gaps", () => {
+  const items = [item("Alpha", 1, 1), item("Beta", 2, 2)];
+  const gaps = [
+    { id: "water-polo", label: "Water polo", hint: "boys' and girls' water polo", lastCovered: "2025-10-01T19:00:00.000Z" },
+    { id: "dance", label: "Dance", hint: "dance team and dance classes", lastCovered: null }
+  ];
+  const gapIdea = (extra: Record<string, unknown>) => ({
+    title: "Inside the dance team's winter show",
+    pitch: "The dance team rehearses for its winter show.",
+    angle: "Interview dancers and their coach.",
+    category: "feature",
+    ...extra
+  });
+
+  it("lists the gaps after the headlines and asks for a few gap ideas", () => {
+    const { system, user } = buildIdeaMessages(items, now, gaps);
+    expect(system).toContain("Coverage gaps");
+    expect(user).toContain("Coverage gaps:\n- water-polo: Water polo (boys' and girls' water polo; last covered October 2025)");
+    expect(user).toContain("- dance: Dance (dance team and dance classes; never covered)");
+    expect(buildIdeaMessages(items, now).system).not.toContain("Coverage gaps");
+  });
+
+  it("keeps a gap idea without sources only when the gap was in the prompt", () => {
+    const content = JSON.stringify({ ideas: [gapIdea({ gap: "Dance", sources: [] }), gapIdea({ gap: "made-up" }), gapIdea({ gap: "water-polo", sources: [1] })] });
+    const ideas = parseIdeaResponse(content, items, gaps);
+    expect(ideas).toHaveLength(2);
+    expect(ideas[0]).toMatchObject({ sources: [], gap: { id: "dance", label: "Dance" } });
+    expect(ideas[1]).toMatchObject({ gap: { id: "water-polo", label: "Water polo" }, sources: [{ title: "Alpha story 1" }] });
+  });
+
+  it("stores and reads gap ideas, but never an idea with neither a source nor a gap", () => {
+    const stored = { title: "T", pitch: "P", angle: "A", category: "feature", sources: [], gap: { id: "dance", label: "Dance" } };
+    expect(parseStoredIdeas([stored])).toEqual([stored]);
+    expect(parseStoredIdeas([{ ...stored, gap: undefined }])).toEqual([]);
+  });
+});

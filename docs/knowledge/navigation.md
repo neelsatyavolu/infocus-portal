@@ -30,6 +30,7 @@ Tabs with no note are shown to everyone signed in.
 - People: Members
 - Meetings (opens `meet.infocusportal.com`). Calls open full screen at `meet.infocusportal.com/<id>` (see `meetings.md`)
 - Extension Requests: the producers' approval queue (students have their own link in the top group and in the stage bar). A number shows how many requests are waiting on you.
+- Coverage (`/coverage`): the Coverage Map, which campus groups InFocus has covered and which are gaps (`coverage.md`). Producers only.
 - Grade Editor: executive producers, the adviser, and super admin. Participation is a tab inside it.
 
 **Class**

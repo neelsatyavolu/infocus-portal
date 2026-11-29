@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, MapPinned } from "lucide-react";
 import { fieldLabelClass } from "@/components/kit/field";
 import type { IdeaSuggestion } from "@/src/lib/ideas";
 import { cn } from "@/src/lib/utils";
@@ -43,26 +43,39 @@ export function IdeaCard({ idea, wide = "never", className }: { idea: IdeaSugges
           <p className="mt-1 max-w-[68ch] text-sm leading-relaxed text-foreground">{idea.angle}</p>
         </div>
         <div className="border-t border-border pt-3">
-          <p className={fieldLabelClass}>Based on</p>
-          <ul className="mt-1">
-            {idea.sources.map((source) => (
-              <li key={source.url}>
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex min-h-10 items-start gap-1.5 rounded-sm py-2.5 text-sm leading-snug text-[var(--ink-text)] hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-green)] md:min-h-8 md:py-1.5"
-                >
-                  <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden />
-                  <span className="min-w-0">
-                    <span className="underline-offset-2 group-hover:underline">{source.title}</span>
-                    <span className="text-muted-foreground"> · {source.outlet}</span>
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {idea.gap ? (
+            <div className={cn(idea.sources.length > 0 && "mb-3")}>
+              <p className={fieldLabelClass}>Coverage gap</p>
+              <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-[var(--ink-text)]">
+                <MapPinned className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden />
+                <span className="min-w-0">InFocus hasn&rsquo;t covered {idea.gap.label} in a while.</span>
+              </p>
+            </div>
+          ) : null}
+          {idea.sources.length > 0 ? (
+            <>
+              <p className={fieldLabelClass}>Based on</p>
+              <ul className="mt-1">
+                {idea.sources.map((source) => (
+                  <li key={source.url}>
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-h-10 items-start gap-1.5 rounded-sm py-2.5 text-sm leading-snug text-[var(--ink-text)] hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-green)] md:min-h-8 md:py-1.5"
+                    >
+                      <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden />
+                      <span className="min-w-0">
+                        <span className="underline-offset-2 group-hover:underline">{source.title}</span>
+                        <span className="text-muted-foreground"> · {source.outlet}</span>
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </div>
       </div>
     </article>

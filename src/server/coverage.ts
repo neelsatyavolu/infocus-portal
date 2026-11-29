@@ -1,0 +1,192 @@
+import {
+  COVERAGE_TAG_BATCH,
+  buildCoverageTagMessages,
+  coverageGapsForIdeas,
+  coverageTagHash,
+  coverageTagText,
+  parseCoverageTagReply,
+  type CoverageGap,
+  type CoverageSource,
+  type CoverageStoryView,
+  type CoverageTagInput
+} from "@/src/lib/coverage";
+import { pacificDateKey } from "@/src/lib/deadlines";
+import { decodeHtmlEntities } from "@/src/lib/news-alerts";
+import { prisma } from "@/src/lib/prisma";
+import { nvidiaApiKey, nvidiaChat } from "@/src/server/nvidia-chat";
+import { WordpressError, listWordpressCategories, listWordpressPublishedPosts, wordpressConfig } from "@/src/server/wordpress-client";
+
+/**
+ * The Coverage Map's data (/coverage). The daily sync (src/server/coverage-schedule.ts) copies
+ * infocusnews.tv posts and Portal packages into CoverageStory, then tags new or changed ones
+ * with NVIDIA, a batch per step.
+ */
+
+export type CoverageCandidate = {
+  sourceKey: string;
+  source: CoverageSource;
+  title: string;
+  text: string;
+  url: string | null;
+  storyDate: Date;
+  inProgress: boolean;
+};
+
+// The site's daily announcements and full-show episodes are not stories about anyone.
+const NOT_A_STORY = /^(bulletin\b|infocus news \|)/i;
+const SKIPPED_CATEGORIES = new Set(["bulletin", "uncategorized"]);
+// The site's archive goes back to 2021; this is far past it and keeps a bad reply from looping.
+const MAX_WEBSITE_PAGES = 20;
+const MAX_TAG_TOKENS = 12_000;
+
+/** Every published infocusnews.tv story, or null when the site isn't configured. */
+export async function loadWebsiteCandidates(): Promise<CoverageCandidate[] | null> {
+  const config = wordpressConfig();
+  if (!config) return null;
+  const categories = await listWordpressCategories(config);
+  const skipped = new Set(categories.filter((category) => SKIPPED_CATEGORIES.has(category.name.trim().toLowerCase())).map((category) => category.id));
+  const posts = [];
+  for (let page = 1; page <= MAX_WEBSITE_PAGES; page++) {
+    try {
+      const batch = await listWordpressPublishedPosts(config, page);
+      posts.push(...batch);
+      if (batch.length < 100) break;
+    } catch (error) {
+      // Asking past the last page is a 400 when the post count is a multiple of 100.
+      if (page > 1 && error instanceof WordpressError && error.status === 400) break;
+      throw error;
+    }
+  }
+  return posts.flatMap((post): CoverageCandidate[] => {
+    const title = decodeHtmlEntities(post.title.rendered).replace(/\s+/g, " ").trim();
+    const storyDate = new Date(`${post.date_gmt}Z`);
+    const onlySkipped = post.categories.length > 0 && post.categories.every((id) => skipped.has(id));
+    if (!title || NOT_A_STORY.test(title) || onlySkipped || Number.isNaN(storyDate.getTime()) || storyDate.getUTCFullYear() < 2000) return [];
+    return [{ sourceKey: `website:${post.id}`, source: "website", title, text: coverageTagText([title]), url: post.link, storyDate, inProgress: false }];
+  });
+}
+
+function showDateTime(dateKey: string) {
+  return new Date(`${dateKey}T19:00:00Z`);
+}
+
+/** Every package with a topic. `postIds` are the website posts these packages became. */
+export async function loadPackageCandidates(now = new Date()) {
+  const [rows, cycles] = await Promise.all([
+    prisma.packageProgressRow.findMany({
+      select: {
+        id: true, cycleNumber: true, groupTopic: true, finalCutToss: true, queuedForShowDate: true, createdAt: true,
+        youtubePublication: { select: { status: true, title: true, videoId: true, publishedAt: true, wordpressUrl: true, wordpressPostId: true } }
+      }
+    }),
+    prisma.packageCycle.findMany({ select: { cycleNumber: true, finalCutDate: true } })
+  ]);
+  const finalCutDates = new Map(cycles.map((cycle) => [cycle.cycleNumber, cycle.finalCutDate]));
+  const today = pacificDateKey(now);
+  const postIds = new Set<number>();
+  const candidates = rows.flatMap((row): CoverageCandidate[] => {
+    const publication = row.youtubePublication;
+    if (publication?.wordpressPostId) postIds.add(publication.wordpressPostId);
+    const title = (publication?.title || row.groupTopic).replace(/\s+/g, " ").trim();
+    if (!title) return [];
+    const aired = publication?.status === "PUBLISHED" || (row.queuedForShowDate !== null && row.queuedForShowDate <= today);
+    const storyDate = row.queuedForShowDate
+      ? showDateTime(row.queuedForShowDate)
+      : publication?.publishedAt ?? finalCutDates.get(row.cycleNumber) ?? row.createdAt;
+    const url = publication?.wordpressUrl ?? (publication?.videoId ? `https://www.youtube.com/watch?v=${publication.videoId}` : null);
+    return [{
+      sourceKey: `package:${row.id}`,
+      source: "package",
+      title,
+      text: coverageTagText([row.groupTopic, publication?.title, row.finalCutToss]),
+      url,
+      storyDate,
+      inProgress: !aired
+    }];
+  });
+  return { candidates, postIds };
+}
+
+/**
+ * Makes CoverageStory match `candidates` for one source: adds new stories, updates changed ones
+ * (keeping their tags until the tagger reaches them) and removes stories that are gone.
+ */
+export async function saveCoverageCandidates(source: CoverageSource, candidates: CoverageCandidate[]) {
+  const existing = await prisma.coverageStory.findMany({
+    where: { source },
+    select: { id: true, sourceKey: true, title: true, text: true, url: true, storyDate: true, inProgress: true }
+  });
+  const byKey = new Map(existing.map((story) => [story.sourceKey, story]));
+  const keep = new Set(candidates.map((candidate) => candidate.sourceKey));
+  const changed = candidates.filter((candidate) => {
+    const story = byKey.get(candidate.sourceKey);
+    return !story || story.title !== candidate.title || story.text !== candidate.text || story.url !== candidate.url
+      || story.storyDate.getTime() !== candidate.storyDate.getTime() || story.inProgress !== candidate.inProgress;
+  });
+  const removed = existing.filter((story) => !keep.has(story.sourceKey)).map((story) => story.id);
+  for (const candidate of changed) {
+    const { sourceKey, ...data } = candidate;
+    await prisma.coverageStory.upsert({ where: { sourceKey }, create: candidate, update: data });
+  }
+  if (removed.length) await prisma.coverageStory.deleteMany({ where: { id: { in: removed } } });
+  return { source, stories: candidates.length, changed: changed.length, removed: removed.length };
+}
+
+/** The next stories to tag: never tagged, or their text changed since. */
+async function untaggedStories(): Promise<CoverageTagInput[]> {
+  const stories = await prisma.coverageStory.findMany({
+    select: { sourceKey: true, title: true, text: true, storyDate: true, source: true, taggedHash: true },
+    orderBy: { storyDate: "desc" }
+  });
+  return stories
+    .filter((story) => story.taggedHash !== coverageTagHash(story.text))
+    .slice(0, COVERAGE_TAG_BATCH)
+    .map((story) => ({ key: story.sourceKey, title: story.title, text: story.text, storyDate: story.storyDate, source: story.source as CoverageSource }));
+}
+
+export type CoverageTagResult = { status: "not_configured" | "done" } | { status: "tagged"; tagged: number; skipped: number; inputTokens: number; outputTokens: number };
+
+/** Tags one batch. "done" when nothing is left. */
+export async function tagCoverageBatch(): Promise<CoverageTagResult> {
+  const apiKey = nvidiaApiKey();
+  if (!apiKey) return { status: "not_configured" };
+  const stories = await untaggedStories();
+  if (!stories.length) return { status: "done" };
+  const reply = await nvidiaChat(apiKey, { ...buildCoverageTagMessages(stories), maxTokens: MAX_TAG_TOKENS });
+  const tags = parseCoverageTagReply(reply.content, stories);
+  const now = new Date();
+  for (const story of stories) {
+    const groups = tags.get(story.key);
+    if (!groups) continue;
+    await prisma.coverageStory.update({
+      where: { sourceKey: story.key },
+      data: { groups, taggedHash: coverageTagHash(story.text), taggedAt: now }
+    });
+  }
+  return { status: "tagged", tagged: tags.size, skipped: stories.length - tags.size, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens };
+}
+
+export async function listCoverageStories(): Promise<CoverageStoryView[]> {
+  const stories = await prisma.coverageStory.findMany({
+    select: { id: true, source: true, title: true, url: true, storyDate: true, inProgress: true, groups: true },
+    orderBy: { storyDate: "desc" }
+  });
+  return stories.map((story) => ({ ...story, source: story.source as CoverageSource, storyDate: story.storyDate.toISOString() }));
+}
+
+/** When the newest tag was saved: the page's "Updated" line. */
+export async function lastCoverageTaggedAt() {
+  const latest = await prisma.coverageStory.findFirst({ where: { taggedAt: { not: null } }, orderBy: { taggedAt: "desc" }, select: { taggedAt: true } });
+  return latest?.taggedAt ?? null;
+}
+
+/** For the ideas prompt. Never throws: ideas still run without the map. */
+export async function loadCoverageGaps(now = new Date()): Promise<CoverageGap[]> {
+  try {
+    const stories = await listCoverageStories();
+    return stories.some((story) => story.groups.length > 0) ? coverageGapsForIdeas(stories, now) : [];
+  } catch (error) {
+    console.error("Coverage gaps for ideas failed", error instanceof Error ? error.message : error);
+    return [];
+  }
+}

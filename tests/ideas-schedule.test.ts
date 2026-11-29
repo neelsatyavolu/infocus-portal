@@ -5,9 +5,10 @@ import { IDEA_MIN_ITEMS } from "@/src/lib/ideas";
 type Context = { step: { run: (id: string, task: () => Promise<unknown>) => Promise<unknown> } };
 const m = vi.hoisted(() => ({
   register: vi.fn((config: unknown, trigger: unknown, handler: (context: Context) => Promise<unknown>) => ({ config, trigger, handler })),
-  due: vi.fn(), load: vi.fn(), request: vi.fn(), store: vi.fn()
+  due: vi.fn(), load: vi.fn(), request: vi.fn(), store: vi.fn(), gaps: vi.fn()
 }));
 vi.mock("@/src/lib/inngest", () => ({ inngest: { createFunction: m.register } }));
+vi.mock("@/src/server/coverage", () => ({ loadCoverageGaps: m.gaps }));
 vi.mock("@/src/server/ideas", () => ({ checkIdeaRunDue: m.due, loadIdeaFeedItems: m.load, requestIdeas: m.request, storeIdeaBatch: m.store }));
 import { IDEAS_GENERATE_EVENT } from "@/src/server/ideas-schedule";
 
@@ -21,7 +22,8 @@ async function run() {
 }
 
 beforeEach(() => {
-  [m.due, m.load, m.request, m.store].forEach((mock) => mock.mockReset());
+  [m.due, m.load, m.request, m.store, m.gaps].forEach((mock) => mock.mockReset());
+  m.gaps.mockResolvedValue([]);
   m.due.mockResolvedValue({ due: true, runDate: "2026-10-10" });
   m.load.mockResolvedValue(items);
   m.request.mockResolvedValue(generated);
@@ -36,7 +38,7 @@ it("runs daily just before the neuron reset, skips a run that overlaps another, 
 
 it("checks, reads the feeds, asks the model once, then saves, each as its own step", async () => {
   const { order, result } = await run();
-  expect(order).toEqual(["check-due", "load-feeds", "request-ideas", "store-batch"]);
+  expect(order).toEqual(["check-due", "load-feeds", "load-coverage-gaps", "request-ideas", "store-batch"]);
   expect(m.request).toHaveBeenCalledTimes(1);
   expect(m.request.mock.calls[0][0]).toEqual(items);
   expect(m.store).toHaveBeenCalledWith({ runDate: "2026-10-10", itemCount: items.length, ...generated });

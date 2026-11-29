@@ -74,7 +74,7 @@ describe("buildSidebarNav", () => {
   it("gives an associate producer the producing tools and no My package off a roster", () => {
     expect(ids(associate)).toEqual([
       { label: null, items: ["dashboard", "grades", "calendar"] },
-      { label: "Producing", items: ["groups", "package-progress", "people", "meetings", "extension-requests"] },
+      { label: "Producing", items: ["groups", "package-progress", "people", "meetings", "extension-requests", "coverage"] },
       { label: "Class", items: ["announcements", "ideas", "managers", "class-board"] },
       { label: "Production", items: ["show", "livestreams"] },
       { label: "Tools", items: ["drive", "teleprompter"] },

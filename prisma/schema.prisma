@@ -478,6 +478,33 @@ model IdeaBatch {
   createdAt    DateTime @default(now())
 }
 
+/// One story on the Coverage Map (/coverage): an infocusnews.tv post or a Portal package, with the
+/// campus groups AI filed it under (src/lib/coverage-groups.ts). Rebuilt by the daily coverage sync.
+model CoverageStory {
+  id         String    @id @default(cuid())
+  /// "website:<post id>" or "package:<row id>". Unique, so a sync never adds a story twice.
+  sourceKey  String    @unique
+  /// "website" | "package"
+  source     String
+  title      String
+  /// What the tagger reads (title, topic, toss).
+  text       String
+  url        String?
+  /// Post date, or the package's show date (else its cycle's Final Cut date).
+  storyDate  DateTime
+  /// A package not yet aired: "in the works", not counted as covered.
+  inProgress Boolean   @default(false)
+  /// Group ids. Empty until tagged, or when no group fits.
+  groups     String[]  @default([])
+  /// coverageTagHash of the text the groups came from. Null or different = tag again.
+  taggedHash String?
+  taggedAt   DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([storyDate])
+}
+
 model Project {
   id                  String               @id @default(cuid())
   workspaceId         String

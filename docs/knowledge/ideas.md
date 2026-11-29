@@ -10,6 +10,7 @@ Ideas is a list of suggested story ideas to help a group decide what to pitch. I
 - The header also says how often sets arrive. A short note under it, above the ideas, says each idea is a starting point for your pitch and that the ideas are written by AI.
 - Ideas are grouped the same way packages are pitched: **News**, **Feature**, and **Commentary**, each with its number of ideas. On a phone, buttons above the ideas jump to each group.
 - Each idea has a title, a short pitch, a **Paly angle** (how it connects to students and who you might interview), and **Based on** links to the news stories or event listings it came from. Links open the original site in a new tab.
+- A few ideas in each set are about **coverage gaps**: campus groups InFocus hasn't covered in months, from the producers' Coverage Map (`coverage.md`). These say **Coverage gap** and name the group ("InFocus hasn't covered Water polo in a while") instead of, or as well as, **Based on** links.
 - **Past ideas** is a menu in the page header that lists every set by date, grouped by month. Pick a date to read that set. The newest is marked **Latest**. The ‹ and › arrows beside it step to the older or newer set. On a phone the menu and arrows sit at the top of the page, above the ideas.
 - A link to a date with no set shows **No ideas for that date**, with a **Show latest ideas** button.
 
@@ -19,6 +20,7 @@ Portal reads public news and event feeds from around the Bay Area: Palo Alto and
 
 - The ideas are written by AI, so details can be wrong. Open the linked stories and check the facts before you pitch.
 - The links always point to real stories Portal read. The AI cannot add its own links.
+- Before writing, the AI also gets up to 8 coverage gaps (campus groups with no story in 4 or more months, in-season sports only) and is asked to write about 3 of the ideas about them, without inventing facts about the group.
 - The AI is told to skip graphic violence, sexual content, and crime stories about private people or minors.
 - Nobody can edit, hide, or request ideas from the page, and no one is notified when a new set arrives. The **New** tag on the page is the only sign.
 

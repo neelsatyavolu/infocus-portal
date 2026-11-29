@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { BowSprite } from "./scene-sprites";
 
@@ -8,6 +8,8 @@ const BULB_COLORS = ["red", "green", "blue", "gold", "white"] as const;
 /** Where the bows sit along the garland (share of the width); the middle one starts the light show. */
 const BOWS = [0.1, 0.36, 0.64, 0.9] as const;
 const SHOW_BOW = 2;
+/** How long a popped bulb stays dark before a new one screws back in. */
+const POPPED_MS = 4000;
 const FLAKE_COUNT = 45;
 const STAR_COUNT = 40;
 
@@ -38,6 +40,44 @@ function vars(values: Record<string, string>): CSSProperties {
   return values as CSSProperties;
 }
 
+/** One bulb on the garland: click it to pop it; a fresh one screws back in a few seconds later. */
+function Bulb({ index }: { index: number }) {
+  const [popped, setPopped] = useState(false);
+  const [back, setBack] = useState(false);
+  const color = BULB_COLORS[index % BULB_COLORS.length];
+
+  useEffect(() => {
+    if (!popped) return;
+    const timer = window.setTimeout(() => {
+      setPopped(false);
+      setBack(true);
+    }, POPPED_MS);
+    return () => window.clearTimeout(timer);
+  }, [popped]);
+
+  const pop = (event: MouseEvent<HTMLButtonElement>) => {
+    if (!event.nativeEvent.isTrusted || popped) return;
+    setBack(false);
+    setPopped(true);
+  };
+
+  return (
+    <span className="xm-light" style={vars({ "--xm-i": String(index) })}>
+      <button
+        type="button"
+        tabIndex={-1}
+        className="xm-light-hit xm-hit"
+        data-popped={popped}
+        data-back={back}
+        onClick={pop}
+      >
+        <span className={`xm-bulb xm-bulb-${color}`} />
+        {popped ? <span className={`xm-pop xm-bulb-${color}`} /> : null}
+      </button>
+    </span>
+  );
+}
+
 /** A pine garland along the bottom of the top bar, hung with lights and red bows. */
 function Garland({ show, onLightShow }: { show: boolean; onLightShow: (at: DOMRect) => void }) {
   const lightShow = (event: MouseEvent<HTMLButtonElement>) => {
@@ -49,9 +89,7 @@ function Garland({ show, onLightShow }: { show: boolean; onLightShow: (at: DOMRe
       <div className="xm-garland-rope" aria-hidden />
       <div className="xm-lights" aria-hidden>
         {Array.from({ length: BULB_COUNT }, (_, index) => (
-          <span key={index} className="xm-light" style={vars({ "--xm-i": String(index) })}>
-            <span className={`xm-bulb xm-bulb-${BULB_COLORS[index % BULB_COLORS.length]}`} />
-          </span>
+          <Bulb key={index} index={index} />
         ))}
       </div>
       {BOWS.map((share, index) =>

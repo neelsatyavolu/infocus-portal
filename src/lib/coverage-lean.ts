@@ -14,6 +14,10 @@ export type LeanSide = "left" | "right" | "neutral" | "n/a";
 
 export type TranscriptSegment = { start: number; text: string };
 
+export const LEAN_SELECTION_SIDES = ["left", "right", "both", "neither"] as const;
+export type LeanSelectionSide = (typeof LEAN_SELECTION_SIDES)[number];
+const NO_SELECTION = { side: "neither" as LeanSelectionSide, reason: "" };
+
 /** A quote checked against the transcript; `at` is its start in seconds when there was one. */
 export type LeanQuote = { text: string; at: number | null };
 
@@ -30,6 +34,8 @@ export type LeanStoryReading = {
   sources: { role: string; side: LeanSide; seconds: number | null }[];
   flags: { kind: string; quote: LeanQuote }[];
   omission: string | null;
+  /** Whose concerns the story's topic centers (AllSides' "story choice"). Never part of the lean score. */
+  selection: { side: LeanSelectionSide; reason: string };
   confidence: LeanConfidence;
   summary: string;
   /** Whether a transcript was read (else the title only). */
@@ -142,7 +148,8 @@ export function parseLeanScreenReply(content: string, stories: LeanScreenInput[]
 export function screenOnlyReading(result: LeanScreenResult): LeanStoryReading {
   return {
     depth: "screen", relevance: result.relevance, opinion: result.opinion, issues: [], position: 0, positionQuotes: [], language: 0,
-    loadedTerms: [], sourcing: 0, sources: [], flags: [], omission: null, confidence: "low", summary: "", transcript: false, droppedQuotes: 0
+    loadedTerms: [], sourcing: 0, sources: [], flags: [], omission: null, selection: NO_SELECTION, confidence: "low", summary: "",
+    transcript: false, droppedQuotes: 0
   };
 }
 
@@ -174,6 +181,9 @@ const storyReplySchema = z.object({
     .catch({ score: 0, sources: [] }),
   flags: z.array(z.object({ kind: text(40), quote: z.string() })).catch([]),
   omission: z.string().nullable().catch(null),
+  selection: z
+    .object({ side: z.string().trim().toLowerCase().pipe(z.enum(LEAN_SELECTION_SIDES)), reason: text(200).catch("") })
+    .catch(NO_SELECTION),
   confidence: z.enum(["low", "medium", "high"]).catch("low"),
   summary: text(300).catch("")
 });
@@ -227,6 +237,7 @@ export function parseLeanStoryReply(content: string, input: { segments: Transcri
     sources: reply.sourcing.sources,
     flags,
     omission: reply.omission?.trim() || null,
+    selection: reply.relevance === "partisan_issue" ? reply.selection : NO_SELECTION,
     confidence: lowered ? "low" : reply.confidence,
     summary: reply.summary,
     transcript,
@@ -246,5 +257,11 @@ export function combineLeanRuns(runs: LeanStoryReading[]): LeanStoryReading {
   const median = scored[Math.floor((scored.length - 1) / 2)];
   const leans = scored.map((run) => storyLean(run) ?? 0);
   const spread = Math.max(...leans) - Math.min(...leans);
-  return spread > 2 ? { ...median, confidence: "low" } : median;
+  // Story choice by majority across the runs (the median run's may be the odd one out).
+  const votes = new Map<LeanSelectionSide, number>();
+  for (const run of scored) votes.set(run.selection?.side ?? "neither", (votes.get(run.selection?.side ?? "neither") ?? 0) + 1);
+  const side = [...votes].sort((a, b) => b[1] - a[1])[0][0];
+  const selection = median.selection?.side === side ? median.selection : scored.find((run) => run.selection?.side === side)!.selection;
+  const combined = { ...median, selection };
+  return spread > 2 ? { ...combined, confidence: "low" } : combined;
 }

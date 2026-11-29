@@ -25,7 +25,19 @@ export type IdeaSuggestion = {
   /** Empty only for a gap idea, which comes from the Coverage Map instead of a headline. */
   sources: IdeaSource[];
   gap?: IdeaGap;
+  /** Brings in the side whose concerns InFocus's political coverage has left out (Coverage → Political lean). */
+  balance?: IdeaBalanceTag;
 };
+
+/** Which side's concerns a balance idea brings in. */
+export type IdeaBalanceTag = { side: "left" | "right" };
+
+/** From the latest political-lean check: the side most political stories centered, and their issues. */
+export type IdeaBalance = { coveredSide: "left" | "right"; issues: string[] };
+
+export function balanceSideOf(balance: IdeaBalance): "left" | "right" {
+  return balance.coveredSide === "left" ? "right" : "left";
+}
 
 /** A new batch at most this often. */
 export const IDEA_INTERVAL_DAYS = 2;
@@ -143,12 +155,25 @@ function gapLine(gap: CoverageGap) {
   return `- ${gap.id}: ${gap.label} (${gap.hint}; ${last}${note}).${angles}`;
 }
 
-export function buildIdeaMessages(items: FeedItem[], now: Date, gaps: CoverageGap[] = []) {
+function balanceRules(balance: IdeaBalance) {
+  const other = balanceSideOf(balance);
+  return `
+
+The list may end with "Balance": InFocus's recent political stories mostly centered concerns raised on the ${balance.coveredSide}. Write exactly 1 of the ideas about a concern, event, group or viewpoint more often raised on the ${other} that touches Paly, Palo Alto or teenagers, and add "balance": true to it. Report it straight, the way a fair newsroom would: real people who hold that view explaining it in their own words, no strawman, no advocacy, no mockery. It may have no sources unless a headline fits. Invent no facts, names or dates.`;
+}
+
+function balanceSection(balance: IdeaBalance) {
+  const issues = balance.issues.length ? ` (${balance.issues.join(", ")})` : "";
+  return `\n\nBalance: most recent InFocus political stories centered ${balance.coveredSide}-leaning concerns${issues}. Pitch one that brings in concerns more often raised on the ${balanceSideOf(balance)}.`;
+}
+
+export function buildIdeaMessages(items: FeedItem[], now: Date, gaps: CoverageGap[] = [], balance: IdeaBalance | null = null) {
   const lines = items.map((item, index) => itemLine(item, index + 1));
   const gapSection = gaps.length ? `\n\nCoverage gaps:\n${gaps.map(gapLine).join("\n")}` : "";
+  const system = `${SYSTEM_PROMPT}${gaps.length ? GAP_RULES : ""}${balance ? balanceRules(balance) : ""}`;
   return {
-    system: gaps.length ? `${SYSTEM_PROMPT}${GAP_RULES}` : SYSTEM_PROMPT,
-    user: `Today is ${pacificToday.format(now)}.\n\n${lines.join("\n")}${gapSection}`
+    system,
+    user: `Today is ${pacificToday.format(now)}.\n\n${lines.join("\n")}${gapSection}${balance ? balanceSection(balance) : ""}`
   };
 }
 
@@ -163,7 +188,8 @@ const modelIdeaSchema = z.object({
   category: z.string().transform((text) => text.trim().toLowerCase()).pipe(z.enum(IDEA_CATEGORIES)),
   // Item numbers; some replies quote them ("3").
   sources: z.array(z.union([z.number(), z.string().trim().regex(/^\d+$/).transform(Number)]).pipe(z.number().int())).default([]),
-  gap: z.string().trim().toLowerCase().optional().catch(undefined)
+  gap: z.string().trim().toLowerCase().optional().catch(undefined),
+  balance: z.boolean().optional().catch(undefined)
 });
 
 function parseJsonObject(content: string): unknown {
@@ -182,7 +208,8 @@ function parseJsonObject(content: string): unknown {
  * numbers; links come from our own list, so it cannot invent a source. Ideas without a real
  * source are dropped.
  */
-export function parseIdeaResponse(content: string, items: FeedItem[], gaps: CoverageGap[] = []): IdeaSuggestion[] {
+export function parseIdeaResponse(content: string, items: FeedItem[], gaps: CoverageGap[] = [], balance: IdeaBalance | null = null): IdeaSuggestion[] {
+  let balanceUsed = false;
   const gapsById = new Map(gaps.map((gap) => [gap.id, { id: gap.id, label: gap.label }]));
   const parsed = z.object({ ideas: z.array(z.unknown()) }).safeParse(parseJsonObject(content));
   const ideas = (parsed.success ? parsed.data.ideas : []).flatMap((raw): IdeaSuggestion[] => {
@@ -193,10 +220,13 @@ export function parseIdeaResponse(content: string, items: FeedItem[], gaps: Cove
       .slice(0, MAX_SOURCES)
       .map((item) => ({ title: item.title, outlet: item.outlet, url: item.url }));
     // A gap only counts when it is one the prompt named.
-    const { gap: gapId, ...fields } = idea.data;
+    const { gap: gapId, balance: balanceFlag, ...fields } = idea.data;
     const gap = gapId ? gapsById.get(gapId) : undefined;
-    if (!sources.length && !gap) return [];
-    return [gap ? { ...fields, sources, gap } : { ...fields, sources }];
+    // One balance idea, and only when the prompt asked for one.
+    const tag: IdeaBalanceTag | undefined = balance && balanceFlag && !balanceUsed ? { side: balanceSideOf(balance) } : undefined;
+    if (tag) balanceUsed = true;
+    if (!sources.length && !gap && !tag) return [];
+    return [{ ...fields, sources, ...(gap ? { gap } : {}), ...(tag ? { balance: tag } : {}) }];
   });
   if (!ideas.length) throw new Error("The model returned no usable ideas.");
   return ideas.slice(0, IDEAS_PER_BATCH);
@@ -208,8 +238,9 @@ const storedIdeasSchema = z.array(z.object({
   angle: z.string().min(1),
   category: z.enum(IDEA_CATEGORIES),
   sources: z.array(z.object({ title: z.string(), outlet: z.string(), url: z.string().regex(/^https?:\/\//i) })),
-  gap: z.object({ id: z.string().min(1), label: z.string().min(1) }).optional()
-}).refine((idea) => idea.sources.length > 0 || idea.gap !== undefined));
+  gap: z.object({ id: z.string().min(1), label: z.string().min(1) }).optional(),
+  balance: z.object({ side: z.enum(["left", "right"]) }).optional()
+}).refine((idea) => idea.sources.length > 0 || idea.gap !== undefined || idea.balance !== undefined));
 
 /** Reads `IdeaBatch.ideas`. A row that does not match is treated as empty, never rendered raw. */
 export function parseStoredIdeas(value: unknown): IdeaSuggestion[] {

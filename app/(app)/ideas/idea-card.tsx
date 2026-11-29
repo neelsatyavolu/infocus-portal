@@ -1,4 +1,4 @@
-import { ArrowUpRight, MapPinned } from "lucide-react";
+import { ArrowUpRight, MapPinned, Scale } from "lucide-react";
 import { fieldLabelClass } from "@/components/kit/field";
 import type { IdeaSuggestion } from "@/src/lib/ideas";
 import { cn } from "@/src/lib/utils";
@@ -43,6 +43,15 @@ export function IdeaCard({ idea, wide = "never", className }: { idea: IdeaSugges
           <p className="mt-1 max-w-[68ch] text-sm leading-relaxed text-foreground">{idea.angle}</p>
         </div>
         <div className="border-t border-border pt-3">
+          {idea.balance ? (
+            <div className={cn((idea.gap || idea.sources.length > 0) && "mb-3")}>
+              <p className={fieldLabelClass}>Balance</p>
+              <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-[var(--ink-text)]">
+                <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden />
+                <span className="min-w-0">Brings in concerns more often raised on the {idea.balance.side}, which recent political stories have left out. Report it straight.</span>
+              </p>
+            </div>
+          ) : null}
           {idea.gap ? (
             <div className={cn(idea.sources.length > 0 && "mb-3")}>
               <p className={fieldLabelClass}>Coverage gap</p>

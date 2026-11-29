@@ -7,6 +7,7 @@ import {
   type LeanLabel,
   type LeanQuote,
   type LeanRelevance,
+  type LeanSelectionSide,
   type LeanSide,
   type LeanStoryReading
 } from "@/src/lib/coverage-lean";
@@ -65,6 +66,7 @@ export type LeanEvidence = {
   sourceSides: Record<"left" | "right" | "neutral", number>;
   omission: string | null;
   transcript: boolean;
+  selection: { side: LeanSelectionSide; reason: string };
 };
 
 export type LeanReport = {
@@ -78,7 +80,53 @@ export type LeanReport = {
   oneSided: { issue: string; side: "left" | "right"; stories: number }[];
   evidence: LeanEvidence[];
   craft: { id: string; title: string; url: string | null; videoId: string | null; kind: string; quote: LeanQuote }[];
+  /** Story choice across partisan stories: whose concerns the topics centered. Shown, never in the lean score. */
+  selection: LeanSelection;
 };
+
+export type LeanSelection = {
+  left: number;
+  right: number;
+  both: number;
+  neither: number;
+  /** The side most topics centered when coverage is lopsided, else null. */
+  lopsided: "left" | "right" | null;
+  /** Issues and how many stories centered each, by side. */
+  issues: { issue: string; side: "left" | "right" | "both"; stories: number }[];
+  /** The stories' own reasons, for the evidence list. */
+  stories: { id: string; title: string; side: LeanSelectionSide; reason: string }[];
+};
+
+/** Coverage is lopsided when at least 4 stories took a side's topic and 75% of them were one side's. */
+export const LEAN_LOPSIDED_MIN = 4;
+const LOPSIDED_SHARE = 0.75;
+
+export function summarizeSelection(partisan: { id: string; title: string; reading: LeanStoryReading }[]): LeanSelection {
+  const sideOf = (reading: LeanStoryReading): LeanSelectionSide => reading.selection?.side ?? "neither";
+  const count = (side: LeanSelectionSide) => partisan.filter((entry) => sideOf(entry.reading) === side).length;
+  const left = count("left");
+  const right = count("right");
+  const sided = left + right;
+  const lopsided = sided >= LEAN_LOPSIDED_MIN ? (left / sided >= LOPSIDED_SHARE ? "left" : right / sided >= LOPSIDED_SHARE ? "right" : null) : null;
+  const tally = new Map<string, { side: "left" | "right" | "both"; stories: number }>();
+  for (const entry of partisan) {
+    const side = sideOf(entry.reading);
+    if (side === "neither") continue;
+    for (const issue of new Set(entry.reading.issues.map((name) => name.toLowerCase()))) {
+      const key = `${side}:${issue}`;
+      tally.set(key, { side, stories: (tally.get(key)?.stories ?? 0) + 1 });
+    }
+  }
+  return {
+    left,
+    right,
+    both: count("both"),
+    neither: count("neither"),
+    lopsided,
+    issues: [...tally].map(([key, value]) => ({ issue: key.slice(key.indexOf(":") + 1), ...value })).sort((a, b) => b.stories - a.stories || a.issue.localeCompare(b.issue)),
+    stories: partisan.map((entry) => ({ id: entry.id, title: entry.title, side: sideOf(entry.reading), reason: entry.reading.selection?.reason ?? "" }))
+  };
+}
 
 /** Not enough partisan stories to say anything below this; Ad Fontes asks for 15 before rating. */
 export const LEAN_MIN_RATED = 5;
@@ -199,7 +247,8 @@ export function buildLeanReport(entries: LeanEntry[], windowStart: Date, now = n
       loadedTerms: entry.reading.loadedTerms,
       sourceSides: sideTally(entry.reading),
       omission: entry.reading.omission,
-      transcript: entry.reading.transcript
+      transcript: entry.reading.transcript,
+      selection: entry.reading.selection ?? { side: "neither", reason: "" }
     }))
     .sort((a, b) => Math.abs(b.lean) - Math.abs(a.lean) || b.storyDate.localeCompare(a.storyDate))
     .slice(0, EVIDENCE_LIMIT);
@@ -225,6 +274,7 @@ export function buildLeanReport(entries: LeanEntry[], windowStart: Date, now = n
     commentary: scoreBucket(partisan.filter((entry) => entry.reading.opinion).map(point)),
     oneSided: oneSidedIssues(partisan),
     evidence,
-    craft
+    craft,
+    selection: summarizeSelection(partisan)
   };
 }

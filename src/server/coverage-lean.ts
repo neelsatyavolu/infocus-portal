@@ -13,7 +13,8 @@ import {
   type TranscriptSegment
 } from "@/src/lib/coverage-lean";
 import { LEAN_RUBRIC_VERSION } from "@/src/lib/coverage-lean-prompts";
-import { buildLeanReport, type LeanEntry } from "@/src/lib/coverage-lean-report";
+import { buildLeanReport, type LeanEntry, type LeanReport } from "@/src/lib/coverage-lean-report";
+import type { IdeaBalance } from "@/src/lib/ideas";
 import type { CoverageSource } from "@/src/lib/coverage";
 import { driveBaseUrl } from "@/src/lib/nas-storage";
 import { prisma } from "@/src/lib/prisma";
@@ -266,4 +267,22 @@ export async function startLeanRun(userId: string, send: (runId: string) => Prom
   });
   await send(run.id);
   return { runId: run.id, started: true };
+}
+
+/**
+ * For the Ideas run: when the newest lean check found story choice lopsided, which side the
+ * political stories centered and on what. Null otherwise. Never throws: Ideas runs without it.
+ */
+export async function loadIdeaBalance(): Promise<IdeaBalance | null> {
+  try {
+    const run = await prisma.coverageLeanRun.findFirst({ where: { status: "done" }, orderBy: { createdAt: "desc" }, select: { report: true } });
+    const selection = (run?.report as unknown as LeanReport | null)?.selection;
+    if (!selection?.lopsided) return null;
+    const coveredSide = selection.lopsided;
+    const issues = selection.issues.filter((issue) => issue.side === coveredSide).slice(0, 5).map((issue) => issue.issue);
+    return { coveredSide, issues };
+  } catch (error) {
+    console.error("Ideas balance unavailable", error instanceof Error ? error.message : error);
+    return null;
+  }
 }

@@ -2,6 +2,7 @@ import { NonRetriableError } from "inngest";
 import { IDEA_MIN_ITEMS } from "@/src/lib/ideas";
 import { inngest } from "@/src/lib/inngest";
 import { loadCoverageGaps } from "@/src/server/coverage";
+import { loadIdeaBalance } from "@/src/server/coverage-lean";
 import { checkIdeaRunDue, loadIdeaFeedItems, requestIdeas, storeIdeaBatch } from "@/src/server/ideas";
 
 /** Asks for a run now. It still only generates when a batch is due. */
@@ -20,9 +21,11 @@ export const generateIdeasDaily = inngest.createFunction(
     if (items.length < IDEA_MIN_ITEMS) return { status: "too_few_items" as const, items: items.length };
     // Campus groups InFocus hasn't covered lately (/coverage). Empty when the map has no data.
     const gaps = await step.run("load-coverage-gaps", () => loadCoverageGaps());
+    // Whose concerns InFocus's political coverage has left out (Coverage → Political lean). Null when balanced.
+    const balance = await step.run("load-balance", () => loadIdeaBalance());
     const generated = await step.run("request-ideas", async () => {
       try {
-        return await requestIdeas(items, new Date(), gaps);
+        return await requestIdeas(items, new Date(), gaps, balance);
       } catch (error) {
         // A reply that was cut off or unusable has already been billed. Never retry the model
         // call: one attempt a run, and the next daily check tries again.

@@ -246,3 +246,32 @@ describe("coverage gaps", () => {
     expect(parseStoredIdeas([{ ...stored, gap: undefined }])).toEqual([]);
   });
 });
+
+describe("balance", () => {
+  const items = [item("Alpha", 1, 1)];
+  const balance = { coveredSide: "left" as const, issues: ["immigration enforcement", "climate policy"] };
+  const idea = (extra: Record<string, unknown>) => ({
+    title: "Paly's young conservatives club", pitch: "A club meets weekly.", angle: "Members explain their views.", category: "feature", ...extra
+  });
+
+  it("asks for one idea from the other side, reported straight, only when coverage is lopsided", () => {
+    const { system, user } = buildIdeaMessages(items, now, [], balance);
+    expect(system).toContain("more often raised on the right");
+    expect(system).toContain("no strawman");
+    expect(user).toContain("Balance: most recent InFocus political stories centered left-leaning concerns (immigration enforcement, climate policy)");
+    expect(buildIdeaMessages(items, now).system).not.toContain("Balance");
+  });
+
+  it("keeps one balance idea without sources, and ignores the flag when balance wasn't asked for", () => {
+    const content = JSON.stringify({ ideas: [idea({ balance: true }), idea({ title: "Second", balance: true })] });
+    const ideas = parseIdeaResponse(content, items, [], balance);
+    expect(ideas).toHaveLength(1);
+    expect(ideas[0]).toMatchObject({ sources: [], balance: { side: "right" } });
+    expect(parseIdeaResponse(JSON.stringify({ ideas: [idea({ balance: true, sources: [1] })] }), items)[0].balance).toBeUndefined();
+  });
+
+  it("stores and reads a balance idea", () => {
+    const stored = { title: "T", pitch: "P", angle: "A", category: "feature", sources: [], balance: { side: "right" } };
+    expect(parseStoredIdeas([stored])).toEqual([stored]);
+  });
+});

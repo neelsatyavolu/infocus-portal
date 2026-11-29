@@ -8,6 +8,8 @@ import { formatLean } from "./lean-meter";
 
 const label = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
 
+export const SELECTION_LABELS = { left: "a left-leaning concern", right: "a right-leaning concern", both: "both sides' contest", neither: "no side's agenda" } as const;
+
 const FLAG_LABELS: Record<string, string> = {
   opinion_as_fact: "Opinion stated as fact",
   sensationalism: "Sensationalism",
@@ -107,6 +109,12 @@ function EvidenceItem({ story }: { story: LeanEvidence }) {
             </li>
           ))}
         </ul>
+      ) : null}
+      {story.selection.side !== "neither" ? (
+        <p className="text-xs text-muted-foreground">
+          <span className="font-medium text-[var(--ink-text)]">Story choice: {SELECTION_LABELS[story.selection.side]}.</span>
+          {story.selection.reason ? ` ${story.selection.reason}` : ""}
+        </p>
       ) : null}
       {story.omission ? <p className="text-xs text-muted-foreground">Possibly missing (low confidence): {story.omission}</p> : null}
     </li>

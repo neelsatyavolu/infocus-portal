@@ -8,6 +8,7 @@ import {
   parseIdeaResponse,
   parseStoredIdeas,
   selectFeedItems,
+  type IdeaBalance,
   type IdeaSuggestion
 } from "@/src/lib/ideas";
 import { pacificDateKey } from "@/src/lib/meetings/schedule";
@@ -66,12 +67,12 @@ export async function loadIdeaFeedItems(now = new Date()): Promise<FeedItem[]> {
 
 /** The one model call of a run. */
 /** `gaps`: campus groups the Coverage Map says need a story (src/server/coverage.ts). */
-export async function requestIdeas(items: FeedItem[], now = new Date(), gaps: CoverageGap[] = []) {
+export async function requestIdeas(items: FeedItem[], now = new Date(), gaps: CoverageGap[] = [], balance: IdeaBalance | null = null) {
   const config = workersAiConfig();
   if (!config) throw new Error("Workers AI is not configured.");
-  const { system, user } = buildIdeaMessages(items, now, gaps);
+  const { system, user } = buildIdeaMessages(items, now, gaps, balance);
   const reply = await workersAiJsonChat(config, { system, user, maxTokens: IDEA_MAX_OUTPUT_TOKENS });
-  return { ideas: parseIdeaResponse(reply.content, items, gaps), inputTokens: reply.inputTokens, outputTokens: reply.outputTokens };
+  return { ideas: parseIdeaResponse(reply.content, items, gaps, balance), inputTokens: reply.inputTokens, outputTokens: reply.outputTokens };
 }
 
 export async function storeIdeaBatch(input: {

@@ -12,6 +12,7 @@ import { schoolYearLabel, schoolYearOf } from "@/src/lib/coverage";
 import type { LeanRunView } from "@/src/server/coverage-lean";
 import { LeanCoverageMix, LeanCraftNotes, LeanEvidenceList } from "./lean-evidence";
 import { LeanScore } from "./lean-meter";
+import { LeanStoryChoice } from "./lean-selection";
 
 const POLL_MS = 8_000;
 const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -49,7 +50,9 @@ function Method() {
         </p>
         <p>
           News and commentary are scored apart, like a paper&rsquo;s news and opinion pages. Stories with no partisan issue don&rsquo;t
-          count toward either score: a semester of sports isn&rsquo;t &ldquo;very Center&rdquo;, it&rsquo;s barely political. Fewer than 5
+          count toward either score: a semester of sports isn&rsquo;t &ldquo;very Center&rdquo;, it&rsquo;s barely political.
+          Story choice is shown on its own: whose concerns each political story&rsquo;s topic centered. It never moves the lean
+          scores, but while it&rsquo;s lopsided each Ideas set suggests one story that brings in the other side&rsquo;s concerns. Fewer than 5
           partisan stories isn&rsquo;t rated, and Medium is the highest confidence until a student panel checks the model. Center
           doesn&rsquo;t mean unbiased.
         </p>
@@ -62,9 +65,12 @@ function Report({ report }: { report: LeanReport }) {
   const { totals } = report;
   return (
     <div className="space-y-5">
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         <LeanScore title="News" bucket={report.news} note={bucketNote(report.news.count, totals.stories, "news")} />
         <LeanScore title="Commentary" bucket={report.commentary} note={bucketNote(report.commentary.count, totals.stories, "opinion")} />
+        <div className="md:col-span-2 xl:col-span-1">
+          <LeanStoryChoice selection={report.selection} />
+        </div>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <LeanEvidenceList evidence={report.evidence} />

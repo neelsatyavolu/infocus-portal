@@ -12,7 +12,7 @@ import {
   storyLean,
   type LeanStoryReading
 } from "@/src/lib/coverage-lean";
-import { LEAN_MIN_RATED, buildLeanReport, scoreBucket, type LeanEntry } from "@/src/lib/coverage-lean-report";
+import { LEAN_MIN_RATED, buildLeanReport, scoreBucket, summarizeSelection, type LeanEntry } from "@/src/lib/coverage-lean-report";
 
 const segments = [
   { start: 0, text: "Good morning, Paly." },
@@ -174,5 +174,31 @@ describe("calibration fixes", () => {
     expect(bucket.spread[6]).toBe(6);
     expect(bucket.spread[2]).toBe(1);
     expect(bucket.spread).toHaveLength(13);
+  });
+});
+
+describe("story choice", () => {
+  it("reads the side whose concerns a partisan story centers, and drops it for others", () => {
+    const base = { relevance: "partisan_issue", opinion: false, issues: ["immigration enforcement"], position: { score: 0, quotes: [] },
+      language: { score: 0, terms: [] }, sourcing: { score: 0, sources: [] }, flags: [], omission: null, confidence: "medium", summary: "" };
+    const left = parseLeanStoryReply(JSON.stringify({ ...base, selection: { side: "Left", reason: "Centers protesters." } }), { segments, title: "x" });
+    expect(left.selection).toEqual({ side: "left", reason: "Centers protesters." });
+    expect(storyLean(left)).toBe(0);
+    const civic = parseLeanStoryReply(JSON.stringify({ ...base, relevance: "local_civic", selection: { side: "left", reason: "" } }), { segments, title: "x" });
+    expect(civic.selection.side).toBe("neither");
+  });
+
+  it("takes the majority side across runs", () => {
+    const run = (side: "left" | "right") => reading({ selection: { side, reason: side } });
+    expect(combineLeanRuns([run("left"), run("right"), run("left")]).selection.side).toBe("left");
+  });
+
+  it("calls coverage lopsided at 4+ sided stories with 75% on one side", () => {
+    const entry = (id: string, side: "left" | "right" | "both" | "neither") => ({ id, title: id, reading: reading({ issues: [`issue ${side}`], selection: { side, reason: "" } }) });
+    const lopsided = summarizeSelection([entry("a", "left"), entry("b", "left"), entry("c", "left"), entry("d", "right"), entry("e", "neither")]);
+    expect(lopsided).toMatchObject({ left: 3, right: 1, neither: 1, lopsided: "left" });
+    expect(lopsided.issues[0]).toEqual({ issue: "issue left", side: "left", stories: 3 });
+    expect(summarizeSelection([entry("a", "left"), entry("b", "left"), entry("c", "right"), entry("d", "right")]).lopsided).toBeNull();
+    expect(summarizeSelection([entry("a", "left"), entry("b", "left"), entry("c", "left")]).lopsided).toBeNull();
   });
 });

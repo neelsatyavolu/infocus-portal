@@ -48,14 +48,15 @@ async function accessToken() {
 
 type YoutubeRead = (path: string) => Promise<Record<string, unknown>>;
 
-async function youtubeRead(): Promise<YoutubeRead> {
+/** Public YouTube reads: the API key when set, else the channel authorization. Also used by the Coverage Map. */
+export async function youtubeRead(): Promise<YoutubeRead> {
   const apiKey = process.env.YOUTUBE_API_KEY?.trim();
   if (apiKey) return (path) => youtubeKeyGet(path, apiKey);
   const token = await accessToken();
   return (path) => youtubeGet(path, token);
 }
 
-function channelId() {
+export function channelId() {
   const id = process.env.YOUTUBE_CHANNEL_ID?.trim();
   if (!id) throw new PublicFeedError("YouTube channel is not configured.");
   return id;

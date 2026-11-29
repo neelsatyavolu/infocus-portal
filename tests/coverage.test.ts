@@ -116,6 +116,16 @@ describe("buildCoverageMap", () => {
     expect(COVERAGE_GAP_MONTHS).toBe(4);
   });
 
+  it("puts campus areas first and sports last, with what's happening now at the top of each area", () => {
+    const map = buildCoverageMap(stories, "year", now);
+    expect(map.areas[0].area).toBe("school");
+    expect(map.areas.at(-1)?.area).toBe("sports");
+    const sports = map.areas.at(-1)!.groups;
+    const urgencies = sports.map((entry) => entry.when.urgency);
+    expect(urgencies).toEqual([...urgencies].sort((a, b) => a - b));
+    expect(sports.at(-1)?.when.urgency).toBe(3);
+  });
+
   it("totals this year's tagged stories and counts the untagged ones", () => {
     const map = buildCoverageMap(stories, "year", now);
     expect(map.totals).toMatchObject({ stories: 2, covered: 2, inProgress: 1, untagged: 1 });

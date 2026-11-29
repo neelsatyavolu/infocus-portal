@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
-import { ArrowUpRight, Lightbulb, Sparkles } from "lucide-react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowUpRight, ChevronRight, Lightbulb, Sparkles } from "lucide-react";
 import { InlineNote } from "@/components/kit/alert";
 import { Sheet } from "@/components/kit/sheet";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
-import { COVERAGE_AREA_LABELS, COVERAGE_CALENDAR_YEAR } from "@/src/lib/coverage-groups";
+import { COVERAGE_AREA_LABELS, COVERAGE_CALENDAR_YEAR, type CoverageArea } from "@/src/lib/coverage-groups";
 import { MONTH_SHORT } from "@/src/lib/coverage-timing";
 import {
   formatCoverageMonth,
@@ -16,6 +16,8 @@ import {
   type CoverageMap
 } from "@/src/lib/coverage";
 import { cn } from "@/src/lib/utils";
+
+const SOURCE_LABELS = { package: "Package", website: "infocusnews.tv", youtube: "YouTube" } as const;
 
 /** Gaps listed before "Show all". */
 const GAPS_SHOWN = 8;
@@ -108,6 +110,50 @@ function Legend() {
         In the works
       </li>
     </ul>
+  );
+}
+
+/** Quiet until later in the year (a team out of season): folded away so what matters now leads. */
+function isLater(group: CoverageGroupSummary) {
+  return group.when.urgency === 3;
+}
+
+function LaterRows({
+  area,
+  groups,
+  open,
+  onToggle,
+  renderRow
+}: {
+  area: CoverageArea;
+  groups: CoverageGroupSummary[];
+  open: boolean;
+  onToggle: () => void;
+  renderRow: (group: CoverageGroupSummary) => ReactNode;
+}) {
+  if (!groups.length) return null;
+  const listId = `coverage-later-${area}`;
+  return (
+    <div className="col-span-full grid grid-cols-subgrid">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={listId}
+        className="col-span-full flex min-h-10 items-center gap-2 rounded-sm px-1 text-left text-[13px] text-muted-foreground transition-colors hover:bg-[var(--ink-2)] hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-green)] sm:px-2"
+      >
+        <ChevronRight className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-90")} aria-hidden />
+        <span>
+          Later in the year <span className="font-mono tabular-nums">{groups.length}</span>
+          <span className="hidden sm:inline"> · {area === "sports" ? "teams out of season" : "quiet until later"}</span>
+        </span>
+      </button>
+      {open ? (
+        <ul id={listId} className="col-span-full grid grid-cols-subgrid gap-y-0.5">
+          {groups.map(renderRow)}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 
@@ -258,7 +304,7 @@ function GroupSheet({ group, open, map, onClose }: { group: CoverageGroupSummary
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm leading-snug text-foreground group-hover:underline underline-offset-2">{story.title}</span>
                       <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        {story.source === "package" ? "Package" : "infocusnews.tv"}
+                        {SOURCE_LABELS[story.source]}
                         {story.inProgress ? <StatusTag tone="success" size="sm">In the works</StatusTag> : null}
                       </span>
                     </span>
@@ -294,6 +340,10 @@ function GroupSheet({ group, open, map, onClose }: { group: CoverageGroupSummary
 }
 
 export function CoverageMapView({ map, gapMonths }: { map: CoverageMap; gapMonths: number }) {
+  // Areas whose "Later in the year" rows are shown.
+  const [expanded, setExpanded] = useState<ReadonlySet<CoverageArea>>(new Set());
+  const toggleArea = (area: CoverageArea) =>
+    setExpanded((current) => (current.has(area) ? new Set([...current].filter((entry) => entry !== area)) : new Set([...current, area])));
   // The last group opened stays in the sheet while it closes.
   const [openId, setOpenId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -353,10 +403,17 @@ export function CoverageMapView({ map, gapMonths }: { map: CoverageMap; gapMonth
                     <span aria-hidden className="font-medium uppercase tracking-[0.11em] hidden text-[10px] text-muted-foreground md:block">Last</span>
                   </div>
                   <ul className="col-span-full grid grid-cols-subgrid gap-y-0.5 pt-1">
-                    {areaGroups.map((group) => (
+                    {areaGroups.filter((group) => !isLater(group)).map((group) => (
                       <GroupRow key={group.id} group={group} columns={map.columns} onOpen={() => openGroup(group.id)} />
                     ))}
                   </ul>
+                  <LaterRows
+                    area={area}
+                    groups={areaGroups.filter(isLater)}
+                    open={expanded.has(area)}
+                    onToggle={() => toggleArea(area)}
+                    renderRow={(group) => <GroupRow key={group.id} group={group} columns={map.columns} onOpen={() => openGroup(group.id)} />}
+                  />
                 </section>
               );
             })}

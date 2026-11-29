@@ -70,7 +70,7 @@ function showDateTime(dateKey: string) {
   return new Date(`${dateKey}T19:00:00Z`);
 }
 
-/** Every package with a topic. `postIds` are the website posts these packages became. */
+/** Every package with a topic. `postIds` and `videoIds` are the website posts and videos these packages became. */
 export async function loadPackageCandidates(now = new Date()) {
   const [rows, cycles] = await Promise.all([
     prisma.packageProgressRow.findMany({
@@ -84,9 +84,11 @@ export async function loadPackageCandidates(now = new Date()) {
   const finalCutDates = new Map(cycles.map((cycle) => [cycle.cycleNumber, cycle.finalCutDate]));
   const today = pacificDateKey(now);
   const postIds = new Set<number>();
+  const videoIds = new Set<string>();
   const candidates = rows.flatMap((row): CoverageCandidate[] => {
     const publication = row.youtubePublication;
     if (publication?.wordpressPostId) postIds.add(publication.wordpressPostId);
+    if (publication?.videoId) videoIds.add(publication.videoId);
     const title = (publication?.title || row.groupTopic).replace(/\s+/g, " ").trim();
     if (!title) return [];
     const aired = publication?.status === "PUBLISHED" || (row.queuedForShowDate !== null && row.queuedForShowDate <= today);
@@ -104,7 +106,7 @@ export async function loadPackageCandidates(now = new Date()) {
       inProgress: !aired
     }];
   });
-  return { candidates, postIds };
+  return { candidates, postIds, videoIds };
 }
 
 /**

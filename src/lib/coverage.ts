@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  COVERAGE_AREAS,
   COVERAGE_GROUPS,
   COVERAGE_GROUP_IDS,
   COVERAGE_TAXONOMY_VERSION,
@@ -15,7 +14,7 @@ import { coverageWhen, upcomingMoments, type CoverageMoment, type CoverageWhen }
  * Everything here is pure; the sync and the tagger live in src/server/coverage*.ts.
  */
 
-export type CoverageSource = "website" | "package";
+export type CoverageSource = "website" | "package" | "youtube";
 
 /** A story as the map reads it. Dates are ISO strings so the page can pass them to the client. */
 export type CoverageStoryView = {
@@ -133,6 +132,17 @@ function columnKeyOf(view: CoverageView, at: Date) {
   return `${year}-${month}`;
 }
 
+/**
+ * The map's area order: campus first, sports last (it is the longest list, and most of it is
+ * out of season at any time).
+ */
+export const MAP_AREA_ORDER: readonly CoverageArea[] = ["school", "student-life", "academics", "arts", "community", "world", "sports"];
+
+/** Rows inside an area: what's happening now first, gaps before covered groups, then most overdue. */
+function byRowPriority(a: CoverageGroupSummary, b: CoverageGroupSummary) {
+  return a.when.urgency - b.when.urgency || Number(b.isGap) - Number(a.isGap) || byPriority(a, b);
+}
+
 /** Most pressing first (happening now, then coming up, then year-round), then the longest since covered. */
 function byPriority(a: CoverageGroupSummary, b: CoverageGroupSummary) {
   return a.when.urgency - b.when.urgency
@@ -188,7 +198,7 @@ export function buildCoverageMap(stories: CoverageStoryView[], view: CoverageVie
   return {
     view,
     columns,
-    areas: COVERAGE_AREAS.map((area) => ({ area, groups: summaries.filter((summary) => summary.area === area) })),
+    areas: MAP_AREA_ORDER.map((area) => ({ area, groups: summaries.filter((summary) => summary.area === area).sort(byRowPriority) })),
     stories: Object.fromEntries(stories.map((story) => [story.id, story])),
     totals: {
       stories: inRange.length,

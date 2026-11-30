@@ -499,22 +499,28 @@ export async function collectPublicTableDump(
        ORDER BY table_name`
     );
 
+    // One catalog query for every table, not one per table on each hourly run.
+    const allColumns = await client.query<{ table_name: string; column_name: string; data_type: string }>(
+      `SELECT table_name, column_name, data_type
+       FROM information_schema.columns
+       WHERE table_schema = 'public'
+       ORDER BY table_name, ordinal_position`
+    );
+    const columnsByTable = new Map<string, { column_name: string; data_type: string }[]>();
+    for (const row of allColumns.rows) {
+      columnsByTable.set(row.table_name, [...(columnsByTable.get(row.table_name) ?? []), row]);
+    }
+
     await write(sqlDumpHeader(new Date()));
     for (const { table_name: name } of tables.rows) {
       if (name === "_prisma_migrations") {
         continue;
       }
-      const columns = await client.query<{ column_name: string; data_type: string }>(
-        `SELECT column_name, data_type
-         FROM information_schema.columns
-         WHERE table_schema = 'public' AND table_name = $1
-         ORDER BY ordinal_position`,
-        [name]
-      );
-      const columnNames = columns.rows.map((row) => row.column_name);
+      const columns = columnsByTable.get(name) ?? [];
+      const columnNames = columns.map((row) => row.column_name);
       await write(sqlCopyStart(name, columnNames));
       if (columnNames.length > 0) {
-        const heavy = columns.rows.some((row) => row.data_type === "bytea" || /base64/i.test(row.column_name));
+        const heavy = columns.some((row) => row.data_type === "bytea" || /base64/i.test(row.column_name));
         await streamTableRows(client, name, columnNames, heavy ? DUMP_HEAVY_BATCH_ROWS : DUMP_BATCH_ROWS, write);
       }
       await write(SQL_COPY_END);

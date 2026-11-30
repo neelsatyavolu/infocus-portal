@@ -74,6 +74,12 @@ describe("proof-of-contact Slack copy", () => {
     expect(proofSlackCatchUpReady(new Date("2026-09-01T04:31:00.000Z"), now)).toBe(true);
   });
 
+  it("never re-posts old proofs whose Slack post aged out of channel history", () => {
+    const now = Date.parse("2026-11-30T05:34:00.000Z");
+    expect(proofSlackCatchUpReady(new Date("2026-09-01T04:32:00.000Z"), now)).toBe(false);
+    expect(proofSlackCatchUpReady(new Date("2026-11-25T04:32:00.000Z"), now)).toBe(true);
+  });
+
   it("falls back to email and untitled topic", () => {
     expect(
       proofOfContactSlackText({

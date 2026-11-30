@@ -55,9 +55,16 @@ export function slackHasProofOfContactPost(channelTexts: string[], topic: string
 }
 
 export const PROOF_SLACK_SYNC_GRACE_MS = 90_000;
+/**
+ * Catch-up only fills posts that failed at upload time. Older posts drop out of the
+ * channel history Slack returns (90-day limit on the free plan), so without this
+ * cut-off every proof would be re-posted 90 days after it was sent.
+ */
+export const PROOF_SLACK_CATCH_UP_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 export function proofSlackCatchUpReady(updatedAt: Date, now = Date.now()) {
-  return now - updatedAt.getTime() >= PROOF_SLACK_SYNC_GRACE_MS;
+  const age = now - updatedAt.getTime();
+  return age >= PROOF_SLACK_SYNC_GRACE_MS && age <= PROOF_SLACK_CATCH_UP_MAX_AGE_MS;
 }
 
 export type SlackProofHistoryMessage = {

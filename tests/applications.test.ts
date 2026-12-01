@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cleanAnswers, countWords, EMPTY_ANSWERS, parseAnswers, formatTimestamp, parseTimestamp, validateForSubmit, type ApplicationAnswers } from "@/src/lib/applications/answers";
+import { briefingParts } from "@/src/lib/applications/briefing";
 import { applicantConfig, DEFAULT_APPLICATION_CONFIG, parseApplicationConfig } from "@/src/lib/applications/config";
 import { applicationVideoDir, formatVideoLength, isOwnVideoPath, videoExtension } from "@/src/lib/applications/video";
 import { applicationsHostPath, resolveAppSurface } from "@/src/lib/hosts";
@@ -223,5 +224,18 @@ describe("custom skills", () => {
     expect(validateForSubmit({ ...onlyCustom, customSkills: [] }, config, true).map((p) => p.field)).toContain("skills");
     expect(answersSchema.safeParse({ customSkills: ["a", "b", "c", "d", "e", "f"] }).success).toBe(false);
     expect(answersSchema.safeParse({ customSkills: ["x".repeat(51)] }).success).toBe(false);
+  });
+});
+
+describe("briefingParts", () => {
+  it("turns [text](url) into links and keeps the rest plain", () => {
+    expect(briefingParts("film a [festival](https://example.org/), then")).toEqual([
+      { text: "film a " },
+      { text: "festival", href: "https://example.org/" },
+      { text: ", then" }
+    ]);
+  });
+  it("leaves non-http links as plain text", () => {
+    expect(briefingParts("[x](javascript:alert(1))")).toEqual([{ text: "[x](javascript:alert(1))" }]);
   });
 });

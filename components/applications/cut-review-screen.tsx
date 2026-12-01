@@ -8,6 +8,7 @@ import { RoughCutPlayer } from "@/components/applications/rough-cut-player";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { CutNote } from "@/src/lib/applications/answers";
+import { briefingParts } from "@/src/lib/applications/briefing";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
 
 type Props = {
@@ -120,7 +121,17 @@ export function CutReviewScreen({ open, roundId, notes, config, briefFirst, onBr
             <DialogTitle>Before you start</DialogTitle>
             <DialogDescription className="sr-only">What to do in the package review</DialogDescription>
           </DialogHeader>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{config.briefing}</p>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">
+            {briefingParts(config.briefing).map((part, index) =>
+              part.href ? (
+                <a key={index} href={part.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                  {part.text}
+                </a>
+              ) : (
+                part.text
+              )
+            )}
+          </p>
           <DialogFooter>
             <Button type="button" onClick={() => closeBriefing(false)}>
               Got it

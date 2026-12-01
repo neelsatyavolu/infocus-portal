@@ -79,7 +79,7 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
   questions: [
     { prompt: "What's one thing InFocus should change next year, and how would you make it happen?", maxWords: 150, softMinWords: 50 },
     {
-      prompt: "Tell us about a time a package, show, or project went wrong. What happened, and what did you do?",
+      prompt: "What's a mistake you've made or a habit you're working on, in InFocus or anywhere else? What did it teach you about yourself, and what are you doing to improve?",
       maxWords: 150,
       softMinWords: 50
     }

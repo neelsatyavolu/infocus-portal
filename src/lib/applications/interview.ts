@@ -61,9 +61,9 @@ export function interviewGuide(answers: ApplicationAnswers): InterviewQuestion[]
       key: "went-wrong",
       minutes: 2,
       question: wentWrong
-        ? `You told us about a time something went wrong: "${wentWrong}" What would you do differently now, and how would you coach a reporter through the same thing?`
-        : "Tell us about a time a package, show or project went wrong. What would you do differently now?",
-      listenFor: "Owns their part, names a concrete change, and turns it into how they'd help someone else."
+        ? `You wrote about something you're working on: "${wentWrong}" How is that going now, and how would it show up in the way you'd run a package as a producer?`
+        : "What's a mistake you've made recently or a habit you're working on, and what are you doing to improve?",
+      listenFor: "Honest about a real weakness, names what they're actually doing about it, and connects it to how they'd lead."
     },
     {
       key: "rough-cut",

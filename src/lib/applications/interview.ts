@@ -62,7 +62,7 @@ export function interviewGuide(answers: ApplicationAnswers): InterviewQuestion[]
       minutes: 2,
       question: wentWrong
         ? `You wrote about something you're working on: "${wentWrong}" How is that going now, and how would it show up in the way you'd run a package as a producer?`
-        : "What's a mistake you've made recently or a habit you're working on, and what are you doing to improve?",
+        : "What's something about yourself you're working to get better at, and what are you doing about it?",
       listenFor: "Honest about a real weakness, names what they're actually doing about it, and connects it to how they'd lead."
     },
     {

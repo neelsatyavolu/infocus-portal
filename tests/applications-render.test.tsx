@@ -87,7 +87,7 @@ describe("applications pages render", () => {
       round: { id: "r1", title: "T", positionLabel: "EP", dueAt: "2027-03-01T07:59:00.000Z", releaseAt: null, roughCutUrl: null, roughCutSource: "" },
       config: DEFAULT_APPLICATION_CONFIG,
       viewer: { userId: "u1", canManage: true, isVoter: true },
-      application: { id: "a1", name: "Abby Mock", email: null, isMock: true, status: "SUBMITTED", submittedAt: "2026-11-12T00:00:00.000Z", version: 1, answers, extensionUntil: null, extensionNote: null, decisionKey: null, decisionMessage: null },
+      application: { id: "a1", name: "Abby Mock", email: null, isMock: true, status: "SUBMITTED", submittedAt: "2026-11-12T00:00:00.000Z", version: 1, answers, videoUrl: null, extensionUntil: null, extensionNote: null, decisionKey: null, decisionMessage: null },
       notes: [{ id: "t1", kind: "TRANSCRIPT", text: "Formal interview\nQ: Why?", createdAt: "2026-11-12T00:00:00.000Z", authorId: "u1", author: "Pat" }],
       votes: { voters: [voter], byVoter: {}, tally },
       ai: null,

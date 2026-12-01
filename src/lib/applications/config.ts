@@ -2,7 +2,7 @@ import { z } from "zod";
 import { DEFAULT_INTERVIEW_SLOTS } from "@/src/lib/applications/interviews";
 
 /**
- * The editable content of an application round (the fixed 3-section template; see
+ * The editable content of an application round (the fixed 4-section template; see
  * docs/superpowers/specs/2026-11-12-applicant-portal-design.md). Stored as ApplicationRound.config.
  * `roughCut.answerKey`, `rubric` and decision internals are reviewer-only: use applicantConfig()
  * before anything goes to an applicant.
@@ -36,6 +36,11 @@ export const applicationConfigSchema = z.object({
     summaryMaxWords: z.number().int().min(10).max(1000),
     airOptions: list(6, 60).min(1),
     airReasonMaxWords: z.number().int().min(5).max(200)
+  }),
+  /** The short video of themselves applicants upload (InFocus Drive; see src/lib/applications/video.ts). */
+  video: z.object({
+    prompt: text(1500).min(1),
+    maxSeconds: z.number().int().min(10).max(600)
   }),
   rubric: z.array(z.object({ key: text(40).min(1), label: text(80).min(1), description: text(300) })).min(1).max(10),
   /** Decision desk: each exec picks this many applicants per list (one person per list at most). */
@@ -108,6 +113,11 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
     airOptions: ["Ready to air", "Air after fixes", "Not ready, needs a re-cut"],
     airReasonMaxWords: 40
   },
+  video: {
+    prompt:
+      "Film a video of yourself, 60 seconds or less. What you talk about is up to you: who you are, what you make, what you care about. Make it something you'd be proud to put in a portfolio or send with a college or job application. We'll watch it as producers, so we care how it's made as much as what you say: framing, lighting, focus, audio and editing.",
+    maxSeconds: 60
+  },
   rubric: [
     { key: "vision", label: "Vision", description: "Short answer 1: a specific, realistic change with a concrete plan" },
     { key: "ownership", label: "Ownership", description: "Short answer 2: owns the mistake, clear actions, what they learned" },
@@ -154,7 +164,8 @@ function mergeDefaults(defaults: ApplicationConfig, value: unknown): unknown {
   if (!value || typeof value !== "object") return defaults;
   const input = value as Record<string, unknown>;
   const roughCut = input.roughCut && typeof input.roughCut === "object" ? input.roughCut : {};
-  return { ...defaults, ...input, roughCut: { ...defaults.roughCut, ...roughCut } };
+  const video = input.video && typeof input.video === "object" ? input.video : {};
+  return { ...defaults, ...input, roughCut: { ...defaults.roughCut, ...roughCut }, video: { ...defaults.video, ...video } };
 }
 
 /** What an applicant may see of the config: no answer key, rubric or decision messages. */
@@ -181,6 +192,7 @@ export function applicantConfig(config: ApplicationConfig) {
     hoursOptions: config.hoursOptions,
     questions: config.questions,
     roughCut,
+    video: config.video,
     attestation: config.attestation
   };
 }

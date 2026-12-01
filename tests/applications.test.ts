@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { cleanAnswers, countWords, EMPTY_ANSWERS, formatTimestamp, parseTimestamp, validateForSubmit, type ApplicationAnswers } from "@/src/lib/applications/answers";
+import { cleanAnswers, countWords, EMPTY_ANSWERS, parseAnswers, formatTimestamp, parseTimestamp, validateForSubmit, type ApplicationAnswers } from "@/src/lib/applications/answers";
 import { applicantConfig, DEFAULT_APPLICATION_CONFIG, parseApplicationConfig } from "@/src/lib/applications/config";
+import { applicationVideoDir, formatVideoLength, isOwnVideoPath, videoExtension } from "@/src/lib/applications/video";
 import { applicationsHostPath, resolveAppSurface } from "@/src/lib/hosts";
 import { MAX_PICK_REASON_WORDS, normalizePicks, ordinal, pickReasonProblems, picksProblems, tallyPicks, relativeStandings, tallyVotes, windowState } from "@/src/lib/applications/desk";
 
@@ -20,6 +21,7 @@ function complete(): ApplicationAnswers {
     skills: ["Camera"],
     answer1: words(100),
     answer2: words(120),
+    video: { path: `${applicationVideoDir("r1", "u1")}/video-abc.mp4`, name: "me.mp4", size: 1000, seconds: 58 },
     cutNotes: [1, 2, 3].map((n) => ({ id: `n${n}`, t: n * 10, category: "Audio", text: "Fix the levels" })),
     cutReviewDone: true,
     cutSummary: words(80),
@@ -58,11 +60,47 @@ describe("applicant answers", () => {
     expect(validateForSubmit({ ...complete(), cutNotes: notes }, config, true)).toHaveLength(2);
   });
 
+  it("requires the video and holds it to the length limit", () => {
+    expect(validateForSubmit({ ...complete(), video: null }, config, true).map((p) => p.field)).toEqual(["video"]);
+    const long = { ...complete().video!, seconds: 60.4 };
+    expect(validateForSubmit({ ...complete(), video: long }, config, true)).toEqual([]);
+    expect(validateForSubmit({ ...complete(), video: { ...long, seconds: 61 } }, config, true).map((p) => p.field)).toEqual(["video"]);
+  });
+
+  it("keeps old saved answers without a video readable", () => {
+    expect(parseAnswers({ answer1: "hi" }).video).toBeNull();
+  });
+
   it("formats and parses timestamps", () => {
     expect(formatTimestamp(65.9)).toBe("1:05");
     expect(formatTimestamp(3725)).toBe("1:02:05");
     expect(parseTimestamp("1:05")).toBe(65);
     expect(parseTimestamp("abc")).toBeNull();
+  });
+});
+
+describe("applicant video paths", () => {
+  it("only accepts a video file directly in the applicant's own folder", () => {
+    const dir = applicationVideoDir("r1", "u1");
+    expect(dir).toBe("Package Storage/Applications/r1/u1");
+    expect(isOwnVideoPath(`${dir}/video-1f2e.mov`, "r1", "u1")).toBe(true);
+    expect(isOwnVideoPath(`${applicationVideoDir("r1", "u2")}/video-1f2e.mov`, "r1", "u1")).toBe(false);
+    expect(isOwnVideoPath(`${dir}/../u2/video-1.mov`, "r1", "u1")).toBe(false);
+    expect(isOwnVideoPath(`${dir}/sub/video-1.mov`, "r1", "u1")).toBe(false);
+    expect(isOwnVideoPath(`${dir}/video-1.exe`, "r1", "u1")).toBe(false);
+  });
+
+  it("reads extensions and lengths", () => {
+    expect(videoExtension("My Clip.MOV")).toBe("mov");
+    expect(videoExtension("notes.txt")).toBeNull();
+    expect(formatVideoLength(59.6)).toBe("1:00");
+    expect(formatVideoLength(52.3)).toBe("0:52");
+  });
+
+  it("fills the video settings into older stored configs", () => {
+    const old: Record<string, unknown> = { ...DEFAULT_APPLICATION_CONFIG };
+    delete old.video;
+    expect(parseApplicationConfig(old).video).toEqual(DEFAULT_APPLICATION_CONFIG.video);
   });
 });
 

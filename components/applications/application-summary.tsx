@@ -3,10 +3,13 @@ import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { countWords, formatTimestamp, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
+import { formatVideoLength } from "@/src/lib/applications/video";
 
 type Props = {
   answers: ApplicationAnswers;
   config: Pick<ApplicantConfig, "questions" | "roughCut">;
+  /** Signed playback link for the applicant's video; without it the section lists the file only. */
+  videoUrl?: string | null;
   /** Edit links per section (the applicant's Review & Submit step). */
   onEdit?: (section: SectionKey) => void;
   /** Clicking a note's timestamp seeks the player (reviewers and applicants). */
@@ -21,7 +24,7 @@ const empty = <span className="text-muted-foreground">Not answered</span>;
 const ENROLLING_LABEL: Record<Exclude<ApplicationAnswers["enrollingNextYear"], "">, string> = { yes: "Yes", maybe: "Maybe", no: "No" };
 
 /** An application, read-only, in the order the applicant filled it in. */
-export function ApplicationSummary({ answers, config, onEdit, onSeek, hideNotes = false, hideCut = false }: Props) {
+export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, onSeek, hideNotes = false, hideCut = false }: Props) {
   return (
     <div className="space-y-6">
       <SummarySection title="Quick facts" section="facts" onEdit={onEdit}>
@@ -60,6 +63,21 @@ export function ApplicationSummary({ answers, config, onEdit, onSeek, hideNotes 
             return <Prose key={index} label={question.prompt} value={value} max={question.maxWords} />;
           })}
         </div>
+      </SummarySection>
+
+      <SummarySection title="Video" section="video" onEdit={onEdit}>
+        {answers.video ? (
+          <div className="space-y-2">
+            {videoUrl ? (
+              <video src={videoUrl} controls playsInline preload="metadata" className="aspect-video w-full max-w-3xl rounded-md bg-black print:hidden" />
+            ) : null}
+            <p className="text-sm text-muted-foreground">
+              {answers.video.name || "Video"} · <span className="font-mono tabular-nums">{formatVideoLength(answers.video.seconds)}</span>
+            </p>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Not uploaded</p>
+        )}
       </SummarySection>
 
       {hideCut ? null : (

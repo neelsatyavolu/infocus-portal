@@ -10,6 +10,7 @@ import { ApplicationSummary } from "@/components/applications/application-summar
 import { CutStep } from "@/components/applications/cut-step";
 import { DecisionCard } from "@/components/applications/decision-card";
 import { FactsStep } from "@/components/applications/facts-step";
+import { VideoStep } from "@/components/applications/video-step";
 import { Alert } from "@/components/kit/alert";
 import { Panel } from "@/components/kit/panel";
 import { SaveState, StatusTag, type SaveStateValue } from "@/components/kit/status-tag";
@@ -24,6 +25,7 @@ import type { MyApplicationView } from "@/src/server/applications/applicant";
 const STEPS: { key: SectionKey | "review"; label: string }[] = [
   { key: "facts", label: "Quick facts" },
   { key: "answers", label: "Short answers" },
+  { key: "video", label: "Your video" },
   { key: "cut", label: "Rough-cut feedback" },
   { key: "review", label: "Review & submit" }
 ];
@@ -108,7 +110,7 @@ function ReadOnlyApplication({ view }: { view: MyApplicationView }) {
       )}
       {application ? (
         <section className="rounded-md border border-border bg-card p-4 md:p-5">
-          <ApplicationSummary answers={application.answers} config={round.config} />
+          <ApplicationSummary answers={application.answers} config={round.config} videoUrl={view.videoUrl} />
         </section>
       ) : null}
     </div>
@@ -208,6 +210,8 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
   }
 
   const current = STEPS[step]!;
+  // The server's signed link only plays the video saved when the page loaded, not one uploaded since.
+  const savedVideoUrl = answers.video && answers.video.path === view.application?.answers.video?.path ? view.videoUrl : null;
 
   return (
     <div className="space-y-5" onBlur={() => void flush()}>
@@ -233,7 +237,7 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
         {left ? <StatusTag tone={left.includes("day") ? "neutral" : "warning"}>{left}</StatusTag> : null}
       </div>
 
-      <nav aria-label="Application sections" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <nav aria-label="Application sections" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {STEPS.map((item, index) => {
           const issues = item.key === "review" ? 0 : problemsBySection(item.key);
           return (
@@ -258,10 +262,11 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
       <Panel title={current.label} titleAs="h2">
         {current.key === "facts" ? <FactsStep answers={answers} config={config} applicantName={view.applicantName} onChange={patch} /> : null}
         {current.key === "answers" ? <AnswersStep answers={answers} config={config} onChange={patch} /> : null}
+        {current.key === "video" ? <VideoStep roundId={round.id} answers={answers} config={config} savedUrl={savedVideoUrl} onChange={patch} /> : null}
         {current.key === "cut" ? <CutStep roundId={round.id} hasRoughCut={round.hasRoughCut} answers={answers} config={config} onChange={patch} /> : null}
         {current.key === "review" ? (
           <div className="space-y-5">
-            <ApplicationSummary answers={answers} config={config} onEdit={(section) => go(STEPS.findIndex((item) => item.key === section))} />
+            <ApplicationSummary answers={answers} config={config} videoUrl={savedVideoUrl} onEdit={(section) => go(STEPS.findIndex((item) => item.key === section))} />
             {problems.filter((problem) => problem.field !== "attested").length ? (
               <Alert tone="warning" title="Finish these before you submit">
                 <ul className="list-disc space-y-0.5 pl-5">

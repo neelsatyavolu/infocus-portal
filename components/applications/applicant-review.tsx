@@ -44,7 +44,7 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
         <div className="space-y-5">
           <Panel title="Application">
-            <ApplicationSummary answers={application.answers} config={config} hideCut />
+            <ApplicationSummary answers={application.answers} config={config} videoUrl={application.videoUrl} hideCut />
           </Panel>
           <InterviewGuidePanel detail={detail} />
           <NotesPanel detail={detail} kind="INTERVIEW" title="Your follow-up questions" description="Extra questions of your own. They print under the interview questions." />

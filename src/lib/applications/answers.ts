@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
+import { VIDEO_LENGTH_GRACE_SECONDS } from "@/src/lib/applications/video";
 
 /**
  * An applicant's answers (Application.answers). Drafts save leniently (lengths capped so nothing huge
@@ -14,6 +15,14 @@ export const cutNoteSchema = z.object({
   t: z.number().min(0).max(24 * 3600),
   category: z.string().max(40).default(""),
   text: z.string().max(2000).default("")
+});
+
+/** The uploaded video: its Drive path (checked against the applicant's own folder on save) and length. */
+export const videoAnswerSchema = z.object({
+  path: z.string().min(1).max(400),
+  name: z.string().max(200).default(""),
+  size: z.number().int().min(0),
+  seconds: z.number().min(0).max(24 * 3600)
 });
 
 export const MAX_CUSTOM_SKILLS = 5;
@@ -34,6 +43,7 @@ export const answersSchema = z.object({
   enrollingNextYear: z.enum(["", "yes", "maybe", "no"]).default(""),
   answer1: str(10_000),
   answer2: str(10_000),
+  video: videoAnswerSchema.nullable().default(null),
   cutNotes: z.array(cutNoteSchema).max(50).default([]),
   /** Set when they press "I'm done with the review"; the overall feedback and air call open after it. */
   cutReviewDone: z.boolean().default(false),
@@ -44,6 +54,7 @@ export const answersSchema = z.object({
 
 export type ApplicationAnswers = z.infer<typeof answersSchema>;
 export type CutNote = z.infer<typeof cutNoteSchema>;
+export type VideoAnswer = z.infer<typeof videoAnswerSchema>;
 
 export const EMPTY_ANSWERS: ApplicationAnswers = answersSchema.parse({});
 
@@ -77,7 +88,7 @@ export function cleanAnswers(answers: ApplicationAnswers): ApplicationAnswers {
   };
 }
 
-export type SectionKey = "facts" | "answers" | "cut";
+export type SectionKey = "facts" | "answers" | "video" | "cut";
 export type SubmitProblem = { section: SectionKey; field: string; message: string };
 
 /** Everything that blocks submitting. Empty list = ready. */
@@ -103,6 +114,10 @@ export function validateForSubmit(answers: ApplicationAnswers, config: Applicant
     else if (words > question.maxWords)
       problems.push({ section: "answers", field, message: `Question ${index + 1} is ${words} words; the limit is ${question.maxWords}.` });
   });
+
+  if (!answers.video) problems.push({ section: "video", field: "video", message: "Upload your video." });
+  else if (answers.video.seconds > config.video.maxSeconds + VIDEO_LENGTH_GRACE_SECONDS)
+    problems.push({ section: "video", field: "video", message: `Your video is over ${config.video.maxSeconds} seconds. Trim it and upload it again.` });
 
   const cut = config.roughCut;
   const cutProblem = (field: string, message: string) => problems.push({ section: "cut", field, message });

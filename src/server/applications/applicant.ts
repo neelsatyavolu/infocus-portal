@@ -1,11 +1,15 @@
 import type { Application, ApplicationRound, Prisma } from "@prisma/client";
-import { answersSchema, cleanAnswers, parseAnswers, validateForSubmit } from "@/src/lib/applications/answers";
+import { randomUUID } from "node:crypto";
+import { answersSchema, cleanAnswers, parseAnswers, validateForSubmit, type ApplicationAnswers } from "@/src/lib/applications/answers";
 import { applicantConfig, parseApplicationConfig } from "@/src/lib/applications/config";
 import { isReleased, windowState } from "@/src/lib/applications/desk";
 import { numberedSlots, slotDay, slotLabel } from "@/src/lib/applications/interviews";
+import { applicationVideoDir, isOwnVideoPath, VIDEO_MAX_BYTES, videoExtension } from "@/src/lib/applications/video";
+import { nasMintUploadSession } from "@/src/lib/nas-storage";
 import { prisma } from "@/src/lib/prisma";
 import type { ApplicationsViewer } from "@/src/server/applications/access";
 import { applicantRound, audit, getRoundOrThrow } from "@/src/server/applications/rounds";
+import { applicationVideoUrl } from "@/src/server/applications/video";
 
 /**
  * The applicant side. An applicant only ever reads their own application. Reviewers who open the
@@ -72,15 +76,17 @@ export async function getMyApplication(viewer: ApplicationsViewer, roundId: stri
     throw new Error("NOT_FOUND");
   }
   const window = editWindow(viewer, round, application);
+  const answers = application ? parseAnswers(application.answers) : null;
   return {
     round: applicantRound(round),
+    videoUrl: await applicationVideoUrl(answers?.video ?? null),
     preview: viewer.isReviewer,
     applicantName: viewer.name,
     window: { canEdit: window.canEdit, deadline: window.deadline.toISOString(), opened: window.opened },
     application: application
       ? {
           status: application.status,
-          answers: parseAnswers(application.answers),
+          answers: answers ?? parseAnswers(application.answers),
           attested: application.attested,
           submittedAt: application.submittedAt?.toISOString() ?? null,
           version: application.version,
@@ -125,11 +131,31 @@ function closedMessage(deadline: Date) {
   return `Applications closed on ${when} (Pacific).`;
 }
 
+/** A video path must point inside the applicant's own folder, so no one can claim someone else's file. */
+function assertOwnVideo(answers: ApplicationAnswers, roundId: string, userId: string) {
+  if (answers.video && !isOwnVideoPath(answers.video.path, roundId, userId)) throw new Error("That video upload isn't yours. Upload it again.");
+}
+
+/** A Drive upload session for the applicant's video, into their own folder under a fresh name. */
+export async function startVideoUpload(viewer: ApplicationsViewer, roundId: string, file: { name: string; size: number }) {
+  const { round, application, window } = await loadForEdit(viewer, roundId);
+  if (!window.canEdit) throw new Error(cannotEdit(window));
+  if (application?.status === "SUBMITTED") throw new Error("Your application is submitted. Unsubmit it to change your video.");
+  const ext = videoExtension(file.name);
+  if (!ext) throw new Error("Upload an .mp4, .mov, .m4v or .webm video.");
+  if (file.size <= 0 || file.size > VIDEO_MAX_BYTES) throw new Error("Videos can be up to 2 GB. Export a smaller file and try again.");
+  const path = `${applicationVideoDir(round.id, viewer.userId)}/video-${randomUUID()}.${ext}`;
+  const session = await nasMintUploadSession(path);
+  await audit(round.id, application?.id ?? null, viewer.userId, "application.video-upload", { size: file.size });
+  return { provider: session.provider, path: session.path, token: session.token, uploadUrl: session.uploadUrl, expiresAt: session.expiresAt };
+}
+
 export async function saveDraft(viewer: ApplicationsViewer, roundId: string, input: { answers?: unknown; attested: boolean }) {
   const { round, application, window } = await loadForEdit(viewer, roundId);
   if (!window.canEdit) throw new Error(cannotEdit(window));
   if (application?.status === "SUBMITTED") throw new Error("Your application is submitted. Unsubmit it to make changes.");
   const answers = answersSchema.parse(input.answers);
+  assertOwnVideo(answers, round.id, viewer.userId);
   const data = { answers: answers as unknown as Prisma.InputJsonValue, attested: input.attested };
   if (!application) {
     const created = await prisma.application.create({
@@ -149,6 +175,7 @@ export async function submitApplication(viewer: ApplicationsViewer, roundId: str
   if (!window.canEdit) throw new Error(cannotEdit(window));
   if (application?.status === "SUBMITTED") throw new Error("Your application is already submitted.");
   const answers = cleanAnswers(answersSchema.parse(input.answers));
+  assertOwnVideo(answers, round.id, viewer.userId);
   const problems = validateForSubmit(answers, applicantConfig(parseApplicationConfig(round.config)), input.attested);
   if (problems.length) throw new Error(problems[0]!.message);
   const data = {

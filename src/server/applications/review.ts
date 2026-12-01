@@ -7,6 +7,7 @@ import { numberedSlots, slotLabel } from "@/src/lib/applications/interviews";
 import { parseApplicationConfig } from "@/src/lib/applications/config";
 import { isReleased, normalizePicks, pickReasonProblems, picksProblems, relativeStandings, tallyPicks, tallyVotes, type AiScores } from "@/src/lib/applications/desk";
 import { prisma } from "@/src/lib/prisma";
+import { applicationVideoUrl } from "@/src/server/applications/video";
 import { listVoters, type ApplicationsViewer } from "@/src/server/applications/access";
 import { audit, getRoundOrThrow, roughCutPlayback, roughCutSourceText } from "@/src/server/applications/rounds";
 
@@ -135,10 +136,12 @@ export async function getApplicationDetail(viewer: ApplicationsViewer, roundId: 
   });
   if (!application) throw new Error("NOT_FOUND");
   const config = parseApplicationConfig(round.config);
-  const [voters, pool, playbackUrl] = await Promise.all([
+  const answers = parseAnswers(application.answers);
+  const [voters, pool, playbackUrl, videoUrl] = await Promise.all([
     listVoters(),
     prisma.application.findMany({ where: { roundId, status: "SUBMITTED" }, select: { id: true, aiRead: true } }),
-    roughCutPlayback(round).catch(() => null)
+    roughCutPlayback(round).catch(() => null),
+    applicationVideoUrl(answers.video)
   ]);
   const reads = pool.flatMap((row) => {
     const read = parseAiRead(row.aiRead);
@@ -168,7 +171,8 @@ export async function getApplicationDetail(viewer: ApplicationsViewer, roundId: 
       status: application.status,
       submittedAt: application.submittedAt?.toISOString() ?? null,
       version: application.version,
-      answers: parseAnswers(application.answers),
+      answers,
+      videoUrl,
       extensionUntil: application.extensionUntil?.toISOString() ?? null,
       extensionNote: application.extensionNote,
       decisionKey: application.decisionKey,

@@ -11,7 +11,7 @@ const db = vi.hoisted(() => ({
   schoolCalendarDay: { findMany: vi.fn() },
   packageGradeHistoryEvent: { create: vi.fn() },
   packageTotalNote: { findMany: vi.fn(async () => []) },
-  associateGradedCycles: { findMany: vi.fn(async () => []) },
+  associateGradedCycles: { findMany: vi.fn(async (): Promise<Array<{ userId: string; cycleNumbers: number[] }>> => []) },
   $transaction: vi.fn()
 }));
 const actor = vi.hoisted(() => ({ role: "EXECUTIVE_PRODUCER" as string | null }));

@@ -45,6 +45,7 @@ type TotalCsvRow = {
     cycleNumber: number;
     totalPoints: number | null;
     finalCutState?: GradeScoreState | null;
+    counted?: boolean;
   }>;
   adjustments: TotalsAdjustments;
 };
@@ -169,7 +170,7 @@ export function buildTotalGradesCsv({
         ? parseGradeScore(override, MAX_PACKAGE_PER_CYCLE) ?? null
         : entry?.totalPoints ?? entry?.finalCutState ?? null;
 
-      if (typeof value === "number") {
+      if (typeof value === "number" && entry?.counted !== false) {
         packageSum += value;
         packageMax += MAX_PACKAGE_PER_CYCLE;
       }

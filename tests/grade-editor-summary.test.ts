@@ -52,6 +52,15 @@ describe("packageSubtotal", () => {
     expect(packageSubtotal(missed, {}, 50)).toEqual({ earned: 0, possible: 50 });
     expect(packageSubtotal(missed, { 1: "45" }, 50)).toEqual({ earned: 45, possible: 50 });
   });
+
+  it("leaves out a cycle an executive did not pick for an associate's grade", () => {
+    const picked = [
+      { cycleNumber: 1, totalPoints: 50, finalCutState: null, counted: false },
+      { cycleNumber: 2, totalPoints: 30, finalCutState: null, counted: true }
+    ];
+    expect(packageSubtotal(picked, {}, 50)).toEqual({ earned: 30, possible: 50 });
+    expect(packageSubtotal(picked, { 1: "45" }, 50)).toEqual({ earned: 30, possible: 50 });
+  });
 });
 
 describe("editorWeightedPercentage", () => {

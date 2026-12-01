@@ -29,6 +29,8 @@ type PackageEntry = {
   cycleNumber: number;
   totalPoints: number | null;
   finalCutState: GradeScoreState | null;
+  /** False when an executive left this cycle out of an associate's grade. */
+  counted?: boolean;
 };
 
 function parseOverride(value: string | undefined, maxValue: number): number | null {
@@ -51,6 +53,7 @@ export function packageSubtotal(
 ): PointsSummary {
   return entries.reduce<PointsSummary>(
     (summary, entry) => {
+      if (entry.counted === false) return summary;
       const override = overrides[entry.cycleNumber];
       const points =
         override !== undefined

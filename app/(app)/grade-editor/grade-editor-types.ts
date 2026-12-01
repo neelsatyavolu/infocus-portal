@@ -66,6 +66,8 @@ export type TotalsCycleEntry = {
   totalPoints: number | null;
   /** totalPoints is the automatic 0 for a missed Final Cut, not an entered score. */
   missing: boolean;
+  /** False when an executive left this cycle out of an associate producer's grade. */
+  counted: boolean;
 };
 
 export type TotalsRow = {
@@ -81,6 +83,10 @@ export type TotalsRow = {
   livestreamPoints: number | null;
   livestreamHours: number;
   portfolioPoints: number | null;
+  /** Associate producer: executives can pick which cycles count. */
+  associate: boolean;
+  /** The picked cycles (stored numbers), or null for the automatic best-N rule. */
+  gradedCycles: number[] | null;
 };
 
 export type TotalsPayload = {

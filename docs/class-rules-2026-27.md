@@ -27,7 +27,7 @@ Stages, in order — no stage may be skipped:
 
 Cycle count is configurable in `/admin` or via **Edit cycles** on `/package-cycles` (default 3, `ProgramSetting.cyclesPerSemester`). Stage dates live on `/package-cycles` (the **Cycle Dates** tab under Calendar).
 
-Regular reporters complete **3 packages in semester 1** and **4 in semester 2**. Associate producers complete **2 in semester 1** and **3 in semester 2**. Requirements cap at how many cycles exist that semester. An AP who skips a cycle is not zeroed unless they still cannot meet the quota after remaining finals have passed. Extra packages they join can replace a weaker counted cycle.
+Regular reporters complete **3 packages in semester 1** and **4 in semester 2**. Associate producers complete **2 in semester 1** and **3 in semester 2**. Requirements cap at how many cycles exist that semester. An AP who skips a cycle is not zeroed unless they still cannot meet the quota after remaining finals have passed. Extra packages they join can replace a weaker counted cycle. Executives can instead pick exactly which cycles count for an associate (Grade Editor → Total grade, the button beside their name); a picked cycle with no approved Final Cut is 0 after its deadline.
 
 When an associate is a **member** of a package group, they get the student package pages (the stage bar: Brainstorming, A-roll/B-roll, Initial Cut, Final Cut) and work that package as a student. Producer review stays on Groups.
 

@@ -11,6 +11,7 @@ const db = vi.hoisted(() => ({
   schoolCalendarDay: { findMany: vi.fn() },
   packageGradeHistoryEvent: { create: vi.fn() },
   packageTotalNote: { findMany: vi.fn(async () => []) },
+  associateGradedCycles: { findMany: vi.fn(async () => []) },
   $transaction: vi.fn()
 }));
 const actor = vi.hoisted(() => ({ role: "EXECUTIVE_PRODUCER" as string | null }));
@@ -164,6 +165,17 @@ describe("missed final cut", () => {
     db.platformRoleAssignment.findMany.mockResolvedValue([{ email: "student@example.com", role: "ASSOCIATE_PRODUCER" }]);
     const { byUserId } = await loadGradeEditorCredits({ userIds: ["student"], cycles: [cycle] });
     expect(byUserId.get("student")?.finalCutMissingByCycle[1]).toBe(false);
+  });
+
+  it("zeros an associate for a skipped cycle an executive picked for their grade", async () => {
+    db.packageProgressRow.findMany.mockResolvedValue([]);
+    db.platformRoleAssignment.findMany.mockResolvedValue([{ email: "student@example.com", role: "ASSOCIATE_PRODUCER" }]);
+    db.associateGradedCycles.findMany.mockResolvedValueOnce([{ userId: "student", cycleNumbers: [1] }]);
+    const { byUserId } = await loadGradeEditorCredits({ userIds: ["student"], cycles: [cycle] });
+    const credits = byUserId.get("student");
+    expect(credits?.finalCutMissingByCycle[1]).toBe(true);
+    expect(credits?.gradedCycles).toEqual([1]);
+    expect(credits?.countedByCycle[1]).toBe(true);
   });
 });
 

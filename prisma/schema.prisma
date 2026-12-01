@@ -125,6 +125,7 @@ model User {
   nativePushDevices                   NativePushDevice[]              @relation("NativePushDeviceUser")
   packageGrades                       PackageGrade[]
   packageTotalNote                    PackageTotalNote?
+  associateGradedCycles               AssociateGradedCycles?
   packageProgressMemberships          PackageProgressMember[]
   packageProgressAssignments          PackageProgressRow[]            @relation("AssignedPackageProducer")
   packageProgressExecutiveAssignments PackageProgressRow[]            @relation("AssignedPackageExecutive")
@@ -1516,6 +1517,17 @@ model PackageTotalNote {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Cycles an executive picked for an associate producer's grade (stored cycle numbers, both
+/// semesters). A semester with no picks uses the automatic best-N rule.
+model AssociateGradedCycles {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  cycleNumbers Int[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// Producer-only notes on a class member. cycleNumber 0 is general; 1+ is that package cycle.

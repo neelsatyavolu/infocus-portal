@@ -467,7 +467,23 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
   const totalsHandlers: TotalsRowHandlers = {
     onOpenStudent: (userId) => goToStudentView(userId),
     onUpdateAdjustment: totals.updateAdjustment,
-    onOpenNotes: setTotalsNotesUserId
+    onOpenNotes: setTotalsNotesUserId,
+    onSaveGradedCycles: async (userId, cycleNumbers) => {
+      try {
+        const response = await fetch(`/api/grades/admin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "setGradedCycles", userId, cycleNumbers })
+        });
+        if (!response.ok) {
+          const payload = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
+          throw new Error(payload.error?.message ?? "Failed to save graded cycles.");
+        }
+        await totals.loadTotals({ silent: true });
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "Failed to save graded cycles.");
+      }
+    }
   };
 
   // Switching cycles keeps the old rows on screen but not editable; a Refresh of the same cycle

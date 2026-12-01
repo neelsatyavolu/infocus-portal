@@ -36,6 +36,7 @@ import {
 import { PORTFOLIO_COLUMN, PortfolioCell, usePortfolioGrades, type PortfolioEntry } from "./portfolio-column";
 import { CheckInsTotalField, CycleTotalField, ExtraField, LivestreamField } from "./totals-fields";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
+import { GradedCyclesPicker } from "./graded-cycles-picker";
 
 function totalsGroups(cycles: CycleTab[]): HeaderGroup[] {
   return [
@@ -71,6 +72,8 @@ export type TotalsRowHandlers = {
   onOpenStudent: (userId: string) => void;
   onUpdateAdjustment: (userId: string, patch: Partial<TotalsAdjustments>) => void;
   onOpenNotes: (userId: string) => void;
+  /** Executive picks of an associate producer's graded cycles (stored numbers; [] = automatic). */
+  onSaveGradedCycles: (userId: string, cycleNumbers: number[]) => Promise<void>;
 };
 
 export type TotalsRowView = {
@@ -138,6 +141,7 @@ export function TotalsGradesTable({
               <TotalsGradeRow
                 key={view.row.userId}
                 view={view}
+                cycles={cycles}
                 handlers={handlers}
                 portfolio={portfolio.byUserId.get(view.row.userId)}
                 onSavePortfolio={(points) => savePortfolio(view.row.userId, points)}
@@ -153,11 +157,13 @@ export function TotalsGradesTable({
 
 function TotalsGradeRow({
   view,
+  cycles,
   handlers,
   portfolio,
   onSavePortfolio
 }: {
   view: TotalsRowView;
+  cycles: CycleTab[];
   handlers: TotalsRowHandlers;
   portfolio: PortfolioEntry | undefined;
   onSavePortfolio: (points: number | null) => Promise<void>;
@@ -168,7 +174,21 @@ function TotalsGradeRow({
 
   return (
     <tr>
-      <ReporterCell name={personLabel(row)} email={row.email} onOpen={() => handlers.onOpenStudent(row.userId)}>
+      <ReporterCell
+        name={personLabel(row)}
+        email={row.email}
+        onOpen={() => handlers.onOpenStudent(row.userId)}
+        nameAside={
+          row.associate ? (
+            <GradedCyclesPicker
+              name={personLabel(row)}
+              cycles={cycles}
+              gradedCycles={row.gradedCycles}
+              onSave={(cycleNumbers) => handlers.onSaveGradedCycles(row.userId, cycleNumbers)}
+            />
+          ) : null
+        }
+      >
         {edited ? (
           <StatusTag tone="warning" size="sm" title="Temporary: changes this page and the CSV only">
             Edited
@@ -183,7 +203,10 @@ function TotalsGradeRow({
       </td>
       {row.cycleTotals.map((entry, entryIdx) => (
         <td key={entry.cycleNumber} className={cn(CELL, entryIdx === 0 && GROUP_START)}>
-          <span className="flex justify-end">
+          <span
+            className={cn("flex justify-end", entry.counted === false && "opacity-40")}
+            title={entry.counted === false ? "Not one of this associate's graded cycles" : undefined}
+          >
             <CycleTotalField row={row} entry={entry} adjustments={adjustments} update={update} />
           </span>
         </td>

@@ -21,6 +21,7 @@ import {
 } from "@/src/lib/package-stages";
 import { portfolioPointsOrNull } from "@/src/lib/portfolio";
 import { prisma } from "@/src/lib/prisma";
+import { loadAssociateGradedCycles } from "@/src/server/associate-graded-cycles";
 import { completedLivestreamHoursByUserIds, resolveLivestreamPointsByUserIds } from "@/src/server/livestream-credit";
 
 export type GradeEditorCycleDates = {
@@ -38,6 +39,12 @@ export type GradeEditorCredits = {
   finalCutMissingByCycle: Record<number, boolean>;
   checkInPoints: number | null;
   checkInPossible: number | null;
+  /** Associate producer: an executive can pick which cycles count (Grade Editor). */
+  associate: boolean;
+  /** The executive's picks (stored cycle numbers), or null for the automatic rule. */
+  gradedCycles: number[] | null;
+  /** False for a cycle the picks leave out of the grade. Empty without picks. */
+  countedByCycle: Record<number, boolean>;
   livestreamPoints: number | null;
   livestreamHours: number;
   portfolioPoints: number | null;
@@ -62,6 +69,9 @@ export async function loadGradeEditorCredits(input: {
     finalCutMissingByCycle: {},
     checkInPoints: null,
     checkInPossible: null,
+    associate: false,
+    gradedCycles: null,
+    countedByCycle: {},
     livestreamPoints: null,
     livestreamHours: 0,
     portfolioPoints: null
@@ -76,7 +86,7 @@ export async function loadGradeEditorCredits(input: {
     return { checkInPossible: reporterMax, byUserId };
   }
 
-  const [rows, portfolios, livestreamByUser, users, grades, livestreamHoursByUser] = await Promise.all([
+  const [rows, portfolios, livestreamByUser, users, grades, livestreamHoursByUser, pickedByUser] = await Promise.all([
     cycleNumbers.length === 0
       ? Promise.resolve([])
       : prisma.packageProgressRow.findMany({
@@ -117,7 +127,8 @@ export async function loadGradeEditorCredits(input: {
       where: { userId: { in: input.userIds }, cycleNumber: { in: cycleNumbers } },
       select: { ...CHECK_IN_STATE_SELECT, userId: true, cycleNumber: true, pitchingPoints: true, proofOfContactPoints: true, aRollBRollPoints: true, initialCutPoints: true }
     }),
-    completedLivestreamHoursByUserIds(input.userIds, semesterForDate(now))
+    completedLivestreamHoursByUserIds(input.userIds, semesterForDate(now)),
+    loadAssociateGradedCycles(input.userIds)
   ]);
 
   const emails = users.map((user) => normalizeEmail(user.email)).filter(Boolean);
@@ -167,6 +178,8 @@ export async function loadGradeEditorCredits(input: {
     const credits = byUserId.get(userId) ?? emptyCredits();
     const role = roleByUserId.get(userId) ?? null;
     const associate = isAssociateProducerRole(role);
+    const picked = associate ? (pickedByUser.get(userId) ?? null) : null;
+    const pickedSet = new Set(picked ?? []);
     const perCycle = input.cycles.map((cycle) => {
       const row = snapshotByUserCycle.get(`${userId}:${cycle.cycleNumber}`) ?? null;
       const overrides = checkInOverrides(gradeByUserCycle.get(`${userId}:${cycle.cycleNumber}`));
@@ -184,10 +197,11 @@ export async function loadGradeEditorCredits(input: {
             });
       credits.checkInScoresByCycle[cycle.cycleNumber] = releasedCheckInScores(grade, dates, now, overrides);
       const finalDeadlinePassed = finalCutDeadlinePassed(finalDeadline, now);
-      // Same rule as the student gradebook: an associate is not zeroed for a cycle they skipped.
+      // Same rule as the student gradebook: an associate is not zeroed for a cycle they skipped,
+      // unless an executive picked that cycle for their grade.
       credits.finalCutMissingByCycle[cycle.cycleNumber] =
         finalDeadlinePassed &&
-        !(associate && !row) &&
+        !(associate && !row && !pickedSet.has(cycle.cycleNumber)) &&
         !validFinalCutByUserCycle.has(`${userId}:${cycle.cycleNumber}`);
       return {
         cycleNumber: cycle.cycleNumber,
@@ -198,7 +212,16 @@ export async function loadGradeEditorCredits(input: {
         finalDeadlinePassed
       };
     });
-    const quota = applyCycleRequirementQuota(perCycle, role);
+    const quota = applyCycleRequirementQuota(perCycle, role, picked);
+    credits.associate = associate;
+    credits.gradedCycles = picked;
+    // Only semesters with picks: elsewhere the Total view keeps counting every cycle as before.
+    const pickedTerms = new Set((picked ?? []).map(cycleSemesterTerm));
+    credits.countedByCycle = Object.fromEntries(
+      perCycle
+        .map((entry, index) => [entry.cycleNumber, quota.countedCycles[index]!] as const)
+        .filter(([cycleNumber]) => pickedTerms.has(cycleSemesterTerm(cycleNumber)))
+    );
     const counted = sumReleasedCheckIns(
       quota.countedCheckInPoints.map((earned, index) => ({
         earned,

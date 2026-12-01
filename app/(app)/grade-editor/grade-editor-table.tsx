@@ -159,24 +159,30 @@ export function ReporterCell({
   name,
   email,
   onOpen,
+  nameAside,
   children
 }: {
   name: string;
   email: string | null;
   onOpen: () => void;
+  /** A small control right after the name (e.g. an associate's graded-cycles picker). */
+  nameAside?: ReactNode;
   /** Marks after the email on line 2 (Unsaved, Saving). */
   children?: ReactNode;
 }) {
   return (
     <td className={cn("h-12 align-middle", REPORTER_INSET)}>
-      <button
-        type="button"
-        onClick={onOpen}
-        title={`${name}: open gradebook`}
-        className="block max-w-full truncate rounded-sm text-left text-sm font-semibold leading-tight text-foreground hover:text-[var(--brand-green)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {name}
-      </button>
+      <div className="flex min-w-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={onOpen}
+          title={`${name}: open gradebook`}
+          className="block min-w-0 max-w-full truncate rounded-sm text-left text-sm font-semibold leading-tight text-foreground hover:text-[var(--brand-green)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {name}
+        </button>
+        {nameAside}
+      </div>
       <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] leading-tight text-muted-foreground">
         <span className="truncate font-mono-broadcast tabular-nums">{email?.split("@")[0] ?? "—"}</span>
         {children}

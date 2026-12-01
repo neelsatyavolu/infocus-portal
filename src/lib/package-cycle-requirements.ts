@@ -64,10 +64,15 @@ function cycleRank(cycle: CycleQuotaInput) {
  * Associates may skip cycles. Skipped work is excluded (not a 0) unless they
  * still cannot meet the semester quota after remaining finals have passed.
  * Extra packages they join can replace a weaker counted cycle.
+ *
+ * `pickedCycleNumbers` (an executive's choice in the Grade Editor) overrides that for each
+ * semester that has picks: exactly the picked cycles count, and a picked cycle with no work
+ * is a 0 once its final deadline passes.
  */
 export function applyCycleRequirementQuota(
   cycles: CycleQuotaInput[],
-  role: PlatformRole | null | undefined
+  role: PlatformRole | null | undefined,
+  pickedCycleNumbers?: readonly number[] | null
 ): CycleQuotaResult {
   const countedCycles = cycles.map(() => true);
   const displayFinalCutPoints = cycles.map((cycle) => cycle.finalCutPoints);
@@ -94,6 +99,34 @@ export function applyCycleRequirementQuota(
       .map((cycle, index) => (cycleSemesterTerm(cycle.cycleNumber) === term ? index : -1))
       .filter((index) => index >= 0);
     if (indices.length === 0) continue;
+
+    const picked = new Set(pickedCycleNumbers ?? []);
+    if (indices.some((index) => picked.has(cycles[index]!.cycleNumber))) {
+      for (const index of indices) {
+        const cycle = cycles[index]!;
+        if (!picked.has(cycle.cycleNumber)) {
+          countedCycles[index] = false;
+          if (!cycle.isMember) {
+            displayFinalCutPoints[index] = null;
+            displayCheckInPoints[index] = null;
+            displayCheckInPossible[index] = null;
+          }
+          countedFinalCutPoints[index] = null;
+          countedCheckInPoints[index] = null;
+          countedCheckInPossible[index] = null;
+        } else if (!cycle.isMember) {
+          const zero = cycle.finalDeadlinePassed;
+          const finalCut = zero && !cycle.finalCutExcluded ? 0 : null;
+          displayFinalCutPoints[index] = finalCut;
+          displayCheckInPoints[index] = zero ? 0 : null;
+          displayCheckInPossible[index] = zero ? MAX_CHECK_IN_POINTS_PER_CYCLE : null;
+          countedFinalCutPoints[index] = finalCut;
+          countedCheckInPoints[index] = zero ? 0 : null;
+          countedCheckInPossible[index] = zero ? MAX_CHECK_IN_POINTS_PER_CYCLE : null;
+        }
+      }
+      continue;
+    }
 
     const required = requiredCyclesForRole(role, term, indices.length);
     const memberIdx = indices.filter((index) => cycles[index]!.isMember);

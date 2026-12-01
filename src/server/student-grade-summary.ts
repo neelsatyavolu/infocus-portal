@@ -7,6 +7,7 @@ import {
   type GradeInput
 } from "@/src/lib/grading";
 import { applyCycleRequirementQuota, isAssociateProducerRole } from "@/src/lib/package-cycle-requirements";
+import { loadAssociateGradedCycles } from "@/src/server/associate-graded-cycles";
 import { approvedExtensionDaysFor, effectiveDeadline } from "@/src/lib/package-extensions";
 import { getPlatformRoleForEmail } from "@/src/lib/platform-admin";
 import { unresolvedFinalCutPoints } from "@/src/lib/package-revisions";
@@ -37,7 +38,7 @@ export async function buildGradeSummary(
 ) {
   const cycleNumbers = await getCycleNumbers();
 
-  const [grades, rows, participation, portfolio, cycles, scheduleOverrides, resolvedLivestream, role] =
+  const [grades, rows, participation, portfolio, cycles, scheduleOverrides, resolvedLivestream, role, pickedByUser] =
     await Promise.all([
       prisma.packageGrade.findMany({
         where: { userId, cycleNumber: { in: cycleNumbers } }
@@ -75,7 +76,8 @@ export async function buildGradeSummary(
         ? Promise.resolve(known.platformRole)
         : prisma.user.findUnique({ where: { id: userId }, select: { email: true } }).then((user) =>
             getPlatformRoleForEmail(user?.email)
-          )
+          ),
+      loadAssociateGradedCycles([userId])
     ]);
 
   const gradeByCycle = new Map(grades.map((grade) => [grade.cycleNumber, grade]));
@@ -147,7 +149,8 @@ export async function buildGradeSummary(
         finalDeadlinePassed: finalCutDeadlinePassed(deadline, now)
       };
     }),
-    role
+    role,
+    pickedByUser.get(userId)
   );
   const finalCutPoints = quota.displayFinalCutPoints;
   const checkInPoints = quota.displayCheckInPoints;

@@ -11,6 +11,7 @@ import {
   MAX_TOTAL_POINTS,
   PACKAGE_CYCLE_NUMBERS,
   cycleNumberInTerm,
+  cycleSemesterTerm,
   gradePercentage,
   gradeTotal,
   semesterCycleNumberFilter
@@ -31,13 +32,15 @@ import {
 } from "@/src/lib/extensions";
 import { isExcludedFromGrading, loadNonGradableEmails } from "@/src/lib/gradable-roster";
 import { computeMissingGradeReport } from "@/src/lib/missing-grades";
-import { getPlatformAccess, hasPlatformRole, normalizeEmail } from "@/src/lib/platform-admin";
+import { getPlatformAccess, getPlatformRoleForEmail, hasPlatformRole, normalizeEmail } from "@/src/lib/platform-admin";
+import { isAssociateProducerRole } from "@/src/lib/package-cycle-requirements";
 import { prisma } from "@/src/lib/prisma";
 import { userDisplayName } from "@/src/lib/user-display";
 import { isWebPushConfigured, sendWebPush } from "@/src/lib/web-push";
 import { CHECK_IN_STATE_FIELDS, CHECK_IN_STATE_SELECT, CHECK_IN_SCORE_FIELDS, checkInOverrides, checkInDeadlinePassed, cycleCheckInDates } from "@/src/lib/package-stages";
 import { loadGradeEditorParticipation } from "@/src/server/grade-editor-participation";
 import { loadGradeEditorCredits } from "@/src/server/grade-editor-credits";
+import { loadAssociateGradedCycles, saveAssociateGradedCycles } from "@/src/server/associate-graded-cycles";
 import { loadStudentGradebookView } from "@/src/server/student-grades-view";
 
 const gradeHistorySelect = {
@@ -76,6 +79,13 @@ const setTotalNotesSchema = z.object({
   notes: z.string().max(5000)
 });
 
+const setGradedCyclesSchema = z.object({
+  action: z.literal("setGradedCycles"),
+  userId: z.string().min(1),
+  /** Stored cycle numbers; empty goes back to the automatic best-N rule. */
+  cycleNumbers: z.array(z.number().int().min(1).max(8)).max(8)
+});
+
 const setCheckInSchema = z.object({
   action: z.literal("setCheckIn"),
   userId: z.string().min(1),
@@ -89,7 +99,8 @@ const requestSchema = z.discriminatedUnion("action", [
   setPublishSchema,
   setTurnedInDateSchema,
   setTotalNotesSchema,
-  setCheckInSchema
+  setCheckInSchema,
+  setGradedCyclesSchema
 ]);
 
 function toIso(value: Date | null) {
@@ -375,6 +386,8 @@ export async function GET(request: Request) {
             livestreamPoints: credits?.livestreamPoints ?? null,
             livestreamHours: credits?.livestreamHours ?? 0,
             portfolioPoints: credits?.portfolioPoints ?? null,
+            associate: credits?.associate ?? false,
+            gradedCycles: credits?.gradedCycles ?? null,
             cycleTotals: cycles.map((cycle) => {
               const grade = cycleMap.get(cycle.cycleNumber);
               const finalCutState = finalStateByUserCycle.get(`${entry.id}:${cycle.cycleNumber}`) ?? null;
@@ -385,7 +398,8 @@ export async function GET(request: Request) {
                 cycleNumber: cycle.cycleNumber,
                 finalCutState,
                 totalPoints,
-                missing
+                missing,
+                counted: credits?.countedByCycle[cycle.cycleNumber] ?? true
               };
             })
           };
@@ -445,6 +459,21 @@ export async function GET(request: Request) {
           set.add(row.cycleNumber);
           memberCycleNumbersByUserId.set(member.userId, set);
         }
+      }
+
+      // An associate's picked cycles are the ones that need a grade.
+      const pickedByUser = await loadAssociateGradedCycles([...associateUserIds]);
+      for (const [pickedUserId, picked] of pickedByUser) {
+        const members = memberCycleNumbersByUserId.get(pickedUserId) ?? new Set<number>();
+        const pickedTerms = new Set(picked.map(cycleSemesterTerm));
+        const merged = new Set(
+          cycles
+            .map((cycle) => cycle.cycleNumber)
+            .filter((cycleNumber) =>
+              pickedTerms.has(cycleSemesterTerm(cycleNumber)) ? picked.includes(cycleNumber) : members.has(cycleNumber)
+            )
+        );
+        memberCycleNumbersByUserId.set(pickedUserId, merged);
       }
 
       const { consideredCycleNumbers, report } = computeMissingGradeReport({
@@ -1006,6 +1035,18 @@ export async function POST(request: Request) {
       });
 
       return ok(serializeGrade(updated, { finalCutDate: cycle?.finalCutDate ?? null }));
+    }
+
+    if (payload.action === "setGradedCycles") {
+      if (!isAssociateProducerRole(await getPlatformRoleForEmail(targetUser.email))) {
+        return fail("Only associate producers have cycles picked for their grade.", 400);
+      }
+      const existing = await prisma.packageCycle.count({ where: { cycleNumber: { in: payload.cycleNumbers } } });
+      if (existing !== new Set(payload.cycleNumbers).size) {
+        return fail("One of those cycles does not exist.", 400);
+      }
+      const cycleNumbers = await saveAssociateGradedCycles(targetUser.id, payload.cycleNumbers);
+      return ok({ userId: targetUser.id, cycleNumbers });
     }
 
     if (payload.action === "setTotalNotes") {

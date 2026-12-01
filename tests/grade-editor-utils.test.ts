@@ -60,6 +60,8 @@ function totalsRow(overrides: Partial<TotalsRow> = {}): TotalsRow {
     livestreamPoints: null,
     livestreamHours: 2,
     portfolioPoints: null,
+    associate: false,
+    gradedCycles: null,
     ...overrides
   };
 }

@@ -136,3 +136,52 @@ it("identifies counted cycles when a fully excluded optional cycle is dropped", 
   ], "ASSOCIATE_PRODUCER");
   expect(result.countedCycles).toEqual([true, true, false]);
 });
+
+describe("applyCycleRequirementQuota with executive-picked cycles", () => {
+  const AP = "ASSOCIATE_PRODUCER" as const;
+
+  it("counts exactly the picked cycles, even a weaker one", () => {
+    const cycles = [
+      cycle({ cycleNumber: 1, isMember: true, finalCutPoints: 50, checkInPoints: 20, checkInPossible: 20, finalDeadlinePassed: true }),
+      cycle({ cycleNumber: 2, isMember: true, finalCutPoints: 30, checkInPoints: 10, checkInPossible: 20, finalDeadlinePassed: true }),
+      cycle({ cycleNumber: 3, isMember: true, finalCutPoints: 45, checkInPoints: 20, checkInPossible: 20, finalDeadlinePassed: true })
+    ];
+    const result = applyCycleRequirementQuota(cycles, AP, [2, 3]);
+    expect(result.countedCycles).toEqual([false, true, true]);
+    expect(result.countedFinalCutPoints).toEqual([null, 30, 45]);
+    // Display keeps the member's real work on the unpicked cycle.
+    expect(result.displayFinalCutPoints).toEqual([50, 30, 45]);
+  });
+
+  it("zeros a picked cycle they skipped once its final deadline passes, not before", () => {
+    const cycles = [
+      cycle({ cycleNumber: 1, isMember: true, finalCutPoints: 50, checkInPoints: 20, checkInPossible: 20, finalDeadlinePassed: true }),
+      cycle({ cycleNumber: 2, isMember: false, finalDeadlinePassed: true }),
+      cycle({ cycleNumber: 3, isMember: false, finalDeadlinePassed: false })
+    ];
+    const result = applyCycleRequirementQuota(cycles, AP, [2, 3]);
+    expect(result.countedCycles).toEqual([false, true, true]);
+    expect(result.countedFinalCutPoints).toEqual([null, 0, null]);
+    expect(result.countedCheckInPoints).toEqual([null, 0, null]);
+    expect(result.countedCheckInPossible).toEqual([null, 20, null]);
+  });
+
+  it("uses the automatic rule in a semester with no picks", () => {
+    const cycles = [
+      cycle({ cycleNumber: 1, isMember: true, finalCutPoints: 50, checkInPoints: 20, checkInPossible: 20 }),
+      cycle({ cycleNumber: 2, isMember: true, finalCutPoints: 30, checkInPoints: 10, checkInPossible: 20 }),
+      cycle({ cycleNumber: 3, isMember: true, finalCutPoints: 45, checkInPoints: 20, checkInPossible: 20 })
+    ];
+    expect(applyCycleRequirementQuota(cycles, AP, [5]).countedCycles).toEqual(
+      applyCycleRequirementQuota(cycles, AP).countedCycles
+    );
+  });
+
+  it("ignores picks for anyone who is not an associate", () => {
+    const cycles = [
+      cycle({ cycleNumber: 1, isMember: true, finalCutPoints: 50 }),
+      cycle({ cycleNumber: 2, isMember: true, finalCutPoints: 30 })
+    ];
+    expect(applyCycleRequirementQuota(cycles, null, [2]).countedCycles).toEqual([true, true]);
+  });
+});

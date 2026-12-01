@@ -33,6 +33,9 @@ const cacheKey = (id: string) => `meetings:detail:${id}`;
 
 /** The summary, or why there isn't one (a failure is an Alert with its reason). */
 function SummaryBody({ meeting }: { meeting: MeetingDetail }) {
+  if (!meeting.canSeeNotes) {
+    return <p className="text-sm text-muted-foreground">Notes for this meeting are only for execs and the adviser.</p>;
+  }
   if (meeting.notesSummary) {
     // The reading column itself is the line length (BoardColumns "reading").
     return <MeetingMarkdown markdown={meeting.notesSummary} />;

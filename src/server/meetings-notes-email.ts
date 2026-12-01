@@ -4,7 +4,7 @@ import { meetingNotesUrl } from "@/src/lib/meetings/links";
 import { notesEmailHtml } from "@/src/lib/meetings/notes-markdown";
 import { MEETINGS_TIME_ZONE, PRODUCER_SERIES } from "@/src/lib/meetings/schedule";
 import { prisma } from "@/src/lib/prisma";
-import { producerUserIds } from "@/src/server/meetings-people";
+import { execUserIds, producerUserIds } from "@/src/server/meetings-people";
 
 /**
  * "Meeting notes are ready" email, sent once the meeting has ended and its notes are READY.
@@ -26,13 +26,21 @@ export function shouldEmailNotes(before: NotesBefore, status: MeetingNotesStatus
   return before.notesStatus !== "READY" || newPart;
 }
 
-export async function meetingNotesRecipientIds(meeting: { id: string; seriesKey: string | null }) {
+async function audienceIds(meeting: { id: string; seriesKey: string | null }) {
   if (meeting.seriesKey === PRODUCER_SERIES.seriesKey) return producerUserIds();
   const attended = await prisma.meetingParticipant.findMany({
     where: { meetingId: meeting.id, state: "ADMITTED" },
     select: { userId: true }
   });
   return attended.map((row) => row.userId);
+}
+
+/** Execs-only notes go only to the execs in that audience. */
+export async function meetingNotesRecipientIds(meeting: { id: string; seriesKey: string | null; notesExecsOnly: boolean }) {
+  const ids = await audienceIds(meeting);
+  if (!meeting.notesExecsOnly) return ids;
+  const execs = new Set(await execUserIds());
+  return ids.filter((id) => execs.has(id));
 }
 
 async function recipientEmails(userIds: string[]) {
@@ -59,7 +67,15 @@ export async function emailMeetingNotes(meetingId: string) {
   try {
     const meeting = await prisma.meeting.findUnique({
       where: { id: meetingId },
-      select: { id: true, title: true, startsAt: true, seriesKey: true, notesSummary: true, notesDrivePaths: true }
+      select: {
+        id: true,
+        title: true,
+        startsAt: true,
+        seriesKey: true,
+        notesExecsOnly: true,
+        notesSummary: true,
+        notesDrivePaths: true
+      }
     });
     if (!meeting?.notesSummary?.trim()) return;
     const recipients = await recipientEmails(await meetingNotesRecipientIds(meeting));

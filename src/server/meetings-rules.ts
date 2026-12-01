@@ -35,6 +35,11 @@ export function canSeeMeeting(viewer: Viewer, meeting: MeetingAccessFields) {
   return isCreator(viewer, meeting) || meeting.inviteeUserIds.includes(viewer.userId);
 }
 
+/** Notes (summary, transcript, email): everyone who can see the meeting, or only execs when notesExecsOnly is on. */
+export function canSeeMeetingNotes(viewer: { role: PlatformRole | null }, meeting: { notesExecsOnly: boolean }) {
+  return !meeting.notesExecsOnly || isMeetingExec(viewer.role);
+}
+
 /** OPEN: execs and the creator. INVITE_ONLY: the creator and invited execs. EXECS_ONLY: every exec. */
 export function isMeetingHost(viewer: Viewer, meeting: MeetingAccessFields) {
   if (meeting.access === "EXECS_ONLY") return isMeetingExec(viewer.role);

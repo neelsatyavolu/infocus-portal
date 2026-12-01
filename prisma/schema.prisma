@@ -2271,6 +2271,8 @@ model Meeting {
   inviteeUserIds   String[]             @default([])
   quickAccess      Boolean              @default(false)
   notesEnabled     Boolean              @default(true)
+  /// Summary, transcript and the notes email go only to execs (EP, adviser, super admin). Execs set it before the meeting ends.
+  notesExecsOnly   Boolean              @default(false)
   keyEpoch         Int                  @default(0)
   /// AES-256-GCM (key derived from APP_AUTH_SECRET) of the current 32-byte meeting key. Cleared when the meeting ends.
   keyCiphertext    String?

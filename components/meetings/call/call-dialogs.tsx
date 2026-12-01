@@ -141,7 +141,13 @@ export function MeetingDialog({
             />
           ) : null}
           {isHost ? (
-            <HostSettingsSection ref={hostRef} meetingId={meetingId} settings={settings} onEnd={() => setConfirmEnd(true)} />
+            <HostSettingsSection
+              ref={hostRef}
+              meetingId={meetingId}
+              meeting={meeting}
+              settings={settings}
+              onEnd={() => setConfirmEnd(true)}
+            />
           ) : null}
           <Alert tone="neutral" icon={Lock} compact role="note">
             Encrypted. Audio, video, screen and chat are encrypted on each device. Cloudflare only relays scrambled data.

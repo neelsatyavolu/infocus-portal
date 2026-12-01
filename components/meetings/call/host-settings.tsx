@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { MeetingRoomSettings } from "@/src/lib/meetings/protocol";
+import type { MeetingSummary } from "@/src/lib/meetings/types";
 import { errorMessage, meetingsApi } from "@/src/lib/meetings/client/api";
 
 /** Label and hint on the left, the control on the right, one row per setting. */
@@ -33,9 +34,25 @@ function SettingRow({ id, label, hint, control }: { id?: string; label: string; 
  */
 export const HostSettingsSection = forwardRef<
   HTMLElement,
-  { meetingId: string; settings: MeetingRoomSettings; onEnd: () => void }
->(function HostSettingsSection({ meetingId, settings, onEnd }, ref) {
-  const [pending, setPending] = useState<keyof MeetingRoomSettings | null>(null);
+  { meetingId: string; meeting: MeetingSummary | undefined; settings: MeetingRoomSettings; onEnd: () => void }
+>(function HostSettingsSection({ meetingId, meeting, settings, onEnd }, ref) {
+  const [pending, setPending] = useState<keyof MeetingRoomSettings | "notesExecsOnly" | null>(null);
+  // Not a room setting: the Portal holds it, so the switch keeps its own copy after a change.
+  const [execsOnly, setExecsOnly] = useState<boolean | null>(null);
+  const notesExecsOnly = execsOnly ?? meeting?.notesExecsOnly ?? false;
+
+  async function setNotesAudience(value: boolean) {
+    setPending("notesExecsOnly");
+    try {
+      await meetingsApi.patch(meetingId, { notesExecsOnly: value });
+      setExecsOnly(value);
+      toast.success(value ? "Only execs and the adviser will see the notes." : "Everyone in the meeting will see the notes.");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setPending(null);
+    }
+  }
 
   async function toggle(key: keyof MeetingRoomSettings, value: boolean) {
     setPending(key);
@@ -89,6 +106,21 @@ export const HostSettingsSection = forwardRef<
             />
           }
         />
+        {meeting?.canSetNotesAudience ? (
+          <SettingRow
+            id="host-notes-execs-only"
+            label="Notes for execs only"
+            hint="Only execs and the adviser can read the summary and transcript, and get the notes email."
+            control={
+              <Switch
+                id="host-notes-execs-only"
+                checked={notesExecsOnly}
+                disabled={pending !== null}
+                onCheckedChange={(value) => void setNotesAudience(value)}
+              />
+            }
+          />
+        ) : null}
         <SettingRow
           label="End meeting"
           hint="Everyone leaves the call now."

@@ -32,6 +32,12 @@ export type MeetingSummary = {
   /** The viewer may move, cancel or change settings (host and the meeting is not over). */
   canEdit: boolean;
   notesEnabled: boolean;
+  /** Notes are only for execs (EP, adviser, super admin). */
+  notesExecsOnly: boolean;
+  /** The viewer is an exec and the meeting isn't over, so they may change notesExecsOnly. */
+  canSetNotesAudience: boolean;
+  /** The viewer may read this meeting's summary and transcript. */
+  canSeeNotes: boolean;
   quickAccess: boolean;
   notesStatus: MeetingNotesStatusValue;
   /** People who were let in (admitted, including anyone later removed). */

@@ -7,6 +7,7 @@ import { prisma } from "@/src/lib/prisma";
 import { userDisplayName } from "@/src/lib/user-display";
 import {
   canSeeMeeting,
+  canSeeMeetingNotes,
   isMeetingExec,
   isMeetingHost,
   isMeetingOpen,
@@ -70,6 +71,7 @@ export const meetingSummarySelect = {
   seriesKey: true,
   createdById: true,
   notesEnabled: true,
+  notesExecsOnly: true,
   quickAccess: true,
   notesStatus: true,
   createdBy: { select: { name: true, nickname: true, email: true } },
@@ -105,6 +107,9 @@ export function toMeetingSummary(row: MeetingSummaryRow, viewer: MeetingViewer):
     isHost,
     canEdit: isHost && isMeetingOpen(row.status),
     notesEnabled: row.notesEnabled,
+    notesExecsOnly: row.notesExecsOnly,
+    canSetNotesAudience: isMeetingExec(viewer.role) && isMeetingOpen(row.status),
+    canSeeNotes: canSeeMeetingNotes(viewer, row),
     quickAccess: row.quickAccess,
     notesStatus: row.notesStatus,
     participantCount: row._count.participants,
@@ -118,13 +123,15 @@ export function toMeetingDetail(
   viewer: MeetingViewer,
   invitees: MeetingPerson[]
 ): MeetingDetail {
+  const canSeeNotes = canSeeMeetingNotes(viewer, row);
   return {
     ...toMeetingSummary(row, viewer),
-    notesSummary: row.notesSummary,
-    notesError: row.notesStatus === "FAILED" ? row.notesError : null,
+    notesSummary: canSeeNotes ? row.notesSummary : null,
+    notesError: canSeeNotes && row.notesStatus === "FAILED" ? row.notesError : null,
     invitees,
     // Any READY part has a transcript, even while a later part records.
-    hasTranscript: row.notesDrivePaths.length > 0 || (row.notesStatus === "READY" && Boolean(row.notesDrivePath)),
+    hasTranscript:
+      canSeeNotes && (row.notesDrivePaths.length > 0 || (row.notesStatus === "READY" && Boolean(row.notesDrivePath))),
     startedAt: row.startedAt?.toISOString() ?? null,
     endedAt: row.endedAt?.toISOString() ?? null
   };

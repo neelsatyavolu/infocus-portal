@@ -7,12 +7,16 @@ const mocks = vi.hoisted(() => ({
   participants: [] as Array<{ meetingId: string; userId: string; state: string }>,
   users: [] as User[],
   producers: [] as string[],
+  execs: [] as string[],
   updates: [] as Array<Record<string, unknown>>,
   send: vi.fn(async (_payload: Record<string, unknown>) => ({ configured: true, sent: 1, failed: 0 }))
 }));
 
 vi.mock("@/src/lib/email", () => ({ sendBrandedEmails: mocks.send }));
-vi.mock("@/src/server/meetings-people", () => ({ producerUserIds: vi.fn(async () => mocks.producers) }));
+vi.mock("@/src/server/meetings-people", () => ({
+  producerUserIds: vi.fn(async () => mocks.producers),
+  execUserIds: vi.fn(async () => mocks.execs)
+}));
 vi.mock("@/src/server/meetings-keys", () => ({ readMeetingKey: vi.fn(() => null) }));
 vi.mock("@/src/server/meetings-scribe", () => ({ startMeetingScribe: vi.fn(async () => true) }));
 vi.mock("@/src/lib/prisma", () => ({
@@ -58,6 +62,7 @@ function meeting(extra: Record<string, unknown> = {}) {
     seriesKey: "producers",
     status: "ENDED",
     notesEnabled: true,
+    notesExecsOnly: false,
     notesStatus: "PROCESSING",
     notesPart: 1,
     notesDrivePaths: [],
@@ -72,6 +77,7 @@ beforeEach(() => {
   mocks.send.mockClear();
   mocks.updates = [];
   mocks.producers = ["abby", "otto", "sage"];
+  mocks.execs = ["sage"];
   mocks.users = [user("abby"), user("otto"), user("sage")];
   mocks.participants = [];
   mocks.meeting = meeting();
@@ -166,5 +172,20 @@ describe("notesEmailHtml", () => {
     expect(html).toContain("&lt;script&gt;x&lt;/script&gt; &amp; <strong>go</strong>");
     expect(html).toContain("<li style=\"margin:0 0 4px\">☐ <strong>Otto</strong> — Email</li>");
     expect(html).not.toContain("<script>");
+  });
+});
+
+describe("execs-only notes email", () => {
+  it("goes only to the execs among the producers", async () => {
+    mocks.meeting = meeting({ notesExecsOnly: true, notesSummary: SUMMARY, notesDrivePaths: ["a"] });
+    await emailMeetingNotes("m1");
+    expect(sentTo()).toEqual(["sage@example.edu"]);
+  });
+
+  it("sends nothing when no exec attended a one-off meeting", async () => {
+    mocks.meeting = meeting({ seriesKey: null, notesExecsOnly: true, notesSummary: SUMMARY, notesDrivePaths: ["a"] });
+    mocks.participants = [{ meetingId: "m1", userId: "abby", state: "ADMITTED" }];
+    await emailMeetingNotes("m1");
+    expect(mocks.send).not.toHaveBeenCalled();
   });
 });

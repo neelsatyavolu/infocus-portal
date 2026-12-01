@@ -61,6 +61,7 @@ export type MeetingUpdateInput = {
   durationMinutes?: number;
   quickAccess?: boolean;
   notesEnabled?: boolean;
+  notesExecsOnly?: boolean;
   status?: "CANCELED";
   inviteeUserIds?: string[];
 };
@@ -86,6 +87,8 @@ export async function updateMeeting(viewer: MeetingViewer, meetingId: string, in
   assertCanSeeMeeting(viewer, meeting);
   if (!(await isMeetingHostOrPromoted(viewer, meeting))) throw new Error("FORBIDDEN");
   if (!isMeetingOpen(meeting.status)) throw new Error("This meeting is over and can't be changed.");
+  // Who reads the notes is the execs' call, not a creator's or a handed-over host's.
+  if (input.notesExecsOnly !== undefined && !isMeetingExec(viewer.role)) throw new Error("FORBIDDEN");
   const isLive = meeting.status === "LIVE";
   if (input.status === "CANCELED" && isLive) throw new Error("End a live meeting instead of cancelling it.");
   if ((input.startsAt || input.durationMinutes) && isLive) throw new Error("A live meeting can't be moved.");
@@ -108,6 +111,7 @@ export async function updateMeeting(viewer: MeetingViewer, meetingId: string, in
       durationMinutes: input.durationMinutes,
       quickAccess: input.quickAccess,
       notesEnabled: input.notesEnabled,
+      notesExecsOnly: input.notesExecsOnly,
       status: input.status,
       inviteeUserIds: invitees,
       ...(input.startsAt ? { startsAt: input.startsAt } : {}),

@@ -42,7 +42,7 @@ async function request<T>(path: string, init?: RequestInit & { json?: unknown })
 const base = (id: string) => `/api/meetings/${encodeURIComponent(id)}`;
 
 export type MeetingPatch = Partial<
-  Pick<MeetingSummary, "title" | "startsAt" | "durationMinutes" | "quickAccess" | "notesEnabled">
+  Pick<MeetingSummary, "title" | "startsAt" | "durationMinutes" | "quickAccess" | "notesEnabled" | "notesExecsOnly">
 > & { status?: "CANCELED"; inviteeUserIds?: string[] };
 
 export type MeetingCreate = {

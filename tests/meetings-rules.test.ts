@@ -4,6 +4,7 @@ vi.mock("@/src/lib/prisma", () => ({ prisma: {} }));
 
 import {
   canSeeMeeting,
+  canSeeMeetingNotes,
   decideAdmission,
   isMeetingHost,
   isMeetingOpen,
@@ -103,5 +104,17 @@ describe("isMeetingOpen", () => {
     expect(isMeetingOpen("LIVE")).toBe(true);
     expect(isMeetingOpen("ENDED")).toBe(false);
     expect(isMeetingOpen("CANCELED")).toBe(false);
+  });
+});
+
+describe("canSeeMeetingNotes", () => {
+  it("lets everyone read notes unless they are execs-only", () => {
+    expect(canSeeMeetingNotes({ role: "ASSOCIATE_PRODUCER" }, { notesExecsOnly: false })).toBe(true);
+  });
+  it("execs-only notes: EP, adviser and super admin only", () => {
+    for (const role of ["EXECUTIVE_PRODUCER", "ADVISER", "SUPER_ADMIN"] as const) {
+      expect(canSeeMeetingNotes({ role }, { notesExecsOnly: true })).toBe(true);
+    }
+    expect(canSeeMeetingNotes({ role: "ASSOCIATE_PRODUCER" }, { notesExecsOnly: true })).toBe(false);
   });
 });

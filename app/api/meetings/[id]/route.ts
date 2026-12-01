@@ -14,6 +14,7 @@ const updateMeetingSchema = z
     durationMinutes: z.number().int().min(5).max(480).optional(),
     quickAccess: z.boolean().optional(),
     notesEnabled: z.boolean().optional(),
+    notesExecsOnly: z.boolean().optional(),
     status: z.literal("CANCELED").optional(),
     inviteeUserIds: z.array(z.string().min(1).max(64)).max(200).optional()
   })

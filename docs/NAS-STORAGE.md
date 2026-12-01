@@ -21,8 +21,8 @@ Package Storage/
       Final Cut/{file}.mp4
   Publishing Queue/
     {title}/{file}.mp4               ← custom packages added from the queue
-  Applications/
-    {roundId}/{userId}/video-{uuid}.mp4  ← leadership applicants' videos (src/lib/applications/video.ts)
+  .ifd-applications/
+    {roundId}/{userId}/video-{uuid}.mp4  ← leadership applicants' videos (src/lib/applications/video.ts); PRIVATE: service account only (mode 700 + default ACL), hidden from Drive
   Teleprompter Recordings/
     {YYYY-MM-DD}/{HHMM-id}.wav|.json ← run mode "Record for tuning": audio + Auto follow log
 

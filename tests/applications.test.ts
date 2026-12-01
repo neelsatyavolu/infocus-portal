@@ -82,7 +82,9 @@ describe("applicant answers", () => {
 describe("applicant video paths", () => {
   it("only accepts a video file directly in the applicant's own folder", () => {
     const dir = applicationVideoDir("r1", "u1");
-    expect(dir).toBe("Package Storage/Applications/r1/u1");
+    expect(dir).toBe("Package Storage/.ifd-applications/r1/u1");
+    expect(isOwnVideoPath("Package Storage/Applications/r1/u1/video-1.mp4", "r1", "u1")).toBe(true);
+    expect(isOwnVideoPath("Package Storage/Applications/r1/u2/video-1.mp4", "r1", "u1")).toBe(false);
     expect(isOwnVideoPath(`${dir}/video-1f2e.mov`, "r1", "u1")).toBe(true);
     expect(isOwnVideoPath(`${applicationVideoDir("r1", "u2")}/video-1f2e.mov`, "r1", "u1")).toBe(false);
     expect(isOwnVideoPath(`${dir}/../u2/video-1.mov`, "r1", "u1")).toBe(false);

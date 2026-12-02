@@ -44,7 +44,8 @@ export const applicationConfigSchema = z.object({
   hoursOptions: list(8, 20),
   questions: z
     .array(z.object({ prompt: text(500).min(1), maxWords: z.number().int().min(10).max(1000), softMinWords: z.number().int().min(0).max(1000) }))
-    .length(2),
+    .min(1)
+    .max(2),
   roughCut: z.object({
     instructions: text(1000),
     context: text(1000),
@@ -179,6 +180,11 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
   attestation: "I wrote this myself and followed the InFocus AI policy.",
   interviewSlots: DEFAULT_INTERVIEW_SLOTS
 };
+
+/** The AI read's top score per rubric item: one overall score out of 100 for manager rounds, 1–5 per criterion otherwise. */
+export function aiScoreMax(config: Pick<ApplicationConfig, "kind">) {
+  return config.kind === "manager" ? 100 : 5;
+}
 
 /** The template a new round of this kind starts from. */
 export function defaultConfig(kind: ApplicationKind): ApplicationConfig {

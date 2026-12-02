@@ -15,6 +15,7 @@ import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ordinal } from "@/src/lib/applications/desk";
+import { aiScoreMax } from "@/src/lib/applications/config";
 import { formatPacific } from "@/src/lib/applications/format";
 import type { ApplicationDetail } from "@/src/server/applications/review";
 
@@ -100,6 +101,7 @@ function AiPanel({ detail }: { detail: ApplicationDetail }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const { ai, config, viewer, application } = detail;
+  const max = aiScoreMax(config);
 
   async function run() {
     setBusy(true);
@@ -118,7 +120,7 @@ function AiPanel({ detail }: { detail: ApplicationDetail }) {
       title="AI read"
       padding="md"
       status={<StatusTag tone="muted">Reference only</StatusTag>}
-      description={ai?.standing ? `${ordinal(ai.standing.place)} of ${ai.standing.of} AI-read applicants · ${ai.standing.total} / ${config.rubric.length * 5}` : "Scores the written answers against the rubric. It never sees names or class records."}
+      description={ai?.standing ? `${ordinal(ai.standing.place)} of ${ai.standing.of} AI-read applicants · ${ai.standing.total} / ${config.rubric.length * max}` : "Scores the written answers against the rubric. It never sees names or class records."}
       actions={
         viewer.canManage && application.status === "SUBMITTED" ? (
           <Button size="sm" variant="outline" onClick={() => void run()} disabled={busy}>
@@ -139,7 +141,7 @@ function AiPanel({ detail }: { detail: ApplicationDetail }) {
                   <div className="flex items-baseline justify-between gap-2 text-sm">
                     <span className="font-medium">{criterion.label}</span>
                     <span className="font-mono text-[13px] tabular-nums">
-                      {score?.score ?? "–"}/5{place ? <span className="text-muted-foreground"> · {ordinal(place)}</span> : null}
+                      {score?.score ?? "–"}/{max}{place ? <span className="text-muted-foreground"> · {ordinal(place)}</span> : null}
                     </span>
                   </div>
                   {score?.reason ? <p className="text-[13px] leading-snug text-muted-foreground">{score.reason}</p> : null}

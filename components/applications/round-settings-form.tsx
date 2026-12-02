@@ -131,7 +131,7 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
         </FormSection>
       </Panel>
 
-      <Panel title={manager ? "Short answers" : "Section 2: Short answers"}>
+      <Panel title={manager ? "Short answer" : "Section 2: Short answers"}>
         <div className="space-y-5">
           {config.questions.map((question, index) => (
             <FormSection key={index} title={`Question ${index + 1}`} cols={2}>
@@ -190,7 +190,10 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
       </Panel>
       )}
 
-      <Panel title="AI read rubric" description="Each criterion is scored 1–5 for reference. Describe what a 5 looks like.">
+      <Panel
+        title="AI read rubric"
+        description={manager ? "One overall score out of 100, for reference. Describe what a 100 looks like." : "Each criterion is scored 1–5 for reference. Describe what a 5 looks like."}
+      >
         <div className="space-y-2">
           {config.rubric.map((criterion, index) => (
             <div key={criterion.key} className="grid gap-2 sm:grid-cols-[14rem_1fr_auto]">
@@ -199,7 +202,7 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
               <IconButton label={`Remove ${criterion.label}`} icon={X} variant="ghost" disabled={config.rubric.length <= 1} onClick={() => setConfig({ rubric: config.rubric.filter((_, i) => i !== index) })} />
             </div>
           ))}
-          <Button type="button" size="sm" variant="outline" disabled={config.rubric.length >= 10} onClick={() => setConfig({ rubric: [...config.rubric, { key: slug(`criterion ${Date.now().toString(36)}`), label: "New criterion", description: "" }] })}>
+          <Button type="button" size="sm" variant="outline" disabled={manager || config.rubric.length >= 10} onClick={() => setConfig({ rubric: [...config.rubric, { key: slug(`criterion ${Date.now().toString(36)}`), label: "New criterion", description: "" }] })}>
             <Plus aria-hidden />
             Add criterion
           </Button>

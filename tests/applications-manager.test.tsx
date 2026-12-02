@@ -193,3 +193,16 @@ describe("manager review rules", () => {
     expect(toPacificInput(round.dueAt.toISOString())).toBe("2027-03-15T23:59");
   });
 });
+
+describe("manager template shape", () => {
+  it("asks one short answer, two questions per position, and scores the AI read out of 100", async () => {
+    const { aiScoreMax } = await import("@/src/lib/applications/config");
+    expect(managerConfig.questions).toHaveLength(1);
+    expect(managerConfig.questions[0]!.maxWords).toBe(100);
+    expect(managerConfig.positions.every((p) => p.questions.length === 2)).toBe(true);
+    expect(managerConfig.rubric.map((r) => r.key)).toEqual(["overall"]);
+    expect(aiScoreMax(managerConfig)).toBe(100);
+    expect(aiScoreMax(defaultConfig("producer"))).toBe(5);
+    expect(problems({ ...complete(), answer1: "" }).map((p) => p.message)).toEqual(["Answer the short answer."]);
+  });
+});

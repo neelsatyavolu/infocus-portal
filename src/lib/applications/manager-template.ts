@@ -28,9 +28,8 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
         "Announces livestream events before they happen."
       ],
       questions: [
-        { prompt: "Why do you want to be Social Media Manager, and what makes you a good fit?", maxWords: 150 },
-        { prompt: "What experience do you have with social media? Name the platforms and accounts, and what you made or ran.", maxWords: 150 },
-        { prompt: "Pitch two posts you'd make for InFocus in your first two weeks: what each one is, where it goes, and why people would stop scrolling for it.", maxWords: 150 }
+        { prompt: "Why do you want to be Social Media Manager?", maxWords: 100 },
+        { prompt: "What's one post you'd make for InFocus in your first week, and why would people stop to watch it?", maxWords: 100 }
       ]
     },
     {
@@ -49,17 +48,8 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
         "This role is logistics-heavy and needs strong communication skills."
       ],
       questions: [
-        { prompt: "Why do you want to be Livestream Manager, and what makes you a good fit?", maxWords: 150 },
-        {
-          prompt:
-            "Most livestreams start right after school. What does your after-school schedule usually look like, and what regularly gets in the way?",
-          maxWords: 100
-        },
-        {
-          prompt:
-            "Walk us through planning one game livestream, from the week before to the final buzzer: who you'd talk to, what you'd set up, and what you'd do if something broke mid-stream.",
-          maxWords: 150
-        }
+        { prompt: "Why do you want to be Livestream Manager?", maxWords: 100 },
+        { prompt: "How would you get a game livestream ready, from the week before to when it goes live?", maxWords: 100 }
       ]
     },
     {
@@ -82,13 +72,8 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
         "Is willing to learn how all of our equipment and software work in depth, to teach and help others."
       ],
       questions: [
-        { prompt: "Why do you want to be Equipment Manager, and what makes you a good fit?", maxWords: 150 },
-        { prompt: "What cameras, audio gear or other broadcast equipment have you used? Be specific about what you know well and what you'd need to learn.", maxWords: 150 },
-        {
-          prompt:
-            "A camera bag comes back missing a battery and a lav mic, and sign-out shows it was checked out three days ago. What do you do, step by step? What would you change so it doesn't happen again?",
-          maxWords: 150
-        }
+        { prompt: "Why do you want to be Equipment Manager?", maxWords: 100 },
+        { prompt: "A camera bag comes back missing a battery. What would you do?", maxWords: 100 }
       ]
     },
     {
@@ -104,12 +89,10 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
         "Handles SNO badges and award entries."
       ],
       questions: [
-        { prompt: "Why do you want to be Website Manager, and what makes you a good fit?", maxWords: 150 },
-        { prompt: "What experience do you have with websites, WordPress, YouTube or other publishing tools?", maxWords: 100 },
+        { prompt: "Why do you want to be Website Manager?", maxWords: 100 },
         {
-          prompt:
-            "The show goes up every Tuesday and Thursday at 8:30 AM. How would you make sure it's never missed, even when you're sick or have a test first period? What would you change or add on the website or YouTube channel?",
-          maxWords: 150
+          prompt: "The show has to go up every Tuesday and Thursday at 8:30 AM. How would you make sure it always does, even if you're out sick?",
+          maxWords: 100
         }
       ]
     }
@@ -158,12 +141,8 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
   hoursOptions: ["0–5", "5–10", "10–15", "15–20", "20+"],
   questions: [
     {
-      prompt: "Tell us about a time other people were counting on you to get something done. What happened when it got hard, and what did you do?",
-      maxWords: 150,
-      softMinWords: 40
-    },
-    {
-      prompt: "What's one thing you learned in InFocus this past semester that you'd bring to a manager role? You can point to anything that happened in class.",
+      prompt:
+        "Tell us why you'd be a good manager. You can talk about anything you did in InFocus this semester, other things you've led or helped with, and how much time you can actually put in.",
       maxWords: 100,
       softMinWords: 30
     }
@@ -184,11 +163,14 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
     airReasonMaxWords: 40
   },
   video: { prompt: "No video for this application.", maxSeconds: 60 },
+  // One overall AI score out of 100 (aiScoreMax); the description is what a 100 looks like.
   rubric: [
-    { key: "fit", label: "Fit", description: "Real experience or clear skills that match the duties of their first-choice position" },
-    { key: "plans", label: "Plans", description: "Specific, realistic ideas and steps for the position, not general promises" },
-    { key: "reliability", label: "Reliability", description: "Shows they follow through when others depend on them, and is realistic about their time" },
-    { key: "effort", label: "Effort", description: "Detailed, thoughtful answers in complete sentences across both positions they applied for" }
+    {
+      key: "overall",
+      label: "Overall",
+      description:
+        "A clear fit for the duties of their first-choice position, specific and realistic answers, signs they follow through when people count on them, and real effort"
+    }
   ],
   pickLists: [
     { key: "social", label: "Social Media Manager", count: 2 },

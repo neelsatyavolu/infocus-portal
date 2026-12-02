@@ -168,7 +168,7 @@ function FactsSummary({ answers, manager, onEdit }: { answers: ApplicationAnswer
 
 function ShortAnswers({ answers, config, onEdit }: { answers: ApplicationAnswers; config: Props["config"] } & EditProp) {
   return (
-    <SummarySection title="Short answers" section="answers" onEdit={onEdit}>
+    <SummarySection title={config.questions.length > 1 ? "Short answers" : "Short answer"} section="answers" onEdit={onEdit}>
       <div className="space-y-5">
         {config.questions.map((question, index) => {
           const value = index === 0 ? answers.answer1 : answers.answer2;

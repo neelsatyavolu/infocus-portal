@@ -133,7 +133,7 @@ export function applicationSteps(kind: ApplicantConfig["kind"]): { key: StepKey;
           { key: "choices", label: "Positions" },
           { key: "facts", label: "About you" },
           { key: "roles", label: "Position questions" },
-          { key: "answers", label: "Short answers" }
+          { key: "answers", label: "Short answer" }
         ]
       : [
           { key: "facts", label: "Quick facts" },
@@ -178,9 +178,10 @@ function answerProblems(answers: ApplicationAnswers, config: ApplicantConfig): S
   config.questions.forEach((question, index) => {
     const field = index === 0 ? "answer1" : "answer2";
     const words = countWords(answers[field]);
-    if (words === 0) problems.push({ section: "answers", field, message: `Answer question ${index + 1}.` });
+    const name = config.questions.length > 1 ? `question ${index + 1}` : "the short answer";
+    if (words === 0) problems.push({ section: "answers", field, message: `Answer ${name}.` });
     else if (words > question.maxWords)
-      problems.push({ section: "answers", field, message: `Question ${index + 1} is ${words} words; the limit is ${question.maxWords}.` });
+      problems.push({ section: "answers", field, message: `${name[0]!.toUpperCase()}${name.slice(1)} is ${words} words; the limit is ${question.maxWords}.` });
   });
   return problems;
 }

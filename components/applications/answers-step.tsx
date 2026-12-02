@@ -6,7 +6,7 @@ import { WordCount } from "@/components/applications/word-count";
 import type { ApplicationAnswers } from "@/src/lib/applications/answers";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
 
-/** Section 2: two short answers with live word counts (the server counts too). */
+/** The short answers (two for producer rounds, one for manager rounds) with live word counts (the server counts too). */
 export function AnswersStep({
   answers,
   config,
@@ -22,7 +22,7 @@ export function AnswersStep({
         const field = index === 0 ? "answer1" : "answer2";
         const id = `app-${field}`;
         return (
-          <Field key={field} label={`Question ${index + 1}`} htmlFor={id} required>
+          <Field key={field} label={config.questions.length > 1 ? `Question ${index + 1}` : "Short answer"} htmlFor={id} required>
             <p className="max-w-[70ch] text-[15px] font-medium leading-snug text-foreground">{question.prompt}</p>
             <Textarea
               id={id}

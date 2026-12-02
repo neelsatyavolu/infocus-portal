@@ -80,8 +80,9 @@ export function FormSection({
   return (
     <fieldset className={cn("min-w-0", className)}>
       {/* A floated legend sits inside the fieldset's flow, so the aside can share its line. */}
-      {title ? <legend className={cn(fieldLabelClass, "float-left mb-3 leading-6")}>{title}</legend> : null}
-      {aside ? <div className="float-right mb-3 text-xs leading-6 text-muted-foreground">{aside}</div> : null}
+      {/* A description sits right under the title (4px), then the usual 12px before the fields. */}
+      {title ? <legend className={cn(fieldLabelClass, "float-left leading-6", description ? "mb-1" : "mb-3")}>{title}</legend> : null}
+      {aside ? <div className={cn("float-right text-xs leading-6 text-muted-foreground", description ? "mb-1" : "mb-3")}>{aside}</div> : null}
       {description ? <p className="clear-both mb-3 text-[13px] text-muted-foreground">{description}</p> : null}
       <div className={cn("clear-both grid gap-4", cols === 2 && "sm:grid-cols-2")}>{children}</div>
     </fieldset>

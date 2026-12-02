@@ -49,8 +49,20 @@ export const answersSchema = z.object({
   cutReviewDone: z.boolean().default(false),
   cutSummary: str(10_000),
   airDecision: str(60),
-  airReason: str(2000)
+  airReason: str(2000),
+  /** Manager rounds: position keys. secondChoice is NO_SECOND_CHOICE when they want only one. */
+  firstChoice: str(40),
+  secondChoice: str(40),
+  /** Manager rounds: answers per position key, one per question in order. */
+  positionAnswers: z
+    .record(z.string().max(40), z.array(z.string().max(10_000)).max(4))
+    .refine((value) => Object.keys(value).length <= 6, "Too many positions.")
+    .default({}),
+  /** Manager rounds: lunch / after-school times they can usually be in the studio. */
+  availability: z.array(z.string().max(40)).max(14).default([])
 });
+
+export const NO_SECOND_CHOICE = "none";
 
 export type ApplicationAnswers = z.infer<typeof answersSchema>;
 export type CutNote = z.infer<typeof cutNoteSchema>;
@@ -84,20 +96,71 @@ export function cleanAnswers(answers: ApplicationAnswers): ApplicationAnswers {
     customSkills: answers.customSkills.map((skill) => plainText(skill)).filter(Boolean),
     cutSummary: plainText(answers.cutSummary),
     airReason: plainText(answers.airReason),
-    cutNotes: answers.cutNotes.map((note) => ({ ...note, text: plainText(note.text) }))
+    cutNotes: answers.cutNotes.map((note) => ({ ...note, text: plainText(note.text) })),
+    positionAnswers: Object.fromEntries(Object.entries(answers.positionAnswers).map(([key, list]) => [key, list.map(plainText)]))
   };
 }
 
-export type SectionKey = "facts" | "answers" | "video" | "cut";
+type PositionsConfig = Pick<ApplicantConfig, "positions">;
+
+/** The positions an applicant chose, 1st then 2nd (skipping "no second choice" and unknown keys). */
+export function chosenPositions(answers: Pick<ApplicationAnswers, "firstChoice" | "secondChoice">, config: PositionsConfig) {
+  const keys = [answers.firstChoice, answers.secondChoice].filter((key, index, all) => key && all.indexOf(key) === index);
+  return keys.map((key) => config.positions.find((position) => position.key === key)).filter((position) => position !== undefined);
+}
+
+/** [first, second] position titles for reviewers, "" where not chosen (second may be "No second choice"). */
+export function choiceTitles(answers: Pick<ApplicationAnswers, "firstChoice" | "secondChoice">, config: PositionsConfig): [string, string] {
+  const title = (key: string) => config.positions.find((position) => position.key === key)?.title ?? "";
+  return [title(answers.firstChoice), answers.secondChoice === NO_SECOND_CHOICE ? "No second choice" : title(answers.secondChoice)];
+}
+
+/** One answer for a position's question ("" when not written yet). */
+export function positionAnswer(answers: Pick<ApplicationAnswers, "positionAnswers">, positionKey: string, index: number) {
+  return answers.positionAnswers[positionKey]?.[index] ?? "";
+}
+
+/** Sections of the form. Producer rounds: facts, answers, video, cut. Manager rounds: choices, facts, roles, answers. */
+export type SectionKey = "facts" | "answers" | "video" | "cut" | "choices" | "roles";
 export type SubmitProblem = { section: SectionKey; field: string; message: string };
+export type StepKey = SectionKey | "review";
+
+/** The form's steps, in order, for a round's kind. */
+export function applicationSteps(kind: ApplicantConfig["kind"]): { key: StepKey; label: string }[] {
+  const body: { key: StepKey; label: string }[] =
+    kind === "manager"
+      ? [
+          { key: "choices", label: "Positions" },
+          { key: "facts", label: "About you" },
+          { key: "roles", label: "Position questions" },
+          { key: "answers", label: "Short answers" }
+        ]
+      : [
+          { key: "facts", label: "Quick facts" },
+          { key: "answers", label: "Short answers" },
+          { key: "video", label: "Your video" },
+          { key: "cut", label: "Rough-cut feedback" }
+        ];
+  return [...body, { key: "review", label: "Review & submit" }];
+}
 
 /** Everything that blocks submitting. Empty list = ready. */
 export function validateForSubmit(answers: ApplicationAnswers, config: ApplicantConfig, attested: boolean): SubmitProblem[] {
+  const manager = config.kind === "manager";
+  const problems = manager
+    ? [...choiceProblems(answers, config), ...factProblems(answers, config), ...roleProblems(answers, config), ...answerProblems(answers, config)]
+    : [...factProblems(answers, config), ...answerProblems(answers, config), ...videoProblems(answers, config), ...cutProblems(answers, config)];
+  if (!attested) problems.push({ section: manager ? "answers" : "cut", field: "attested", message: "Check the attestation box." });
+  return problems;
+}
+
+function factProblems(answers: ApplicationAnswers, config: ApplicantConfig): SubmitProblem[] {
   const problems: SubmitProblem[] = [];
   const facts = (field: string, message: string) => problems.push({ section: "facts", field, message });
+  const manager = config.kind === "manager";
 
-  if (!config.gradeOptions.includes(answers.grade)) facts("grade", "Pick your grade next year.");
-  if (!config.yearsOptions.includes(answers.years)) facts("years", "Pick how many years you've been in InFocus.");
+  if (!config.gradeOptions.includes(answers.grade)) facts("grade", manager ? "Pick your grade." : "Pick your grade next year.");
+  if (!config.yearsOptions.includes(answers.years)) facts("years", manager ? "Pick your year in InFocus." : "Pick how many years you've been in InFocus.");
   if (!config.roles.includes(answers.currentRole)) facts("currentRole", "Pick your current InFocus role.");
   if (answers.leadership.some((row) => !row.org.trim() || !row.role.trim()))
     facts("leadership", "Fill in the organization and role for each leadership row, or remove it.");
@@ -105,8 +168,12 @@ export function validateForSubmit(answers: ApplicationAnswers, config: Applicant
   if (plainText(answers.commitments).length > 200) facts("commitments", "Keep commitments to 200 characters.");
   if (!config.hoursOptions.includes(answers.hours)) facts("hours", "Pick your weekly hours.");
   if (answers.skills.length === 0 && answers.customSkills.length === 0) facts("skills", "Check or add at least one skill.");
-  if (!answers.enrollingNextYear) facts("enrollingNextYear", "Say whether you're enrolling in InFocus next year.");
+  if (!manager && !answers.enrollingNextYear) facts("enrollingNextYear", "Say whether you're enrolling in InFocus next year.");
+  return problems;
+}
 
+function answerProblems(answers: ApplicationAnswers, config: ApplicantConfig): SubmitProblem[] {
+  const problems: SubmitProblem[] = [];
   config.questions.forEach((question, index) => {
     const field = index === 0 ? "answer1" : "answer2";
     const words = countWords(answers[field]);
@@ -114,11 +181,44 @@ export function validateForSubmit(answers: ApplicationAnswers, config: Applicant
     else if (words > question.maxWords)
       problems.push({ section: "answers", field, message: `Question ${index + 1} is ${words} words; the limit is ${question.maxWords}.` });
   });
+  return problems;
+}
 
+function choiceProblems(answers: ApplicationAnswers, config: ApplicantConfig): SubmitProblem[] {
+  const problems: SubmitProblem[] = [];
+  const keys = config.positions.map((position) => position.key);
+  if (!keys.includes(answers.firstChoice)) problems.push({ section: "choices", field: "firstChoice", message: "Pick your first-choice position." });
+  if (answers.secondChoice !== NO_SECOND_CHOICE && !keys.includes(answers.secondChoice))
+    problems.push({ section: "choices", field: "secondChoice", message: "Pick a second choice, or choose No second choice." });
+  else if (answers.secondChoice === answers.firstChoice)
+    problems.push({ section: "choices", field: "secondChoice", message: "Your second choice has to be a different position." });
+  return problems;
+}
+
+function roleProblems(answers: ApplicationAnswers, config: ApplicantConfig): SubmitProblem[] {
+  const problems: SubmitProblem[] = [];
+  for (const position of chosenPositions(answers, config)) {
+    position.questions.forEach((question, index) => {
+      const words = countWords(positionAnswer(answers, position.key, index));
+      const field = `${position.key}.${index}`;
+      if (words === 0) problems.push({ section: "roles", field, message: `${position.title}: answer question ${index + 1}.` });
+      else if (words > question.maxWords)
+        problems.push({ section: "roles", field, message: `${position.title}, question ${index + 1} is ${words} words; the limit is ${question.maxWords}.` });
+    });
+  }
+  return problems;
+}
+
+function videoProblems(answers: ApplicationAnswers, config: ApplicantConfig): SubmitProblem[] {
+  const problems: SubmitProblem[] = [];
   if (!answers.video) problems.push({ section: "video", field: "video", message: "Upload your video." });
   else if (answers.video.seconds > config.video.maxSeconds + VIDEO_LENGTH_GRACE_SECONDS)
     problems.push({ section: "video", field: "video", message: `Your video is over ${config.video.maxSeconds} seconds. Trim it and upload it again.` });
+  return problems;
+}
 
+function cutProblems(answers: ApplicationAnswers, config: ApplicantConfig): SubmitProblem[] {
+  const problems: SubmitProblem[] = [];
   const cut = config.roughCut;
   const cutProblem = (field: string, message: string) => problems.push({ section: "cut", field, message });
   if (answers.cutNotes.length < cut.minNotes) cutProblem("cutNotes", `Add at least ${cut.minNotes} notes.`);
@@ -137,8 +237,6 @@ export function validateForSubmit(answers: ApplicationAnswers, config: Applicant
   if (reasonWords === 0) cutProblem("airReason", "Give one sentence of reasoning for your air decision.");
   else if (reasonWords > cut.airReasonMaxWords)
     cutProblem("airReason", `Your reasoning is ${reasonWords} words; the limit is ${cut.airReasonMaxWords}.`);
-
-  if (!attested) problems.push({ section: "cut", field: "attested", message: "Check the attestation box." });
   return problems;
 }
 

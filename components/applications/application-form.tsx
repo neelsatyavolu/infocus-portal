@@ -10,6 +10,8 @@ import { ApplicationSummary } from "@/components/applications/application-summar
 import { CutStep } from "@/components/applications/cut-step";
 import { DecisionCard } from "@/components/applications/decision-card";
 import { FactsStep } from "@/components/applications/facts-step";
+import { ChoicesStep, PositionsGuide } from "@/components/applications/positions-step";
+import { RolesStep } from "@/components/applications/roles-step";
 import { VideoStep } from "@/components/applications/video-step";
 import { Alert } from "@/components/kit/alert";
 import { Panel } from "@/components/kit/panel";
@@ -17,18 +19,10 @@ import { SaveState, StatusTag, type SaveStateValue } from "@/components/kit/stat
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { EMPTY_ANSWERS, validateForSubmit, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
+import { applicationSteps, EMPTY_ANSWERS, validateForSubmit, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
 import { countdown, formatPacific } from "@/src/lib/applications/format";
 import { cn } from "@/src/lib/utils";
 import type { MyApplicationView } from "@/src/server/applications/applicant";
-
-const STEPS: { key: SectionKey | "review"; label: string }[] = [
-  { key: "facts", label: "Quick facts" },
-  { key: "answers", label: "Short answers" },
-  { key: "video", label: "Your video" },
-  { key: "cut", label: "Rough-cut feedback" },
-  { key: "review", label: "Review & submit" }
-];
 
 const AUTOSAVE_MS = 1500;
 
@@ -113,6 +107,11 @@ function ReadOnlyApplication({ view }: { view: MyApplicationView }) {
           <ApplicationSummary answers={application.answers} config={round.config} videoUrl={view.videoUrl} />
         </section>
       ) : null}
+      {round.config.kind === "manager" && !view.decision ? (
+        <section className="rounded-md border border-border bg-card p-4 md:p-5">
+          <PositionsGuide positions={round.config.positions} title={round.title} deadline={win.deadline} />
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -121,6 +120,7 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
   const router = useRouter();
   const { round, window: win } = view;
   const config = round.config;
+  const STEPS = useMemo(() => applicationSteps(config.kind), [config.kind]);
   const [answers, setAnswers] = useState<ApplicationAnswers>(view.application?.answers ?? EMPTY_ANSWERS);
   const [attested, setAttested] = useState(view.application?.attested ?? false);
   const [step, setStep] = useState(0);
@@ -260,6 +260,10 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
       </nav>
 
       <Panel title={current.label} titleAs="h2">
+        {current.key === "choices" ? <ChoicesStep answers={answers} config={config} title={round.title} deadline={win.deadline} onChange={patch} /> : null}
+        {current.key === "roles" ? (
+          <RolesStep answers={answers} config={config} onChange={patch} onPickPositions={() => go(STEPS.findIndex((item) => item.key === "choices"))} />
+        ) : null}
         {current.key === "facts" ? <FactsStep answers={answers} config={config} applicantName={view.applicantName} onChange={patch} /> : null}
         {current.key === "answers" ? <AnswersStep answers={answers} config={config} onChange={patch} /> : null}
         {current.key === "video" ? <VideoStep roundId={round.id} answers={answers} config={config} savedUrl={savedVideoUrl} onChange={patch} /> : null}

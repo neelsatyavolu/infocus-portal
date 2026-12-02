@@ -24,7 +24,7 @@ export function DecisionDesk({ overview }: { overview: RoundOverview }) {
 
   return (
     <div className="space-y-5">
-      <InterviewSchedule overview={overview} />
+      {overview.round.kind === "manager" ? null : <InterviewSchedule overview={overview} />}
       {viewer.canManage ? (
         <MyPicks
           key={myPicks?.submittedAt ?? "draft"}
@@ -34,6 +34,7 @@ export function DecisionDesk({ overview }: { overview: RoundOverview }) {
           initialPicks={myPicks?.picks ?? {}}
           initialReasons={myPicks?.reasons ?? {}}
           submittedAt={myPicks?.submittedAt ?? null}
+          fillLists={overview.round.kind !== "manager"}
         />
       ) : (
         <Alert tone="info" title="View only">
@@ -93,6 +94,7 @@ function Board({ overview }: { overview: RoundOverview }) {
                     {row.name}
                   </Link>
                   {row.isMock ? <StatusTag size="sm" tone="review">Mock</StatusTag> : null}
+                  {row.choices.some(Boolean) ? <span className="text-[13px] text-muted-foreground">{row.choices.filter(Boolean).join(" / ")}</span> : null}
                   {row.picks
                     ? pickLists.map((list) => (
                         <span key={list.key} className="font-mono text-[13px] tabular-nums" title={`Execs who picked ${row.name} for ${list.label}`}>

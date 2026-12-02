@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { parseAnswers } from "@/src/lib/applications/answers";
+import { choiceTitles, parseAnswers } from "@/src/lib/applications/answers";
 import { interviewGuide, parseInterviewAnswers } from "@/src/lib/applications/interview";
 import { parseFeedbackGrades } from "@/src/server/applications/interview";
 import { myOverviewNote } from "@/src/server/applications/overview-note";
@@ -70,6 +70,7 @@ export async function getRoundOverview(viewer: ApplicationsViewer, roundId: stri
       dueAt: round.dueAt.toISOString(),
       releaseAt: round.releaseAt?.toISOString() ?? null,
       released: isReleased(round.releaseAt),
+      kind: config.kind,
       /** Applications are closed (deadline passed or round closed), so interviews can be assigned. */
       closed: round.status === "CLOSED" || round.dueAt.getTime() <= Date.now()
     },
@@ -108,6 +109,8 @@ export async function getRoundOverview(viewer: ApplicationsViewer, roundId: stri
         submittedAt: application.submittedAt?.toISOString() ?? null,
         updatedAt: application.updatedAt.toISOString(),
         grade: answers.grade,
+        /** Manager rounds: the chosen position titles, 1st then 2nd. */
+        choices: config.kind === "manager" ? choiceTitles(answers, config) : [],
         notes: application._count.notes,
         /** How many execs picked them for each list; null until you've submitted your own picks. */
         picks: seesOthers ? (pickCounts.get(application.id) ?? null) : null,
@@ -239,12 +242,12 @@ export async function saveRanking(
   input: { picks: Record<string, string[]>; reasons: Record<string, string>; submit: boolean }
 ) {
   const round = await getRoundOrThrow(roundId);
-  const { pickLists } = parseApplicationConfig(round.config);
+  const { pickLists, kind } = parseApplicationConfig(round.config);
   const pool = await prisma.application.findMany({ where: { roundId, status: "SUBMITTED" }, select: { id: true } });
   const ids = pool.map((row) => row.id);
   const order = normalizePicks(input.picks, ids, pickLists);
   if (input.submit) {
-    const problems = [...picksProblems(order, pickLists, ids.length), ...pickReasonProblems(order, input.reasons)];
+    const problems = [...picksProblems(order, pickLists, ids.length, kind !== "manager"), ...pickReasonProblems(order, input.reasons)];
     if (problems.length) throw new Error(problems[0]!);
   }
   const reasons = Object.fromEntries(Object.entries(input.reasons).filter(([id, reason]) => ids.includes(id) && reason.trim()));
@@ -363,6 +366,7 @@ export async function exportRoundCsv(viewer: ApplicationsViewer, roundId: string
     "Status",
     "Submitted",
     "Grade",
+    ...(overview.round.kind === "manager" ? ["First choice", "Second choice"] : []),
     ...overview.pickLists.map((list) => `${list.label} picks`),
     ...overview.rubric.map((criterion) => `AI ${criterion.label}`),
     "AI total",
@@ -379,6 +383,7 @@ export async function exportRoundCsv(viewer: ApplicationsViewer, roundId: string
       application.status,
       application.submittedAt ?? "",
       application.grade,
+      ...(overview.round.kind === "manager" ? [application.choices[0] ?? "", application.choices[1] ?? ""] : []),
       ...overview.pickLists.map((list) => application.picks?.[list.key] ?? ""),
       ...overview.rubric.map((criterion) => read?.scores[criterion.key]?.score ?? ""),
       application.ai?.total ?? "",

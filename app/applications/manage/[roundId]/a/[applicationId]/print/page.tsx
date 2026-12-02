@@ -13,7 +13,8 @@ export const metadata: Metadata = { title: "Interview sheet" };
 export default async function InterviewSheetPage({ params }: { params: Promise<{ roundId: string; applicationId: string }> }) {
   const { roundId, applicationId } = await params;
   const { application, round, config, notes, ai, interview } = await loadApplicationDetail(roundId, applicationId);
-  const guide = interviewGuide(application.answers);
+  // Manager rounds have no interviews.
+  const guide = config.kind === "manager" ? [] : interviewGuide(application.answers);
   const followUps = notes.filter((note) => note.kind === "INTERVIEW");
   const summaryFor = (key: string) => (interview?.answers ?? []).filter((answer) => answer.key === key).map((answer) => answer.summary).join(" ");
 
@@ -32,6 +33,7 @@ export default async function InterviewSheetPage({ params }: { params: Promise<{
         <p className="text-sm text-muted-foreground">{application.submittedAt ? `Submitted ${formatPacific(application.submittedAt)}` : "Not submitted"}</p>
       </header>
 
+      {guide.length || followUps.length ? (
       <section className="space-y-2 print:break-inside-avoid">
         <h2 className="text-base font-semibold">Interview questions</h2>
         <ol className="list-decimal space-y-3 pl-5 text-sm">
@@ -59,6 +61,7 @@ export default async function InterviewSheetPage({ params }: { params: Promise<{
           ))}
         </ol>
       </section>
+      ) : null}
 
       {ai ? (
         <section className="space-y-2 print:break-inside-avoid">

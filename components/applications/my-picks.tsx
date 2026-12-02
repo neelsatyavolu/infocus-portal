@@ -35,10 +35,13 @@ export function MyPicks({
   applicants,
   initialPicks,
   initialReasons,
-  submittedAt
+  submittedAt,
+  fillLists = true
 }: {
   roundId: string;
   lists: PickList[];
+  /** Every list must be full to submit (producer rounds); manager rounds may leave lists short. */
+  fillLists?: boolean;
   applicants: Applicant[];
   initialPicks: Picks;
   initialReasons: Record<string, string>;
@@ -50,7 +53,7 @@ export function MyPicks({
   const [state, setState] = useState<SaveStateValue>(submittedAt ? "saved" : "idle");
   const listOf = (id: string) => lists.find((list) => picks[list.key]?.includes(id))?.key ?? "";
   const names = Object.fromEntries(applicants.map((applicant) => [applicant.id, applicant.name]));
-  const problems = [...picksProblems(picks, lists, applicants.length), ...pickReasonProblems(picks, reasons, names)];
+  const problems = [...picksProblems(picks, lists, applicants.length, fillLists), ...pickReasonProblems(picks, reasons, names)];
 
   function choose(id: string, key: string) {
     setPicks((current) => {

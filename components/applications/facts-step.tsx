@@ -39,18 +39,19 @@ function Choice({ id, value, options, onChange }: { id: string; value: string; o
 const CHECK_GRID = "grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3";
 const CHECK_ROW = "sm:min-h-8";
 
-/** Section 1: Quick Facts. */
+/** Quick facts (producer rounds) / About you (manager rounds). */
 export function FactsStep({ answers, config, applicantName, onChange }: Props) {
+  const manager = config.kind === "manager";
   return (
     <div className="space-y-5">
       <FormSection title="About you" cols={2}>
         <Field label="Full name" htmlFor="app-name">
           <Input id="app-name" value={applicantName} readOnly disabled title="From your Portal account" />
         </Field>
-        <Field label="Grade next year" htmlFor="app-grade" required>
+        <Field label={manager ? "Grade" : "Grade next year"} htmlFor="app-grade" required>
           <Choice id="app-grade" value={answers.grade} options={config.gradeOptions} onChange={(grade) => onChange({ grade })} />
         </Field>
-        <Field label="Years in InFocus (full years)" htmlFor="app-years" required>
+        <Field label={manager ? "Year in InFocus" : "Years in InFocus (full years)"} htmlFor="app-years" required>
           <Choice id="app-years" value={answers.years} options={config.yearsOptions} onChange={(years) => onChange({ years })} />
         </Field>
         <Field label="Current role in InFocus" htmlFor="app-current-role" required>
@@ -92,6 +93,21 @@ export function FactsStep({ answers, config, applicantName, onChange }: Props) {
         <CustomSkills answers={answers} onChange={onChange} />
       </FormSection>
 
+      {manager ? (
+        <FormSection
+          title="When you're usually free"
+          aside="Optional"
+          description="Equipment and livestream work happen at lunch and after school. Check the times you can usually be in the studio."
+        >
+          <div className={CHECK_GRID}>
+            {config.availabilityOptions.map((slot) => (
+              <Checkbox key={slot} labelClassName={CHECK_ROW} checked={answers.availability.includes(slot)} onCheckedChange={(on) => onChange({ availability: toggle(answers.availability, slot, on) })}>
+                {slot}
+              </Checkbox>
+            ))}
+          </div>
+        </FormSection>
+      ) : (
       <FormSection title="Next year">
         <Field label="Are you enrolling in InFocus next year?" required hint="Answer Yes only if you know for sure (100%). If you’re not sure yet, pick Maybe.">
           <SegmentedControl
@@ -107,6 +123,7 @@ export function FactsStep({ answers, config, applicantName, onChange }: Props) {
           />
         </Field>
       </FormSection>
+      )}
     </div>
   );
 }

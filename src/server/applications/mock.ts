@@ -3,6 +3,7 @@ import { EMPTY_ANSWERS, type ApplicationAnswers } from "@/src/lib/applications/a
 import { parseApplicationConfig } from "@/src/lib/applications/config";
 import { prisma } from "@/src/lib/prisma";
 import type { ApplicationsViewer } from "@/src/server/applications/access";
+import { managerMocks } from "@/src/server/applications/mock-managers";
 import { audit, getRoundOrThrow } from "@/src/server/applications/rounds";
 
 /**
@@ -200,19 +201,27 @@ export async function addMockApplicants(viewer: ApplicationsViewer, roundId: str
   const existing = await prisma.application.findMany({ where: { roundId, isMock: true, userId: null }, select: { mockName: true } });
   const taken = new Set(existing.map((row) => row.mockName));
   const now = Date.now();
-  const toCreate = PERSONAS.filter((persona) => !taken.has(persona.name));
+  const mocks =
+    config.kind === "manager"
+      ? managerMocks(config)
+      : PERSONAS.map((persona) => ({
+          name: persona.name,
+          draft: Boolean(persona.draft),
+          answers: personaAnswers(persona, config.roles, config.skills, config.roughCut.categories, config.roughCut.airOptions)
+        }));
+  const toCreate = mocks.filter((mock) => !taken.has(mock.name));
   await prisma.$transaction(
-    toCreate.map((persona, index) =>
+    toCreate.map((mock, index) =>
       prisma.application.create({
         data: {
           roundId,
           isMock: true,
-          mockName: persona.name,
-          status: persona.draft ? "DRAFT" : "SUBMITTED",
-          submittedAt: persona.draft ? null : new Date(now - (toCreate.length - index) * 3_600_000),
-          version: persona.draft ? 0 : 1,
-          attested: !persona.draft,
-          answers: personaAnswers(persona, config.roles, config.skills, config.roughCut.categories, config.roughCut.airOptions) as unknown as Prisma.InputJsonValue
+          mockName: mock.name,
+          status: mock.draft ? "DRAFT" : "SUBMITTED",
+          submittedAt: mock.draft ? null : new Date(now - (toCreate.length - index) * 3_600_000),
+          version: mock.draft ? 0 : 1,
+          attested: !mock.draft,
+          answers: mock.answers as unknown as Prisma.InputJsonValue
         }
       })
     )

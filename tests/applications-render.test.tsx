@@ -69,7 +69,7 @@ describe("applications pages render", () => {
     const voter = { id: "u1", name: "Pat" };
     const tally = { counts: {}, winner: null, needed: 1, cast: 0 };
     const overview: RoundOverview = {
-      round: { id: "r1", title: "T", positionLabel: "EP", status: "DRAFT", opensAt: null, dueAt: "2027-03-01T07:59:00.000Z", releaseAt: null, released: false, closed: false },
+      round: { id: "r1", title: "T", positionLabel: "EP", status: "DRAFT", opensAt: null, dueAt: "2027-03-01T07:59:00.000Z", releaseAt: null, released: false, kind: "producer", closed: false },
       decisions: DEFAULT_APPLICATION_CONFIG.decisions,
       interviewSlots: numberedSlots(DEFAULT_APPLICATION_CONFIG.interviewSlots),
       rubric: DEFAULT_APPLICATION_CONFIG.rubric,
@@ -80,7 +80,7 @@ describe("applications pages render", () => {
       seesOthers: false,
       rankers: [],
       applications: [
-        { id: "a1", name: "Abby Mock", isMock: true, status: "SUBMITTED", submittedAt: "2026-11-12T00:00:00.000Z", updatedAt: "2026-11-12T00:00:00.000Z", grade: "11", notes: 0, picks: null, ai: null, tally, myVote: null, decisionKey: null, interviewSlot: "s1", extensionUntil: null }
+        { id: "a1", name: "Abby Mock", isMock: true, status: "SUBMITTED", submittedAt: "2026-11-12T00:00:00.000Z", updatedAt: "2026-11-12T00:00:00.000Z", grade: "11", choices: [], notes: 0, picks: null, ai: null, tally, myVote: null, decisionKey: null, interviewSlot: "s1", extensionUntil: null }
       ]
     };
     const detail: ApplicationDetail = {

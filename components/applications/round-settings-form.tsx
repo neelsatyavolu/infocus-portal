@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage, send } from "@/components/applications/api";
+import { PositionsSettings } from "@/components/applications/positions-settings";
 import { Field, FormSection } from "@/components/kit/field";
 import { IconButton } from "@/components/kit/icon-button";
 import { Panel } from "@/components/kit/panel";
@@ -14,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import type { ApplicationConfig } from "@/src/lib/applications/config";
+import { MAX_POSITIONS, type ApplicationConfig } from "@/src/lib/applications/config";
 import { pacificInputToIso, toPacificInput } from "@/src/lib/applications/format";
 
 export type RoundSettingsValue = {
@@ -47,6 +48,8 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
   const set = (patch: Partial<RoundSettingsValue>) => setValue((current) => ({ ...current, ...patch }));
   const setConfig = (patch: Partial<ApplicationConfig>) => set({ config: { ...config, ...patch } });
   const setCut = (patch: Partial<ApplicationConfig["roughCut"]>) => setConfig({ roughCut: { ...config.roughCut, ...patch } });
+  // Manager rounds have positions instead of a video, rough cut and interviews.
+  const manager = config.kind === "manager";
 
   async function save() {
     setSaving(true);
@@ -113,8 +116,13 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
         </div>
       </Panel>
 
-      <Panel title="Section 1: Quick facts" description="One option per line.">
+      {manager ? <PositionsSettings positions={config.positions} onChange={(positions) => setConfig({ positions })} /> : null}
+
+      <Panel title={manager ? "About you" : "Section 1: Quick facts"} description="One option per line.">
         <FormSection cols={2}>
+          {manager ? (
+            <LinesField label="When you're usually free (optional checkboxes)" value={config.availabilityOptions} onChange={(availabilityOptions) => setConfig({ availabilityOptions })} />
+          ) : null}
           <LinesField label="InFocus roles (current and previous role options)" value={config.roles} onChange={(roles) => setConfig({ roles })} />
           <LinesField label="Skills" value={config.skills} onChange={(skills) => setConfig({ skills })} />
           <LinesField label="Grade options" value={config.gradeOptions} onChange={(gradeOptions) => setConfig({ gradeOptions })} rows={3} />
@@ -123,7 +131,7 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
         </FormSection>
       </Panel>
 
-      <Panel title="Section 2: Short answers">
+      <Panel title={manager ? "Short answers" : "Section 2: Short answers"}>
         <div className="space-y-5">
           {config.questions.map((question, index) => (
             <FormSection key={index} title={`Question ${index + 1}`} cols={2}>
@@ -139,9 +147,15 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
               <NumberField label="Soft minimum (warning only)" value={question.softMinWords} onChange={(softMinWords) => setConfig({ questions: config.questions.map((q, i) => (i === index ? { ...q, softMinWords } : q)) })} />
             </FormSection>
           ))}
+          {manager ? (
+            <Field label="Attestation checkbox" htmlFor="attestation">
+              <Input id="attestation" value={config.attestation} maxLength={300} onChange={(e) => setConfig({ attestation: e.target.value })} />
+            </Field>
+          ) : null}
         </div>
       </Panel>
 
+      {manager ? null : (
       <Panel title="Section 3: Rough cut" description="Applicants only ever see the video, instructions and context. The answer key is for reviewers and the AI read.">
         <FormSection cols={2}>
           <Field label="Rough cut video" htmlFor="cut-source" span={2} hint='Paste the Portal link to an uploaded video (or its id), a Drive path like "drive:Package Storage/…/cut.mp4", or an https video URL. Portal and Drive videos play only for signed-in people.'>
@@ -174,6 +188,7 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
           </Field>
         </FormSection>
       </Panel>
+      )}
 
       <Panel title="AI read rubric" description="Each criterion is scored 1–5 for reference. Describe what a 5 looks like.">
         <div className="space-y-2">
@@ -208,13 +223,14 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
               <IconButton label={`Remove ${list.label}`} icon={X} variant="ghost" disabled={config.pickLists.length <= 1} onClick={() => setConfig({ pickLists: config.pickLists.filter((_, i) => i !== index) })} />
             </div>
           ))}
-          <Button type="button" size="sm" variant="outline" disabled={config.pickLists.length >= 4} onClick={() => setConfig({ pickLists: [...config.pickLists, { key: slug(`list ${Date.now().toString(36)}`), label: "New list", count: 1 }] })}>
+          <Button type="button" size="sm" variant="outline" disabled={config.pickLists.length >= MAX_POSITIONS} onClick={() => setConfig({ pickLists: [...config.pickLists, { key: slug(`list ${Date.now().toString(36)}`), label: "New list", count: 1 }] })}>
             <Plus aria-hidden />
             Add list
           </Button>
         </div>
       </Panel>
 
+      {manager ? null : (
       <Panel title="Interview slots" count={config.interviewSlots.length} description="Slots are numbered in date order. Time is optional and shows to the applicant in that slot. Removing a slot frees whoever was in it.">
         <div className="space-y-2">
           {config.interviewSlots.map((slot, index) => {
@@ -245,6 +261,7 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
           </Button>
         </div>
       </Panel>
+      )}
 
       <Panel title="Decisions" description="The outcomes execs vote on and applicants see after release. Each applicant sees only their own label and message.">
         <div className="space-y-4">

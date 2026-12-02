@@ -21,6 +21,8 @@ import type { ApplicationDetail } from "@/src/server/applications/review";
 /** One applicant, for reviewers: answers beside the rough cut, AI read, votes, notes and interview prep. */
 export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
   const { application, config } = detail;
+  // Manager rounds have no rough cut and no interviews.
+  const manager = config.kind === "manager";
 
   return (
     <div className="space-y-5">
@@ -46,14 +48,18 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
           <Panel title="Application">
             <ApplicationSummary answers={application.answers} config={config} videoUrl={application.videoUrl} hideCut />
           </Panel>
-          <InterviewGuidePanel detail={detail} />
-          <NotesPanel detail={detail} kind="INTERVIEW" title="Your follow-up questions" description="Extra questions of your own. They print under the interview questions." />
+          {manager ? null : <InterviewGuidePanel detail={detail} />}
+          {manager ? null : (
+            <NotesPanel detail={detail} kind="INTERVIEW" title="Your follow-up questions" description="Extra questions of your own. They print under the interview questions." />
+          )}
           <NotesPanel detail={detail} kind="NOTE" title="Reviewer notes" description="Private to reviewers. Applicants never see these." />
-          <NotesPanel detail={detail} kind="TRANSCRIPT" title="Interview transcripts" description="Paste the recorded interview's transcript (formal interview, follow-up). The AI summarizes each answer into the interview questions above. Private to reviewers." />
+          {manager ? null : (
+            <NotesPanel detail={detail} kind="TRANSCRIPT" title="Interview transcripts" description="Paste the recorded interview's transcript (formal interview, follow-up). The AI summarizes each answer into the interview questions above. Private to reviewers." />
+          )}
         </div>
 
         <div className="space-y-5 xl:sticky xl:top-[calc(var(--app-header-h,0px)+1rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] xl:overflow-y-auto">
-          <FeedbackReviewPanel detail={detail} />
+          {manager ? null : <FeedbackReviewPanel detail={detail} />}
           {application.status === "SUBMITTED" ? <VotePanel detail={detail} /> : null}
           <AiPanel detail={detail} />
         </div>

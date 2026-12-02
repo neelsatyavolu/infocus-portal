@@ -139,6 +139,7 @@ function assertOwnVideo(answers: ApplicationAnswers, roundId: string, userId: st
 /** A Drive upload session for the applicant's video, into their own folder under a fresh name. */
 export async function startVideoUpload(viewer: ApplicationsViewer, roundId: string, file: { name: string; size: number }) {
   const { round, application, window } = await loadForEdit(viewer, roundId);
+  if (parseApplicationConfig(round.config).kind === "manager") throw new Error("This application doesn't take a video.");
   if (!window.canEdit) throw new Error(cannotEdit(window));
   if (application?.status === "SUBMITTED") throw new Error("Your application is submitted. Unsubmit it to change your video.");
   const ext = videoExtension(file.name);

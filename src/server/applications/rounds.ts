@@ -1,6 +1,7 @@
 import type { ApplicationRound, Prisma } from "@prisma/client";
 import { z } from "zod";
-import { applicantConfig, applicationConfigSchema, DEFAULT_APPLICATION_CONFIG, parseApplicationConfig } from "@/src/lib/applications/config";
+import { applicantConfig, applicationConfigSchema, parseApplicationConfig, type ApplicationKind } from "@/src/lib/applications/config";
+import { roundTemplate } from "@/src/lib/applications/templates";
 import { resolvePlaybackUrl } from "@/src/lib/media-playback";
 import { nasDeriveWebPlaybackUrl, nasMintDownloadUrl } from "@/src/lib/nas-storage";
 import { parseDriveSource, storedNasPath, toStoredNasUrl } from "@/src/lib/applications/rough-cut";
@@ -17,7 +18,11 @@ export const roundSettingsSchema = z.object({
   dueAt: z.string().datetime({ offset: true }),
   allowUnsubmit: z.boolean(),
   roughCutSource: z.string().trim().max(500),
-  config: applicationConfigSchema,
+  /** A settings page loaded before round kinds existed sends no kind: it's a producer round. */
+  config: z.preprocess(
+    (value) => (value && typeof value === "object" ? { kind: "producer", positions: [], availabilityOptions: [], ...value } : value),
+    applicationConfigSchema
+  ),
   /** The round's updatedAt when the form loaded; a newer save in between makes this one stale. */
   loadedUpdatedAt: z.string().datetime({ offset: true })
 });
@@ -47,20 +52,20 @@ export async function getRoundOrThrow(roundId: string) {
   return round;
 }
 
-/** The new round starts as a hidden draft with this year's template, due Feb 28, 2027 at 11:59 PM Pacific. */
-export async function createRound(viewer: ApplicationsViewer, title: string) {
+/** The new round starts as a hidden draft from the chosen template, titled and dated for today (src/lib/applications/templates.ts). */
+export async function createRound(viewer: ApplicationsViewer, kind: ApplicationKind, title = "") {
+  const template = roundTemplate(kind);
   const round = await prisma.applicationRound.create({
     data: {
-      title: title.trim() || "Producer Application",
-      positionLabel: "Executive Producer",
-      intro:
-        "Anyone who applies is applying for Executive Producer. If you aren't selected as an Executive Producer, we'll automatically consider you for Associate Producer.",
-      dueAt: new Date("2027-03-01T07:59:00.000Z"),
-      config: DEFAULT_APPLICATION_CONFIG as unknown as Prisma.InputJsonValue,
+      title: title.trim() || template.title,
+      positionLabel: template.positionLabel,
+      intro: template.intro,
+      dueAt: template.dueAt,
+      config: template.config as unknown as Prisma.InputJsonValue,
       createdById: viewer.userId
     }
   });
-  await audit(round.id, null, viewer.userId, "round.create");
+  await audit(round.id, null, viewer.userId, "round.create", { kind });
   return round;
 }
 

@@ -1,9 +1,13 @@
 import { z } from "zod";
 import { DEFAULT_INTERVIEW_SLOTS } from "@/src/lib/applications/interviews";
+import { DEFAULT_MANAGER_CONFIG } from "@/src/lib/applications/manager-template";
 
 /**
- * The editable content of an application round (the fixed 4-section template; see
- * docs/superpowers/specs/2026-11-12-applicant-portal-design.md). Stored as ApplicationRound.config.
+ * The editable content of an application round. A round is one of two kinds: "producer" (the
+ * EP/AP template: facts, short answers, video, rough cut; see
+ * docs/superpowers/specs/2026-11-12-applicant-portal-design.md) or "manager" (positions with
+ * their duties, 1st/2nd choice, per-position questions, facts and short answers; no video or rough
+ * cut). Stored as ApplicationRound.config.
  * `roughCut.answerKey`, `rubric` and decision internals are reviewer-only: use applicantConfig()
  * before anything goes to an applicant.
  */
@@ -12,8 +16,27 @@ const text = (max: number) => z.string().trim().max(max);
 const list = (maxItems: number, maxLen = 80) => z.array(text(maxLen).min(1)).max(maxItems);
 
 export const decisionToneSchema = z.enum(["success", "info", "neutral", "danger"]);
+export const applicationKindSchema = z.enum(["producer", "manager"]);
+export type ApplicationKind = z.infer<typeof applicationKindSchema>;
+
+/** A manager position: what applicants read before choosing, and the questions they answer for it. */
+const positionSchema = z.object({
+  key: text(40).min(1),
+  title: text(80).min(1),
+  summary: text(500),
+  /** One duty per line; a line starting with "- " is a sub-point of the line above. */
+  duties: list(24, 300),
+  questions: z.array(z.object({ prompt: text(500).min(1), maxWords: z.number().int().min(10).max(1000) })).min(1).max(4)
+});
+
+export const MAX_POSITIONS = 6;
 
 export const applicationConfigSchema = z.object({
+  kind: applicationKindSchema,
+  /** Manager rounds only: the positions applicants pick a 1st and 2nd choice from. */
+  positions: z.array(positionSchema).max(MAX_POSITIONS),
+  /** Manager rounds only: lunch / after-school times applicants can check. */
+  availabilityOptions: list(14, 40),
   roles: list(12),
   skills: list(20),
   gradeOptions: list(6, 20),
@@ -44,7 +67,7 @@ export const applicationConfigSchema = z.object({
   }),
   rubric: z.array(z.object({ key: text(40).min(1), label: text(80).min(1), description: text(300) })).min(1).max(10),
   /** Decision desk: each exec picks this many applicants per list (one person per list at most). */
-  pickLists: z.array(z.object({ key: text(40).min(1), label: text(80).min(1), count: z.number().int().min(1).max(20) })).min(1).max(4),
+  pickLists: z.array(z.object({ key: text(40).min(1), label: text(80).min(1), count: z.number().int().min(1).max(20) })).min(1).max(MAX_POSITIONS),
   decisions: z
     .array(z.object({ key: text(40).min(1), label: text(80).min(1), message: text(2000), tone: decisionToneSchema }))
     .min(1)
@@ -59,8 +82,12 @@ export const applicationConfigSchema = z.object({
 export type ApplicationConfig = z.infer<typeof applicationConfigSchema>;
 export type DecisionOption = ApplicationConfig["decisions"][number];
 export type PickList = ApplicationConfig["pickLists"][number];
+export type ManagerPosition = ApplicationConfig["positions"][number];
 
 export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
+  kind: "producer",
+  positions: [],
+  availabilityOptions: [],
   roles: ["Reporter", "Associate Producer", "Executive Producer", "Show & Technical Director", "Livestream Director", "Digital Director"],
   skills: [
     "Premiere / editing",
@@ -153,11 +180,25 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
   interviewSlots: DEFAULT_INTERVIEW_SLOTS
 };
 
-/** A stored config, repaired against the defaults so older rows keep working after fields are added. */
+/** The template a new round of this kind starts from. */
+export function defaultConfig(kind: ApplicationKind): ApplicationConfig {
+  return kind === "manager" ? DEFAULT_MANAGER_CONFIG : DEFAULT_APPLICATION_CONFIG;
+}
+
+function kindOf(value: unknown): ApplicationKind {
+  const kind = value && typeof value === "object" ? (value as { kind?: unknown }).kind : undefined;
+  return kind === "manager" ? "manager" : "producer";
+}
+
+/**
+ * A stored config, repaired against its kind's defaults so older rows keep working after fields are
+ * added. Rows saved before kinds existed are producer rounds.
+ */
 export function parseApplicationConfig(value: unknown): ApplicationConfig {
-  const merged = mergeDefaults(DEFAULT_APPLICATION_CONFIG, value);
+  const defaults = defaultConfig(kindOf(value));
+  const merged = mergeDefaults(defaults, value);
   const parsed = applicationConfigSchema.safeParse(merged);
-  return parsed.success ? parsed.data : DEFAULT_APPLICATION_CONFIG;
+  return parsed.success ? parsed.data : defaults;
 }
 
 function mergeDefaults(defaults: ApplicationConfig, value: unknown): unknown {
@@ -185,6 +226,9 @@ export function applicantConfig(config: ApplicationConfig) {
     airReasonMaxWords: cut.airReasonMaxWords
   };
   return {
+    kind: config.kind,
+    positions: config.positions,
+    availabilityOptions: config.availabilityOptions,
     roles: config.roles,
     skills: config.skills,
     gradeOptions: config.gradeOptions,

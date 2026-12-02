@@ -56,7 +56,7 @@ export function ApplicantsWorkspace({
         end={
           <>
             <RoundActions overview={overview} />
-            {detail ? (
+            {detail && overview.round.kind !== "manager" ? (
               <Link href={`${base}/a/${detail.application.id}/print` as never} className={buttonVariants({ variant: "outline", size: "sm" })}>
                 <Printer aria-hidden />
                 Interview sheet
@@ -154,7 +154,7 @@ function ApplicantRow({
   voterCount: number;
   pickLists: RoundOverview["pickLists"];
 }) {
-  const facts = [row.grade ? `Grade ${row.grade}` : null, row.submittedAt ? `Submitted ${formatPacific(row.submittedAt, false)}` : null].filter(Boolean).join(" · ");
+  const facts = [row.choices.filter(Boolean).join(" / ") || null, row.grade ? `Grade ${row.grade}` : null, row.submittedAt ? `Submitted ${formatPacific(row.submittedAt, false)}` : null].filter(Boolean).join(" · ");
   return (
     <li>
       <Link

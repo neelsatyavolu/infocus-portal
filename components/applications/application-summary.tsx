@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { countWords, formatTimestamp, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
+import { chosenPositions, countWords, formatTimestamp, NO_SECOND_CHOICE, positionAnswer, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
 import { formatVideoLength } from "@/src/lib/applications/video";
 
 type Props = {
   answers: ApplicationAnswers;
-  config: Pick<ApplicantConfig, "questions" | "roughCut">;
+  config: Pick<ApplicantConfig, "questions" | "roughCut" | "kind" | "positions">;
   /** Signed playback link for the applicant's video; without it the section lists the file only. */
   videoUrl?: string | null;
   /** Edit links per section (the applicant's Review & Submit step). */
@@ -25,45 +25,12 @@ const ENROLLING_LABEL: Record<Exclude<ApplicationAnswers["enrollingNextYear"], "
 
 /** An application, read-only, in the order the applicant filled it in. */
 export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, onSeek, hideNotes = false, hideCut = false }: Props) {
+  if (config.kind === "manager") return <ManagerSummary answers={answers} config={config} onEdit={onEdit} />;
   return (
     <div className="space-y-6">
-      <SummarySection title="Quick facts" section="facts" onEdit={onEdit}>
-        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-          <Item label="Grade next year">{answers.grade || empty}</Item>
-          <Item label="Years in InFocus (full)">{answers.years || empty}</Item>
-          <Item label="Current role">{answers.currentRole || empty}</Item>
-          <Item label="Previous roles">{answers.pastRoles.join(", ") || <span className="text-muted-foreground">None</span>}</Item>
-          <Item label="Enrolling next year">{answers.enrollingNextYear ? ENROLLING_LABEL[answers.enrollingNextYear] : empty}</Item>
-          <Item label="Weekly hours on other commitments">{answers.hours || empty}</Item>
-          <Item label="Leadership outside InFocus">
-            {answers.leadership.length ? (
-              <ul className="space-y-0.5">
-                {answers.leadership.map((row, index) => (
-                  <li key={index}>
-                    {row.role} · {row.org}
-                    {row.years ? <span className="text-muted-foreground"> ({row.years})</span> : null}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <span className="text-muted-foreground">None listed</span>
-            )}
-          </Item>
-          <Item label="Other commitments">{answers.commitments || empty}</Item>
-          <Item label="Skills" wide>
-            {[...answers.skills, ...answers.customSkills].join(", ") || empty}
-          </Item>
-        </dl>
-      </SummarySection>
+      <FactsSummary answers={answers} manager={false} onEdit={onEdit} />
 
-      <SummarySection title="Short answers" section="answers" onEdit={onEdit}>
-        <div className="space-y-5">
-          {config.questions.map((question, index) => {
-            const value = index === 0 ? answers.answer1 : answers.answer2;
-            return <Prose key={index} label={question.prompt} value={value} max={question.maxWords} />;
-          })}
-        </div>
-      </SummarySection>
+      <ShortAnswers answers={answers} config={config} onEdit={onEdit} />
 
       <SummarySection title="Video" section="video" onEdit={onEdit}>
         {answers.video ? (
@@ -118,6 +85,93 @@ export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, o
       </SummarySection>
       )}
     </div>
+  );
+}
+
+type EditProp = { onEdit?: (section: SectionKey) => void };
+
+/** Manager rounds: choices, each chosen position's answers, facts, then the short answers. */
+function ManagerSummary({ answers, config, onEdit }: { answers: ApplicationAnswers; config: Props["config"] } & EditProp) {
+  const title = (key: string) => config.positions.find((position) => position.key === key)?.title;
+  const second = answers.secondChoice === NO_SECOND_CHOICE ? <span className="text-muted-foreground">No second choice</span> : title(answers.secondChoice) || empty;
+  const positions = chosenPositions(answers, config);
+  return (
+    <div className="space-y-6">
+      <SummarySection title="Positions" section="choices" onEdit={onEdit}>
+        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          <Item label="First choice">{title(answers.firstChoice) || empty}</Item>
+          <Item label="Second choice">{second}</Item>
+        </dl>
+      </SummarySection>
+      <SummarySection title="Position questions" section="roles" onEdit={onEdit}>
+        {positions.length ? (
+          <div className="space-y-6">
+            {positions.map((position) => (
+              <div key={position.key} className="space-y-4">
+                <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">{position.title}</p>
+                {position.questions.map((question, index) => (
+                  <Prose key={index} label={question.prompt} value={positionAnswer(answers, position.key, index)} max={question.maxWords} />
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">No positions picked yet.</p>
+        )}
+      </SummarySection>
+      <FactsSummary answers={answers} manager onEdit={onEdit} />
+      <ShortAnswers answers={answers} config={config} onEdit={onEdit} />
+    </div>
+  );
+}
+
+function FactsSummary({ answers, manager, onEdit }: { answers: ApplicationAnswers; manager: boolean } & EditProp) {
+  return (
+    <SummarySection title={manager ? "About you" : "Quick facts"} section="facts" onEdit={onEdit}>
+      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        <Item label={manager ? "Grade" : "Grade next year"}>{answers.grade || empty}</Item>
+        <Item label={manager ? "Year in InFocus" : "Years in InFocus (full)"}>{answers.years || empty}</Item>
+        <Item label="Current role">{answers.currentRole || empty}</Item>
+        <Item label="Previous roles">{answers.pastRoles.join(", ") || <span className="text-muted-foreground">None</span>}</Item>
+        {manager ? (
+          <Item label="Usually free">{answers.availability.join(", ") || <span className="text-muted-foreground">None checked</span>}</Item>
+        ) : (
+          <Item label="Enrolling next year">{answers.enrollingNextYear ? ENROLLING_LABEL[answers.enrollingNextYear] : empty}</Item>
+        )}
+        <Item label="Weekly hours on other commitments">{answers.hours || empty}</Item>
+        <Item label="Leadership outside InFocus">
+          {answers.leadership.length ? (
+            <ul className="space-y-0.5">
+              {answers.leadership.map((row, index) => (
+                <li key={index}>
+                  {row.role} · {row.org}
+                  {row.years ? <span className="text-muted-foreground"> ({row.years})</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span className="text-muted-foreground">None listed</span>
+          )}
+        </Item>
+        <Item label="Other commitments">{answers.commitments || empty}</Item>
+        <Item label="Skills" wide>
+          {[...answers.skills, ...answers.customSkills].join(", ") || empty}
+        </Item>
+      </dl>
+    </SummarySection>
+  );
+}
+
+function ShortAnswers({ answers, config, onEdit }: { answers: ApplicationAnswers; config: Props["config"] } & EditProp) {
+  return (
+    <SummarySection title="Short answers" section="answers" onEdit={onEdit}>
+      <div className="space-y-5">
+        {config.questions.map((question, index) => {
+          const value = index === 0 ? answers.answer1 : answers.answer2;
+          return <Prose key={index} label={question.prompt} value={value} max={question.maxWords} />;
+        })}
+      </div>
+    </SummarySection>
   );
 }
 

@@ -40,8 +40,13 @@ export function normalizePicks(value: unknown, applicationIds: string[], lists: 
   return result;
 }
 
-/** Problems that block submitting picks: each list must be full (or take everyone left). */
-export function picksProblems(picks: Picks, lists: { key: string; label: string; count: number }[], poolSize: number) {
+/**
+ * Problems that block submitting picks: each list must be full (or take everyone left). With
+ * `fill` off (manager rounds, where a position may have too few fitting applicants), lists may be
+ * left short, but at least one pick is needed.
+ */
+export function picksProblems(picks: Picks, lists: { key: string; label: string; count: number }[], poolSize: number, fill = true) {
+  if (!fill) return poolSize > 0 && !Object.values(picks).some((ids) => ids.length) ? ["Pick at least one applicant."] : [];
   const problems: string[] = [];
   let left = poolSize;
   for (const list of lists) {

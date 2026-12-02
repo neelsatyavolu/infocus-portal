@@ -104,6 +104,21 @@ export function brainstormNeedsChanges(row: {
   );
 }
 
+/**
+ * When the brainstorm last went to review: the first time its materials were ready, or the
+ * proof upload that answered a revision request (the ready event only fires once).
+ */
+export function brainstormReviewReadyAt(
+  readyEventAt: Date | null | undefined,
+  row: { stageComments: StageFeedback; proofOfContacts: Array<{ updatedAt: Date }> }
+) {
+  if (!readyEventAt) return null;
+  const feedbackAt = latestFeedbackAt(row.stageComments, "brainstorming");
+  const uploadAt = latestDate(row.proofOfContacts.map((proof) => proof.updatedAt));
+  if (feedbackAt && uploadAt && uploadAt > feedbackAt && uploadAt > readyEventAt) return uploadAt;
+  return readyEventAt;
+}
+
 /** Brainstorming and A-roll/B-roll revision flags for one group. */
 export function earlyStageNeedsChanges(row: {
   proofOfContact: boolean;

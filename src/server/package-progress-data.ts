@@ -9,7 +9,7 @@ import { gradersDoneWithGroup } from "@/src/lib/package-final-cut-scores";
 import { membersAwaitingFinalCutScores } from "@/src/lib/package-revisions";
 import { currentCutRevisionStage } from "@/src/lib/initial-cut-review-versions";
 import { APPROVAL_COMMENT_PREFIX } from "@/src/lib/package-stage-comments";
-import { earlyStageNeedsChanges } from "@/src/lib/package-stage-status";
+import { brainstormReviewReadyAt, earlyStageNeedsChanges } from "@/src/lib/package-stage-status";
 import { serializeProofs } from "@/src/lib/package-brainstorm";
 import { previousTeammatesByUserFromGroups } from "@/src/lib/consecutive-groupmates";
 import { normalizeEmail, PLATFORM_SUPER_ADMIN_EMAIL } from "@/src/lib/platform-admin";
@@ -430,7 +430,7 @@ export async function loadPackageProgressData(requestedCycleNumber?: number | nu
     rows: rows.map((row) => ({
       id: row.id,
       reviewReadyAt: {
-        brainstorming: readyAt.get(`${row.id}:brainstorming`)?.toISOString() ?? null,
+        brainstorming: brainstormReviewReadyAt(readyAt.get(`${row.id}:brainstorming`), row)?.toISOString() ?? null,
         "a-roll": (readyAt.get(`${row.id}:${row.stageMedia[0]?.mediaItem.currentVersionId}`) ?? row.stageMedia[0]?.createdAt)?.toISOString() ?? null,
         "initial-cut": (readyAt.get(`${row.id}:${row.initialCutMediaItem?.currentVersion?.id}`)
           ?? row.initialCutMediaItem?.currentVersion?.createdAt)?.toISOString() ?? null

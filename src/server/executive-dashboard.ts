@@ -33,7 +33,7 @@ import { gradersDoneWithGroup } from "@/src/lib/package-final-cut-scores";
 import { membersAwaitingFinalCutScores } from "@/src/lib/package-revisions";
 import { currentCutRevisionStage } from "@/src/lib/initial-cut-review-versions";
 import { APPROVAL_COMMENT_PREFIX } from "@/src/lib/package-stage-comments";
-import { earlyStageNeedsChanges } from "@/src/lib/package-stage-status";
+import { brainstormReviewReadyAt, earlyStageNeedsChanges } from "@/src/lib/package-stage-status";
 import { buildPlatformAccess } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 import { addDaysToDateKey, formatShowDateShort, parseDateKeyUtc } from "@/src/lib/show-assignment";
@@ -209,7 +209,7 @@ function toGroupRow(record: GroupRecord, readyAt: Map<string, Date>, finalCutGra
   const cutVersion = record.initialCutMediaItem?.currentVersion ?? null;
   const aRoll = record.stageMedia[0] ?? null;
   const reviewReadyAt = {
-    brainstorming: iso(readyAt.get(`${record.id}:brainstorming`)),
+    brainstorming: iso(brainstormReviewReadyAt(readyAt.get(`${record.id}:brainstorming`), record)),
     "a-roll": iso(readyAt.get(`${record.id}:${aRoll?.mediaItem.currentVersionId}`) ?? aRoll?.createdAt),
     "initial-cut": iso(readyAt.get(`${record.id}:${cutVersion?.id}`) ?? cutVersion?.createdAt)
   };

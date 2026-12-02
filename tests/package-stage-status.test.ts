@@ -3,6 +3,7 @@ import {
   allCycleStageStatuses,
   aRollUploadIsNew,
   brainstormNeedsChanges,
+  brainstormReviewReadyAt,
   cycleStageStatus,
   earlyStageNeedsChanges,
   emptyCycleStageStatusInput,
@@ -159,5 +160,36 @@ describe("cycleStageStatus", () => {
     };
     expect(cycleStageStatus("final-cut", row, { showQueued: true })).toBe("queued");
     expect(allCycleStageStatuses(row, { showQueued: true })["final-cut"]).toBe("queued");
+  });
+});
+
+describe("brainstormReviewReadyAt", () => {
+  const ready = new Date("2026-11-16T10:00:00Z");
+  const feedback = [{ stage: "brainstorming", createdAt: new Date("2026-11-18T10:00:00Z") }];
+
+  it("uses the first time the materials were ready when nothing was resubmitted", () => {
+    expect(brainstormReviewReadyAt(ready, {
+      stageComments: [],
+      proofOfContacts: [{ updatedAt: new Date("2026-11-20T10:00:00Z") }]
+    })).toEqual(ready);
+  });
+
+  it("restarts the clock when proof is uploaded after a revision request", () => {
+    const resubmitted = new Date("2026-11-30T10:00:00Z");
+    expect(brainstormReviewReadyAt(ready, {
+      stageComments: feedback,
+      proofOfContacts: [{ updatedAt: new Date("2026-11-15T10:00:00Z") }, { updatedAt: resubmitted }]
+    })).toEqual(resubmitted);
+  });
+
+  it("keeps the ready time while the revision request is still open", () => {
+    expect(brainstormReviewReadyAt(ready, {
+      stageComments: feedback,
+      proofOfContacts: [{ updatedAt: new Date("2026-11-15T10:00:00Z") }]
+    })).toEqual(ready);
+  });
+
+  it("is null without a ready event", () => {
+    expect(brainstormReviewReadyAt(undefined, { stageComments: [], proofOfContacts: [] })).toBeNull();
   });
 });

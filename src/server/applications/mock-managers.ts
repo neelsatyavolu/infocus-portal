@@ -11,18 +11,22 @@ export type ManagerMock = { name: string; draft: boolean; answers: ApplicationAn
 const STRONG: Record<string, string[]> = {
   social: [
     "I already run my club's Instagram and I like making the kind of posts people actually stop for. InFocus makes great packages that barely get seen outside the classroom, and I want to fix that.",
+    "I run the Instagram for my dance team. I plan a weekly post calendar, make Reels in CapCut and graphics in Canva.",
     "First, a 20-second Reel cut from the best package of the week with a hook in the first second. Second, a \"guess the shot\" story poll the day before a livestream, linking to the stream."
   ],
   livestream: [
     "I've crewed five livestreams this year and I like the logistics side: getting everyone in the right place on time. I'd rather plan the stream than just show up to it.",
+    "I'm free after school Monday through Thursday. I have a club meeting most Fridays, but I can move it for big games.",
     "The week before, I'd confirm the game time with the coach, post a crew sign-up in class and check the switcher and encoder. Day of, I'd arrive an hour early to test the internet. If the stream drops, I'd switch to the backup hotspot and post an update."
   ],
   equipment: [
     "I'm in the studio almost every lunch already and I notice when things are out of place. I want everyone to be able to find a charged camera when they need one.",
+    "I shoot on the Sony cameras every week and know the lav and shotgun mics well. I'd need to learn the switcher and the lighting kit in more depth.",
     "I'd check the sign-out log, message the person who had it, and ask the next person who used the bag. Then I'd add a quick check-in where every bag is opened and checked against a list when it comes back."
   ],
   website: [
     "I like making things look organized online, and I want our website to feel as current as our shows are.",
+    "I've built two sites on WordPress for school projects and I upload videos to my own YouTube channel.",
     "I'd set a phone reminder for 8:15 on show days and train a backup person who can post when I can't. I'd also add a playlist per semester on YouTube so old shows are easy to find."
   ]
 };

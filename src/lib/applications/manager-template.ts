@@ -28,7 +28,8 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
         "Announces livestream events before they happen."
       ],
       questions: [
-        { prompt: "Why do you want to be Social Media Manager?", maxWords: 100 },
+        { prompt: "Why do you want to be Social Media Manager, and what makes you a good fit?", maxWords: 150 },
+        { prompt: "What experience do you have with social media? Name the platforms and accounts, and what you made or ran.", maxWords: 150 },
         {
           prompt:
             "What are two posts you'd make for InFocus in your first two weeks? Describe each post, where it would be posted, and why it would capture attention.",
@@ -53,7 +54,7 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
         "This role is logistics-heavy and needs strong communication skills."
       ],
       questions: [
-        { prompt: "Why do you want to be Livestream Manager?", maxWords: 100 },
+        { prompt: "Why do you want to be Livestream Manager, and what makes you a good fit?", maxWords: 150 },
         {
           prompt: "Most livestreams are on weekdays, not weekends. What does your after-school schedule usually look like, and what might conflict with it?",
           maxWords: 100
@@ -86,7 +87,8 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
         "Is willing to learn how all of our equipment and software work in depth, to teach and help others."
       ],
       questions: [
-        { prompt: "Why do you want to be Equipment Manager?", maxWords: 100 },
+        { prompt: "Why do you want to be Equipment Manager, and what makes you a good fit?", maxWords: 150 },
+        { prompt: "What cameras, audio gear or other broadcast equipment have you used? Be specific about what you know well and what you'd need to learn.", maxWords: 150 },
         {
           prompt:
             "A camera kit comes back missing a pair of mics and a battery, and the sign-out sheet shows it was taken out three days ago. How would you handle this? What would you do to keep it from happening again?",
@@ -108,7 +110,8 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
         "Handles SNO badges and award entries."
       ],
       questions: [
-        { prompt: "Why do you want to be Website Manager?", maxWords: 100 },
+        { prompt: "Why do you want to be Website Manager, and what makes you a good fit?", maxWords: 150 },
+        { prompt: "What experience do you have with websites, WordPress, YouTube or other publishing tools?", maxWords: 100 },
         {
           prompt: "The show goes up every Tuesday and Thursday at 8:30 AM. How would you make sure it's never missed, even when you're sick or have a test first period?",
           maxWords: 100

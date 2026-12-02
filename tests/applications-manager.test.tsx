@@ -197,11 +197,11 @@ describe("manager review rules", () => {
 });
 
 describe("manager template shape", () => {
-  it("asks one short answer, two questions per position, and scores the AI read out of 100", async () => {
+  it("asks one short answer, three questions per position, and scores the AI read out of 100", async () => {
     const { aiScoreMax } = await import("@/src/lib/applications/config");
     expect(managerConfig.questions).toHaveLength(1);
     expect(managerConfig.questions[0]!.maxWords).toBe(100);
-    expect(managerConfig.positions.map((p) => p.questions.length)).toEqual([2, 3, 2, 2]);
+    expect(managerConfig.positions.map((p) => p.questions.length)).toEqual([3, 3, 3, 3]);
     expect(managerConfig.positions.filter((p) => p.asksAvailability).map((p) => p.key)).toEqual(["livestream", "equipment"]);
     expect(managerConfig.rubric.map((r) => r.key)).toEqual(["overall"]);
     expect(aiScoreMax(managerConfig)).toBe(100);

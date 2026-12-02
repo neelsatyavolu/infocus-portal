@@ -74,6 +74,21 @@ describe("sendBrandedEmails", () => {
     expect(mocks.send.mock.calls[0][1]).toBeUndefined();
   });
 
+  it("with together, sends one email addressed to every recipient", async () => {
+    const result = await sendBrandedEmails({
+      ...content,
+      recipients: ["abby@example.edu", "otto@example.edu", "Abby@example.edu "],
+      together: true,
+      idempotencyKey: "show-edit/j1/escalate"
+    });
+
+    expect(mocks.batch).not.toHaveBeenCalled();
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+    expect(mocks.send.mock.calls[0][0].to).toEqual(["abby@example.edu", "otto@example.edu"]);
+    expect(mocks.send.mock.calls[0][1]).toEqual({ idempotencyKey: "show-edit/j1/escalate/0" });
+    expect(result).toEqual({ configured: true, sent: 2, failed: 0 });
+  });
+
   it("skips sending when there are no recipients", async () => {
     const result = await sendBrandedEmails({ ...content, recipients: [" "] });
     expect(mocks.send).not.toHaveBeenCalled();

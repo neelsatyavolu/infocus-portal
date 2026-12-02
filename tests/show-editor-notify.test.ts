@@ -216,6 +216,7 @@ describe("show editor notifications and auto-start", () => {
       expect(sent.paragraphs.join(" ")).toContain("scheduled automatically at 7:00 AM on show day");
       expect(sent.idempotencyKey).toBe("show-edit/job1/escalate/2/2026-10-23T05:00:00.000Z");
       expect(sent.ctaUrl).toMatch(/\/editing\?date=2026-10-23$/);
+      expect(sent.together).toBe(true);
       expect(mocks.push).toHaveBeenCalledWith(["otto-id", "sage-id"], expect.anything());
     });
 

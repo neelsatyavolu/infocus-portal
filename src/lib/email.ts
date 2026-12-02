@@ -122,6 +122,8 @@ export async function sendPreparedEmail(payload: {
 
 /** Resend's batch endpoint takes at most 100 emails per request. */
 const MAX_EMAILS_PER_BATCH = 100;
+/** Resend takes at most 50 addresses in one email's `to`. */
+const MAX_TO_PER_EMAIL = 50;
 
 function uniqueRecipients(recipients: string[]) {
   const byKey = new Map<string, string>();
@@ -138,12 +140,13 @@ function uniqueRecipients(recipients: string[]) {
  * More than one recipient goes through Resend's batch endpoint, 100 emails per request.
  * With `idempotencyKey`, Resend drops a repeat of the same request for 24 hours (key + batch index).
  */
-async function sendToAll(recipients: string[], subject: string, text: string, html: string, idempotencyKey?: string) {
+async function sendToAll(recipients: string[], subject: string, text: string, html: string, idempotencyKey?: string, together = false) {
   const mail = mailClient();
   const addresses = uniqueRecipients(recipients);
   if (!mail || addresses.length === 0) {
     return { configured: false as const, sent: 0, failed: 0 };
   }
+  if (together) return sendTogether(mail, addresses, subject, text, html, idempotencyKey);
 
   if (addresses.length === 1) {
     const result = await mail.client.emails.send(
@@ -186,6 +189,34 @@ async function sendToAll(recipients: string[], subject: string, text: string, ht
   return { configured: true as const, sent, failed: addresses.length - sent };
 }
 
+/**
+ * One email addressed to everyone (split every 50 addresses), so they all share one thread.
+ * Only for staff notices where everyone may see who else got it.
+ */
+async function sendTogether(
+  mail: NonNullable<ReturnType<typeof mailClient>>,
+  addresses: string[],
+  subject: string,
+  text: string,
+  html: string,
+  idempotencyKey?: string
+) {
+  const groups: string[][] = [];
+  for (let index = 0; index < addresses.length; index += MAX_TO_PER_EMAIL) {
+    groups.push(addresses.slice(index, index + MAX_TO_PER_EMAIL));
+  }
+  const results = await Promise.all(groups.map(async (to, index) => {
+    const result = await mail.client.emails.send(
+      { from: mail.from, to, subject, text, html },
+      idempotencyKey ? { idempotencyKey: `${idempotencyKey}/${index}` } : undefined
+    );
+    if (result.error) console.error("Resend email failed", result.error.message);
+    return result.error ? 0 : to.length;
+  }));
+  const sent = results.reduce((total, count) => total + count, 0);
+  return { configured: true as const, sent, failed: addresses.length - sent };
+}
+
 export async function sendBrandedEmails(payload: {
   recipients: string[];
   subject: string;
@@ -198,6 +229,8 @@ export async function sendBrandedEmails(payload: {
   push?: false | { title?: string; body?: string; url?: string };
   /** Same key → Resend sends that email only once (for 24 hours). */
   idempotencyKey?: string;
+  /** One email to everyone instead of a private copy each: recipients see each other. */
+  together?: boolean;
 }) {
   const branded = renderBrandedEmail({
     heading: payload.heading,
@@ -210,7 +243,7 @@ export async function sendBrandedEmails(payload: {
   const push = payload.push;
   // The push never rejects, so it can't change the email result.
   const [result] = await Promise.all([
-    sendToAll(payload.recipients, payload.subject, branded.text, branded.html, payload.idempotencyKey),
+    sendToAll(payload.recipients, payload.subject, branded.text, branded.html, payload.idempotencyKey, payload.together),
     push === false
       ? null
       : sendNativePushToEmails(payload.recipients, {

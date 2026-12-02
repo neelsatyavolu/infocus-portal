@@ -84,7 +84,7 @@ function mergeRecipients(...lists: Recipients[]): Recipients {
 
 type Copy = { subject: string; heading: string; lines: string[] };
 
-/** Email (with the Mac/iPhone app push) and browser push, linking to the show on Editing. */
+/** One email to everyone (with the Mac/iPhone app push) and browser push, linking to the show on Editing. */
 async function deliver(recipients: Recipients, copy: Copy, showDate: string, idempotencyKey: string) {
   const url = showLink(showDate);
   await Promise.all([
@@ -96,7 +96,8 @@ async function deliver(recipients: Recipients, copy: Copy, showDate: string, ide
           paragraphs: copy.lines,
           ctaLabel: "Open Editing",
           ctaUrl: url,
-          idempotencyKey
+          idempotencyKey,
+          together: true
         })
       : null,
     sendPushToUserIds(recipients.userIds, { title: copy.subject, body: copy.lines[0], url })

@@ -7,6 +7,7 @@ import { IconButton } from "@/components/kit/icon-button";
 import { Panel } from "@/components/kit/panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_POSITIONS, type ManagerPosition } from "@/src/lib/applications/config";
 
@@ -38,7 +39,7 @@ export function PositionsSettings({ positions, onChange }: { positions: ManagerP
           onClick={() =>
             onChange([
               ...positions,
-              { key: `position_${Date.now().toString(36)}`, title: "New position", summary: "", duties: [], questions: [{ prompt: "Why do you want this position, and what makes you a good fit?", maxWords: 150 }] }
+              { key: `position_${Date.now().toString(36)}`, title: "New position", summary: "", duties: [], questions: [{ prompt: "Why do you want this position?", maxWords: 100 }], asksAvailability: false }
             ])
           }
         >
@@ -80,6 +81,10 @@ function PositionEditor({ position, onChange, onRemove }: { position: ManagerPos
         </FormSection>
         {onRemove ? <IconButton label={`Remove ${position.title}`} icon={X} variant="ghost" onClick={onRemove} /> : null}
       </div>
+      <label className="flex items-center gap-3 text-sm">
+        <Switch checked={position.asksAvailability} onCheckedChange={(asksAvailability) => onChange({ asksAvailability })} />
+        Ask applicants who pick it when they&apos;re usually free (lunch / after school)
+      </label>
       <div className="space-y-2">
         <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">Questions</p>
         {position.questions.map((question, index) => (

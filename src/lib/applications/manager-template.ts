@@ -29,8 +29,13 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
       ],
       questions: [
         { prompt: "Why do you want to be Social Media Manager?", maxWords: 100 },
-        { prompt: "What's one post you'd make for InFocus in your first week, and why would people stop to watch it?", maxWords: 100 }
-      ]
+        {
+          prompt:
+            "What are two posts you'd make for InFocus in your first two weeks? Describe each post, where it would be posted, and why it would capture attention.",
+          maxWords: 150
+        }
+      ],
+      asksAvailability: false
     },
     {
       key: "livestream",
@@ -49,8 +54,17 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
       ],
       questions: [
         { prompt: "Why do you want to be Livestream Manager?", maxWords: 100 },
-        { prompt: "How would you get a game livestream ready, from the week before to when it goes live?", maxWords: 100 }
-      ]
+        {
+          prompt: "Most livestreams are on weekdays, not weekends. What does your after-school schedule usually look like, and what might conflict with it?",
+          maxWords: 100
+        },
+        {
+          prompt:
+            "Walk us through how you'd plan the Graduation livestream at the end of the year. How would you coordinate everything, and how would you involve your fellow livestream managers?",
+          maxWords: 150
+        }
+      ],
+      asksAvailability: true
     },
     {
       key: "equipment",
@@ -73,8 +87,13 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
       ],
       questions: [
         { prompt: "Why do you want to be Equipment Manager?", maxWords: 100 },
-        { prompt: "A camera bag comes back missing a battery. What would you do?", maxWords: 100 }
-      ]
+        {
+          prompt:
+            "A camera kit comes back missing a pair of mics and a battery, and the sign-out sheet shows it was taken out three days ago. How would you handle this? What would you do to keep it from happening again?",
+          maxWords: 150
+        }
+      ],
+      asksAvailability: true
     },
     {
       key: "website",
@@ -91,10 +110,11 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
       questions: [
         { prompt: "Why do you want to be Website Manager?", maxWords: 100 },
         {
-          prompt: "The show has to go up every Tuesday and Thursday at 8:30 AM. How would you make sure it always does, even if you're out sick?",
+          prompt: "The show goes up every Tuesday and Thursday at 8:30 AM. How would you make sure it's never missed, even when you're sick or have a test first period?",
           maxWords: 100
         }
-      ]
+      ],
+      asksAvailability: false
     }
   ],
   availabilityOptions: [

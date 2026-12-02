@@ -145,8 +145,10 @@ describe("manager pages render", () => {
   });
 
   it("asks managers only grade, year, roles and availability", () => {
-    const html = render(<FactsStep answers={EMPTY_ANSWERS} config={config} applicantName="Abby" onChange={noop} />);
+    const html = render(<FactsStep answers={complete()} config={config} applicantName="Abby" onChange={noop} />);
     expect(html).toContain("Monday lunch");
+    const socialOnly = { ...EMPTY_ANSWERS, firstChoice: "social", secondChoice: "website" };
+    expect(render(<FactsStep answers={socialOnly} config={config} applicantName="Abby" onChange={noop} />)).not.toContain("Monday lunch");
     expect(html).not.toContain("enrolling in InFocus next year");
     for (const gone of ["Leadership experience", "Time and commitments", "highly proficient"]) expect(html).not.toContain(gone);
     const bare = { ...complete(), commitments: "", hours: "", skills: [] };
@@ -199,7 +201,8 @@ describe("manager template shape", () => {
     const { aiScoreMax } = await import("@/src/lib/applications/config");
     expect(managerConfig.questions).toHaveLength(1);
     expect(managerConfig.questions[0]!.maxWords).toBe(100);
-    expect(managerConfig.positions.every((p) => p.questions.length === 2)).toBe(true);
+    expect(managerConfig.positions.map((p) => p.questions.length)).toEqual([2, 3, 2, 2]);
+    expect(managerConfig.positions.filter((p) => p.asksAvailability).map((p) => p.key)).toEqual(["livestream", "equipment"]);
     expect(managerConfig.rubric.map((r) => r.key)).toEqual(["overall"]);
     expect(aiScoreMax(managerConfig)).toBe(100);
     expect(aiScoreMax(defaultConfig("producer"))).toBe(5);

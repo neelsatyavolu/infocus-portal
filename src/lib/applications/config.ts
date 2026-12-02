@@ -26,7 +26,9 @@ const positionSchema = z.object({
   summary: text(500),
   /** One duty per line; a line starting with "- " is a sub-point of the line above. */
   duties: list(24, 300),
-  questions: z.array(z.object({ prompt: text(500).min(1), maxWords: z.number().int().min(10).max(1000) })).min(1).max(4)
+  questions: z.array(z.object({ prompt: text(500).min(1), maxWords: z.number().int().min(10).max(1000) })).min(1).max(4),
+  /** Applicants who pick this position see the "When you're usually free" checkboxes. */
+  asksAvailability: z.boolean().default(false)
 });
 
 export const MAX_POSITIONS = 6;

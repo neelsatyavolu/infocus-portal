@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { chosenPositions, countWords, formatTimestamp, NO_SECOND_CHOICE, positionAnswer, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
+import { asksAvailability, chosenPositions, countWords, formatTimestamp, NO_SECOND_CHOICE, positionAnswer, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
 import { formatVideoLength } from "@/src/lib/applications/video";
 
@@ -28,7 +28,7 @@ export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, o
   if (config.kind === "manager") return <ManagerSummary answers={answers} config={config} onEdit={onEdit} />;
   return (
     <div className="space-y-6">
-      <FactsSummary answers={answers} manager={false} onEdit={onEdit} />
+      <FactsSummary answers={answers} config={config} manager={false} onEdit={onEdit} />
 
       <ShortAnswers answers={answers} config={config} onEdit={onEdit} />
 
@@ -119,13 +119,13 @@ function ManagerSummary({ answers, config, onEdit }: { answers: ApplicationAnswe
           <p className="text-sm text-muted-foreground">No positions picked yet.</p>
         )}
       </SummarySection>
-      <FactsSummary answers={answers} manager onEdit={onEdit} />
+      <FactsSummary answers={answers} config={config} manager onEdit={onEdit} />
       <ShortAnswers answers={answers} config={config} onEdit={onEdit} />
     </div>
   );
 }
 
-function FactsSummary({ answers, manager, onEdit }: { answers: ApplicationAnswers; manager: boolean } & EditProp) {
+function FactsSummary({ answers, config, manager, onEdit }: { answers: ApplicationAnswers; config: Props["config"]; manager: boolean } & EditProp) {
   return (
     <SummarySection title={manager ? "About you" : "Quick facts"} section="facts" onEdit={onEdit}>
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
@@ -134,7 +134,7 @@ function FactsSummary({ answers, manager, onEdit }: { answers: ApplicationAnswer
         <Item label="Current role">{answers.currentRole || empty}</Item>
         <Item label="Previous roles">{answers.pastRoles.join(", ") || <span className="text-muted-foreground">None</span>}</Item>
         {manager ? (
-          <Item label="Usually free">{answers.availability.join(", ") || <span className="text-muted-foreground">None checked</span>}</Item>
+          asksAvailability(answers, config) ? <Item label="Usually free">{answers.availability.join(", ") || <span className="text-muted-foreground">None checked</span>}</Item> : null
         ) : (
           <Item label="Enrolling next year">{answers.enrollingNextYear ? ENROLLING_LABEL[answers.enrollingNextYear] : empty}</Item>
         )}

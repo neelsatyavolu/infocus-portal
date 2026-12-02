@@ -115,6 +115,11 @@ export function choiceTitles(answers: Pick<ApplicationAnswers, "firstChoice" | "
   return [title(answers.firstChoice), answers.secondChoice === NO_SECOND_CHOICE ? "No second choice" : title(answers.secondChoice)];
 }
 
+/** Whether to show the "When you're usually free" checkboxes: one of their choices needs it. */
+export function asksAvailability(answers: Pick<ApplicationAnswers, "firstChoice" | "secondChoice">, config: PositionsConfig) {
+  return chosenPositions(answers, config).some((position) => position.asksAvailability);
+}
+
 /** One answer for a position's question ("" when not written yet). */
 export function positionAnswer(answers: Pick<ApplicationAnswers, "positionAnswers">, positionKey: string, index: number) {
   return answers.positionAnswers[positionKey]?.[index] ?? "";

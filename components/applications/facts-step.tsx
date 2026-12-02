@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { CUSTOM_SKILL_MAX, MAX_CUSTOM_SKILLS, type ApplicationAnswers } from "@/src/lib/applications/answers";
+import { asksAvailability, CUSTOM_SKILL_MAX, MAX_CUSTOM_SKILLS, type ApplicationAnswers } from "@/src/lib/applications/answers";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
 
 type Props = {
@@ -98,6 +98,7 @@ export function FactsStep({ answers, config, applicantName, onChange }: Props) {
       )}
 
       {manager ? (
+        asksAvailability(answers, config) ? (
         <FormSection
           title="When you're usually free"
           aside="Optional"
@@ -111,6 +112,7 @@ export function FactsStep({ answers, config, applicantName, onChange }: Props) {
             ))}
           </div>
         </FormSection>
+        ) : null
       ) : (
       <FormSection title="Next year">
         <Field label="Are you enrolling in InFocus next year?" required hint="Answer Yes only if you know for sure (100%). If you’re not sure yet, pick Maybe.">

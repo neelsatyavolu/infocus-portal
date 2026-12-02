@@ -144,10 +144,13 @@ describe("manager pages render", () => {
     expect(render(<RolesStep answers={EMPTY_ANSWERS} config={config} onChange={noop} onPickPositions={noop} />)).toContain("Pick your positions first");
   });
 
-  it("swaps next-year questions for availability", () => {
+  it("asks managers only grade, year, roles and availability", () => {
     const html = render(<FactsStep answers={EMPTY_ANSWERS} config={config} applicantName="Abby" onChange={noop} />);
     expect(html).toContain("Monday lunch");
     expect(html).not.toContain("enrolling in InFocus next year");
+    for (const gone of ["Leadership experience", "Time and commitments", "highly proficient"]) expect(html).not.toContain(gone);
+    const bare = { ...complete(), commitments: "", hours: "", skills: [] };
+    expect(problems(bare)).toEqual([]);
   });
 
   it("summarizes a manager application without video or rough cut", () => {

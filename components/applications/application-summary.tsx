@@ -138,6 +138,8 @@ function FactsSummary({ answers, manager, onEdit }: { answers: ApplicationAnswer
         ) : (
           <Item label="Enrolling next year">{answers.enrollingNextYear ? ENROLLING_LABEL[answers.enrollingNextYear] : empty}</Item>
         )}
+        {manager ? null : (
+          <>
         <Item label="Weekly hours on other commitments">{answers.hours || empty}</Item>
         <Item label="Leadership outside InFocus">
           {answers.leadership.length ? (
@@ -157,6 +159,8 @@ function FactsSummary({ answers, manager, onEdit }: { answers: ApplicationAnswer
         <Item label="Skills" wide>
           {[...answers.skills, ...answers.customSkills].join(", ") || empty}
         </Item>
+          </>
+        )}
       </dl>
     </SummarySection>
   );

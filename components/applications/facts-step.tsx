@@ -69,6 +69,8 @@ export function FactsStep({ answers, config, applicantName, onChange }: Props) {
         </div>
       </FormSection>
 
+      {manager ? null : (
+      <>
       <FormSection title="Leadership experience outside InFocus" aside="Optional, up to 5">
         <LeadershipRows answers={answers} onChange={onChange} />
       </FormSection>
@@ -92,6 +94,8 @@ export function FactsStep({ answers, config, applicantName, onChange }: Props) {
         </div>
         <CustomSkills answers={answers} onChange={onChange} />
       </FormSection>
+      </>
+      )}
 
       {manager ? (
         <FormSection

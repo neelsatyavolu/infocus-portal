@@ -162,6 +162,7 @@ function factProblems(answers: ApplicationAnswers, config: ApplicantConfig): Sub
   if (!config.gradeOptions.includes(answers.grade)) facts("grade", manager ? "Pick your grade." : "Pick your grade next year.");
   if (!config.yearsOptions.includes(answers.years)) facts("years", manager ? "Pick your year in InFocus." : "Pick how many years you've been in InFocus.");
   if (!config.roles.includes(answers.currentRole)) facts("currentRole", "Pick your current InFocus role.");
+  if (manager) return problems; // Manager rounds ask only grade, year, roles and availability.
   if (answers.leadership.some((row) => !row.org.trim() || !row.role.trim()))
     facts("leadership", "Fill in the organization and role for each leadership row, or remove it.");
   if (!answers.commitments.trim()) facts("commitments", "List your other major commitments (or write \"None\").");

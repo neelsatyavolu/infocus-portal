@@ -124,10 +124,10 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
             <LinesField label="When you're usually free (optional checkboxes)" value={config.availabilityOptions} onChange={(availabilityOptions) => setConfig({ availabilityOptions })} />
           ) : null}
           <LinesField label="InFocus roles (current and previous role options)" value={config.roles} onChange={(roles) => setConfig({ roles })} />
-          <LinesField label="Skills" value={config.skills} onChange={(skills) => setConfig({ skills })} />
+          {manager ? null : <LinesField label="Skills" value={config.skills} onChange={(skills) => setConfig({ skills })} />}
           <LinesField label="Grade options" value={config.gradeOptions} onChange={(gradeOptions) => setConfig({ gradeOptions })} rows={3} />
           <LinesField label="Years options" value={config.yearsOptions} onChange={(yearsOptions) => setConfig({ yearsOptions })} rows={3} />
-          <LinesField label="Weekly hours on other commitments" value={config.hoursOptions} onChange={(hoursOptions) => setConfig({ hoursOptions })} rows={4} />
+          {manager ? null : <LinesField label="Weekly hours on other commitments" value={config.hoursOptions} onChange={(hoursOptions) => setConfig({ hoursOptions })} rows={4} />}
         </FormSection>
       </Panel>
 

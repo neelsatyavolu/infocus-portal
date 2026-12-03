@@ -128,7 +128,8 @@ export const PAIRING_CODE_LENGTH = 8;
 export const PAIRING_TTL_MS = 10 * 60_000;
 /** Sealed sign-ins the Mac hasn't acknowledged are deleted after this long. */
 export const PAIRING_CIPHERTEXT_TTL_MS = 60 * 60_000;
-export const PAIRING_CIPHERTEXT_MAX = 65_536;
+// Room for a 48 KB auth.json sealed with X25519 + ML-KEM-768 (about 1.5k characters more than a sealed box).
+export const PAIRING_CIPHERTEXT_MAX = 72_000;
 
 /** "ABCD2345" → "ABCD-2345". */
 export function formatPairingCode(code: string) {

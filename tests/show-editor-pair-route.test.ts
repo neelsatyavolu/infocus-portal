@@ -62,11 +62,11 @@ describe("pairing routes (code-authorised)", () => {
     expect((await GET(request("GET"), params("not-a-code"))).status).toBe(404);
   });
 
-  it("caps ciphertext at 65536 characters", async () => {
-    expect((await POST(request("POST", { ciphertext: "A".repeat(65_537) }), params())).status).toBe(400);
+  it("caps ciphertext at 72000 characters", async () => {
+    expect((await POST(request("POST", { ciphertext: "A".repeat(72_001) }), params())).status).toBe(400);
     expect((await POST(request("POST", {}), params())).status).toBe(400);
     expect(mocks.pairing.updateMany).not.toHaveBeenCalled();
-    expect((await POST(request("POST", { ciphertext: "A".repeat(65_536) }), params())).status).toBe(200);
+    expect((await POST(request("POST", { ciphertext: "A".repeat(72_000) }), params())).status).toBe(200);
   });
 
   it("rate-limits one address", async () => {

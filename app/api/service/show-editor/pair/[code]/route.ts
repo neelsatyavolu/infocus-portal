@@ -25,7 +25,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   }
 }
 
-/** The sealed sign-in (base64, at most 65536 characters). The code can be used once. */
+/** The sealed sign-in (base64, at most 72000 characters). The code can be used once. */
 export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const refused = limited(request);
   if (refused) return refused;

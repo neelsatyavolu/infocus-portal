@@ -123,7 +123,8 @@ export function AssociatesOverview({ associate }: { associate: AssociatePerforma
         <p className="max-w-prose">
           The first response to brainstorming, A-roll/B-roll, and initial cut v1 counts once per group and stage. A response is a
           comment, submitted review, or approval by this associate. Unanswered work has a 48-hour grace period. Hours include nights
-          and weekends.
+          and weekends. The median counts work still waiting past the grace period at its wait so far, and leaves out stages whose
+          upload time is an estimate.
         </p>
         <p className="max-w-prose">
           The score combines the six components above. Missing components are excluded and the available weights are rescaled to 100;

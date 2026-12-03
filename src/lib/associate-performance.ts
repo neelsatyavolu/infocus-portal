@@ -36,11 +36,15 @@ export function scoreAssociate(samples: AssociateStageSample[], now = new Date()
   const groups = new Set(eligible.map((s) => s.rowId));
   const feedbackGroups = new Set(eligible.filter((s) => s.hasFeedback).map((s) => s.rowId));
   const feedbackCoverage = percent(feedbackGroups.size, groups.size);
-  const mid = Math.floor(durations.length / 2);
+  // Median speed: unanswered work past the grace period counts at its wait so far, so ignoring
+  // groups never looks fast; estimated upload times (no readiness record) are left out.
+  const waits = timedEligible.filter((s) => !s.estimated)
+    .map((s) => responseHours(s) ?? hours(s.submittedAt!)).sort((a, b) => a - b);
+  const mid = Math.floor(waits.length / 2);
   return {
     ...combineAssociateScore({ responsiveness, reviewCoverage, feedbackCoverage }),
     responsiveness, reviewCoverage, feedbackCoverage,
-    medianHours: durations.length ? (durations[Math.floor((durations.length - 1) / 2)] + durations[mid]) / 2 : null,
+    medianHours: waits.length ? (waits[Math.floor((waits.length - 1) / 2)] + waits[mid]) / 2 : null,
     reviewed, eligible: eligible.length,
     pending: known.filter((s) => responseHours(s) === null).length,
     overdue: timedEligible.length - durations.length,

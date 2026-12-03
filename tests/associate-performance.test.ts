@@ -32,6 +32,19 @@ describe("associate performance", () => {
     expect(scoreAssociate([sample(), sample({ respondedAt: "2026-09-10T12:00:00Z" })], now))
       .toMatchObject({ medianHours: 36, responsiveness: 100 });
   });
+  it("counts overdue unanswered work in the median at its current wait", () => {
+    // 24h answered + 96h still waiting (submitted Sept 8, now Sept 12) → median 60h.
+    expect(scoreAssociate([sample(), sample({ rowId: "other", respondedAt: null })], now))
+      .toMatchObject({ medianHours: 60 });
+    // Unanswered work inside the 48-hour grace period stays out.
+    expect(scoreAssociate([sample(), sample({ rowId: "other", submittedAt: "2026-09-12T10:00:00Z", respondedAt: null })], now))
+      .toMatchObject({ medianHours: 24 });
+  });
+  it("leaves estimated upload times out of the median", () => {
+    expect(scoreAssociate([sample(), sample({ rowId: "other", estimated: true, respondedAt: "2026-09-11T12:00:00Z" })], now))
+      .toMatchObject({ medianHours: 24, responsiveness: 50 });
+    expect(scoreAssociate([sample({ estimated: true })], now).medianHours).toBeNull();
+  });
   it("ignores responses before submission and future submissions", () => {
     expect(scoreAssociate([sample({ respondedAt: "2026-09-07T12:00:00Z" })], now).reviewed).toBe(0);
     expect(scoreAssociate([sample({ submittedAt: "2026-09-13T12:00:00Z" })], now).score).toBeNull();

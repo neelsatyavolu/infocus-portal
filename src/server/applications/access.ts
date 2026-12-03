@@ -3,6 +3,7 @@ import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { getPlatformAccess, normalizeEmail, PACKAGE_ADVISER_EMAIL, PLATFORM_SUPER_ADMIN_EMAIL } from "@/src/lib/platform-admin";
 import { isExecutiveProducer } from "@/src/lib/platform-roles";
 import { prisma } from "@/src/lib/prisma";
+import { isTestStudentEmail } from "@/src/lib/test-student";
 
 /**
  * Applicant Portal access. Reviewers (EPs, super admin, adviser) read everything; managers and
@@ -15,6 +16,8 @@ export type ApplicationsViewer = {
   role: PlatformRole | null;
   isReviewer: boolean;
   canManage: boolean;
+  /** The hidden Test Student (src/lib/test-student.ts): applies like a student, but to drafts too. */
+  isTest: boolean;
 };
 
 export function reviewerRole(role: PlatformRole | null) {
@@ -31,7 +34,8 @@ export async function getApplicationsViewer(): Promise<ApplicationsViewer> {
     email: user.email ?? null,
     role,
     isReviewer: reviewerRole(role),
-    canManage: isExecutiveProducer(role)
+    canManage: isExecutiveProducer(role),
+    isTest: isTestStudentEmail(user.email)
   };
 }
 

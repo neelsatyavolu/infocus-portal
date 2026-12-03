@@ -1,16 +1,22 @@
 import { type Prisma, PrismaClient } from "@prisma/client";
 import { appReviewEmail } from "@/src/lib/app-review";
+import { TEST_STUDENT_EMAIL } from "@/src/lib/test-student";
 import { nodePgAdapter, pgAdapter, workersRequest, type WorkersRequest } from "@/src/lib/prisma-workers";
 
 /**
- * The App Review demo account (src/lib/app-review.ts) never appears in people lists: rosters,
+ * The App Review demo account (src/lib/app-review.ts) and the Test Student (src/lib/test-student.ts)
+ * never appear in people lists: rosters,
  * pickers, cast randomizers, gradebooks, counts. Direct lookups (findUnique/findFirst) still
- * find it, so it can sign in. `email: null` is kept explicitly: SQL `NOT (email = x)` drops NULLs.
+ * find them, so they can sign in or be viewed as. `email: null` is kept explicitly: SQL `NOT (email = x)` drops NULLs.
  */
 export function withoutAppReviewUser<T extends { where?: Prisma.UserWhereInput }>(args: T, email = appReviewEmail()): T {
   if (!email) return args;
   const hide: Prisma.UserWhereInput = { OR: [{ email: null }, { NOT: { email: { equals: email, mode: "insensitive" } } }] };
   return { ...args, where: args.where ? { AND: [args.where, hide] } : hide };
+}
+
+function withoutHiddenUsers<T extends { where?: Prisma.UserWhereInput }>(args: T): T {
+  return withoutAppReviewUser(withoutAppReviewUser(args), TEST_STUDENT_EMAIL);
 }
 
 // A query-only extension leaves every method's shape unchanged, so the client keeps its plain
@@ -31,11 +37,11 @@ function createPrismaClient(connectionString?: string): PrismaClient {
   // stub throws on any property access, so `$extends` there would crash every page on load.
   if (typeof window !== "undefined") return base as unknown as PrismaClient;
   const client = base.$extends({
-    name: "hide-app-review-user",
+    name: "hide-hidden-users",
     query: {
       user: {
-        findMany: ({ args, query }) => query(withoutAppReviewUser(args)),
-        count: ({ args, query }) => query(withoutAppReviewUser(args ?? {}))
+        findMany: ({ args, query }) => query(withoutHiddenUsers(args)),
+        count: ({ args, query }) => query(withoutHiddenUsers(args ?? {}))
       }
     }
   });

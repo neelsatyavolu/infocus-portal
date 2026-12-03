@@ -4,6 +4,7 @@ import { ok } from "@/src/lib/http";
 import { sortNamedPeople } from "@/src/lib/name-sort";
 import { prisma } from "@/src/lib/prisma";
 import { normalizeEmail } from "@/src/lib/platform-admin";
+import { TEST_STUDENT_ID } from "@/src/lib/test-student";
 import { allowedViewAsTargetEmails, canControlViewAs } from "@/src/lib/view-as";
 
 export async function GET() {
@@ -34,7 +35,13 @@ export async function GET() {
         ? users
         : users.filter((user) => allowed.some((email) => normalizeEmail(email) === normalizeEmail(user.email)));
 
-    return ok(sortNamedPeople(visible, "lastName"));
+    // People lists leave out the hidden Test Student, so full View as adds it back by id.
+    const testStudent =
+      allowed === null
+        ? await prisma.user.findUnique({ where: { id: TEST_STUDENT_ID }, select: { id: true, name: true, nickname: true, email: true, imageUrl: true } })
+        : null;
+
+    return ok(sortNamedPeople(testStudent ? [...visible, testStudent] : visible, "lastName"));
   } catch (error) {
     return handleRouteError(error);
   }

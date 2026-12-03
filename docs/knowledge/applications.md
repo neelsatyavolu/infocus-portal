@@ -1,6 +1,6 @@
 # Applications (leadership applications)
 
-`applications.infocuspaly.com` (also `applications.infocusportal.com`). It isn't in the sidebar: open it from a direct link. It uses your normal Portal sign-in.
+`applications.infocuspaly.com` (also `applications.infocusportal.com`). Open it from **Applications** under **Class** in the sidebar, or a direct link. It uses your normal Portal sign-in.
 
 ## Students
 

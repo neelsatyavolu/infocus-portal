@@ -6,6 +6,7 @@ import {
   Clapperboard,
   Cloud,
   Edit3,
+  FileText,
   Hourglass,
   LayoutDashboard,
   ListChecks,
@@ -49,6 +50,7 @@ const NAV_ICONS: Record<SidebarNavItemId, NavIcon> = {
   leaderboard: Trophy,
   drive: Cloud,
   teleprompter: ScrollText,
+  applications: FileText,
   admin: Shield,
   settings: Settings
 };

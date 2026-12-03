@@ -1,6 +1,6 @@
 import type { PlatformRole } from "@prisma/client";
 import { pacificDateKey } from "@/src/lib/deadlines";
-import { teleprompterAppOrigin } from "@/src/lib/hosts";
+import { applicationsAppOrigin, teleprompterAppOrigin } from "@/src/lib/hosts";
 import { meetingsHomeUrl } from "@/src/lib/meetings/links";
 import { isChristmasLeaderboardOpen } from "@/src/lib/christmas-board";
 import { isLeaderboardOpen } from "@/src/lib/thanksgiving-board";
@@ -35,6 +35,7 @@ export type SidebarNavItemId =
   | "leaderboard"
   | "drive"
   | "teleprompter"
+  | "applications"
   | "admin"
   | "settings";
 
@@ -199,6 +200,7 @@ export function buildSidebarNav(context: SidebarNavContext): SidebarNavSection[]
       item("managers", "/managers", "Managers"),
       // Open to anyone signed in (the classroom screen also unlocks it with a PIN).
       item("class-board", "/class-board", "Class Board"),
+      item("applications", applicationsAppOrigin(), "Applications", { external: true }),
       leaderboardItem(context)
     ]),
     // Livestreams is its own item for everyone; producers also get The Show (with Publishing Queue).

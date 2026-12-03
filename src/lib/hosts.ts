@@ -107,6 +107,10 @@ export function equipmentAppOrigin() {
   return process.env.EQUIPMENT_APP_URL?.trim() || canonicalOrigin("equipment");
 }
 
+export function applicationsAppOrigin() {
+  return canonicalOrigin("applications");
+}
+
 export function mainAppOrigin() {
   return process.env.APP_BASE_URL?.trim() || canonicalOrigin();
 }

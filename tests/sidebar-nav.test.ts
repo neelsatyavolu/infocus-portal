@@ -64,7 +64,7 @@ describe("buildSidebarNav", () => {
   it("gives a student a short sidebar grouped by job", () => {
     expect(ids(student)).toEqual([
       { label: null, items: ["dashboard", "my-package", "extension-requests", "grades", "calendar"] },
-      { label: "Class", items: ["announcements", "ideas", "managers", "class-board"] },
+      { label: "Class", items: ["announcements", "ideas", "managers", "class-board", "applications"] },
       { label: "Production", items: ["livestreams"] },
       { label: "Tools", items: ["drive", "teleprompter"] },
       { label: "footer", items: ["settings"] }
@@ -75,7 +75,7 @@ describe("buildSidebarNav", () => {
     expect(ids(associate)).toEqual([
       { label: null, items: ["dashboard", "grades", "calendar"] },
       { label: "Producing", items: ["groups", "package-progress", "people", "meetings", "extension-requests", "coverage"] },
-      { label: "Class", items: ["announcements", "ideas", "managers", "class-board"] },
+      { label: "Class", items: ["announcements", "ideas", "managers", "class-board", "applications"] },
       { label: "Production", items: ["show", "livestreams"] },
       { label: "Tools", items: ["drive", "teleprompter"] },
       { label: "footer", items: ["settings"] }
@@ -86,7 +86,7 @@ describe("buildSidebarNav", () => {
     const duringContest = { ...student, thanksgiving: true, now: new Date("2026-11-03T12:00:00-08:00") };
     expect(ids(duringContest)[1]).toEqual({
       label: "Class",
-      items: ["announcements", "ideas", "managers", "class-board", "leaderboard"]
+      items: ["announcements", "ideas", "managers", "class-board", "applications", "leaderboard"]
     });
     expect(buildSidebarNav(duringContest)[1].items.at(-1)?.href).toBe("/thanksgiving");
   });
@@ -126,6 +126,7 @@ describe("buildSidebarNav", () => {
       "/package-cycles",
       "https://drive.infocusportal.com",
       "https://teleprompter.infocusportal.com",
+      "https://applications.infocusportal.com",
       "/managers",
       "/ideas",
       "/initial-cut",

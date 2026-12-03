@@ -16,7 +16,7 @@ export type ApplicationsViewer = {
   role: PlatformRole | null;
   isReviewer: boolean;
   canManage: boolean;
-  /** The hidden Test Student (src/lib/test-student.ts): applies like a student, but to drafts too. */
+  /** The hidden Test Student (src/lib/test-student.ts): applies like any student; its applications are Mock. */
   isTest: boolean;
 };
 

@@ -14,24 +14,19 @@ import { applicationVideoUrl } from "@/src/server/applications/video";
 /**
  * The applicant side. An applicant only ever reads their own application. Reviewers who open the
  * form get a test application (isMock) that ignores the window, so they can try it before it opens.
- * The hidden Test Student also gets Mock applications, and sees draft rounds as if they were published.
+ * The hidden Test Student applies like any student, but its applications are tagged Mock too.
+ * Students see a published round as soon as it's published; they can apply once it opens.
  */
 
-function visibleToApplicants(round: ApplicationRound, now = new Date()) {
-  return round.status !== "DRAFT" && (!round.opensAt || round.opensAt <= now);
-}
-
-/** Reviewers and the Test Student see hidden drafts; their applications are Mock test copies. */
-function seesDrafts(viewer: ApplicationsViewer) {
+/** Test copies tagged Mock: reviewers' previews and the Test Student's applications. */
+function isTestCopy(viewer: ApplicationsViewer) {
   return viewer.isReviewer || viewer.isTest;
 }
 
 function editWindow(viewer: ApplicationsViewer, round: ApplicationRound, application: Application | null) {
-  // The Test Student follows the student rules (dates, deadline, release), treating a draft as published.
-  const status = viewer.isTest && round.status === "DRAFT" ? "PUBLISHED" : round.status;
   const window = viewer.isReviewer
     ? { opened: true, deadline: round.dueAt, beforeDeadline: true, canEdit: true }
-    : windowState({ status, opensAt: round.opensAt, dueAt: round.dueAt, extensionUntil: application?.extensionUntil });
+    : windowState({ status: round.status, opensAt: round.opensAt, dueAt: round.dueAt, extensionUntil: application?.extensionUntil });
   // Once a release is set, decisions are frozen, so applicants can't change or add an application.
   // A reviewer's preview is a mock test copy, so it stays usable.
   return round.releaseAt && !viewer.isReviewer ? { ...window, canEdit: false } : window;
@@ -53,13 +48,14 @@ export async function getApplicantHome(viewer: ApplicationsViewer) {
   ]);
   const byRound = new Map(mine.map((application) => [application.roundId, application]));
   const shown = new Map<string, ApplicationRound>();
-  for (const round of rounds) if (visibleToApplicants(round) && round.status === "PUBLISHED") shown.set(round.id, round);
-  // Reviewers (and the Test Student) also see hidden drafts here, to try the form before publishing.
-  if (seesDrafts(viewer)) {
+  // Published rounds show before they open (with their open date), so students can read ahead.
+  for (const round of rounds) if (round.status === "PUBLISHED") shown.set(round.id, round);
+  // Reviewers also see hidden drafts here, so they can preview the student form before publishing.
+  if (viewer.isReviewer) {
     const drafts = await prisma.applicationRound.findMany({ where: { status: "DRAFT" }, orderBy: { dueAt: "desc" } });
     for (const round of drafts) shown.set(round.id, round);
   }
-  for (const application of mine) if (application.round.status !== "DRAFT" || seesDrafts(viewer)) shown.set(application.roundId, application.round);
+  for (const application of mine) if (application.round.status !== "DRAFT" || viewer.isReviewer) shown.set(application.roundId, application.round);
 
   return [...shown.values()].map((round) => {
     const application = byRound.get(round.id) ?? null;
@@ -70,6 +66,8 @@ export async function getApplicantHome(viewer: ApplicationsViewer) {
       positionLabel: round.positionLabel,
       dueAt: (application?.extensionUntil && application.extensionUntil > round.dueAt ? application.extensionUntil : round.dueAt).toISOString(),
       canEdit: window.canEdit,
+      // Set while the round hasn't opened yet, so the list can say when it opens.
+      opensAt: !window.opened && round.status === "PUBLISHED" && round.opensAt ? round.opensAt.toISOString() : null,
       status: application?.status ?? null,
       submittedAt: application?.submittedAt?.toISOString() ?? null,
       decision: application ? releasedDecision(round, application) : null
@@ -80,7 +78,7 @@ export async function getApplicantHome(viewer: ApplicationsViewer) {
 export async function getMyApplication(viewer: ApplicationsViewer, roundId: string) {
   const round = await getRoundOrThrow(roundId);
   const application = await prisma.application.findUnique({ where: { roundId_userId: { roundId, userId: viewer.userId } } });
-  if (!seesDrafts(viewer) && !application && !(visibleToApplicants(round) && round.status === "PUBLISHED")) {
+  if (!viewer.isReviewer && !application && round.status !== "PUBLISHED") {
     throw new Error("NOT_FOUND");
   }
   const window = editWindow(viewer, round, application);
@@ -90,7 +88,7 @@ export async function getMyApplication(viewer: ApplicationsViewer, roundId: stri
     videoUrl: await applicationVideoUrl(answers?.video ?? null),
     preview: viewer.isReviewer,
     applicantName: viewer.name,
-    window: { canEdit: window.canEdit, deadline: window.deadline.toISOString(), opened: window.opened },
+    window: { canEdit: window.canEdit, deadline: window.deadline.toISOString(), opened: window.opened, opensAt: round.opensAt?.toISOString() ?? null },
     application: application
       ? {
           status: application.status,
@@ -118,7 +116,7 @@ export type MyApplicationView = Awaited<ReturnType<typeof getMyApplication>>;
 async function loadForEdit(viewer: ApplicationsViewer, roundId: string) {
   const round = await getRoundOrThrow(roundId);
   const application = await prisma.application.findUnique({ where: { roundId_userId: { roundId, userId: viewer.userId } } });
-  if (!seesDrafts(viewer) && !application && !visibleToApplicants(round)) throw new Error("NOT_FOUND");
+  if (!viewer.isReviewer && !application && round.status === "DRAFT") throw new Error("NOT_FOUND");
   const window = { ...editWindow(viewer, round, application), released: Boolean(round.releaseAt) && !viewer.isReviewer };
   return { round, application, window };
 }
@@ -168,7 +166,7 @@ export async function saveDraft(viewer: ApplicationsViewer, roundId: string, inp
   const data = { answers: answers as unknown as Prisma.InputJsonValue, attested: input.attested };
   if (!application) {
     const created = await prisma.application.create({
-      data: { roundId: round.id, userId: viewer.userId, isMock: seesDrafts(viewer), ...data },
+      data: { roundId: round.id, userId: viewer.userId, isMock: isTestCopy(viewer), ...data },
       select: { updatedAt: true }
     });
     return { updatedAt: created.updatedAt.toISOString() };
@@ -200,7 +198,7 @@ export async function submitApplication(viewer: ApplicationsViewer, roundId: str
     if (count === 0) throw new Error("Your application is already submitted.");
     saved = await prisma.application.findUniqueOrThrow({ where: { id: application.id } });
   } else {
-    saved = await prisma.application.create({ data: { roundId: round.id, userId: viewer.userId, isMock: seesDrafts(viewer), ...data, version: 1 } });
+    saved = await prisma.application.create({ data: { roundId: round.id, userId: viewer.userId, isMock: isTestCopy(viewer), ...data, version: 1 } });
   }
   await audit(round.id, saved.id, viewer.userId, "application.submit", { version: saved.version });
   return { submittedAt: saved.submittedAt?.toISOString() ?? null, version: saved.version };

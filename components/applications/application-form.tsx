@@ -74,7 +74,16 @@ function ReadOnlyApplication({ view }: { view: MyApplicationView }) {
 
   return (
     <div className="space-y-5">
-      <Header view={view} status={application?.status === "SUBMITTED" ? <StatusTag tone="success">Submitted</StatusTag> : <StatusTag tone="muted">Closed</StatusTag>} />
+      <Header
+        view={view}
+        status={
+          application?.status === "SUBMITTED" ? (
+            <StatusTag tone="success">Submitted</StatusTag>
+          ) : (
+            <StatusTag tone="muted">{win.opened ? "Closed" : "Opens soon"}</StatusTag>
+          )
+        }
+      />
       {view.decision ? <DecisionCard title={round.title} decision={view.decision} /> : null}
       {view.interview && !view.decision ? (
         <Alert tone="info" title={`Your interview: ${view.interview.day}${view.interview.time ? `, ${view.interview.time}` : ""}`}>
@@ -97,8 +106,13 @@ function ReadOnlyApplication({ view }: { view: MyApplicationView }) {
             ? `You can still unsubmit and make changes until ${formatPacific(win.deadline)}.`
             : "Your application is locked. Here's what you sent."}
         </Alert>
+      ) : !win.opened ? (
+        <Alert tone="info" title={win.opensAt ? `Opens ${formatPacific(win.opensAt)}` : "This application isn't open yet"}>
+          You can start your application once it opens. It&apos;s due {formatPacific(win.deadline)}.
+          {round.config.kind === "manager" ? " Read the positions below in the meantime." : ""}
+        </Alert>
       ) : (
-        <Alert tone="warning" title={win.opened ? `Applications closed ${formatPacific(win.deadline)}` : "This application isn't open yet"}>
+        <Alert tone="warning" title={`Applications closed ${formatPacific(win.deadline)}`}>
           {application ? "Your draft was not submitted." : "You didn't start this application."}
         </Alert>
       )}

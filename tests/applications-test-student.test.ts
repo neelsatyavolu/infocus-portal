@@ -49,7 +49,7 @@ const viewer = (patch: Partial<ApplicationsViewer>): ApplicationsViewer => ({
   ...patch
 });
 
-describe("the hidden Test Student", () => {
+describe("the hidden Test Student and every student", () => {
   beforeEach(() => {
     db.rounds = [draft];
     db.created = [];
@@ -61,14 +61,22 @@ describe("the hidden Test Student", () => {
     expect(isTestStudentEmail(null)).toBe(false);
   });
 
-  it("sees hidden drafts as open, where a regular student sees nothing", async () => {
+  it("never sees hidden drafts, like every student", async () => {
     expect(await getApplicantHome(viewer({}))).toEqual([]);
-    const [round] = await getApplicantHome(viewer({ isTest: true }));
-    expect(round).toMatchObject({ id: "r1", canEdit: true });
+    expect(await getApplicantHome(viewer({ isTest: true }))).toEqual([]);
+  });
+
+  it("shows every student a published round before it opens, locked until then", async () => {
+    db.rounds = [{ ...draft, status: "PUBLISHED", opensAt: new Date("2099-01-01T17:00:00Z") }];
+    for (const who of [viewer({}), viewer({ isTest: true })]) {
+      const [round] = await getApplicantHome(who);
+      expect(round).toMatchObject({ id: "r1", canEdit: false, opensAt: "2099-01-01T17:00:00.000Z" });
+      await expect(saveDraft(who, "r1", { answers: {}, attested: false })).rejects.toThrow("isn't open yet");
+    }
   });
 
   it("saves Mock applications, so they never count", async () => {
-    await expect(saveDraft(viewer({}), "r1", { answers: {}, attested: false })).rejects.toThrow("NOT_FOUND");
+    db.rounds = [{ ...draft, status: "PUBLISHED" }];
     await saveDraft(viewer({ isTest: true }), "r1", { answers: {}, attested: false });
     expect(db.created[0]).toMatchObject({ userId: "u1", isMock: true });
   });

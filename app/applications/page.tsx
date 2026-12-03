@@ -48,11 +48,13 @@ export default async function ApplicationsHomePage() {
               <RoundRow
                 title={round.title}
                 eyebrow={round.positionLabel}
-                status={<RoundStatus status={round.status} canEdit={round.canEdit} />}
+                status={<RoundStatus status={round.status} canEdit={round.canEdit} opensAt={round.opensAt} />}
                 meta={
                   round.submittedAt
                     ? `Submitted ${formatPacific(round.submittedAt)}`
-                    : `Due ${formatPacific(round.dueAt)}`
+                    : round.opensAt
+                      ? `Opens ${formatPacific(round.opensAt)} · Due ${formatPacific(round.dueAt)}`
+                      : `Due ${formatPacific(round.dueAt)}`
                 }
                 action={
                   <Link
@@ -71,8 +73,9 @@ export default async function ApplicationsHomePage() {
   );
 }
 
-function RoundStatus({ status, canEdit }: { status: "DRAFT" | "SUBMITTED" | null; canEdit: boolean }) {
+function RoundStatus({ status, canEdit, opensAt }: { status: "DRAFT" | "SUBMITTED" | null; canEdit: boolean; opensAt: string | null }) {
   if (status === "SUBMITTED") return <StatusTag tone="success">Submitted</StatusTag>;
+  if (opensAt) return <StatusTag tone="muted">Opens soon</StatusTag>;
   if (!canEdit) return <StatusTag tone="muted">Closed</StatusTag>;
   if (status === "DRAFT") return <StatusTag tone="warning">Draft</StatusTag>;
   return <StatusTag tone="info">Open</StatusTag>;

@@ -12,8 +12,9 @@ export const heartbeatSchema = z.object({
   busy: z.boolean(),
   machine: z.object({ name: z.string().trim().min(1).max(80), kind: z.enum(SHOW_EDITOR_MACHINE_KINDS) }).optional(),
   health: z.object({ ok: z.boolean(), problems: z.array(z.string().max(300)).max(20) }),
-  // Base64 X25519 key (44 characters); optional so a Mac that hasn't made its key yet can still check in.
-  publicKey: z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/).max(128).optional(),
+  // Base64 pairing key: X25519 plus ML-KEM-768 (about 1,624 characters), or X25519 alone (44) from an editor that
+  // hasn't updated. Optional so a Mac that hasn't made its key yet can still check in.
+  publicKey: z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/).max(2048).optional(),
   backends: z.array(z.object({ name: z.enum(SHOW_EDIT_BACKENDS), connected: z.boolean(), detail: z.string().max(200) })).max(SHOW_EDIT_BACKENDS.length).optional(),
   credentialAcks: z.array(z.object({ id: z.string().min(1).max(64), ok: z.boolean(), error: z.string().max(300).optional() })).max(10).optional(),
   // Output over the cap is cut to 4000 characters rather than refused, so a long log never loses the ack.

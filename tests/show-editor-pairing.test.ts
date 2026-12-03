@@ -99,8 +99,8 @@ describe("show editor pairing", () => {
     await expect(submitPairing("ABCD-2345", "c2VhbGVk", NOW)).rejects.toMatchObject({ status: 404 });
   });
 
-  it("refuses ciphertext over 65536 characters or not base64", async () => {
-    await expect(submitPairing("ABCD-2345", "A".repeat(65_537), NOW)).rejects.toMatchObject({ status: 400 });
+  it("refuses ciphertext over 72000 characters or not base64", async () => {
+    await expect(submitPairing("ABCD-2345", "A".repeat(72_001), NOW)).rejects.toMatchObject({ status: 400 });
     await expect(submitPairing("ABCD-2345", "not base64!", NOW)).rejects.toMatchObject({ status: 400 });
     expect(mocks.pairing.updateMany).not.toHaveBeenCalled();
   });

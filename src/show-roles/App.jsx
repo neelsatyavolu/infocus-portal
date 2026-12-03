@@ -14,6 +14,7 @@ import {
   Plus,
   RefreshCcw,
   RotateCcw,
+  Settings2,
   Shield,
   Sparkles,
   Star,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { AnchorRequests } from "./components/anchor-requests";
+import { EditRolesDialog } from "./components/edit-roles-dialog";
 import { Alert, AlertDescription, AlertTitle } from "./components/ui/alert";
 import { Button } from "./components/ui/button";
 import { Button as ShadButton } from "@/components/ui/button";
@@ -30,7 +32,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./com
 import { CustomDropdown } from "./components/ui/custom-dropdown";
 import { Input } from "./components/ui/input";
 import { Modal } from "./components/ui/simple-modal";
-import { BACKUP_ROLES, ROLES } from "./lib/constants";
+import { DEFAULT_SHOW_ROLES_CONFIG, backupRoleNames } from "./lib/constants";
 import {
   emptyShow,
   generateAssignments,
@@ -45,7 +47,16 @@ import {
   upsertShow,
 } from "./lib/assignments";
 import { formatDate, formatReadableDate, getCurrentShowDate, isShowDay, nextShowDate, parseDate } from "./lib/date";
-import { checkSession, loadCastPool, loadHistory, loadNonAnchors, saveHistory, saveNonAnchors } from "./lib/api";
+import {
+  checkSession,
+  loadCastPool,
+  loadHistory,
+  loadNonAnchors,
+  loadShowRolesConfig,
+  saveHistory,
+  saveNonAnchors,
+  saveShowRolesConfig,
+} from "./lib/api";
 
 /** How often a visible tab checks for other people's show-role edits. */
 const HISTORY_POLL_MS = 20_000;
@@ -142,6 +153,12 @@ export default function App() {
   const [nonAnchors, setNonAnchors] = useState([]);
   const [anchorHistoryOpen, setAnchorHistoryOpen] = useState(false);
   const [savingNonAnchors, setSavingNonAnchors] = useState(false);
+  const [roleConfig, setRoleConfig] = useState(DEFAULT_SHOW_ROLES_CONFIG);
+  const [editRolesOpen, setEditRolesOpen] = useState(false);
+  const ROLES = roleConfig.roles;
+  const BACKUP_ROLES = useMemo(() => backupRoleNames(roleConfig.backupCount), [roleConfig.backupCount]);
+  // Roles The Show lists now; picks saved under a removed role are ignored.
+  const visibleRoles = useMemo(() => new Set([...roleConfig.roles, ...BACKUP_ROLES]), [roleConfig.roles, BACKUP_ROLES]);
 
   const fileInputRef = useRef(null);
 
@@ -197,7 +214,13 @@ export default function App() {
   const loadAppData = useCallback(async () => {
     setLoadingHistory(true);
     try {
-      const [loaded, castPool] = await Promise.all([loadHistory(), loadCastPool()]);
+      const [loaded, castPool, roles] = await Promise.all([
+        loadHistory(),
+        loadCastPool(),
+        // The defaults stand in if the roles can't load; the next poll tries again.
+        loadShowRolesConfig().catch(() => null),
+      ]);
+      if (roles) setRoleConfig(roles);
       setMembers(castPool.members);
       setRandomExempt(castPool.randomExempt);
       const computedCurrent = formatDate(getCurrentShowDate());
@@ -302,11 +325,15 @@ export default function App() {
       // Hidden tabs skip the poll; becoming visible refreshes right away.
       if (document.visibilityState !== "visible") return;
       try {
-        const fresh = normalizeHistory(await loadHistory());
+        const [loaded, roles] = await Promise.all([loadHistory(), loadShowRolesConfig().catch(() => null)]);
+        const fresh = normalizeHistory(loaded);
         setHistory((previous) => {
           if (JSON.stringify(previous) === JSON.stringify(fresh)) return previous;
           return fresh;
         });
+        if (roles) {
+          setRoleConfig((previous) => (JSON.stringify(previous) === JSON.stringify(roles) ? previous : roles));
+        }
       } catch (error) {
         if (error instanceof Error) {
           const message = error.message.toLowerCase();
@@ -360,6 +387,8 @@ export default function App() {
         anchors: activeShow.anchors || [],
         members,
         exempt: randomExempt,
+        roles: ROLES,
+        backupRoles: BACKUP_ROLES,
       });
       await mutateActiveShow((draft) => {
         draft.assignments = generated;
@@ -377,7 +406,9 @@ export default function App() {
       dateStr: activeDate,
       role,
       anchors: activeShow.anchors || [],
-      assignments: activeShow.assignments || {},
+      assignments: Object.fromEntries(
+        Object.entries(activeShow.assignments || {}).filter(([roleName]) => visibleRoles.has(roleName)),
+      ),
       members,
       exempt: randomExempt,
     });
@@ -398,7 +429,7 @@ export default function App() {
   async function handleManualSelect(person) {
     if (!manualRole) return;
     const existingRole = Object.keys(activeShow.assignments || {}).find(
-      (roleName) => activeShow.assignments[roleName] === person,
+      (roleName) => visibleRoles.has(roleName) && activeShow.assignments[roleName] === person,
     );
     try {
       await mutateActiveShow((draft) => {
@@ -572,7 +603,9 @@ export default function App() {
   const pool = useMemo(() => {
     const assignedNames = new Set([
       ...(activeShow.anchors || []),
-      ...Object.values(activeShow.assignments || {}).filter(Boolean),
+      ...Object.entries(activeShow.assignments || {})
+        .filter(([role, name]) => visibleRoles.has(role) && name)
+        .map(([, name]) => name),
     ]);
     const cooldownNames = getRecentAssigneesByFilmingDate(history, activeDate, activeDate);
     const recency = getRecencyByMember(history, activeDate, members);
@@ -591,17 +624,17 @@ export default function App() {
       }
     });
     return groups;
-  }, [activeShow, history, activeDate, members, exemptSet]);
+  }, [activeShow, history, activeDate, members, exemptSet, visibleRoles]);
 
   const roleOf = useMemo(() => {
     const map = {};
     Object.entries(activeShow.assignments || {}).forEach(([role, person]) => {
-      if (person) map[person] = role;
+      if (person && visibleRoles.has(role)) map[person] = role;
     });
     if (anchor1) map[anchor1] = "Anchor 1";
     if (anchor2) map[anchor2] = "Anchor 2";
     return map;
-  }, [activeShow, anchor1, anchor2]);
+  }, [activeShow, anchor1, anchor2, visibleRoles]);
 
   const activeDateObj = activeDate ? parseDate(activeDate) : null;
   const showStatus = showDayMeta(activeDate);
@@ -866,6 +899,15 @@ export default function App() {
               >
                 <History className="h-3.5 w-3.5" />
                 Anchor History
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditRolesOpen(true)}
+                disabled={loadingHistory}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-[var(--ink)] px-3 text-xs font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+                Edit Roles
               </button>
               <div className="flex-1" />
               <button
@@ -1259,6 +1301,17 @@ export default function App() {
           </Button>
         </div>
       </Modal>
+
+      <EditRolesDialog
+        open={editRolesOpen}
+        config={roleConfig}
+        onClose={() => setEditRolesOpen(false)}
+        onSave={async (next) => {
+          const saved = await saveShowRolesConfig(next);
+          setRoleConfig(saved);
+          setFlash("success", "Roles saved", `The Show now lists ${saved.roles.length} role${saved.roles.length === 1 ? "" : "s"}.`);
+        }}
+      />
 
       {(saving || loadingHistory) && (
         <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground shadow-[0_8px_24px_rgba(0,0,0,0.4)]">

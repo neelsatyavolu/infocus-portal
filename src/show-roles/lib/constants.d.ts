@@ -1,6 +1,13 @@
-export const ROLES: string[];
-export const BACKUP_ROLES: string[];
-export const ALL_ROLES: string[];
+export type ShowRolesConfig = { roles: string[]; backupCount: number };
+export const DEFAULT_ROLES: string[];
+export const DEFAULT_BACKUP_COUNT: number;
+export const DEFAULT_SHOW_ROLES_CONFIG: ShowRolesConfig;
+export const MAX_ROLES: number;
+export const MAX_BACKUPS: number;
+export const MAX_ROLE_NAME_LENGTH: number;
+export function backupRoleNames(count: number): string[];
+export function isBackupRole(role: string): boolean;
+export function normalizeShowRolesConfig(value: unknown): ShowRolesConfig;
 export const MEMBERS: string[];
 export const EXEMPT: string[];
 export const STORAGE_KEY: string;

@@ -1,4 +1,4 @@
-import { BACKUP_ROLES, EXEMPT, MEMBERS, ROLES } from "./constants";
+import { DEFAULT_BACKUP_COUNT, DEFAULT_ROLES, EXEMPT, MEMBERS, backupRoleNames, isBackupRole } from "./constants";
 import { suggestRandomAnchors } from "./anchors";
 
 export function normalizeHistory(history) {
@@ -79,9 +79,11 @@ function showsBeforeDate(history, dateStr) {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// Every non-backup role saved on the show, including roles since removed from the list.
 function collectAssignedNames(show) {
+  const assignments = show?.assignments && typeof show.assignments === "object" ? show.assignments : {};
   return [
-    ...ROLES.map((role) => show?.assignments?.[role]),
+    ...Object.entries(assignments).filter(([role]) => !isBackupRole(role)).map(([, name]) => name),
     ...(Array.isArray(show?.anchors) ? show.anchors : []),
     show?.associateShowManager,
   ].filter((name) => typeof name === "string" && name.length > 0);
@@ -143,21 +145,24 @@ export function upsertShow(history, show) {
   return next;
 }
 
-export function generateAssignments({ history, dateStr, anchors, members, exempt }) {
+export function generateAssignments({
+  history, dateStr, anchors, members, exempt,
+  roles = DEFAULT_ROLES, backupRoles = backupRoleNames(DEFAULT_BACKUP_COUNT),
+}) {
   const roster = rosterMembers(members);
   const skipped = rosterExempt(exempt);
   const recent = getRecentAssigneesByFilmingDate(history, dateStr, dateStr);
   const blocked = new Set([...anchors.filter(Boolean), ...skipped, ...Array.from(recent)]);
 
   const eligible = roster.filter((member) => !blocked.has(member));
-  if (eligible.length < ROLES.length) {
+  if (eligible.length < roles.length) {
     throw new Error("Not enough eligible members to fill all roles.");
   }
 
   const recencyByMember = getRecencyByMember(history, dateStr, roster);
   const entropy = Date.now().toString();
-  const picked = weightedUniquePick(eligible, recencyByMember, ROLES.length, `${dateStr}:people:${entropy}`);
-  const shuffledRoles = seededShuffle(ROLES, `${dateStr}:roles:${entropy}`);
+  const picked = weightedUniquePick(eligible, recencyByMember, roles.length, `${dateStr}:people:${entropy}`);
+  const shuffledRoles = seededShuffle(roles, `${dateStr}:roles:${entropy}`);
 
   const draft = {};
   shuffledRoles.forEach((role, index) => {
@@ -165,7 +170,7 @@ export function generateAssignments({ history, dateStr, anchors, members, exempt
   });
 
   const ordered = {};
-  ROLES.forEach((role) => {
+  roles.forEach((role) => {
     ordered[role] = draft[role] ?? "";
   });
 
@@ -174,10 +179,10 @@ export function generateAssignments({ history, dateStr, anchors, members, exempt
   const backupPicks = weightedUniquePick(
     backupEligible,
     recencyByMember,
-    Math.min(BACKUP_ROLES.length, backupEligible.length),
+    Math.min(backupRoles.length, backupEligible.length),
     `${dateStr}:backups:${entropy}`,
   );
-  BACKUP_ROLES.forEach((role, index) => {
+  backupRoles.forEach((role, index) => {
     ordered[role] = backupPicks[index] ?? "";
   });
 

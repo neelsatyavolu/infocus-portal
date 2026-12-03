@@ -1,10 +1,11 @@
-import { STORAGE_KEY } from "./constants";
+import { STORAGE_KEY, normalizeShowRolesConfig } from "./constants";
 import { normalizeHistory } from "./assignments";
 
 const AUTH_ENDPOINT = "/api/show-roles/auth";
 const DATA_ENDPOINT = "/api/show-roles/data";
 const MEMBERS_ENDPOINT = "/api/show-roles/members";
 const NON_ANCHORS_ENDPOINT = "/api/show-roles/non-anchors";
+const ROLES_ENDPOINT = "/api/show-roles/roles";
 
 const CONFLICT_MESSAGE = "Someone else changed this — reload to see their changes.";
 
@@ -192,6 +193,28 @@ export async function loadCastPool() {
     ? pool.randomExempt.filter((value) => typeof value === "string" && value.length > 0)
     : [];
   return { members, randomExempt };
+}
+
+/** The crew roles and backup count producers set with Edit roles. */
+export async function loadShowRolesConfig() {
+  const response = await fetch(ROLES_ENDPOINT, { method: "GET", credentials: "include" });
+  if (response.status === 401) throw new Error("Session expired. Please sign in again.");
+  if (response.status === 403) throw new Error("Access denied.");
+  if (!response.ok) throw new Error("Failed to load show roles.");
+  const payload = await parseJson(response);
+  return normalizeShowRolesConfig(payload?.data?.showRoles);
+}
+
+export async function saveShowRolesConfig(config) {
+  const response = await fetch(ROLES_ENDPOINT, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(config),
+  });
+  const payload = await parseJson(response);
+  if (!response.ok) throw new Error(payload?.error?.message || "Could not save the roles.");
+  return normalizeShowRolesConfig(payload?.data?.showRoles);
 }
 
 export async function loadNonAnchors() {

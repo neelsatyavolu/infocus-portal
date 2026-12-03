@@ -19,6 +19,9 @@ vi.mock("@/src/lib/prisma", () => ({
   }
 }));
 vi.mock("@/src/lib/email", () => ({ sendBrandedEmails: mocks.sendBrandedEmails }));
+vi.mock("@/src/server/program-settings", () => ({
+  getProgramConfig: vi.fn().mockResolvedValue({ showRoles: { roles: ["Show Director", "Tech Director", "Floor Director"], backupCount: 2 } })
+}));
 vi.mock("@/src/server/paly-bell-schedule", () => ({ loadPalyClassSessions: mocks.loadPalyClassSessions }));
 vi.mock("@/src/server/show-schedule", () => ({ loadScheduleOverrides: vi.fn().mockResolvedValue(new Map()) }));
 vi.mock("@/src/server/show-manager", () => ({

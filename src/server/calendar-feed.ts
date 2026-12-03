@@ -6,6 +6,8 @@ import { buildIcsCalendar, type IcsEvent } from "@/src/lib/ics";
 import { isEmailAllowedToUsePlatform } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 import { addDaysToDateKey } from "@/src/lib/show-assignment";
+import { getProgramConfig } from "@/src/server/program-settings";
+import { backupRoleNames } from "@/src/show-roles/lib/constants";
 import {
   livestreamEvents,
   packageDeadlineEvents,
@@ -29,10 +31,13 @@ function roleMap(value: unknown): Record<string, string> {
 }
 
 async function loadShowDays(fromKey: string): Promise<FeedShowDay[]> {
-  const [shows, entries] = await Promise.all([
+  const [shows, entries, config] = await Promise.all([
     prisma.showRolesShow.findMany({ where: { date: { gte: fromKey } }, select: { date: true, anchors: true, assignments: true } }),
-    prisma.masterCalendarEntry.findMany({ where: { date: { gte: fromKey } }, select: { date: true, content: true } })
+    prisma.masterCalendarEntry.findMany({ where: { date: { gte: fromKey } }, select: { date: true, content: true } }),
+    getProgramConfig()
   ]);
+  // Only roles The Show still lists; a removed role's saved picks stay out of people's calendars.
+  const currentRoles = new Set([...config.showRoles.roles, ...backupRoleNames(config.showRoles.backupCount)]);
   const showByDate = new Map(shows.map((show) => [show.date, show]));
   const entryByDate = new Map(entries.map((entry) => [entry.date, entry.content]));
   const dates = [...new Set([...showByDate.keys(), ...entryByDate.keys()])].sort();
@@ -45,7 +50,7 @@ async function loadShowDays(fromKey: string): Promise<FeedShowDay[]> {
       date,
       anchors: calendarAnchors.length > 0 ? calendarAnchors : stringList(show?.anchors),
       paAnnouncers: content ? extractCalendarPaAnnouncers(content) : [],
-      assignments: roleMap(show?.assignments)
+      assignments: Object.fromEntries(Object.entries(roleMap(show?.assignments)).filter(([role]) => currentRoles.has(role)))
     };
   });
 }

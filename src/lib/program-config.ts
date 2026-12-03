@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { FIRST_SHOW_DATE } from "@/src/lib/school-schedule";
+import { normalizeShowRolesConfig } from "@/src/show-roles/lib/constants";
 
 /**
  * Program configuration that execs and the adviser edit in Admin → Configuration.
@@ -79,7 +80,9 @@ export type CalendarSyncStatus = z.infer<typeof calendarSyncSchema>;
 
 export const programConfigSchema = z.object({
   schoolYears: z.array(schoolYearSchema).min(1).max(12).default([...DEFAULT_SCHOOL_YEARS]),
-  calendarSync: calendarSyncSchema.nullable().default(null)
+  calendarSync: calendarSyncSchema.nullable().default(null),
+  /** The Show's crew roles and backup count (Edit roles on The Show). Unreadable values fall back to the defaults. */
+  showRoles: z.unknown().transform(normalizeShowRolesConfig)
 });
 
 export type ProgramConfig = z.infer<typeof programConfigSchema>;

@@ -13,7 +13,7 @@ import {
 import { loadPalyClassSessions } from "@/src/server/paly-bell-schedule";
 import { loadScheduleOverrides } from "@/src/server/show-schedule";
 import { findShowManagerEmail, resolveShowManagers } from "@/src/server/show-manager";
-import { ROLES } from "@/src/show-roles/lib/constants";
+import { getProgramConfig } from "@/src/server/program-settings";
 
 async function loadShowRoles(dateKey: string) {
   const [entry, show] = await Promise.all([
@@ -38,10 +38,10 @@ export async function loadShowAnchorNames(dateKey: string) {
 }
 
 async function loadShowRoleLines(dateKey: string) {
-  const { assignments, anchors } = await loadShowRoles(dateKey);
+  const [{ assignments, anchors }, config] = await Promise.all([loadShowRoles(dateKey), getProgramConfig()]);
   return [
     `Anchors: ${anchors.join(", ") || "not set"}`,
-    ...ROLES.map((role) => `${role}: ${assignments[role] || "not set"}`)
+    ...config.showRoles.roles.map((role) => `${role}: ${assignments[role] || "not set"}`)
   ];
 }
 

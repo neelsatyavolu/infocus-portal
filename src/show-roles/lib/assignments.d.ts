@@ -32,6 +32,8 @@ export function generateAssignments(input: {
   anchors: string[];
   members?: string[];
   exempt?: string[];
+  roles?: string[];
+  backupRoles?: string[];
 }): Record<string, string>;
 
 export function repickRole(input: {

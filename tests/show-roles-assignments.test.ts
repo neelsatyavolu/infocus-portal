@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateAssignments, getRecencyByMember, getRecentAssigneesByFilmingDate, manualCandidates, repickRole } from "@/src/show-roles/lib/assignments";
-import { ROLES } from "@/src/show-roles/lib/constants";
+import { DEFAULT_ROLES as ROLES, normalizeShowRolesConfig } from "@/src/show-roles/lib/constants";
 
 const members = ["Abby", "Otto", "Sage", "Kira", "Iris", "Lena", "Alma", "Toby", "Lucas", "Russ"];
 const exempt = ["Lucas", "Russ"];
@@ -96,5 +96,31 @@ describe("show roles assignment roster", () => {
     expect(replacement).not.toBe("Russ");
     expect(replacement).not.toBe("Abby");
     expect(members).toContain(replacement);
+  });
+});
+
+describe("configurable show roles", () => {
+  it("drops Teleprompter from the defaults", () => {
+    expect(ROLES).toEqual(["Show Director", "Tech Director", "Floor Director"]);
+  });
+
+  it("cleans a saved config and falls back to the defaults", () => {
+    expect(normalizeShowRolesConfig(undefined)).toEqual({ roles: ROLES, backupCount: 2 });
+    expect(normalizeShowRolesConfig({ roles: [" Camera ", "camera", "", "Backup #3", 4], backupCount: 9 }))
+      .toEqual({ roles: ["Camera"], backupCount: 4 });
+    expect(normalizeShowRolesConfig({ roles: [], backupCount: 0 })).toEqual({ roles: ROLES, backupCount: 0 });
+  });
+
+  it("fills exactly the configured roles and backups", () => {
+    const assignments = generateAssignments({
+      history: { shows: [] }, dateStr: "2026-09-09", anchors: [], members, exempt,
+      roles: ["Camera", "Audio"], backupRoles: ["Backup #1"]
+    });
+    expect(Object.keys(assignments).sort()).toEqual(["Audio", "Backup #1", "Camera"]);
+  });
+
+  it("still counts a removed role in past shows for the cooldown", () => {
+    const history = { shows: [{ date: "2026-09-09", assignments: { Teleprompter: "Abby", "Backup #1": "Otto" }, anchors: [], confirmed: {} }] };
+    expect([...getRecentAssigneesByFilmingDate(history, "2026-09-11")]).toEqual(["Abby"]);
   });
 });

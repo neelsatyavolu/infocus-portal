@@ -17,7 +17,7 @@ import {
 } from "@/src/server/show-cast";
 import { resolveShowManagers } from "@/src/server/show-manager";
 import { loadShowRolesConfirmation } from "@/src/server/show-roles-confirm";
-import { ROLES } from "@/src/show-roles/lib/constants";
+import { getProgramConfig } from "@/src/server/program-settings";
 import { anchorModeForDate, weekOfMonth } from "@/src/show-roles/lib/anchors";
 
 /**
@@ -35,7 +35,7 @@ export async function loadShowOverview(requested: string | null) {
   const schedule = resolveScheduleDay(dateKey, overrides);
   const date = new Date(`${dateKey}T12:00:00`);
 
-  const [entry, show, queued, suggestion, paSuggestion, monthAnchors, castPool, teleprompterDoc, showManager, rolesConfirmation] = await Promise.all([
+  const [entry, show, queued, suggestion, paSuggestion, monthAnchors, castPool, teleprompterDoc, showManager, rolesConfirmation, config] = await Promise.all([
     prisma.masterCalendarEntry.findUnique({ where: { date: dateKey } }),
     prisma.showRolesShow.findUnique({ where: { date: dateKey } }),
     prisma.packageProgressRow.findMany({
@@ -59,7 +59,8 @@ export async function loadShowOverview(requested: string | null) {
       orderBy: { updatedAt: "desc" }
     }),
     resolveShowManagers([dateKey, ...upcoming]),
-    loadShowRolesConfirmation(dateKey)
+    loadShowRolesConfirmation(dateKey),
+    getProgramConfig()
   ]);
 
   const calendarAnchors = entry ? extractCalendarAnchors(entry.content) : [];
@@ -92,7 +93,7 @@ export async function loadShowOverview(requested: string | null) {
     mode: anchorModeForDate(date),
     weekOfMonth: weekOfMonth(date),
     members: castPool.members,
-    roles: ROLES,
+    roles: config.showRoles.roles,
     anchors,
     paAnnouncers: entry ? extractCalendarPaAnnouncers(entry.content) : [],
     assignments,

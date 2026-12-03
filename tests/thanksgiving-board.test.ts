@@ -11,7 +11,6 @@ import {
   isContestOpen,
   isLeaderboardOpen,
   listDisqualified,
-  prizeGrantDays,
   harvestTotal,
   rankBoard,
   type BoardEntry
@@ -92,12 +91,6 @@ describe("the leaderboard contest", () => {
     expect(contestWinners(rows).map((row) => row.name)).toEqual(["Otto"]);
     const tied = rankBoard([entry("Abby", { leaves: 2 }), entry("Otto", { pies: 2 }), entry("Sage", { leaves: 1 })]);
     expect(contestWinners(tied).map((row) => row.name)).toEqual(["Abby", "Otto"]);
-  });
-
-  it("adds the prize on top of the group's longest whole-group extension", () => {
-    expect(prizeGrantDays([])).toBe(2);
-    expect(prizeGrantDays([1.5, 3])).toBe(5);
-    expect(prizeGrantDays([29.5])).toBe(30);
   });
 });
 

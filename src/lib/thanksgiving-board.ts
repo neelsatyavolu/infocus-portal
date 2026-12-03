@@ -1,4 +1,3 @@
-import { MAX_EXTENSION_DAYS } from "@/src/lib/package-extensions";
 import { phaseOf, type ContestPhase } from "@/src/lib/seasonal-contest";
 
 /**
@@ -169,11 +168,3 @@ export function contestWinners(rows: readonly RankedEntry[]): RankedEntry[] {
   return rows.filter((row) => row.rank === 1);
 }
 
-/**
- * The prize grant's days: a group's extension is its longest approved grant, not their sum, so the
- * prize is the longest grant that already covers the whole group plus the prize days.
- */
-export function prizeGrantDays(existingWholeGroupDays: readonly number[], prizeDays: number = HARVEST_CONTEST.prizeDays): number {
-  const days = Math.round((Math.max(0, ...existingWholeGroupDays) + prizeDays) * 10) / 10;
-  return Math.min(days, MAX_EXTENSION_DAYS);
-}

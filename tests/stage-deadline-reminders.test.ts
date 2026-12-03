@@ -117,7 +117,7 @@ describe("selectStageDeadlineReminders", () => {
 describe("runStageDeadlineReminders", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.cycleFindMany.mockResolvedValue([cycle, { ...cycle, cycleNumber: 1, pitchingDate: utc("2026-08-01"), proofOfContactDate: null, aRollBRollDate: null, initialCutDate: null, finalCutDate: utc("2026-09-29") }]);
+    mocks.cycleFindMany.mockResolvedValue([cycle, { ...cycle, cycleNumber: 1, pitchingDate: utc("2026-08-01"), proofOfContactDate: null, aRollBRollDate: null, initialCutDate: null, finalCutDate: utc("2026-08-29") }]);
     mocks.rowFindMany.mockResolvedValue([
       {
         id: "row-1",

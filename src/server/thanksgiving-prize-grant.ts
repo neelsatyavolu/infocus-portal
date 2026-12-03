@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/src/lib/prisma";
-import { HARVEST_CONTEST, prizeGrantDays } from "@/src/lib/thanksgiving-board";
+import { HARVEST_CONTEST } from "@/src/lib/thanksgiving-board";
 
 /** What the prize needs to know about a Cycle 2 package group. */
 export const PRIZE_ROW_SELECT = {
@@ -31,19 +31,15 @@ export function prizeRowFor(userId: string, cycle: number = HARVEST_CONTEST.priz
 }
 
 /**
- * A pre-approved extension for the whole group, filed in the winner's name: a group's extension
- * is its longest grant, so this is the longest whole-group grant it has plus the prize days
- * (Thanksgiving's unless `prizeDays` is given). Returns the grant's id.
+ * A pre-approved extension for the whole group, filed in the winner's name. Extensions stack, so
+ * the grant is just the prize days (Thanksgiving's unless `prizeDays` is given), added to whatever
+ * the group already has. Returns the grant's id.
  */
 export async function createPrizeGrant(
   tx: Prisma.TransactionClient,
   input: { winnerId: string; row: PrizeRow; reason: string; now: Date; prizeDays?: number }
 ): Promise<string> {
-  const { winnerId, row, reason, now, prizeDays = HARVEST_CONTEST.prizeDays } = input;
-  const wholeGroupDays = row.extension
-    ? row.extensionRequests.filter((grant) => grant.grantedUserIds.length === 0).map((grant) => grant.grantedDays ?? grant.requestedDays)
-    : [];
-  const days = prizeGrantDays(wholeGroupDays, prizeDays);
+  const { winnerId, row, reason, now, prizeDays: days = HARVEST_CONTEST.prizeDays } = input;
   const grant = await tx.packageExtensionRequest.create({
     data: {
       userId: winnerId,

@@ -12,8 +12,8 @@ import { getCycleNumbers } from "@/src/server/program-settings";
 import { sendPushToUserIds } from "@/src/server/push-notify";
 
 const PACIFIC = "America/Los_Angeles";
-/** Longest extension a producer can grant (MAX_EXTENSION_DAYS) plus a day of slack for decimals. */
-const EXTENSION_LOOKBACK_DAYS = 31;
+/** How far back a due date can be and still be open on an extension. Grants stack, so this allows two full ones (MAX_EXTENSION_DAYS each) plus a day of slack for decimals. */
+const EXTENSION_LOOKBACK_DAYS = 61;
 
 export const DEADLINE_STAGES = ["pitching", "brainstorming", "a-roll", "initial-cut", "final-cut"] as const;
 export type DeadlineStage = (typeof DEADLINE_STAGES)[number] & GroupStageSlug;

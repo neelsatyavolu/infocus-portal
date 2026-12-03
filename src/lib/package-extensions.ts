@@ -214,9 +214,18 @@ function grantCoversUser(grant: ExtensionGrant, userId: string) {
   return grant.grantedUserIds.length === 0 || grant.grantedUserIds.includes(userId);
 }
 
+function grantDays(grant: ExtensionGrant) {
+  return grant.grantedDays ?? grant.requestedDays;
+}
+
+function totalGrantDays(grants: ExtensionGrant[]) {
+  return roundExtensionDays(grants.reduce((total, grant) => total + grantDays(grant), 0));
+}
+
 /**
- * Approved extension days for one group member, or the longest grant on the
- * group when `userId` is omitted (group-level displays).
+ * Approved extension days for one group member. Extensions stack: every approved
+ * grant that covers the member adds its days. With `userId` omitted (group-level
+ * displays) it is the most any one member has.
  */
 export function approvedExtensionDaysFor(
   row: { extension: boolean; extensionRequests: ExtensionGrant[] } | null | undefined,
@@ -226,9 +235,15 @@ export function approvedExtensionDaysFor(
     return 0;
   }
 
-  return row.extensionRequests
-    .filter((grant) => userId === undefined || grantCoversUser(grant, userId))
-    .reduce((longest, grant) => Math.max(longest, grant.grantedDays ?? grant.requestedDays), 0);
+  if (userId !== undefined) {
+    return totalGrantDays(row.extensionRequests.filter((grant) => grantCoversUser(grant, userId)));
+  }
+
+  const named = [...new Set(row.extensionRequests.flatMap((grant) => grant.grantedUserIds))];
+  if (named.length === 0) {
+    return totalGrantDays(row.extensionRequests);
+  }
+  return Math.max(...named.map((id) => totalGrantDays(row.extensionRequests.filter((grant) => grantCoversUser(grant, id)))));
 }
 
 /** Students see a request only if its terms cover them; a partial grant stays hidden from everyone else. */

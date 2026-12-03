@@ -45,15 +45,41 @@ describe("approvedExtensionDaysFor", () => {
     expect(approvedExtensionDaysFor(row, "b")).toBe(0);
   });
 
-  it("returns the longest grant for the group when no user is given", () => {
+  it("adds every grant that covers the member", () => {
+    const row = {
+      extension: true,
+      extensionRequests: [
+        { requestedDays: 8, grantedDays: 8, grantedUserIds: [] },
+        { requestedDays: 3, grantedDays: 3, grantedUserIds: [] },
+        { requestedDays: 2, grantedDays: 1.5, grantedUserIds: ["a"] }
+      ]
+    };
+    expect(approvedExtensionDaysFor(row, "a")).toBe(12.5);
+    expect(approvedExtensionDaysFor(row, "b")).toBe(11);
+  });
+
+  it("adds decimal grants without float drift", () => {
+    const row = {
+      extension: true,
+      extensionRequests: [
+        { requestedDays: 0.1, grantedDays: 0.1, grantedUserIds: [] },
+        { requestedDays: 0.2, grantedDays: 0.2, grantedUserIds: [] }
+      ]
+    };
+    expect(approvedExtensionDaysFor(row, "a")).toBe(0.3);
+  });
+
+  it("returns the most any member has when no user is given", () => {
     const row = {
       extension: true,
       extensionRequests: [
         { requestedDays: 4, grantedDays: 2, grantedUserIds: ["a"] },
-        { requestedDays: 6, grantedDays: 5, grantedUserIds: ["b"] }
+        { requestedDays: 6, grantedDays: 5, grantedUserIds: ["b"] },
+        { requestedDays: 1, grantedDays: 1, grantedUserIds: [] }
       ]
     };
-    expect(approvedExtensionDaysFor(row)).toBe(5);
+    expect(approvedExtensionDaysFor(row)).toBe(6);
+    expect(approvedExtensionDaysFor({ extension: true, extensionRequests: [row.extensionRequests[2]!, row.extensionRequests[2]!] })).toBe(2);
   });
 });
 
@@ -293,6 +319,13 @@ describe("groupWideExtension", () => {
     expect(groupWideExtension({ extension: true, extensionRequests: [partial, whole] })).toEqual({
       extension: true,
       days: 4
+    });
+  });
+
+  it("adds whole-group grants together", () => {
+    expect(groupWideExtension({ extension: true, extensionRequests: [partial, whole, whole] })).toEqual({
+      extension: true,
+      days: 8
     });
   });
 

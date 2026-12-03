@@ -139,6 +139,9 @@ Livestream points count as soon as a student meets the requirement (8 hours, or 
   approval accepts those terms as-is.
 - On approval, the group’s package progress `extension` flag is set. Deadlines and late penalties
   use each member’s own granted days (`approvedExtensionDaysFor`); uncovered members get none.
+- Extensions **stack**: a member's days are the sum of every approved grant that covers them
+  (8 days, then 3 more = 11), never just the longest one. Leaderboard prize grants are stored as
+  the prize days alone for the same reason.
 - Decimal days add exact hours to the 11:59 PM Pacific close (1.5 days = 11:59 AM two days later;
   `effectiveDeadline` leaves the offset and `deadlineClosesAt` adds it). Turn-in dates are whole
   days, so on the day a decimal extension closes the Final Cut upload time decides lateness.

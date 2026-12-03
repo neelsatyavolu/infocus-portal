@@ -23,6 +23,10 @@ The old 14-day allowance pool is gone.
 4. On approval, the group's extension flag is set. Only the chosen members get the extra days;
    everyone else keeps the original final cut deadline.
 
+Extensions stack. Every approved extension adds its days to the ones the group already has: an
+8-day extension and a later 3-day one move a Final Cut due Nov 5 to Nov 16 (11 days). So ask for,
+and grant, only the extra days needed, not a new total.
+
 Decimal days add exact hours to the 11:59 PM Pacific close: 1.5 days moves a Final Cut due
 Oct 22 to 11:59 AM Oct 24. Check-in deadlines move the same way. A Final Cut turned in on the
 day a decimal extension closes is late only if it was uploaded after that time.
@@ -105,7 +109,7 @@ shows a count of pending requests waiting on you: members who have not agreed ye
 who can decide (after full group agreement, or right away on an exec grant) and have not voted.
 The Thanksgiving leaderboard winner (first at 11:59 PM Pacific, Nov 5, 2026) is revealed at
 8:00 AM Friday, Nov 6. Then their Cycle 2 group gets a pre-approved extension for the whole group
-automatically: 2 days on top of the group's longest whole-group extension, listed on
+automatically: 2 days added to whatever extensions the group already has, listed on
 `/extension-requests` with the reason "Thanksgiving leaderboard prize" and emailed to the group like
 any approval. If the winner's Cycle 2 group had already turned in its Final Cut (uploaded or checked
 off), nothing is granted automatically: the next time the winner opens the Portal, a dialog asks them
@@ -114,8 +118,8 @@ grant, filed in the winner's name, with the reason "Thanksgiving leaderboard pri
 can also pick on `/thanksgiving`, and execs, the adviser and super admin can pick there for them. The
 choice can't be undone.
 The Christmas leaderboard winner (first at 11:59 PM Pacific, Fri Dec 11, 2026) is revealed at
-8:00 AM Saturday, Dec 12, and gets the same kind of prize: 1 day on top of the group's longest
-whole-group extension, for their package group in the cycle that was running at the close (the
+8:00 AM Saturday, Dec 12, and gets the same kind of prize: 1 day added to the group's
+extensions, for their package group in the cycle that was running at the close (the
 first cycle whose Final Cut date hadn't passed then), with the reason "Christmas leaderboard prize".
 If that group already turned in its Final Cut, the winner picks a group in the same cycle that hasn't,
 from a dialog, on `/christmas`, or an exec picks for them, the same way.

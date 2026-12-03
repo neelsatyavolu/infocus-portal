@@ -83,7 +83,7 @@ it("retains historical brainstorming feedback when readiness was never logged", 
 
 it("uses approved extension days for final progress and ignores future milestones", async () => {
   mocks.cycle.mockResolvedValue({ finalCutDate: new Date("2026-09-10T12:00:00Z") });
-  mocks.rows.mockResolvedValue([{ ...row(), extension: true, extensionRequests: [{ requestedDays: 5 }] }]);
+  mocks.rows.mockResolvedValue([{ ...row(), extension: true, extensionRequests: [{ requestedDays: 5, grantedDays: null, grantedUserIds: [] }] }]);
   const a = (await loadAssociatePerformance(1)).associates[0];
   expect(a.progress.score).toBeNull();
   expect(a.progress.groups[0].milestones[4].dueAt).toBe("2026-09-15T12:00:00.000Z");

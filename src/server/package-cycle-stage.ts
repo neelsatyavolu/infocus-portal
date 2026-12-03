@@ -416,7 +416,7 @@ async function loadFinalCutGradePanel(input: {
 
   const requiredGraderIds = graders.map((grader) => grader.userId);
   const legacyComplete = legacyGroupGradeComplete({ requiredGraderIds, scores });
-  // Group panel shows the longest grant; each member row uses their own grant.
+  // Group panel shows the most days any member has; each member row uses their own total.
   const extensionDays = approvedExtensionDaysFor(row);
   const deadline = effectiveDeadline(cycle?.finalCutDate ?? null, extensionDays);
   const turnedIn =

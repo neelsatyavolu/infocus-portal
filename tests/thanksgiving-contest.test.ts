@@ -92,7 +92,7 @@ describe("settleHarvestContest", () => {
       userId: "abby",
       progressRowId: "row1",
       cycleNumber: 2,
-      grantedDays: 3,
+      grantedDays: 2,
       grantedUserIds: [],
       producerGranted: true,
       status: "APPROVED"

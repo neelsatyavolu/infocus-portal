@@ -85,13 +85,13 @@ describe("studentExtensionStatus", () => {
     expect(studentExtensionStatus(null, "abby")).toBeNull();
   });
 
-  it("reports the longest approved grant that covers the student", () => {
+  it("adds up the approved grants that cover the student", () => {
     const row = {
       extension: true,
       extensionRequests: [grant({ grantedDays: 1.5 }), grant({ grantedDays: 4, grantedUserIds: ["otto"] })]
     };
     expect(studentExtensionStatus(row, "abby")).toEqual({ approvedDays: 1.5, pending: null });
-    expect(studentExtensionStatus(row, "otto")).toEqual({ approvedDays: 4, pending: null });
+    expect(studentExtensionStatus(row, "otto")).toEqual({ approvedDays: 5.5, pending: null });
   });
 
   it("flags a pending request the student still has to agree to", () => {

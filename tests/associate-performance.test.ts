@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { scoreAssociate, type AssociateStageSample } from "@/src/lib/associate-performance";
 
 const now = new Date("2026-09-12T12:00:00Z");
-const sample = (overrides: Partial<AssociateStageSample> = {}): AssociateStageSample => ({
-  rowId: "group", topic: "Story", stage: "a-roll", submittedAt: "2026-09-08T12:00:00Z",
-  respondedAt: "2026-09-09T12:00:00Z", hasFeedback: true, historicalUnknown: false,
-  estimated: false, ...overrides
-});
+const sample = (overrides: Partial<AssociateStageSample> = {}): AssociateStageSample => {
+  const { respondedAt = "2026-09-09T12:00:00Z", feedbackAt = respondedAt, ...rest } = overrides;
+  return {
+    rowId: "group", topic: "Story", stage: "a-roll", submittedAt: "2026-09-08T12:00:00Z",
+    respondedAt, feedbackAt, hasFeedback: true, historicalUnknown: false, estimated: false, ...rest
+  };
+};
 
 describe("associate performance", () => {
   it("scores timely reviewed work with feedback at 100", () => {
@@ -44,6 +46,14 @@ describe("associate performance", () => {
     expect(scoreAssociate([sample(), sample({ rowId: "other", estimated: true, respondedAt: "2026-09-11T12:00:00Z" })], now))
       .toMatchObject({ medianHours: 24, responsiveness: 50 });
     expect(scoreAssociate([sample({ estimated: true })], now).medianHours).toBeNull();
+  });
+  it("times only written feedback, not a silent approval", () => {
+    // Approved after 1h with no note, feedback written at 24h → 24h.
+    expect(scoreAssociate([sample({ respondedAt: "2026-09-08T13:00:00Z", feedbackAt: "2026-09-09T12:00:00Z" })], now))
+      .toMatchObject({ medianHours: 24, reviewed: 1 });
+    // Approved with no feedback at all: reviewed, but no response time and not left waiting.
+    expect(scoreAssociate([sample({ feedbackAt: null, hasFeedback: false })], now))
+      .toMatchObject({ medianHours: null, responsiveness: null, reviewed: 1, pending: 0, overdue: 0 });
   });
   it("ignores responses before submission and future submissions", () => {
     expect(scoreAssociate([sample({ respondedAt: "2026-09-07T12:00:00Z" })], now).reviewed).toBe(0);

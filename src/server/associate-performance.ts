@@ -99,12 +99,17 @@ export async function loadAssociatePerformance(cycleNumber: number, options: { e
           const approved = stage === "brainstorming" ? row.proofOfContact : stage === "a-roll" ? row.aRollBRoll
             : !!row.approval && ["ADVISER_REVIEW", "EXECUTIVE_REVIEW", "APPROVED"].includes(row.approval.stage);
           const hasMaterials = !!submitted || (stage === "brainstorming" && !!row.brainstormDocUrl.trim() && row.proofOfContacts.length >= 3);
+          // Response time runs to the first written feedback after submission, not a bare approval.
+          const feedbackAt = [
+            ...notes.map((n) => n.createdAt),
+            ...actions.filter((a) => a.note.trim()).map((a) => a.createdAt),
+            ...signoffs.filter((s) => s.note.trim()).map((s) => s.createdAt)
+          ].filter((t) => (!submitted || t >= submitted) && t <= now).sort((a, b) => a.getTime() - b.getTime())[0] ?? null;
           if (!hasMaterials && !approved && !respondedAt) continue;
           samples.push({
             rowId: row.id, topic, stage,
             submittedAt: submitted?.toISOString() ?? null, respondedAt: respondedAt?.toISOString() ?? null,
-            hasFeedback: notes.some((n) => (!submitted || n.createdAt >= submitted) && n.createdAt <= now) || actions.some((a) => a.note.trim() && (!submitted || a.createdAt >= submitted) && a.createdAt <= now)
-              || signoffs.some((s) => s.note.trim() && (!submitted || s.createdAt >= submitted) && s.createdAt <= now),
+            feedbackAt: feedbackAt?.toISOString() ?? null, hasFeedback: !!feedbackAt,
             historicalUnknown: !submitted || (approved && !respondedAt), estimated: firstUpload?.estimated ?? false
           });
         }

@@ -31,9 +31,10 @@ export function associateStageLabel(stage: string) {
 function sampleStatus(sample: AssociateStageSample) {
   if (sample.respondedAt && !sample.submittedAt) return "Reviewed · timing unknown";
   if (sample.historicalUnknown) return "Reviewer unknown";
-  if (sample.respondedAt && sample.submittedAt) {
-    return formatResponseTime((Date.parse(sample.respondedAt) - Date.parse(sample.submittedAt)) / 3_600_000);
+  if (sample.feedbackAt && sample.submittedAt) {
+    return formatResponseTime((Date.parse(sample.feedbackAt) - Date.parse(sample.submittedAt)) / 3_600_000);
   }
+  if (sample.respondedAt) return "Approved · no written feedback";
   return "Awaiting review";
 }
 
@@ -48,7 +49,7 @@ function ScoreBreakdown({ associate }: { associate: AssociatePerformance }) {
   const items = [
     { label: "AI feedback quality", weight: 25, value: associate.quality.score, detail: "Specific, actionable, reasoned, constructive feedback" },
     { label: "Group progress", weight: 25, value: associate.progress.score, detail: "Completed milestones that are due, averaged across groups" },
-    { label: "Responsiveness", weight: 25, value: metrics.responsiveness, detail: "First response within 48 hours" },
+    { label: "Responsiveness", weight: 25, value: metrics.responsiveness, detail: "First written feedback within 48 hours" },
     { label: "Review coverage", weight: 10, value: metrics.reviewCoverage, detail: "Submitted stages with an attributed response" },
     { label: "Group feedback", weight: 10, value: associate.groupFeedback.score, detail: "Anonymous group ratings of helpfulness, communication and support" },
     { label: "Feedback coverage", weight: 5, value: metrics.feedbackCoverage, detail: "Eligible groups with written feedback" }
@@ -121,8 +122,9 @@ export function AssociatesOverview({ associate }: { associate: AssociatePerforma
 
       <Disclosure summary="How this score works" className="rounded-md border border-border px-4" bodyClassName="space-y-2 pb-4 text-[13px] leading-relaxed text-muted-foreground">
         <p className="max-w-prose">
-          The first response to brainstorming, A-roll/B-roll, and initial cut v1 counts once per group and stage. A response is a
-          comment, submitted review, or approval by this associate. Unanswered work has a 48-hour grace period. Hours include nights
+          Response time runs from when the group submits brainstorming (doc and three proofs), its first A-roll/B-roll clip, or
+          initial cut v1, to this associate&apos;s first written feedback: a comment, or a review or approval with a note. An approval
+          with no note ends the wait but has no response time. Unanswered work has a 48-hour grace period. Hours include nights
           and weekends. The median counts work still waiting past the grace period at its wait so far, and leaves out stages whose
           upload time is an estimate.
         </p>

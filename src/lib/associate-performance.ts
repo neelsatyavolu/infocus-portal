@@ -10,7 +10,10 @@ export type AssociateStageSample = {
   topic: string;
   stage: AssociateReviewStage;
   submittedAt: string | null;
+  /** First response of any kind: comment, review or approval. */
   respondedAt: string | null;
+  /** First written feedback (a comment, or a review/approval with a note); response time runs to this. */
+  feedbackAt: string | null;
   hasFeedback: boolean;
   historicalUnknown: boolean;
   estimated: boolean;
@@ -20,13 +23,15 @@ export function scoreAssociate(samples: AssociateStageSample[], now = new Date()
   const hours = (date: string) => (now.getTime() - new Date(date).getTime()) / 3_600_000;
   const known = samples.filter((s) => !s.historicalUnknown && s.submittedAt && hours(s.submittedAt) >= 0);
   const responseHours = (s: AssociateStageSample) => {
-    if (!s.submittedAt || !s.respondedAt || hours(s.respondedAt) < 0) return null;
-    const elapsed = (Date.parse(s.respondedAt) - Date.parse(s.submittedAt)) / 3_600_000;
+    if (!s.submittedAt || !s.feedbackAt || hours(s.feedbackAt) < 0) return null;
+    const elapsed = (Date.parse(s.feedbackAt) - Date.parse(s.submittedAt)) / 3_600_000;
     return elapsed >= 0 ? elapsed : null;
   };
   const hasResponse = (s: AssociateStageSample) => !!s.respondedAt && hours(s.respondedAt) >= 0
-    && (!s.submittedAt || responseHours(s) !== null);
-  const timedEligible = known.filter((s) => responseHours(s) !== null || hours(s.submittedAt!) >= 48);
+    && (!s.submittedAt || Date.parse(s.respondedAt) >= Date.parse(s.submittedAt));
+  // Timed: written feedback, or nothing at all past the grace period. An approval with no note
+  // ends the wait but is not feedback, so it has no response time.
+  const timedEligible = known.filter((s) => responseHours(s) !== null || (!hasResponse(s) && hours(s.submittedAt!) >= 48));
   const eligible = samples.filter((s) => hasResponse(s) || timedEligible.includes(s));
   const reviewed = eligible.filter(hasResponse).length;
   const durations = timedEligible.map(responseHours).filter((h): h is number => h !== null).sort((a, b) => a - b);
@@ -46,7 +51,7 @@ export function scoreAssociate(samples: AssociateStageSample[], now = new Date()
     responsiveness, reviewCoverage, feedbackCoverage,
     medianHours: waits.length ? (waits[Math.floor((waits.length - 1) / 2)] + waits[mid]) / 2 : null,
     reviewed, eligible: eligible.length,
-    pending: known.filter((s) => responseHours(s) === null).length,
+    pending: known.filter((s) => responseHours(s) === null && !hasResponse(s)).length,
     overdue: timedEligible.length - durations.length,
     missingTiming: samples.filter((s) => hasResponse(s) && (!s.submittedAt || s.historicalUnknown)).length,
     unknown: samples.filter((s) => !hasResponse(s) && (s.historicalUnknown || !s.submittedAt)).length

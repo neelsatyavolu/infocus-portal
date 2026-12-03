@@ -40,7 +40,20 @@ describe("associate performance data", () => {
   });
   it("uses comments as response evidence but excludes automated review notices from feedback credit", async () => {
     mocks.rows.mockResolvedValue([{ ...row(), stageComments: [{ id: "c", authorId: "ap", stage: "a-roll", body: "Alex submitted a review", createdAt: response }] }]);
-    expect((await loadAssociatePerformance(1)).associates[0].metrics.score).toBe(88);
+    // A notice alone is a response (coverage) but not feedback, so it has no response time.
+    expect((await loadAssociatePerformance(1)).associates[0].metrics).toMatchObject({ score: 67, reviewCoverage: 100, medianHours: null });
+  });
+  it("runs response time to the first written feedback, not a bare approval", async () => {
+    const approvedAt = new Date("2026-09-01T12:05:00Z");
+    mocks.history.mockResolvedValue([{ id: "ready", targetId: "row", actorId: "student", createdAt: submitted,
+      metadata: { stage: "a-roll", kind: "ready", assignedProducerUserId: "ap", mediaVersionId: "v1" } }]);
+    mocks.rows.mockResolvedValue([{ ...row(), aRollBRoll: true,
+      stageMedia: [{ mediaItem: { versions: [{ id: "v1", versionNumber: 1, createdAt: submitted, comments: [],
+        approvalEvents: [{ changedById: "ap", createdAt: approvedAt, note: null, status: "APPROVED" }] }] } }],
+      stageComments: [{ id: "c", authorId: "ap", stage: "a-roll", body: "Get a wider establishing shot", createdAt: response }] }]);
+    const a = (await loadAssociatePerformance(1)).associates[0];
+    expect(a.samples[0]).toMatchObject({ respondedAt: approvedAt.toISOString(), feedbackAt: response.toISOString() });
+    expect(a.metrics.medianHours).toBe(24);
   });
   it("excludes approvals whose actor and time are missing", async () => {
     mocks.rows.mockResolvedValue([{ ...row(), aRollBRoll: true }]);

@@ -1,8 +1,10 @@
 /**
  * Browser-side upload of a file to InFocus Drive.
- * Small files use one multipart POST. Larger files go in retried chunks of up to 32 MiB, eight at
- * a time, so Cloudflare Tunnel drops do not kill the whole transfer. Chunk size and streams match
- * Drive's own uploader (infocus-drive app/static/api.js), which is tuned against its speed test.
+ * Small files use one multipart POST. Larger files go in retried chunks of up to 16 MiB, four at
+ * a time, so Cloudflare Tunnel drops do not kill the whole transfer. Dec 2026: 32 MiB x 8 (Drive's
+ * own uploader settings) left 256 MB in flight, and on slow home or school Wi-Fi no chunk finished
+ * before the connection to Cloudflare dropped, so uploads froze at about 2%. A chunk whose body
+ * stops moving is aborted after NAS_CHUNK_STALL_MS and retried instead of waiting 30 minutes.
  */
 
 export type NasUploadFields = {
@@ -17,10 +19,11 @@ export type NasUploadFields = {
 };
 
 export const NAS_CHUNK_THRESHOLD = 8 * 1024 * 1024;
-/** Drive's CHUNK_SIZE_MAX: it clamps anything larger. */
-export const NAS_CHUNK_SIZE = 32 * 1024 * 1024;
-const NAS_CHUNK_STREAMS = 8;
+export const NAS_CHUNK_SIZE = 16 * 1024 * 1024;
+const NAS_CHUNK_STREAMS = 4;
 const NAS_CHUNK_RETRIES = 3;
+/** Abort a chunk whose body has sent nothing for this long, so the retry (or an error) runs. */
+export const NAS_CHUNK_STALL_MS = 45 * 1000;
 
 export function isNasUpload(upload: NasUploadFields): boolean {
   return (upload.provider || "").toUpperCase() === "NAS";
@@ -42,8 +45,8 @@ export function nasShouldChunk(fileSize: number): boolean {
 }
 
 /**
- * Chunk size for one file: at least NAS_CHUNK_STREAMS pieces (whole MiB, 1–32 MiB, Drive's
- * limits), so a 40 MB clip uses every stream instead of going up as two chunks.
+ * Chunk size for one file: at least NAS_CHUNK_STREAMS pieces (whole MiB, 1–16 MiB), so a 40 MB
+ * clip uses every stream instead of going up as one or two chunks.
  */
 export function nasChunkSize(fileSize: number): number {
   const mib = 1024 * 1024;
@@ -66,7 +69,7 @@ function xhrErrorMessage(xhr: XMLHttpRequest, fallback: string): string {
   return fallback;
 }
 
-function sendXhr(
+export function sendXhr(
   method: string,
   url: string,
   body: Document | XMLHttpRequestBodyInit | null,
@@ -74,10 +77,26 @@ function sendXhr(
     timeoutMs: number;
     headers?: Record<string, string>;
     onProgress?: (loaded: number, total: number) => void;
+    /** Abort if the request body sends nothing for this long (not counted once the body is sent). */
+    stallMs?: number;
   }
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
+    let stalled = false;
+    let stallTimer: ReturnType<typeof setTimeout> | undefined;
+    const stopWatchdog = () => {
+      if (stallTimer !== undefined) clearTimeout(stallTimer);
+      stallTimer = undefined;
+    };
+    const armWatchdog = () => {
+      if (!options.stallMs) return;
+      stopWatchdog();
+      stallTimer = setTimeout(() => {
+        stalled = true;
+        xhr.abort();
+      }, options.stallMs);
+    };
     xhr.open(method, url);
     xhr.withCredentials = false;
     xhr.timeout = options.timeoutMs;
@@ -87,11 +106,15 @@ function sendXhr(
       }
     }
     xhr.upload.addEventListener("progress", (event) => {
+      armWatchdog();
       if (event.lengthComputable && options.onProgress) {
         options.onProgress(event.loaded, event.total);
       }
     });
+    xhr.upload.addEventListener("load", stopWatchdog);
+    xhr.addEventListener("loadend", stopWatchdog);
     xhr.addEventListener("load", () => {
+      stopWatchdog();
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve(xhr.responseText || "");
         return;
@@ -99,9 +122,19 @@ function sendXhr(
       reject(new Error(xhrErrorMessage(xhr, "NAS upload failed")));
     });
     xhr.addEventListener("error", () => reject(new Error("Upload dropped (network). Retrying usually works.")));
-    xhr.addEventListener("abort", () => reject(new Error("NAS upload aborted")));
+    xhr.addEventListener("abort", () => {
+      stopWatchdog();
+      reject(
+        new Error(
+          stalled
+            ? "Upload stalled: your connection stopped sending. Try again on a stronger connection."
+            : "NAS upload aborted"
+        )
+      );
+    });
     xhr.addEventListener("timeout", () => reject(new Error("Upload timed out.")));
     xhr.send(body);
+    armWatchdog();
   });
 }
 
@@ -217,6 +250,7 @@ async function uploadFileChunked(
           blob,
           {
             timeoutMs: 30 * 60 * 1000,
+            stallMs: NAS_CHUNK_STALL_MS,
             headers: { "Content-Type": "application/octet-stream" },
             onProgress: (loaded) => {
               pieceLoaded[index] = loaded;

@@ -1,10 +1,12 @@
 /**
  * Browser-side upload of a file to InFocus Drive.
- * Small files use one multipart POST. Larger files go in retried chunks of up to 16 MiB, four at
- * a time, so Cloudflare Tunnel drops do not kill the whole transfer. Dec 2026: 32 MiB x 8 (Drive's
- * own uploader settings) left 256 MB in flight, and on slow home or school Wi-Fi no chunk finished
- * before the connection to Cloudflare dropped, so uploads froze at about 2%. A chunk whose body
- * stops moving is aborted after NAS_CHUNK_STALL_MS and retried instead of waiting 30 minutes.
+ * Small files use one multipart POST. Larger files go in retried chunks of up to 4 MiB, four at
+ * a time, so Cloudflare Tunnel drops do not kill the whole transfer. Dec 2026: some student
+ * laptops upload at ~150 KB/s per stream and lose their connection every 1.5–2 minutes; with
+ * 32 MiB (and then 16 MiB) chunks almost no chunk finished between drops, so uploads froze at about
+ * 2%. A 4 MiB chunk finishes in ~25 s there. A chunk whose body stops moving is aborted after
+ * NAS_CHUNK_STALL_MS, and each chunk gets NAS_CHUNK_RETRIES tries with backoff, so one drop does not
+ * end the upload.
  */
 
 export type NasUploadFields = {
@@ -19,9 +21,9 @@ export type NasUploadFields = {
 };
 
 export const NAS_CHUNK_THRESHOLD = 8 * 1024 * 1024;
-export const NAS_CHUNK_SIZE = 16 * 1024 * 1024;
+export const NAS_CHUNK_SIZE = 4 * 1024 * 1024;
 const NAS_CHUNK_STREAMS = 4;
-const NAS_CHUNK_RETRIES = 3;
+const NAS_CHUNK_RETRIES = 6;
 /** Abort a chunk whose body has sent nothing for this long, so the retry (or an error) runs. */
 export const NAS_CHUNK_STALL_MS = 45 * 1000;
 
@@ -45,7 +47,7 @@ export function nasShouldChunk(fileSize: number): boolean {
 }
 
 /**
- * Chunk size for one file: at least NAS_CHUNK_STREAMS pieces (whole MiB, 1–16 MiB), so a 40 MB
+ * Chunk size for one file: at least NAS_CHUNK_STREAMS pieces (whole MiB, 1–4 MiB), so a 40 MB
  * clip uses every stream instead of going up as one or two chunks.
  */
 export function nasChunkSize(fileSize: number): number {
@@ -138,6 +140,11 @@ export function sendXhr(
   });
 }
 
+/** 1 s, 2 s, 4 s, 8 s, then 15 s between tries: long enough for a dropped connection to come back. */
+export function retryDelayMs(attempt: number): number {
+  return Math.min(15_000, 1000 * 2 ** (attempt - 1));
+}
+
 async function withRetries<T>(fn: () => Promise<T>, attempts: number): Promise<T> {
   let last: unknown;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
@@ -146,7 +153,7 @@ async function withRetries<T>(fn: () => Promise<T>, attempts: number): Promise<T
     } catch (error) {
       last = error;
       if (attempt >= attempts) break;
-      await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt)));
     }
   }
   throw last instanceof Error ? last : new Error("NAS upload failed.");

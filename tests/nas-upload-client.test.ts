@@ -6,6 +6,7 @@ import {
   NAS_CHUNK_SIZE,
   NAS_CHUNK_STALL_MS,
   NAS_CHUNK_THRESHOLD,
+  retryDelayMs,
   sendXhr
 } from "@/src/lib/nas-upload-client";
 
@@ -74,13 +75,17 @@ describe("NAS upload client", () => {
     expect(nasShouldChunk(NAS_CHUNK_THRESHOLD)).toBe(true);
   });
 
-  it("splits a file over all four streams, in whole MiB up to 16 MiB", () => {
+  it("splits a file over all four streams, in whole MiB up to 4 MiB", () => {
     const mib = 1024 * 1024;
     expect(nasChunkSize(8 * mib)).toBe(2 * mib);
-    expect(nasChunkSize(40 * mib)).toBe(10 * mib);
-    expect(nasChunkSize(41 * mib)).toBe(11 * mib);
+    expect(nasChunkSize(12 * mib)).toBe(3 * mib);
+    expect(nasChunkSize(13 * mib)).toBe(4 * mib);
     expect(nasChunkSize(30 * 1024 * mib)).toBe(NAS_CHUNK_SIZE);
-    expect(NAS_CHUNK_SIZE).toBe(16 * mib);
+    expect(NAS_CHUNK_SIZE).toBe(4 * mib);
+  });
+
+  it("backs off between chunk retries, capped at 15 s", () => {
+    expect([1, 2, 3, 4, 5, 6].map(retryDelayMs)).toEqual([1000, 2000, 4000, 8000, 15_000, 15_000]);
   });
 
   it("aborts a chunk whose body stops moving, so the retry runs", async () => {

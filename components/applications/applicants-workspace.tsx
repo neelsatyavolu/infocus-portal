@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, FlaskConical, Printer, Sparkles, Trash2, Users } from "lucide-react";
+import { Download, FlaskConical, Printer, ScanSearch, Sparkles, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage, send } from "@/components/applications/api";
 import { ApplicantReview } from "@/components/applications/applicant-review";
@@ -15,6 +15,7 @@ import { FilterChips } from "@/components/kit/filter-chips";
 import { ListDetail } from "@/components/kit/layout";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { AI_DETECTION_MIN_WORDS } from "@/src/lib/applications/ai-detection";
 import { ordinal } from "@/src/lib/applications/desk";
 import { formatPacific } from "@/src/lib/applications/format";
 import { cn } from "@/src/lib/utils";
@@ -248,6 +249,23 @@ export function RoundActions({ overview }: { overview: RoundOverview }) {
           <Button size="sm" variant="outline" disabled={busy} onClick={() => void runAiReads()} title="Reference-only scores for submitted applications without one">
             <Sparkles aria-hidden />
             Run AI read
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() =>
+              void act(async () => {
+                const { queued } = await send<{ queued: number }>(`/api/applications/rounds/${overview.round.id}/ai-detection`, "POST");
+                return queued
+                  ? `Checking ${queued} application${queued === 1 ? "" : "s"} with Pangram. Scores show on answers over ${AI_DETECTION_MIN_WORDS} words in a few minutes.`
+                  : "No submitted applications to check.";
+              })
+            }
+            title={`Pangram AI-writing score for every answer over ${AI_DETECTION_MIN_WORDS} words (new or changed answers only)`}
+          >
+            <ScanSearch aria-hidden />
+            Check AI writing
           </Button>
           {mockCount ? (
             <Button

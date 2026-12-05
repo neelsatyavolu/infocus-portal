@@ -6,7 +6,9 @@ import { myOverviewNote } from "@/src/server/applications/overview-note";
 import { numberedSlots, slotLabel } from "@/src/lib/applications/interviews";
 import { parseApplicationConfig } from "@/src/lib/applications/config";
 import { isReleased, normalizePicks, pickReasonProblems, picksProblems, relativeStandings, tallyPicks, tallyVotes, type AiScores } from "@/src/lib/applications/desk";
+import { detectableAnswers } from "@/src/lib/applications/ai-detection";
 import { prisma } from "@/src/lib/prisma";
+import { currentAiDetection } from "@/src/server/applications/ai-detection";
 import { applicationVideoUrl } from "@/src/server/applications/video";
 import { listVoters, type ApplicationsViewer } from "@/src/server/applications/access";
 import { audit, getRoundOrThrow, roughCutPlayback, roughCutSourceText } from "@/src/server/applications/rounds";
@@ -209,6 +211,8 @@ export async function getApplicationDetail(viewer: ApplicationsViewer, roundId: 
       const average = grades.length ? Math.round((grades.reduce((sum, grade) => sum + grade.score, 0) / grades.length) * 10) / 10 : null;
       return { grades, average, mine: grades.find((grade) => grade.userId === viewer.userId)?.score ?? null };
     })(),
+    /** Pangram AI-writing scores per answer key, only where the answer hasn't changed since. */
+    aiDetection: currentAiDetection(application.aiDetection, detectableAnswers(answers, config)),
     ai: (() => {
       const read = parseAiRead(application.aiRead);
       return read ? { ...read, readAt: application.aiReadAt?.toISOString() ?? null, standing } : null;

@@ -3,6 +3,13 @@ import { MediaStatus } from "@prisma/client";
 import { deleteBunnyVideo } from "@/src/lib/bunny";
 import { isNasVideoId, nasDelete } from "@/src/lib/nas-storage";
 import { inngest } from "@/src/lib/inngest";
+import {
+  AI_DETECTION_EVENT,
+  planAiDetection,
+  pollAiDetection,
+  recordAiDetectionFailure,
+  submitAiDetection
+} from "@/src/server/applications/ai-detection";
 import { prisma } from "@/src/lib/prisma";
 import { recomputeForProjectName } from "@/src/server/cycle-cut-status";
 import { runEquipmentOverdueJob } from "@/src/server/equipment-overdue";
@@ -657,6 +664,38 @@ export const newsAlertsEveryTenMinutes = inngest.createFunction(
   }
 );
 
+/** About two minutes of 4 s polls before a scan counts as stuck. */
+const AI_DETECTION_POLLS = 30;
+
+/** Pangram AI-writing check for one submitted application (src/server/applications/ai-detection.ts). */
+export const applicationAiDetection = inngest.createFunction(
+  {
+    id: "application-ai-detection",
+    // Gentle on the one Pangram login; one run per application so results never interleave.
+    concurrency: [{ limit: 2 }, { key: "event.data.applicationId", limit: 1 }],
+    retries: 2
+  },
+  {
+    event: AI_DETECTION_EVENT
+  },
+  async ({ event, step }) => {
+    const applicationId = String((event.data as { applicationId?: string }).applicationId ?? "");
+    if (!applicationId) return { scanned: 0 };
+    const pending = await step.run("plan", () => planAiDetection(applicationId));
+    for (const { key, hash } of pending) {
+      const taskId = await step.run(`submit-${key}`, () => submitAiDetection(applicationId, key, hash));
+      if (!taskId) continue;
+      let done = false;
+      for (let attempt = 0; attempt < AI_DETECTION_POLLS && !done; attempt += 1) {
+        await step.sleep(`wait-${key}-${attempt}`, "4s");
+        done = await step.run(`poll-${key}-${attempt}`, () => pollAiDetection(applicationId, key, hash, taskId));
+      }
+      if (!done) await step.run(`timeout-${key}`, () => recordAiDetectionFailure(applicationId, key, hash, "Pangram took too long. Run Check AI writing again."));
+    }
+    return { scanned: pending.length };
+  }
+);
+
 export const inngestFunctions = [
   discoverYoutubePublications,
   publishYoutubePackage,
@@ -686,5 +725,6 @@ export const inngestFunctions = [
   coverageLeanCheck,
   syncSchoolCalendarDaily,
   meetingScribeRekeyRetry,
-  newsAlertsEveryTenMinutes
+  newsAlertsEveryTenMinutes,
+  applicationAiDetection
 ];

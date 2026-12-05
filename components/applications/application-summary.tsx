@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
+import { AiDetectionTag } from "@/components/applications/ai-detection-tag";
 import { Button } from "@/components/ui/button";
+import { positionAnswerKey, type AiDetectionMap } from "@/src/lib/applications/ai-detection";
 import { asksAvailability, chosenPositions, countWords, formatTimestamp, NO_SECOND_CHOICE, positionAnswer, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
 import { formatVideoLength } from "@/src/lib/applications/video";
@@ -18,19 +20,21 @@ type Props = {
   hideNotes?: boolean;
   /** Leave out the whole rough-cut section (the reviewer page shows it in its own panel). */
   hideCut?: boolean;
+  /** Reviewers only: Pangram AI-writing scores per answer key, shown as a tag on each answer. */
+  aiDetection?: AiDetectionMap;
 };
 
 const empty = <span className="text-muted-foreground">Not answered</span>;
 const ENROLLING_LABEL: Record<Exclude<ApplicationAnswers["enrollingNextYear"], "">, string> = { yes: "Yes", maybe: "Maybe", no: "No" };
 
 /** An application, read-only, in the order the applicant filled it in. */
-export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, onSeek, hideNotes = false, hideCut = false }: Props) {
-  if (config.kind === "manager") return <ManagerSummary answers={answers} config={config} onEdit={onEdit} />;
+export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, onSeek, hideNotes = false, hideCut = false, aiDetection = {} }: Props) {
+  if (config.kind === "manager") return <ManagerSummary answers={answers} config={config} onEdit={onEdit} aiDetection={aiDetection} />;
   return (
     <div className="space-y-6">
       <FactsSummary answers={answers} config={config} manager={false} onEdit={onEdit} />
 
-      <ShortAnswers answers={answers} config={config} onEdit={onEdit} />
+      <ShortAnswers answers={answers} config={config} onEdit={onEdit} aiDetection={aiDetection} />
 
       <SummarySection title="Video" section="video" onEdit={onEdit}>
         {answers.video ? (
@@ -76,7 +80,7 @@ export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, o
               )}
             </div>
           )}
-          <Prose label={config.roughCut.summaryPrompt} value={answers.cutSummary} max={config.roughCut.summaryMaxWords} />
+          <Prose label={config.roughCut.summaryPrompt} value={answers.cutSummary} max={config.roughCut.summaryMaxWords} detection={aiDetection.cutSummary} />
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
             <Item label="Air decision">{answers.airDecision || empty}</Item>
             <Item label="Why">{answers.airReason || empty}</Item>
@@ -89,9 +93,10 @@ export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, o
 }
 
 type EditProp = { onEdit?: (section: SectionKey) => void };
+type DetectionProp = { aiDetection: AiDetectionMap };
 
 /** Manager rounds: choices, each chosen position's answers, facts, then the short answers. */
-function ManagerSummary({ answers, config, onEdit }: { answers: ApplicationAnswers; config: Props["config"] } & EditProp) {
+function ManagerSummary({ answers, config, onEdit, aiDetection }: { answers: ApplicationAnswers; config: Props["config"] } & EditProp & DetectionProp) {
   const title = (key: string) => config.positions.find((position) => position.key === key)?.title;
   const second = answers.secondChoice === NO_SECOND_CHOICE ? <span className="text-muted-foreground">No second choice</span> : title(answers.secondChoice) || empty;
   const positions = chosenPositions(answers, config);
@@ -110,7 +115,7 @@ function ManagerSummary({ answers, config, onEdit }: { answers: ApplicationAnswe
               <div key={position.key} className="space-y-4">
                 <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">{position.title}</p>
                 {position.questions.map((question, index) => (
-                  <Prose key={index} label={question.prompt} value={positionAnswer(answers, position.key, index)} max={question.maxWords} />
+                  <Prose key={index} label={question.prompt} value={positionAnswer(answers, position.key, index)} max={question.maxWords} detection={aiDetection[positionAnswerKey(position.key, index)]} />
                 ))}
               </div>
             ))}
@@ -120,7 +125,7 @@ function ManagerSummary({ answers, config, onEdit }: { answers: ApplicationAnswe
         )}
       </SummarySection>
       <FactsSummary answers={answers} config={config} manager onEdit={onEdit} />
-      <ShortAnswers answers={answers} config={config} onEdit={onEdit} />
+      <ShortAnswers answers={answers} config={config} onEdit={onEdit} aiDetection={aiDetection} />
     </div>
   );
 }
@@ -166,13 +171,13 @@ function FactsSummary({ answers, config, manager, onEdit }: { answers: Applicati
   );
 }
 
-function ShortAnswers({ answers, config, onEdit }: { answers: ApplicationAnswers; config: Props["config"] } & EditProp) {
+function ShortAnswers({ answers, config, onEdit, aiDetection }: { answers: ApplicationAnswers; config: Props["config"] } & EditProp & DetectionProp) {
   return (
     <SummarySection title={config.questions.length > 1 ? "Short answers" : "Short answer"} section="answers" onEdit={onEdit}>
       <div className="space-y-5">
         {config.questions.map((question, index) => {
           const value = index === 0 ? answers.answer1 : answers.answer2;
-          return <Prose key={index} label={question.prompt} value={value} max={question.maxWords} />;
+          return <Prose key={index} label={question.prompt} value={value} max={question.maxWords} detection={aiDetection[index === 0 ? "answer1" : "answer2"]} />;
         })}
       </div>
     </SummarySection>
@@ -215,13 +220,16 @@ function Item({ label, wide = false, children }: { label: string; wide?: boolean
   );
 }
 
-function Prose({ label, value, max }: { label: string; value: string; max: number }) {
+function Prose({ label, value, max, detection }: { label: string; value: string; max: number; detection?: AiDetectionMap[string] }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">{label}</p>
-        <span className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">
-          {countWords(value)} / {max}
+        <span className="flex shrink-0 items-center gap-2">
+          <AiDetectionTag entry={detection} />
+          <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
+            {countWords(value)} / {max}
+          </span>
         </span>
       </div>
       <p className="max-w-[75ch] whitespace-pre-line break-words text-sm leading-relaxed">{value || empty}</p>

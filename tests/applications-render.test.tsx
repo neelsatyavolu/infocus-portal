@@ -91,6 +91,9 @@ describe("applications pages render", () => {
       notes: [{ id: "t1", kind: "TRANSCRIPT", text: "Formal interview\nQ: Why?", createdAt: "2026-11-12T00:00:00.000Z", authorId: "u1", author: "Pat" }],
       votes: { voters: [voter], byVoter: {}, tally },
       ai: null,
+      aiDetection: {
+        answer1: { hash: "h", words: 140, fractionAi: 0.82, fractionAiAssisted: 0.05, fractionHuman: 0.13, headline: "AI Generated", checkedAt: "2026-11-12T00:00:00.000Z" }
+      },
       interview: { answers: [{ key: "why", question: "Why producer?", summary: "Wants to help first-year reporters." }, { key: null, question: "Favorite camera?", summary: "The FX3." }], model: "m", at: "2026-11-12T00:00:00.000Z" },
       overviewNote: "Strong, a few issues",
       interviewSlot: "Thu, Mar 4 · Slot 1",
@@ -113,5 +116,7 @@ describe("applications pages render", () => {
     expect(html).toContain("Your quick take");
     expect(html).toContain("Interview Thu, Mar 4 · Slot 1");
     expect(html).toContain("Strong, a few issues");
+    expect(html).toContain("82% AI");
+    expect(html).toContain("Check AI writing");
   });
 });

@@ -10,6 +10,7 @@ import { RoughCutPlayer } from "@/components/applications/rough-cut-player";
 import { Panel } from "@/components/kit/panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AiDetectionTag } from "@/components/applications/ai-detection-tag";
 import { countWords, formatTimestamp } from "@/src/lib/applications/answers";
 import type { ApplicationDetail } from "@/src/server/applications/review";
 
@@ -60,15 +61,21 @@ export function FeedbackReviewPanel({ detail }: { detail: ApplicationDetail }) {
         <section className="space-y-2 border-t border-border pt-4">
           <div className="flex items-baseline justify-between gap-2">
             <p className={label}>{cut.summaryPrompt}</p>
-            <span className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">
-              {countWords(answers.cutSummary)}/{cut.summaryMaxWords}
+            <span className="flex shrink-0 items-center gap-2">
+              <AiDetectionTag entry={detail.aiDetection.cutSummary} />
+              <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
+                {countWords(answers.cutSummary)}/{cut.summaryMaxWords}
+              </span>
             </span>
           </div>
           <p className="whitespace-pre-line break-words text-sm leading-relaxed">{answers.cutSummary || <span className="text-muted-foreground">Not answered</span>}</p>
         </section>
 
         <section className="space-y-1 border-t border-border pt-4">
-          <p className={label}>Air decision</p>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className={label}>Air decision</p>
+            <AiDetectionTag entry={detail.aiDetection.airReason} />
+          </div>
           <p className="text-sm font-medium">{answers.airDecision || <span className="font-normal text-muted-foreground">Not answered</span>}</p>
           {answers.airReason ? <p className="whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">{answers.airReason}</p> : null}
         </section>

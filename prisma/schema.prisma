@@ -971,6 +971,8 @@ model ProgramSetting {
   livestreamPinCipher    String?
   livestreamPinFailures  Int       @default(0)
   livestreamPinFailureAt DateTime?
+  /// AES-GCM payload of the Pangram dashboard login { email, password } (Applications AI-writing check). Never sent to a browser.
+  pangramLoginCipher     String?
   /// Cycle the Class Board shows. Null = follow the current cycle.
   classBoardCycleNumber  Int?
   /// Admin → Configuration. Shape and defaults: src/lib/program-config.ts.
@@ -2601,6 +2603,8 @@ model Application {
   extensionNote    String?
   aiRead           Json?
   aiReadAt         DateTime?
+  /// Pangram AI-writing scores per answer over 100 words: { [answerKey]: { hash, words, fractionAi, ... } }. Reviewers only.
+  aiDetection      Json?
   /// AI summaries of the applicant's interview answers, per question asked (from pasted transcripts).
   interviewAnswers Json?
   /// Each exec's 0–100 grade of the rough-cut feedback quality: { [userId]: { score, at } }.

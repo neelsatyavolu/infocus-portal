@@ -8,6 +8,7 @@ import { applicationVideoDir, isOwnVideoPath, VIDEO_MAX_BYTES, videoExtension } 
 import { nasMintUploadSession } from "@/src/lib/nas-storage";
 import { prisma } from "@/src/lib/prisma";
 import type { ApplicationsViewer } from "@/src/server/applications/access";
+import { queueAiDetection } from "@/src/server/applications/ai-detection";
 import { applicantRound, audit, getRoundOrThrow } from "@/src/server/applications/rounds";
 import { applicationVideoUrl } from "@/src/server/applications/video";
 
@@ -201,6 +202,7 @@ export async function submitApplication(viewer: ApplicationsViewer, roundId: str
     saved = await prisma.application.create({ data: { roundId: round.id, userId: viewer.userId, isMock: isTestCopy(viewer), ...data, version: 1 } });
   }
   await audit(round.id, saved.id, viewer.userId, "application.submit", { version: saved.version });
+  if (!saved.isMock) await queueAiDetection(saved.id);
   return { submittedAt: saved.submittedAt?.toISOString() ?? null, version: saved.version };
 }
 

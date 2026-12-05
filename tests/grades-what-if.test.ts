@@ -91,7 +91,7 @@ describe("grades what-if", () => {
     // Packages 45 + 30 check-ins + 20 livestream over 50 + 30 + 40.
     expect(result?.packages).toEqual({ earned: 95, possible: 120 });
     expect(result?.participation).toEqual({ earned: 80, possible: 100 });
-    expect(result?.portfolio).toEqual({ earned: 0, possible: 0 });
+    expect(result?.portfolio).toEqual({ earned: 100, possible: 100 });
     expect(result?.letter).not.toBeNull();
   });
 

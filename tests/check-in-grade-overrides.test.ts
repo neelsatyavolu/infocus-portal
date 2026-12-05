@@ -79,7 +79,7 @@ describe("persisted check-in overrides", () => {
   it("changes both the official student grade and Grade Editor totals without grading the final cut", async () => {
     const before = await buildGradeSummary("student");
     expect(before.checkInPoints).toEqual([10]);
-    expect(before.percentage).toBe(66.7);
+    expect(before.percentage).toBe(71.8);
 
     db.packageGrade.findMany.mockResolvedValue([{
       userId: "student", cycleNumber: 1, awardedFinalCutPoints: null, finalCutPoints: 0,
@@ -89,7 +89,7 @@ describe("persisted check-in overrides", () => {
     const { byUserId } = await loadGradeEditorCredits({ userIds: ["student"], cycles: [cycle] });
     expect(summary.checkInPoints).toEqual([7]);
     expect(summary.checkInPossible).toEqual([15]);
-    expect(summary.percentage).toBe(46.7);
+    expect(summary.percentage).toBe(54.9);
     expect(summary.finalCutPoints).toEqual([null]);
     expect(byUserId.get("student")?.checkInScoresByCycle[1]).toEqual({ pitching: 0, proofOfContact: 3, aRollBRoll: 4, initialCut: null });
     // Same as the official grade: only stages already due count.

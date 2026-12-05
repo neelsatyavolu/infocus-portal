@@ -72,8 +72,8 @@ type Credit = PointsSummary | null;
 /**
  * The Total Grade tab's estimated grade, weighted like the student gradebook
  * (src/lib/grading.ts, 55 / 35 / 10): Packages = final cuts + check-ins due so far +
- * livestream + extra credit; Participation; Portfolio = the final. Anything not
- * gradeable yet is left out of both sides. Null when nothing is gradeable.
+ * livestream + extra credit; Participation; Portfolio = the final, assumed 100
+ * until it is marked. Anything else not gradeable yet is left out of both sides. Null when nothing is gradeable.
  */
 export function editorWeightedPercentage(input: {
   finalCuts: PointsSummary;
@@ -84,15 +84,18 @@ export function editorWeightedPercentage(input: {
   extra: Credit;
 }) {
   const credits = [input.checkIns, input.extra].filter((credit): credit is PointsSummary => credit !== null);
+  const packages = {
+    earned: input.finalCuts.earned + credits.reduce((total, credit) => total + credit.earned, 0) + (input.livestream ?? 0),
+    possible:
+      input.finalCuts.possible +
+      credits.reduce((total, credit) => total + credit.possible, 0) +
+      (input.livestream === null ? 0 : MAX_LIVESTREAM_POINTS)
+  };
+  // The assumed portfolio alone is not a grade.
+  if (input.final === null && packages.possible === 0 && input.participation.possible === 0) return null;
   return weightedCategoryPercentage({
-    packages: {
-      earned: input.finalCuts.earned + credits.reduce((total, credit) => total + credit.earned, 0) + (input.livestream ?? 0),
-      possible:
-        input.finalCuts.possible +
-        credits.reduce((total, credit) => total + credit.possible, 0) +
-        (input.livestream === null ? 0 : MAX_LIVESTREAM_POINTS)
-    },
+    packages,
     participation: input.participation,
-    portfolio: input.final === null ? { earned: 0, possible: 0 } : { earned: input.final, possible: MAX_PORTFOLIO_POINTS }
+    portfolio: { earned: input.final ?? MAX_PORTFOLIO_POINTS, possible: MAX_PORTFOLIO_POINTS }
   });
 }

@@ -89,11 +89,12 @@ Sign-offs record `mediaItemId` so it is clear which cut each reviewer saw.
 |---|---|---|
 | Packages | 55% | 50 pts per cycle final cut + 20 pts per cycle check-ins + 40 pts livestream credit (5 per hour × 8 hours) |
 | Participation | 35% | 50 pts/week — 10 on Mondays (PA), 20 on Tue/Thu class days; Wed/Fri shows none; holidays 0; Mondays with no class (no Monday schedule that week) 0. First gradeable day is **Tuesday, August 18, 2026** (`FIRST_PARTICIPATION_DATE`). Earlier class days stay on the master calendar but do not count. Participation is entered in the Grade Editor’s **Participation** tab (`/grade-editor?view=participation`): executive producers, the adviser and super admin only; associate producers can neither see nor approve it. Full marks post immediately. A score below that day’s max needs another executive producer (not the person who entered it) to approve — the adviser can approve. Pending docked scores stay off the student gradebook. The adviser and other executive producers are emailed when a request is waiting. |
-| Portfolio | 10% | Final portfolio out of 100 |
+| Portfolio | 10% | Final portfolio out of 100; assumed 100 until a grader marks it |
 
 **Null means ungraded and is excluded from both sides of the ratio; `0` means
 graded and earned nothing.** This applies to every component — per-cycle final
-cuts, per-cycle check-ins, livestream credit, and the portfolio. A category whose
+cuts, per-cycle check-ins, and livestream credit. The portfolio is the exception:
+unmarked, it counts as 100/100. A category whose
 `possible` is 0 is dropped entirely and the remaining weights renormalise.
 
 Conflating the two silently punishes students for cycles that have not happened

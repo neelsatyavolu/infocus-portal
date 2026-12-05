@@ -74,7 +74,8 @@ describe("editorWeightedPercentage", () => {
       final: null,
       extra: null
     });
-    expect(percent).toBe(66.6);
+    // The unmarked portfolio counts as 100 at its 10% weight.
+    expect(percent).toBe(69.9);
   });
 
   it("is null when nothing is gradeable", () => {

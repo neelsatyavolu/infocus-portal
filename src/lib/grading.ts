@@ -112,13 +112,13 @@ export function participationCategoryScore(input: GradeInput): CategoryScore {
   };
 }
 
+/**
+ * An unmarked portfolio counts as full credit (100/100) until a grader saves a
+ * score in the Grade Editor.
+ */
 export function portfolioCategoryScore(input: GradeInput): CategoryScore {
-  if (input.portfolioPoints === null) {
-    return { earned: 0, possible: 0 };
-  }
-
   return {
-    earned: input.portfolioPoints,
+    earned: input.portfolioPoints ?? MAX_PORTFOLIO_POINTS,
     possible: MAX_PORTFOLIO_POINTS
   };
 }
@@ -154,10 +154,11 @@ export function weightedCategoryPercentage(scores: {
 }
 
 /**
- * Weighted percentage across the three categories, so an early-semester grade
- * is not dragged down by a portfolio that does not exist.
+ * Weighted percentage across the three categories. An unmarked portfolio counts
+ * as 100; with nothing else gradeable there is no grade (0, see hasGradeableWork).
  */
 export function weightedGradePercentage(input: GradeInput) {
+  if (!hasGradeableWork(input)) return 0;
   return (
     weightedCategoryPercentage({
       packages: packageCategoryScore(input),
@@ -175,7 +176,7 @@ export function hasGradeableWork(input: GradeInput) {
   return (
     packageCategoryScore(input).possible > 0 ||
     participationCategoryScore(input).possible > 0 ||
-    portfolioCategoryScore(input).possible > 0
+    input.portfolioPoints !== null
   );
 }
 

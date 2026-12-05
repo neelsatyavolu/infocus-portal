@@ -78,7 +78,7 @@ describe("grade editor CSV exports", () => {
     ].join("\n"));
   });
 
-  it("omits ungraded check-ins, livestream, and portfolio from the total", () => {
+  it("omits ungraded check-ins and livestream from the total and assumes 100 for an unmarked portfolio", () => {
     const csv = buildTotalGradesCsv({
       cycles: [{ cycleNumber: 1 }],
       rows: [
@@ -95,7 +95,7 @@ describe("grade editor CSV exports", () => {
 
     expect(csv).toBe([
       "Name,Email,Cycle 01,Check-Ins,Livestream,Participation,Final,Extra Points,Extra Max,Total Grade,Total Max,Percentage,Letter Grade,Notes",
-      "Ada Lovelace,ada@example.com,40,,,0/0,,0,0,40,50,80.0,B,"
+      "Ada Lovelace,ada@example.com,40,,,0/0,,0,0,40,50,83.1,B,"
     ].join("\n"));
   });
 });
@@ -112,7 +112,7 @@ it("exports explicit ungraded/exempt labels and excludes their possible points",
       adjustments: { ...defaultTotalsAdjustments(), checkIns: 15, livestream: "EXEMPT", final: "UNGRADED", extraPoints: "EXEMPT", extraMax: 20 }
     }]
   });
-  expect(csv.split("\n")[1]).toBe("Student,,40,Exempt,15,Exempt,0/0,—,Exempt,20,55,65,84.6,B,");
+  expect(csv.split("\n")[1]).toBe("Student,,40,Exempt,15,Exempt,0/0,—,Exempt,20,55,65,87.0,B,");
 });
 
 

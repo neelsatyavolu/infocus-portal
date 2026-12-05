@@ -279,8 +279,8 @@ describe("weighted grading", () => {
     });
 
     // Packages 70/110 at weight .55, participation 100% at weight .35,
-    // portfolio excluded, so the two active weights renormalise to .90.
-    expect(percentage).toBeCloseTo(77.8, 0);
+    // unmarked portfolio assumed 100% at weight .10.
+    expect(percentage).toBeCloseTo(80, 0);
   });
 
   it("counts a missed check-in in a started cycle as a real zero", () => {
@@ -293,7 +293,8 @@ describe("weighted grading", () => {
       portfolioPoints: null
     });
 
-    expect(percentage).toBe(0);
+    // Packages 0% at weight .55; the unmarked portfolio is assumed 100% at .10.
+    expect(percentage).toBe(15.4);
   });
 
   it("scores only released check-in stages so one deadline is not 5/20", () => {

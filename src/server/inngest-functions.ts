@@ -43,6 +43,7 @@ import { MEETING_CALENDAR_EVENT, runMeetingCalendarJob } from "@/src/server/meet
 import { reticketScribes } from "@/src/server/meetings-housekeeping";
 import { retryScribeRekey, SCRIBE_REKEY_RETRY_EVENT, SCRIBE_RETRY_DELAYS_MS } from "@/src/server/meetings-scribe";
 import { runNewsAlerts } from "@/src/server/news-alerts";
+import { refreshTomorrowBulletins } from "@/src/server/teleprompter-bulletin-refresh";
 import { ensureUpcomingProducerMeetings } from "@/src/server/meetings-schedule";
 
 type BunnyWebhookEvent = {
@@ -482,6 +483,20 @@ export const showEditReminderDaily = inngest.createFunction(
   }
 );
 
+/** 19:00 Pacific: refetch A2 (the bulletin) in the teleprompter of a show filmed tomorrow. */
+export const teleprompterBulletinNightBefore = inngest.createFunction(
+  {
+    id: "teleprompter-bulletin-night-before",
+    concurrency: 1
+  },
+  {
+    cron: "TZ=America/Los_Angeles 0 19 * * *"
+  },
+  async () => {
+    return refreshTomorrowBulletins();
+  }
+);
+
 /** 21:00 Pacific: remind each anchor of a show filmed tomorrow, and tomorrow's PA announcers. */
 export const anchorRemindersNightBefore = inngest.createFunction(
   {
@@ -711,6 +726,7 @@ export const inngestFunctions = [
   livestreamHoursRemindersWeekly,
   showRolesConfirmReminders,
   showEditReminderDaily,
+  teleprompterBulletinNightBefore,
   anchorRemindersNightBefore,
   anchorRemindersMorningOf,
   classBoardSlackStandings,

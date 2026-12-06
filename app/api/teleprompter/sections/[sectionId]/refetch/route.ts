@@ -3,14 +3,9 @@ import { ok } from "@/src/lib/http";
 import { prisma } from "@/src/lib/prisma";
 import { TELEPROMPTER_TIME_ZONE, getNextShowDate } from "@/src/lib/teleprompter-template";
 import { loadUpcomingScheduleOverrides } from "@/src/server/show-schedule";
-import { loadA2Bulletin } from "@/src/server/teleprompter-bulletin";
+import { buildBulletinSectionContent } from "@/src/server/teleprompter-bulletin";
 import { buildPackageSectionContent, buildThankYouSectionContent } from "@/src/server/teleprompter-packages";
 import { requireTeleprompterActor, requireTeleprompterSectionAccess } from "@/src/server/teleprompter-access";
-
-async function loadBulletinContent(showDate: Date) {
-  const bulletin = await loadA2Bulletin(showDate);
-  return bulletin.content ? `BULLETIN\n\n${bulletin.content}` : "BULLETIN";
-}
 
 function mapSection(section: {
   id: string;
@@ -68,7 +63,7 @@ export async function POST(
         ? await buildPackageSectionContent(showDate)
         : section.label === "A4"
           ? await buildThankYouSectionContent(showDate)
-          : await loadBulletinContent(showDate);
+          : (await buildBulletinSectionContent(showDate)).content;
 
     const updated = await prisma.teleprompterSection.update({
       where: {

@@ -118,3 +118,9 @@ export async function loadA2Bulletin(showDate: Date, options: { pa?: boolean } =
     };
   }
 }
+
+/** A2's full text from the announcements for `showDate`, as Refetch bulletin writes it. */
+export async function buildBulletinSectionContent(showDate: Date) {
+  const bulletin = await loadA2Bulletin(showDate);
+  return { content: bulletin.content ? `BULLETIN\n\n${bulletin.content}` : "BULLETIN", autofill: bulletin.autofill };
+}

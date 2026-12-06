@@ -8,13 +8,15 @@ const m = vi.hoisted(() => ({
   findMany: vi.fn(),
   create: vi.fn(),
   config: vi.fn(),
-  chat: vi.fn()
+  chat: vi.fn(),
+  programConfig: vi.fn()
 }));
 
 vi.mock("@/src/lib/prisma", () => ({
   prisma: { ideaBatch: { findFirst: m.findFirst, findUnique: m.findUnique, findMany: m.findMany, create: m.create } }
 }));
 vi.mock("@/src/server/workers-ai", () => ({ workersAiConfig: m.config, workersAiJsonChat: m.chat }));
+vi.mock("@/src/server/program-settings", () => ({ getProgramConfig: m.programConfig }));
 
 import { checkIdeaRunDue, getIdeaBatch, listIdeaRunDates, loadIdeaFeedItems, requestIdeas, storeIdeaBatch } from "@/src/server/ideas";
 
@@ -45,6 +47,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   vi.spyOn(console, "error").mockImplementation(() => {});
   m.config.mockReturnValue(config);
+  m.programConfig.mockResolvedValue({ ideasPaused: false });
 });
 
 afterEach(() => {
@@ -56,6 +59,13 @@ describe("checkIdeaRunDue", () => {
   it("does nothing when Workers AI is not configured", async () => {
     m.config.mockReturnValue(null);
     await expect(checkIdeaRunDue(now)).resolves.toEqual({ due: false, reason: "not_configured" });
+    expect(m.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("skips every run while execs have paused the lookup", async () => {
+    m.programConfig.mockResolvedValue({ ideasPaused: true });
+    m.findFirst.mockResolvedValue({ runDate: "2026-10-01" });
+    await expect(checkIdeaRunDue(now)).resolves.toEqual({ due: false, reason: "paused" });
     expect(m.findFirst).not.toHaveBeenCalled();
   });
 

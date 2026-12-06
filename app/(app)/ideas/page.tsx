@@ -8,7 +8,7 @@ import { SectionHeader } from "@/components/kit/section";
 import { StatusTag } from "@/components/kit/status-tag";
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
-import { requireUserId } from "@/src/lib/auth";
+import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import {
   IDEA_CATEGORIES,
   IDEA_CATEGORY_LABELS,
@@ -17,9 +17,12 @@ import {
   type IdeaCategory,
   type IdeaSuggestion
 } from "@/src/lib/ideas";
+import { getPlatformAccess, hasPlatformRole } from "@/src/lib/platform-admin";
 import { cn } from "@/src/lib/utils";
 import { getIdeaBatch, listIdeaRunDates } from "@/src/server/ideas";
+import { getProgramConfig } from "@/src/server/program-settings";
 import { IdeaCard } from "./idea-card";
+import { IdeasPauseButton } from "./ideas-pause-button";
 import { IDEA_GRID, ideaCardLayout } from "./idea-grid";
 import { IdeasSetNav } from "./ideas-set-nav";
 import { NewSetTag } from "./new-set-tag";
@@ -36,6 +39,7 @@ const CATEGORY_HINTS: Record<IdeaCategory, string> = {
 
 const EXPLAINER = `New every ${IDEA_INTERVAL_DAYS} days from Bay Area news and events: a starting point for your pitch, then make the story your own.`;
 const CADENCE = `New every ${IDEA_INTERVAL_DAYS} days`;
+const PAUSED_CADENCE = "New ideas paused";
 const IDEAS_NOTE =
   "A starting point for your pitch, then make the story your own. Written by AI from public headlines, so details can be wrong. Open the linked stories and check the facts before you pitch.";
 
@@ -78,7 +82,14 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
   const userId = await requireUserId();
   const { date } = await searchParams;
   const requested = typeof date === "string" ? date : undefined;
-  const [batch, runDates] = await Promise.all([getIdeaBatch(requested), listIdeaRunDates()]);
+  const [batch, runDates, config, user] = await Promise.all([
+    getIdeaBatch(requested),
+    listIdeaRunDates(),
+    getProgramConfig(),
+    syncUserProfile(userId)
+  ]);
+  const canPause = hasPlatformRole((await getPlatformAccess(user.email)).role, "EXECUTIVE_PRODUCER");
+  const paused = config.ideasPaused;
   const sections = IDEA_CATEGORIES.map((category) => ({
     category,
     ideas: batch?.ideas.filter((idea) => idea.category === category) ?? []
@@ -97,13 +108,20 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
           batch ? (
             <>
               <span className="font-medium text-foreground">{formatIdeaRunDate(batch.runDate, "long")}</span>
-              {` · ${plural(batch.ideas.length, "idea", "ideas")} from ${batch.itemCount} local stories · ${CADENCE}`}
+              {` · ${plural(batch.ideas.length, "idea", "ideas")} from ${batch.itemCount} local stories · ${paused ? PAUSED_CADENCE : CADENCE}`}
             </>
           ) : (
             EXPLAINER
           )
         }
-        actions={runDates.length > 0 ? <IdeasSetNav runDates={runDates} current={batch?.runDate ?? null} /> : undefined}
+        actions={
+          canPause || runDates.length > 0 ? (
+            <>
+              {canPause ? <IdeasPauseButton paused={paused} /> : null}
+              {runDates.length > 0 ? <IdeasSetNav runDates={runDates} current={batch?.runDate ?? null} /> : null}
+            </>
+          ) : undefined
+        }
       />
 
       {/* Same reading width as the header description above it. */}
@@ -138,7 +156,11 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
         ) : (
           <IdeasEmpty
             title="No ideas yet"
-            text={`The first set arrives after the next daily check. After that, new ideas appear every ${IDEA_INTERVAL_DAYS} days.`}
+            text={
+              paused
+                ? "The ideas lookup is paused. New sets arrive again once an exec resumes it."
+                : `The first set arrives after the next daily check. After that, new ideas appear every ${IDEA_INTERVAL_DAYS} days.`
+            }
           />
         )
       ) : sections.length === 0 ? (

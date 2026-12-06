@@ -82,7 +82,9 @@ export const programConfigSchema = z.object({
   schoolYears: z.array(schoolYearSchema).min(1).max(12).default([...DEFAULT_SCHOOL_YEARS]),
   calendarSync: calendarSyncSchema.nullable().default(null),
   /** The Show's crew roles and backup count (Edit roles on The Show). Unreadable values fall back to the defaults. */
-  showRoles: z.unknown().transform(normalizeShowRolesConfig)
+  showRoles: z.unknown().transform(normalizeShowRolesConfig),
+  /** Execs paused the story-ideas lookup on /ideas: the job skips new sets until resumed. */
+  ideasPaused: z.boolean().default(false)
 });
 
 export type ProgramConfig = z.infer<typeof programConfigSchema>;

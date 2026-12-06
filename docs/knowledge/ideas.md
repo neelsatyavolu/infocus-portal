@@ -23,11 +23,13 @@ Portal reads public news and event feeds from around the Bay Area: Palo Alto and
 - The links always point to real stories Portal read. The AI cannot add its own links.
 - Before writing, the AI also gets up to 8 coverage gaps (campus groups with no story in 4 or more months, in-season sports only) and is asked to write about 3 of the ideas about them, without inventing facts about the group.
 - The AI is told to skip graphic violence, sexual content, and crime stories about private people or minors.
-- Nobody can edit, hide, or request ideas from the page, and no one is notified when a new set arrives. The **New** tag on the page is the only sign.
+- Nobody can edit, hide, or request ideas from the page (execs can only pause or resume new sets), and no one is notified when a new set arrives. The **New** tag on the page is the only sign.
 
 ## When new ideas arrive
 
 Once a day in the afternoon (4:30pm Pacific in daylight time, 3:30pm in standard time) Portal checks whether the newest set is at least 2 days old. If it is, it writes a new one. If a run fails (for example most news sites were unreachable), there is no new set that day and Portal tries again the next afternoon.
+
+Executive producers, the adviser and super admin see a **Pause ideas** button in the page header. While it is paused, the daily check writes no new sets (past sets stay readable), the header says **New ideas paused** instead of how often sets arrive, and the button reads **Resume ideas**. Resuming starts the normal 2-day schedule again at the next daily check.
 
 ## For admins
 

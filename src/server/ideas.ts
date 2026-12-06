@@ -13,6 +13,7 @@ import {
 } from "@/src/lib/ideas";
 import { pacificDateKey } from "@/src/lib/meetings/schedule";
 import { prisma } from "@/src/lib/prisma";
+import { getProgramConfig } from "@/src/server/program-settings";
 import { workersAiConfig, workersAiJsonChat } from "@/src/server/workers-ai";
 
 /**
@@ -30,10 +31,11 @@ const FEED_MAX_CHARS = 3_000_000;
 const FEEDS_AT_ONCE = 4;
 const RUN_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export type IdeaRunCheck = { due: true; runDate: string } | { due: false; reason: "not_configured" | "not_due" };
+export type IdeaRunCheck = { due: true; runDate: string } | { due: false; reason: "not_configured" | "paused" | "not_due" };
 
 export async function checkIdeaRunDue(now = new Date()): Promise<IdeaRunCheck> {
   if (!workersAiConfig()) return { due: false, reason: "not_configured" };
+  if ((await getProgramConfig()).ideasPaused) return { due: false, reason: "paused" };
   const latest = await prisma.ideaBatch.findFirst({ orderBy: { runDate: "desc" }, select: { runDate: true } });
   const runDate = pacificDateKey(now);
   return isIdeaBatchDue(latest?.runDate ?? null, runDate) ? { due: true, runDate } : { due: false, reason: "not_due" };

@@ -92,14 +92,14 @@ function ShowTossButton({ show, busy, onToss }: { show: ShowView; busy: boolean;
       type="button"
       size="sm"
       variant="ghost"
-      className="h-6 px-2 text-xs text-muted-foreground"
+      // Icon only: the date column has no room for another label beside Next, the count and Hold.
+      className={cn("h-6 w-6 px-0", hasToss ? "text-foreground" : "text-muted-foreground")}
       disabled={busy}
-      title={hasToss ? show.toss : "Add a toss for this show's teleprompter"}
+      title={hasToss ? `Toss: ${show.toss}` : "Add a toss for this show's teleprompter"}
       onClick={() => onToss(show)}
     >
       <MessageSquareQuote aria-hidden />
-      {hasToss ? "Edit toss" : "Toss"}
-      <span className="sr-only">{` ${show.dateLabel}`}</span>
+      <span className="sr-only">{`${hasToss ? "Edit toss" : "Add toss"}, ${show.dateLabel}`}</span>
     </Button>
   );
 }
@@ -167,7 +167,7 @@ function ShowRow({
             </p>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 xl:max-w-full xl:shrink">
           {nextTag ? (
             <StatusTag size="sm" tone="success">
               {nextTag}

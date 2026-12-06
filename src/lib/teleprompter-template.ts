@@ -4,7 +4,7 @@ import type { SubmittedAnnouncement } from "@/src/lib/submitted-announcements";
 
 export const TELEPROMPTER_TIME_ZONE = "America/Los_Angeles";
 
-const A2_SLOTS = [
+export const A2_SLOTS = [
   { camera: "CAM 3", role: "[ANCHOR]" },
   { camera: "CAM 1", role: "[CO-ANCHOR]" },
   { camera: "CAM 3", role: "[ANCHOR]" },

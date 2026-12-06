@@ -53,7 +53,8 @@ describe("syncSlackOnStart", () => {
   });
 
   it("posts at most five missing proof-of-contact packages per sync", async () => {
-    const old = new Date("2026-01-01T00:00:00Z");
+    // Past the post grace period but inside the 14-day catch-up window (proofSlackCatchUpReady).
+    const old = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const rows = Array.from({ length: 9 }, (_, i) => ({
       id: `row${i}`,
       cycleNumber: 1,

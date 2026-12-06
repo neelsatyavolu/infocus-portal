@@ -277,6 +277,16 @@ model SchoolCalendarDay {
   @@index([kind])
 }
 
+/// A show's own anchor toss, set in the Publishing Queue even with nothing queued.
+/// It leads the teleprompter's A3 package section, before the queued packages' tosses.
+/// Separate from SchoolCalendarDay so calendar syncs and Release never drop it.
+model ShowToss {
+  /// YYYY-MM-DD show date
+  date      String   @id
+  toss      String
+  updatedAt DateTime @updatedAt
+}
+
 model PlatformAccessRequest {
   id             String                      @id @default(cuid())
   email          String                      @unique

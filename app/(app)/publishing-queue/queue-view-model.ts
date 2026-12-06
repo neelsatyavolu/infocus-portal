@@ -140,6 +140,8 @@ export type ShowView = {
   specialName: string | null;
   /** "Today", "Tomorrow", "In 5 days". */
   relative: string | null;
+  /** The show's own toss ("" when none); it leads the teleprompter's package tosses. */
+  toss: string;
   rows: QueueRow[];
   /** The first upcoming show day. */
   isNext: boolean;
@@ -217,6 +219,7 @@ export function recentPublishedRows(rows: QueueRow[], limit = 4) {
 export function buildQueueView(rows: QueueRow[], upcoming: UpcomingShow[], today?: string): QueueView {
   const upcomingDates = upcoming.map((show) => show.date);
   const labels = new Map(upcoming.map((show) => [show.date, show.label]));
+  const tosses = new Map(upcoming.map((show) => [show.date, show.toss ?? ""]));
   const sections = groupQueueSections(rows, upcomingDates, today);
   const shows = sections
     .filter((section) => section.date !== UNASSIGNED_SHOW_KEY)
@@ -232,6 +235,7 @@ export function buildQueueView(rows: QueueRow[], upcoming: UpcomingShow[], today
         shortLabel: formatShowDateShort(section.date),
         specialName,
         relative: relativeDayLabel(section.date, today),
+        toss: tosses.get(section.date) ?? "",
         rows: section.rows,
         isNext: section.date === upcomingDates[0],
         upcoming: labels.has(section.date)

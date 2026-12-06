@@ -240,6 +240,28 @@ export function usePublishingQueue(initialData: QueueData | null) {
     }
   }
 
+  /** Saves a show's own toss, even with nothing queued (blank clears it); true once saved. */
+  async function setShowToss(date: string, toss: string) {
+    setBusyId(`show:${date}`);
+    try {
+      const response = await fetch(`${QUEUE_URL}/show-toss`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date, toss })
+      });
+      const payload = await readBody<{ toss?: string }>(response);
+      if (!response.ok) throw new Error(payload.error?.message ?? "Could not save the toss.");
+      await reloadQuietly();
+      toast.success(payload.data?.toss ? "Toss saved." : "Toss cleared.");
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save the toss.");
+      return false;
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   /** Renames a custom package; true once saved. */
   async function setTitle(rowId: string, title: string) {
     setBusyId(rowId);
@@ -309,6 +331,7 @@ export function usePublishingQueue(initialData: QueueData | null) {
     publishNow,
     setExtraWriters,
     setToss,
+    setShowToss,
     setTitle,
     setShowHold,
     afterCustomAdded

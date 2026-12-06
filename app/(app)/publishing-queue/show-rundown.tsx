@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CalendarClock, CalendarMinus, Star } from "lucide-react";
+import { CalendarClock, CalendarMinus, MessageSquareQuote, Star } from "lucide-react";
 import { Spinner } from "@/components/kit/spinner";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
@@ -84,10 +84,32 @@ function HoldButton({ show, hold }: { show: ShowView; hold: ShowHoldControls }) 
   );
 }
 
+/** Producers: the show's own toss, which they can write even with nothing queued. */
+function ShowTossButton({ show, busy, onToss }: { show: ShowView; busy: boolean; onToss: (show: ShowView) => void }) {
+  const hasToss = Boolean(show.toss.trim());
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="ghost"
+      className="h-6 px-2 text-xs text-muted-foreground"
+      disabled={busy}
+      title={hasToss ? show.toss : "Add a toss for this show's teleprompter"}
+      onClick={() => onToss(show)}
+    >
+      <MessageSquareQuote aria-hidden />
+      {hasToss ? "Edit toss" : "Toss"}
+      <span className="sr-only">{` ${show.dateLabel}`}</span>
+    </Button>
+  );
+}
+
 function ShowRow({
   show,
   canEdit,
   hold,
+  onShowToss,
+  busyDate,
   dragActive,
   accepting,
   over,
@@ -98,6 +120,8 @@ function ShowRow({
   show: ShowView;
   canEdit: boolean;
   hold?: ShowHoldControls;
+  onShowToss?: (show: ShowView) => void;
+  busyDate: string | null;
   dragActive: boolean;
   accepting: boolean;
   over: boolean;
@@ -158,6 +182,7 @@ function ShowRow({
           <span className={cn("flex", count === 0 && "max-md:hidden")}>
             <ShowCount count={count} />
           </span>
+          {onShowToss ? <ShowTossButton show={show} busy={busyDate === show.date} onToss={onShowToss} /> : null}
           {hold ? <HoldButton show={show} hold={hold} /> : null}
         </div>
       </div>
@@ -188,6 +213,8 @@ export function ShowRundown({
   shows,
   canEdit,
   hold,
+  onShowToss,
+  busyDate,
   draggingId,
   overDate,
   highlightDate,
@@ -199,6 +226,10 @@ export function ShowRundown({
   canEdit: boolean;
   /** Only for people who can edit the calendar. */
   hold?: ShowHoldControls;
+  /** Producers: write a show's own toss. */
+  onShowToss?: (show: ShowView) => void;
+  /** The show a hold or toss save is running on. */
+  busyDate: string | null;
   draggingId: string | null;
   overDate: string | null;
   highlightDate: string | null;
@@ -214,6 +245,8 @@ export function ShowRundown({
           show={show}
           canEdit={canEdit}
           hold={hold}
+          onShowToss={onShowToss}
+          busyDate={busyDate}
           dragActive={canEdit && draggingId !== null}
           accepting={canEdit && canDropOn(show.date)}
           over={overDate === show.date}

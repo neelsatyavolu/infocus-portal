@@ -3,6 +3,10 @@ import { type ShowPackageToss, fillPackageTosses } from "@/src/lib/teleprompter-
 import { A4_TEMPLATE, renderA3Content } from "@/src/lib/teleprompter-template";
 import { THANK_YOU_PLACEHOLDER, fillThankYouNames, reporterFirstName } from "@/src/lib/teleprompter-thank-you";
 import { prisma } from "@/src/lib/prisma";
+import { loadShowTosses } from "@/src/server/show-toss";
+
+/** Stands in for the show's title in its own toss's placeholder. */
+const SHOW_TOSS_TITLE = "Show";
 
 function loadQueuedShowPackages(showDate: Date) {
   return prisma.packageProgressRow.findMany({
@@ -27,14 +31,22 @@ function toShowPackageToss(row: Awaited<ReturnType<typeof loadQueuedShowPackages
   };
 }
 
+/** The show's own toss (if any) leads, then each queued package's toss. */
+async function loadShowTossEntries(showDate: Date, rows: Awaited<ReturnType<typeof loadQueuedShowPackages>>) {
+  const date = showDate.toISOString().slice(0, 10);
+  const showToss = (await loadShowTosses([date])).get(date)?.trim();
+  const packages = rows.map(toShowPackageToss);
+  return showToss ? [{ title: SHOW_TOSS_TITLE, toss: showToss }, ...packages] : packages;
+}
+
 /**
- * Rebuilds the A3 package section from scratch with the tosses of the packages
- * queued for the show now. Used by the section's Refetch action after the queue
+ * Rebuilds the A3 package section from scratch with the show's toss and the tosses of
+ * the packages queued for the show now. Used by the section's Refetch action after the queue
  * changes; unlike the automatic sync, it replaces whatever A3 held.
  */
 export async function buildPackageSectionContent(showDate: Date) {
   const rows = await loadQueuedShowPackages(showDate);
-  return fillPackageTosses(renderA3Content(), rows.map(toShowPackageToss));
+  return fillPackageTosses(renderA3Content(), await loadShowTossEntries(showDate, rows));
 }
 
 /** First names of the queued packages' reporters, each person once. */
@@ -49,8 +61,8 @@ export async function buildThankYouSectionContent(showDate: Date) {
 }
 
 /**
- * Fills the show doc's A3 package tosses and A4 reporter thank-you from the
- * packages queued for that show.
+ * Fills the show doc's A3 package tosses (the show's own toss first) and A4
+ * reporter thank-you from the packages queued for that show.
  */
 export async function syncTeleprompterPackageTosses(params: { workspaceId: string; showDate: Date }) {
   const sections = await prisma.teleprompterSection.findMany({
@@ -65,7 +77,7 @@ export async function syncTeleprompterPackageTosses(params: { workspaceId: strin
 
   const updates: { id: string; from: string; to: string }[] = [];
   if (a3) {
-    const content = fillPackageTosses(a3.content, rows.map(toShowPackageToss));
+    const content = fillPackageTosses(a3.content, await loadShowTossEntries(params.showDate, rows));
     updates.push({ id: a3.id, from: a3.content, to: content });
   }
   if (a4) {

@@ -6,6 +6,7 @@ import { labeledUser, userDisplayName } from "@/src/lib/user-display";
 import { formatShowDateLabel, todayDateKey } from "@/src/lib/show-assignment";
 import { loadOverflowProjection } from "@/src/server/publishing-queue-projection";
 import { listUpcomingShowDays } from "@/src/server/show-schedule";
+import { loadShowTosses } from "@/src/server/show-toss";
 import { anchorModeForDate } from "@/src/show-roles/lib/anchors";
 import { youtubePublishingConfig } from "@/src/server/youtube-client";
 
@@ -116,6 +117,8 @@ export async function loadPublishingQueue({
       : Promise.resolve(null)
   ]);
 
+  const showTosses = await loadShowTosses(upcoming.map((show) => show.date));
+
   return {
     canEdit,
     canHold,
@@ -126,6 +129,7 @@ export async function loadPublishingQueue({
     upcomingShows: upcoming.map(({ date, label }) => ({
       date,
       label: label ? `${formatShowDateLabel(date)} · ${label}` : formatShowDateLabel(date),
+      toss: showTosses.get(date) ?? "",
       mode: anchorModeForDate(new Date(`${date}T12:00:00`))
     })),
     candidates: candidates.map((row) => ({

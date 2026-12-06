@@ -17,11 +17,26 @@ import { focusRowMenu } from "./queue-package-row";
 import type { QueueRow } from "./queue-types";
 import { queueRowTitle } from "./queue-view-model";
 
-export type TossTarget = { row: QueueRow; returnFocusId?: string };
+/** A custom package's toss, or a show's own toss (set even with nothing queued). */
+export type TossTarget =
+  | { kind: "package"; row: QueueRow; returnFocusId?: string }
+  | { kind: "show"; date: string; dateLabel: string; toss: string; returnFocusId?: undefined };
+
+function targetToss(target: TossTarget) {
+  return target.kind === "package" ? (target.row.toss ?? "") : target.toss;
+}
+
+function targetDescription(target: TossTarget | null) {
+  if (target?.kind === "show") {
+    return `What the anchors read on ${target.dateLabel}. It goes first in the show's package section on the teleprompter, before any queued package's toss.`;
+  }
+  const title = target ? queueRowTitle(target.row) : "";
+  return `What the anchors read before “${title}”. It goes on the show's teleprompter and becomes the YouTube description when the upload starts.`;
+}
 
 /**
- * Toss for a custom (uploaded) package, which has no Final Cut tab. It goes on the show's
- * teleprompter and becomes the YouTube description. Blank clears it.
+ * Toss for a custom (uploaded) package, which has no Final Cut tab, or for a show itself.
+ * It goes on the show's teleprompter. Blank clears it.
  */
 export function TossDialog({
   open,
@@ -31,7 +46,7 @@ export function TossDialog({
 }: {
   open: boolean;
   target: TossTarget | null;
-  onSave: (rowId: string, toss: string) => Promise<boolean>;
+  onSave: (target: TossTarget, toss: string) => Promise<boolean>;
   onClose: () => void;
 }) {
   const [toss, setToss] = useState("");
@@ -40,17 +55,16 @@ export function TossDialog({
   // Each opening starts from the saved toss (state adjusted during render, not in an effect).
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setToss(target?.row.toss ?? "");
+    if (open) setToss(target ? targetToss(target) : "");
   }
 
-  const row = target?.row;
   const problem = toss.trim() ? tossError(toss) : null;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!row || saving || problem) return;
+    if (!target || saving || problem) return;
     setSaving(true);
-    const saved = await onSave(row.id, toss);
+    const saved = await onSave(target, toss);
     setSaving(false);
     if (saved) onClose();
   }
@@ -66,9 +80,7 @@ export function TossDialog({
         <form onSubmit={submit} className="contents">
           <DialogHeader>
             <DialogTitle>Toss</DialogTitle>
-            <DialogDescription>
-              {`What the anchors read before “${row ? queueRowTitle(row) : ""}”. It goes on the show's teleprompter and becomes the YouTube description when the upload starts.`}
-            </DialogDescription>
+            <DialogDescription>{targetDescription(target)}</DialogDescription>
           </DialogHeader>
           <Field
             label="Toss"

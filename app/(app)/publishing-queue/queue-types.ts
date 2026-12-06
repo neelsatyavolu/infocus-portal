@@ -32,6 +32,8 @@ export type QueueRow = {
 export type UpcomingShow = {
   date: string;
   label: string;
+  /** The show's own toss, set even with nothing queued; "" or missing when none. */
+  toss?: string;
 };
 
 export type Candidate = {

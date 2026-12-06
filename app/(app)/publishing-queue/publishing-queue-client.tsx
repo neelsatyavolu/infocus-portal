@@ -168,7 +168,7 @@ export default function PublishingQueueClient({
         onPublish={canPublish ? (target) => setPublishDialog({ open: true, target: { row: target, returnFocusId: anchorId } }) : undefined}
         onCoReporters={(target) => setCoReportersDialog({ open: true, target: { row: target, returnFocusId: anchorId } })}
         onRename={(target) => setTitleDialog({ open: true, target: { row: target, returnFocusId: anchorId } })}
-        onToss={(target) => setTossDialog({ open: true, target: { row: target, returnFocusId: anchorId } })}
+        onToss={(target) => setTossDialog({ open: true, target: { kind: "package", row: target, returnFocusId: anchorId } })}
         onRemove={(rowId) => void queue.updateQueue(rowId, false)}
       />
     );
@@ -290,6 +290,16 @@ export default function PublishingQueueClient({
               shows={view.shows}
               canEdit={canEdit}
               hold={showHold}
+              onShowToss={
+                canEdit
+                  ? (show) =>
+                      setTossDialog({
+                        open: true,
+                        target: { kind: "show", date: show.date, dateLabel: show.dateLabel, toss: show.toss }
+                      })
+                  : undefined
+              }
+              busyDate={busyId?.startsWith("show:") ? busyId.slice("show:".length) : null}
               draggingId={drag.draggingId}
               overDate={drag.overDate}
               highlightDate={flash}
@@ -364,7 +374,9 @@ export default function PublishingQueueClient({
           <TossDialog
             open={tossDialog.open}
             target={tossDialog.target}
-            onSave={queue.setToss}
+            onSave={(target, toss) =>
+              target.kind === "package" ? queue.setToss(target.row.id, toss) : queue.setShowToss(target.date, toss)
+            }
             onClose={() => setTossDialog((current) => ({ ...current, open: false }))}
           />
           <PublishConfirmDialog

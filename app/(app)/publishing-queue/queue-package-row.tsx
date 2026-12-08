@@ -11,6 +11,7 @@ import {
   Loader2,
   MoreHorizontal,
   Pencil,
+  PlayCircle,
   ScrollText,
   Trash2,
   Upload,
@@ -168,6 +169,7 @@ export function QueuePackageRow({
 
   // While a move, publish or remove runs, only the actions that change the queue wait for it.
   const items: MenuEntry[] = [
+    { key: "review", label: "Open review", icon: PlayCircle, href: row.reviewHref ?? "", hidden: !row.reviewHref },
     { key: "move", label: "Move to another show…", icon: CalendarDays, disabled: busy, onSelect: () => onMove?.(row) },
     {
       key: "publish",

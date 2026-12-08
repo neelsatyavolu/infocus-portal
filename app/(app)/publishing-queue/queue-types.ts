@@ -15,6 +15,8 @@ export type QueueRow = {
   groupTopic: string;
   headline?: string | null;
   custom?: boolean;
+  /** Custom packages only: the uploaded file's review page. */
+  reviewHref?: string | null;
   queuedForAirAt: string | null;
   queuedForShowDate: string | null;
   /** False while the package holds its show without a final cut. Missing (older replies) means it has one. */

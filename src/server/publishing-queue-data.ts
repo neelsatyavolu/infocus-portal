@@ -25,6 +25,7 @@ async function mapQueueRow(row: {
   members: Array<{ user: { name: string | null; nickname?: string | null; email: string | null } }>;
   finalCutMediaItem: {
     title: string;
+    projectId: string;
     currentVersion: {
       bunnyVideoId: string;
       storageProvider: string;
@@ -35,12 +36,18 @@ async function mapQueueRow(row: {
   } | null;
 }) {
   const version = row.finalCutMediaItem?.currentVersion;
+  const custom = isCustomQueuePackage(row);
   return {
     id: row.id,
     cycleNumber: row.cycleNumber,
     groupTopic: row.groupTopic,
     headline: finalCutHeadline(row.finalCutMediaItem),
-    custom: isCustomQueuePackage(row),
+    custom,
+    // Custom uploads have no Final Cut tab, so producers review them on the file's own review page.
+    reviewHref:
+      custom && row.finalCutMediaItem && row.finalCutMediaItemId
+        ? `/projects/${row.finalCutMediaItem.projectId}/review/${row.finalCutMediaItemId}`
+        : null,
     queuedForAirAt: row.queuedForAirAt?.toISOString() ?? null,
     queuedForShowDate: row.queuedForShowDate,
     hasFinalCut: Boolean(row.finalCutMediaItemId),
@@ -80,6 +87,7 @@ export async function loadPublishingQueue({
         finalCutMediaItem: {
           select: {
             title: true,
+            projectId: true,
             currentVersion: {
               select: {
                 bunnyVideoId: true,

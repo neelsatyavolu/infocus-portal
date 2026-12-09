@@ -2,10 +2,10 @@ import { numericGradeScore } from "@/src/lib/grade-score";
 import { editorWeightedPercentage, packageSubtotal } from "@/src/lib/grade-editor-summary";
 import { defaultTotalsAdjustments, type TotalsAdjustments } from "@/src/lib/grade-editor-csv";
 import { SEMESTER_TWO_CYCLE_NUMBERS } from "@/src/lib/package-grades";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 import type { StatusTone } from "@/components/kit/tone";
 import {
-  MAX_CHECK_INS_PER_CYCLE,
-  MAX_PACKAGE_PER_CYCLE,
   type CycleFilter,
   type CycleTab,
   type GradeMutationPayload,
@@ -307,15 +307,16 @@ export function totalsRowSummary(
   row: TotalsRow,
   adjustments: TotalsAdjustments,
   payloadCheckInPossible: number,
-  cycleCount: number
+  cycleCount: number,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
   const checkInMax =
     row.checkInPossible && row.checkInPossible > 0
       ? row.checkInPossible
       : payloadCheckInPossible > 0
         ? payloadCheckInPossible
-        : cycleCount * MAX_CHECK_INS_PER_CYCLE;
-  const packages = packageSubtotal(row.cycleTotals, adjustments.cycleOverrides, MAX_PACKAGE_PER_CYCLE);
+        : cycleCount * maxCheckInPointsPerCycle(policy);
+  const packages = packageSubtotal(row.cycleTotals, adjustments.cycleOverrides, policy.packages.finalCutPoints);
   const totalPct = editorWeightedPercentage({
     finalCuts: packages,
     checkIns: creditPoints(adjustments.checkIns, checkInMax),
@@ -323,7 +324,7 @@ export function totalsRowSummary(
     participation: { earned: row.participationEarned, possible: row.participationPossible },
     final: numericGradeScore(adjustments.final),
     extra: creditPoints(adjustments.extraPoints, adjustments.extraMax)
-  });
+  }, policy);
   return { checkInMax, packages, totalPct };
 }
 
@@ -331,16 +332,21 @@ export type TotalsSummary = ReturnType<typeof totalsRowSummary>;
 
 /**
  * The temporary override for a Total-view cycle cell. Returns the next overrides map, or
- * undefined when the typed text is rejected. '' clears; '-', '—', '\' are kept raw; digits clamp to 50.
+ * undefined when the typed text is rejected. '' clears; '-', '—', '\' are kept raw; digits clamp to the final cut's points (`maxPoints`, 50 by default).
  */
-export function nextCycleOverrides(current: Record<number, string>, cycleNumber: number, raw: string) {
+export function nextCycleOverrides(
+  current: Record<number, string>,
+  cycleNumber: number,
+  raw: string,
+  maxPoints: number = DEFAULT_GRADING_POLICY.packages.finalCutPoints
+) {
   const nextOverrides = { ...current };
   if (raw === "") {
     delete nextOverrides[cycleNumber];
   } else if (raw === "-" || raw === "—" || raw === "\\") {
     nextOverrides[cycleNumber] = raw;
   } else if (/^\d*$/.test(raw)) {
-    nextOverrides[cycleNumber] = String(Math.min(MAX_PACKAGE_PER_CYCLE, Number(raw)));
+    nextOverrides[cycleNumber] = String(Math.min(maxPoints, Number(raw)));
   } else {
     return undefined;
   }

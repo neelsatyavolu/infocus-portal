@@ -10,9 +10,11 @@ import { buildCastPool } from "@/src/lib/cast-pool";
 import { hasPlatformRole } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 import { isCustomQueuePackage } from "@/src/lib/publishing-queue";
-import { resolveScheduleDay, type ScheduleKind } from "@/src/lib/school-schedule";
-import { addDaysToDateKey, FIRST_SHOW_DATE } from "@/src/lib/show-assignment";
+import { MASTER_CALENDAR_START_MONTH } from "@/src/lib/master-calendar-month";
+import { earliestFirstShowDate, resolveScheduleDay, type ScheduleKind } from "@/src/lib/school-schedule";
+import { addDaysToDateKey } from "@/src/lib/show-assignment";
 import { spiritWeekDaysIn } from "@/src/lib/spirit-week";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { userDisplayName } from "@/src/lib/user-display";
 import {
   SHOW_MANAGER_ROLES,
@@ -57,7 +59,6 @@ export type MasterCalendarMonthData = {
 };
 
 const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
-const CALENDAR_START_MONTH = "2026-09";
 
 export function isMonthKey(value: string) {
   return MONTH_KEY_PATTERN.test(value);
@@ -75,7 +76,8 @@ export function parseMonthBounds(monthKey: string) {
   };
 }
 
-export function currentCalendarMonthKey(now = new Date()) {
+/** This month in Pacific time, clamped to the calendar's first month (masterCalendarStartMonth). */
+export function currentCalendarMonthKey(now = new Date(), startMonth = MASTER_CALENDAR_START_MONTH) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Los_Angeles",
     year: "numeric",
@@ -84,10 +86,10 @@ export function currentCalendarMonthKey(now = new Date()) {
   const year = Number(parts.find((part) => part.type === "year")?.value);
   const month = Number(parts.find((part) => part.type === "month")?.value);
   if (!year || !month) {
-    return CALENDAR_START_MONTH;
+    return startMonth;
   }
   const key = `${year}-${String(month).padStart(2, "0")}`;
-  return key < CALENDAR_START_MONTH ? CALENDAR_START_MONTH : key;
+  return key < startMonth ? startMonth : key;
 }
 
 function weekdayKeysInMonth(startKey: string, endKey: string) {
@@ -104,7 +106,9 @@ export async function loadMasterCalendarMonth(
 ): Promise<MasterCalendarMonthData> {
   const { startKey, endKey } = parseMonthBounds(monthKey);
   const monthDateKeys = weekdayKeysInMonth(startKey, endKey);
-  const queryStart = startKey < FIRST_SHOW_DATE ? startKey : FIRST_SHOW_DATE;
+  const policy = await getClassPolicy();
+  const firstShow = earliestFirstShowDate(policy);
+  const queryStart = startKey < firstShow ? startKey : firstShow;
   // Days off just past the month decide whether next month's birthdays move back into this one.
   const birthdayLookaheadEnd = addDaysToDateKey(endKey, BIRTHDAY_LOOKBACK_DAYS);
 
@@ -167,7 +171,7 @@ export async function loadMasterCalendarMonth(
   for (const dateKey of monthDateKeys) {
     const weekday = new Date(`${dateKey}T00:00:00.000Z`).getUTCDay();
     if (weekday === 0 || weekday === 6) continue;
-    schedule.push(resolveScheduleDay(dateKey, overrideMap));
+    schedule.push(resolveScheduleDay(dateKey, overrideMap, policy));
   }
 
   const overridesByDate = new Map<string, string>();
@@ -184,7 +188,8 @@ export async function loadMasterCalendarMonth(
     pool: showManagerPool,
     overridesByDate,
     scheduleOverrides: overrideMap,
-    endKey: lastMonthKey
+    endKey: lastMonthKey,
+    policy
   });
 
   return {
@@ -205,7 +210,7 @@ export async function loadMasterCalendarMonth(
     members,
     showManagerPool,
     showManagers,
-    spiritWeek: spiritWeekDaysIn(monthDateKeys),
+    spiritWeek: spiritWeekDaysIn(monthDateKeys, (await getClassPolicy()).events.spiritWeek),
     birthdays: placeBirthdays({
       people: users.flatMap((user) =>
         user.birthdayMonth && user.birthdayDay

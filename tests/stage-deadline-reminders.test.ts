@@ -20,6 +20,10 @@ vi.mock("@/src/lib/prisma", () => ({
 vi.mock("@/src/lib/email", () => ({ sendBrandedEmails: mocks.sendBrandedEmails }));
 vi.mock("@/src/server/push-notify", () => ({ sendPushToUserIds: mocks.sendPushToUserIds }));
 vi.mock("@/src/server/program-settings", () => ({ getCycleNumbers: vi.fn().mockResolvedValue([1, 2, 3]) }));
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn().mockResolvedValue(DEFAULT_CLASS_POLICY) };
+});
 
 import {
   runStageDeadlineReminders,

@@ -15,6 +15,10 @@ vi.mock("@/src/lib/platform-admin", () => ({
   getPlatformRoleForEmail: role,
   hasPlatformRole: (value: string | null) => Boolean(value)
 }));
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: async () => DEFAULT_CLASS_POLICY };
+});
 import { loadPaPage, savePaScript } from "@/src/server/pa-scripts";
 
 const actor = { userId: "alex", email: "alex@example.com" };

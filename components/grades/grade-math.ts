@@ -1,6 +1,8 @@
-import { MAX_FINAL_CUT_POINTS, MAX_LIVESTREAM_POINTS, MAX_PORTFOLIO_POINTS } from "@/src/lib/grading";
+import { MAX_PORTFOLIO_POINTS } from "@/src/lib/grading";
+import { livestreamMaxPoints } from "@/src/lib/livestream";
 import { cycleSemesterTerm, parseSemesterTerm } from "@/src/lib/package-grades";
-import { MAX_CHECK_IN_POINTS_PER_CYCLE } from "@/src/lib/package-stages";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 import type { GradebookDay, GradebookWeek } from "@/src/lib/student-gradebook";
 import type { EstimatedPayload, GradeTile, Totals } from "@/components/grades/grades-types";
 
@@ -34,29 +36,32 @@ function sumGraded(values: Array<number | null>) {
   );
 }
 
-/** Graded final cuts × 50 plus graded check-ins (livestream is not in this sum). */
-export function packageTotalsOf(estimated: EstimatedPayload | undefined): Totals {
+/** Graded final cuts × the policy's final cut points plus graded check-ins (livestream is not in this sum). */
+export function packageTotalsOf(
+  estimated: EstimatedPayload | undefined,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
+): Totals {
   const finals = sumGraded(estimated?.packages.finalCutPoints ?? []);
   const checkPoints = estimated?.packages.checkInPoints ?? [];
   const checkPossible = estimated?.packages.checkInPossible ?? [];
   const checks = sumGraded(checkPoints);
   const possibleChecks = checkPoints.reduce<number>((total, earned, index) => {
     if (earned === null) return total;
-    return total + (checkPossible[index] ?? MAX_CHECK_IN_POINTS_PER_CYCLE);
+    return total + (checkPossible[index] ?? maxCheckInPointsPerCycle(policy));
   }, 0);
   return {
     earned: finals.earned + checks.earned,
-    possible: finals.count * MAX_FINAL_CUT_POINTS + possibleChecks
+    possible: finals.count * policy.packages.finalCutPoints + possibleChecks
   };
 }
 
 /** Livestream + portfolio, each counted only once it is graded (the "Other" grouping; UI only). */
-export function otherTotalsOf(estimated: EstimatedPayload | undefined): Totals {
+export function otherTotalsOf(estimated: EstimatedPayload | undefined, livestreamMax = livestreamMaxPoints()): Totals {
   const livestream = estimated?.packages.livestreamPoints ?? null;
   const portfolio = estimated?.portfolio.points ?? null;
   return {
     earned: (livestream ?? 0) + (portfolio ?? 0),
-    possible: (livestream === null ? 0 : MAX_LIVESTREAM_POINTS) + (portfolio === null ? 0 : MAX_PORTFOLIO_POINTS)
+    possible: (livestream === null ? 0 : livestreamMax) + (portfolio === null ? 0 : (estimated?.portfolio.max ?? MAX_PORTFOLIO_POINTS))
   };
 }
 

@@ -4,11 +4,14 @@ import type {
   FinalCutScoreInput
 } from "@/components/package-cycle/final-cut-grade-card";
 import { firstName } from "@/components/package-stages/types";
+import { finalCutPartMax } from "@/src/lib/package-final-cut-scores";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 
 /** Typed but unsaved scores, per member. */
 export type GradeDraft = Record<string, { quality: string; effort: string }>;
 
-export const PART_MAX = 25;
+/** Quality or effort out of half the policy's final cut points (25 by default). */
+export const PART_MAX = finalCutPartMax();
 
 export function formatGradeDay(value: string | null) {
   if (!value) return "—";
@@ -26,7 +29,7 @@ export function percentOf(multiplier: number) {
 }
 
 /** The package's turn-in timing as a tag, with the full sentence for its hover text and the late note. */
-export function lateStatus(grade: FinalCutGradeCardData) {
+export function lateStatus(grade: FinalCutGradeCardData, late: GradingPolicy["late"] = DEFAULT_GRADING_POLICY.late) {
   if (!grade.turnedInAt) {
     return { label: "Not submitted", tone: "neutral" as const, detail: "No Final Cut file is on this package yet." };
   }
@@ -42,7 +45,7 @@ export function lateStatus(grade: FinalCutGradeCardData) {
     return {
       label: `Late · ${percent}% off`,
       tone: "danger" as const,
-      detail: `${grade.daysLate} days past the ${formatGradeDay(grade.deadlineAt)} deadline. The automatic deduction is 30%, and a second revision cannot repair it. Each member's penalty is below.`
+      detail: `${grade.daysLate} days past the ${formatGradeDay(grade.deadlineAt)} deadline. The automatic deduction is ${late.severePenaltyPercent}%, and a second revision cannot repair it. Each member's penalty is below.`
     };
   }
   return {
@@ -75,34 +78,34 @@ export function draftIsDirty(members: FinalCutMemberGradeData[], draft: GradeDra
   });
 }
 
-export function parsePart(value: string) {
+export function parsePart(value: string, partMax: number = PART_MAX) {
   if (value.trim() === "") return null;
   const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= 0 && parsed <= PART_MAX ? parsed : Number.NaN;
+  return Number.isFinite(parsed) && parsed >= 0 && parsed <= partMax ? parsed : Number.NaN;
 }
 
 /** Quality + effort typed for one member, or null until both parts are valid. */
-export function typedTotal(entry: { quality: string; effort: string }) {
-  const quality = parsePart(entry.quality);
-  const effort = parsePart(entry.effort);
+export function typedTotal(entry: { quality: string; effort: string }, partMax: number = PART_MAX) {
+  const quality = parsePart(entry.quality, partMax);
+  const effort = parsePart(entry.effort, partMax);
   return quality != null && effort != null && !Number.isNaN(quality) && !Number.isNaN(effort) ? quality + effort : null;
 }
 
 /** Filled rows become scores; a half-filled or out-of-range row is an error. */
-export function scoresFromDraft(members: FinalCutMemberGradeData[], draft: GradeDraft) {
+export function scoresFromDraft(members: FinalCutMemberGradeData[], draft: GradeDraft, partMax: number = PART_MAX) {
   const scores: FinalCutScoreInput[] = [];
   for (const member of members) {
     if (member.locked) continue;
     const entry = draft[member.userId];
-    const quality = parsePart(entry?.quality ?? "");
-    const effort = parsePart(entry?.effort ?? "");
+    const quality = parsePart(entry?.quality ?? "", partMax);
+    const effort = parsePart(entry?.effort ?? "", partMax);
     if (quality === null && effort === null) continue;
     const label = member.name?.trim() || member.email || "a member";
     if (quality === null || effort === null) {
       return { error: `Enter both quality and effort for ${label}.` };
     }
     if (Number.isNaN(quality) || Number.isNaN(effort)) {
-      return { error: `Scores for ${label} must be between 0 and ${PART_MAX}.` };
+      return { error: `Scores for ${label} must be between 0 and ${partMax}.` };
     }
     scores.push({ memberUserId: member.userId, qualityPoints: quality, effortPoints: effort });
   }
@@ -110,14 +113,17 @@ export function scoresFromDraft(members: FinalCutMemberGradeData[], draft: Grade
 }
 
 /** Average, "Scored 75% or more…", or who the grade is still waiting on (+ the revision cap). */
-export function memberGradeSummary(member: FinalCutMemberGradeData) {
+export function memberGradeSummary(
+  member: FinalCutMemberGradeData,
+  revisionCapPercent: number = DEFAULT_GRADING_POLICY.packages.revisionCapPercent
+) {
   const waitingOn = member.graderScores
     .filter((grader) => grader.required && (grader.quality == null || grader.effort == null))
     .map((grader) => firstName(grader.name));
   const base = member.complete
     ? `Average quality ${formatPts(member.qualityAverage)} + effort ${formatPts(member.effortAverage)} = ${formatPts(member.average)}`
     : member.locked
-      ? "Scored 75% or more before this revision."
+      ? `Scored ${revisionCapPercent}% or more before this revision.`
       : waitingOn.length > 0
         ? `Waiting on ${waitingOn.join(", ")}`
         : `Waiting on ${member.pendingCount} executive producer${member.pendingCount === 1 ? "" : "s"}`;

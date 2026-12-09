@@ -11,6 +11,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { StageView } from "@/components/package-stages/types";
 import { approvalStageToReviewStage } from "@/src/lib/group-tile-status";
 import { APPROVE_ANYWAY_CONFIRM } from "@/src/lib/package-approval";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { controversialHint } from "@/components/package-stages/controversial-toggle";
 import type { CycleStageSlug } from "@/src/lib/package-cycle-gates";
 
 async function postJson(url: string, body: unknown, method = "POST") {
@@ -56,6 +58,7 @@ export function useStageDecisions({
   approveOutline?: boolean;
   reload: () => Promise<void>;
 }) {
+  const controversialSignoffs = useClassPolicy().grading.packages.controversialSignoffs;
   const [approveKind, setApproveKind] = useState<"aroll" | "cut" | null>(null);
   const [approving, setApproving] = useState(false);
   const [approveAnywayOpen, setApproveAnywayOpen] = useState(false);
@@ -135,7 +138,7 @@ export function useStageDecisions({
         toast.error("Could not update the controversial flag.");
         return;
       }
-      toast.success(controversial ? "Flagged controversial. Needs 3 executive approvals." : "No longer controversial.");
+      toast.success(controversial ? `Flagged controversial. ${controversialHint(controversialSignoffs)}.` : "No longer controversial.");
       await reload();
     } finally {
       setSettingControversial(false);

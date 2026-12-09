@@ -1,12 +1,25 @@
 import ICAL from "ical.js";
 import { pacificDayStart, type ClassBoardClassSession } from "@/src/lib/class-board";
+import { getProgramConfig } from "@/src/server/program-settings";
 
 // Public Bell Schedule subscription linked from Paly's Daily Bell Schedule page.
 const PALY_BELL_FEED = "https://www.paly.net/fs/calendar-manager/events.ics?feed_id=ce90a21c-b072-42f2-ab19-5b5bb53eda04";
 
-function periodOneMinutes(description: string) {
+const ORDINAL_WORDS = ["Zero", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth"];
+
+/** "1st Period", "First Period" or "Period 1" (and the same for any period 0–8), as a regex source. */
+function periodNameSource(period: number) {
+  const word = ORDINAL_WORDS[period] ?? "";
+  return `(?:${period}(?:st|nd|rd|th)?\\s*Period|${word ? `${word}\\s+Period|` : ""}Period\\s*${period}(?!\\d))`;
+}
+
+function periodMinutes(description: string, period: number) {
   const text = description.replace(/<[^>]*>/g, " ").replace(/&(?:nbsp|#160);/g, " ").replace(/&(?:ndash|mdash);/g, "-");
-  const match = text.match(/\b(?:1(?:st)?\s+Period|First\s+Period|Period\s+1)\s*(?:Final)?\s*[:(]?\s*(\d{1,2}):([0-5]\d)\s*(AM|PM)?\s*[-–—]\s*(\d{1,2}):([0-5]\d)\s*(AM|PM)?/i);
+  const pattern = new RegExp(
+    `\\b${periodNameSource(period)}\\s*(?:Final)?\\s*[:(]?\\s*(\\d{1,2}):([0-5]\\d)\\s*(AM|PM)?\\s*[-–—]\\s*(\\d{1,2}):([0-5]\\d)\\s*(AM|PM)?`,
+    "i"
+  );
+  const match = text.match(pattern);
   if (!match) return null;
   const minutes = (hour: string, minute: string, meridiem?: string) => {
     const h = Number(hour);
@@ -20,10 +33,11 @@ function periodOneMinutes(description: string) {
   return { start, end };
 }
 
-export function parsePalyClassSessions(ics: string, from: string, until: string): ClassBoardClassSession[] {
+/** When `period` (InFocus's class period, 1 by default) meets on each date in [from, until). */
+export function parsePalyClassSessions(ics: string, from: string, until: string, classPeriod = 1): ClassBoardClassSession[] {
   const calendar = new ICAL.Component(ICAL.parse(ics));
   if (calendar.name !== "vcalendar") throw new Error("Invalid bell schedule feed");
-  const byDate = new Map<string, { priority: number; periods: Array<ReturnType<typeof periodOneMinutes>> }>();
+  const byDate = new Map<string, { priority: number; periods: Array<ReturnType<typeof periodMinutes>> }>();
 
   for (const component of calendar.getAllSubcomponents("vevent")) {
     const event = new ICAL.Event(component);
@@ -40,7 +54,7 @@ export function parsePalyClassSessions(ics: string, from: string, until: string)
       const item = details.item;
       const priority = item.isRecurrenceException() ? 2 : recurring ? 0 : 1;
       const period = item.component.getFirstPropertyValue("status") === "CANCELLED" || /\bno school\b/i.test(item.summary)
-        ? null : periodOneMinutes(item.description ?? "");
+        ? null : periodMinutes(item.description ?? "", classPeriod);
       const current = byDate.get(date);
       if (!current || priority > current.priority) byDate.set(date, { priority, periods: [period] });
       else if (priority === current.priority) current.periods.push(period);
@@ -87,14 +101,36 @@ export function parsePalyFinalsDates(ics: string): string[] {
 }
 
 const LISTS_PERIODS = /\b(?:\d(?:st|nd|rd|th)\s*Period|Period\s*\d)/i;
-const LISTS_PERIOD_ONE = /\b(?:1(?:st)?\s*Period|First\s+Period|Period\s*1\b)/i;
 
 /**
- * Dates (YYYY-MM-DD) whose bell schedule lists periods but not 1st period, e.g. a Monday on the
- * "(0, 5-7, PRIME)" schedule. InFocus is 1st period, so it does not meet. A date with no bell
- * schedule, a cancelled one or one that lists no periods is not counted: there is no evidence.
+ * Dates (YYYY-MM-DD) of `period`'s final, e.g. "Period 1 Final (11:55-1:55)". InFocus does not
+ * meet again until the first class after the break that follows it.
  */
-export function parsePalyNoPeriodOneDates(ics: string): string[] {
+export function parsePalyPeriodFinalDates(ics: string, period = 1): string[] {
+  const calendar = new ICAL.Component(ICAL.parse(ics));
+  if (calendar.name !== "vcalendar") throw new Error("Invalid bell schedule feed");
+  const pattern = new RegExp(`\\b${periodNameSource(period)}\\s*Final\\b`, "i");
+  const dates = new Set<string>();
+
+  for (const component of calendar.getAllSubcomponents("vevent")) {
+    if (component.getFirstPropertyValue("status") === "CANCELLED") continue;
+    const event = new ICAL.Event(component);
+    // Finals are one-off days; a recurring rule is a regular week, never a final.
+    if (event.isRecurring()) continue;
+    const text = `${event.summary ?? ""} ${(event.description ?? "").replace(/<[^>]*>/g, " ")}`;
+    if (pattern.test(text)) dates.add(event.startDate.toString().slice(0, 10));
+  }
+
+  return [...dates].sort();
+}
+
+/**
+ * Dates (YYYY-MM-DD) whose bell schedule lists periods but not `period` (InFocus's, 1 by
+ * default), e.g. a Monday on the "(0, 5-7, PRIME)" schedule: InFocus does not meet. A date with
+ * no bell schedule, a cancelled one or one that lists no periods is not counted: there is no evidence.
+ */
+export function parsePalyNoPeriodOneDates(ics: string, period = 1): string[] {
+  const listsPeriod = new RegExp(`\\b${periodNameSource(period)}`, "i");
   const calendar = new ICAL.Component(ICAL.parse(ics));
   if (calendar.name !== "vcalendar") throw new Error("Invalid bell schedule feed");
   const byDate = new Map<string, { priority: number; texts: string[] }>();
@@ -122,7 +158,7 @@ export function parsePalyNoPeriodOneDates(ics: string): string[] {
   }
 
   return [...byDate]
-    .filter(([, { texts }]) => texts.every((text) => LISTS_PERIODS.test(text) && !LISTS_PERIOD_ONE.test(text)))
+    .filter(([, { texts }]) => texts.every((text) => LISTS_PERIODS.test(text) && !listsPeriod.test(text)))
     .map(([date]) => date)
     .sort();
 }
@@ -162,11 +198,15 @@ export async function fetchPalyBellFeed(): Promise<string> {
   return response.text();
 }
 
+/** InFocus's class sessions (the period set in Admin → School calendar). Empty when the feed can't be read. */
 export async function loadPalyClassSessions(from: string, until: string): Promise<ClassBoardClassSession[]> {
   try {
-    const response = await fetch(PALY_BELL_FEED, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) });
+    const [response, { classPeriod }] = await Promise.all([
+      fetch(PALY_BELL_FEED, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) }),
+      getProgramConfig()
+    ]);
     if (!response.ok) return [];
-    return parsePalyClassSessions(await response.text(), from, until);
+    return parsePalyClassSessions(await response.text(), from, until, classPeriod);
   } catch {
     return [];
   }

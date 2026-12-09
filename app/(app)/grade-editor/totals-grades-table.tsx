@@ -7,9 +7,9 @@ import { IconButton } from "@/components/kit/icon-button";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Skeleton } from "@/components/kit/skeleton";
 import { cn } from "@/src/lib/utils";
+import { livestreamMaxPoints } from "@/src/lib/livestream";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import {
-  MAX_LIVESTREAM,
-  MAX_PACKAGE_PER_CYCLE,
   PARTICIPATION_HINT,
   type CycleTab,
   type TotalsRow
@@ -33,12 +33,17 @@ import {
   tableMinWidth,
   type HeaderGroup
 } from "./grade-editor-table";
-import { PORTFOLIO_COLUMN, PortfolioCell, usePortfolioGrades, type PortfolioEntry } from "./portfolio-column";
+import { PortfolioCell, portfolioColumn, usePortfolioGrades, type PortfolioEntry } from "./portfolio-column";
 import { CheckInsTotalField, CycleTotalField, ExtraField, LivestreamField } from "./totals-fields";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
 import { GradedCyclesPicker } from "./graded-cycles-picker";
 
-function totalsGroups(cycles: CycleTab[]): HeaderGroup[] {
+function totalsGroups(
+  cycles: CycleTab[],
+  livestreamMax: number,
+  finalCutMax: number,
+  portfolioMax: number
+): HeaderGroup[] {
   return [
     { label: "", columns: [{ label: "Reporter" }] },
     {
@@ -48,7 +53,7 @@ function totalsGroups(cycles: CycleTab[]): HeaderGroup[] {
     },
     {
       label: "Packages",
-      hint: `/${MAX_PACKAGE_PER_CYCLE} each`,
+      hint: `/${finalCutMax} each`,
       columns: [
         ...cycles.map((cycle) => ({ label: `Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`, width: 64, align: "right" as const })),
         { label: "Subtotal", width: 80, align: "right" as const }
@@ -58,9 +63,9 @@ function totalsGroups(cycles: CycleTab[]): HeaderGroup[] {
       label: "Semester credits",
       columns: [
         { label: "Check-ins", width: 96, align: "right" as const },
-        { label: "Livestream", sub: `/${MAX_LIVESTREAM}`, width: 120, align: "right" as const },
+        { label: "Livestream", sub: `/${livestreamMax}`, width: 120, align: "right" as const },
         { label: "Participation", title: "Graded days in weeks that have ended", width: 108, align: "right" as const },
-        PORTFOLIO_COLUMN,
+        portfolioColumn(portfolioMax),
         { label: "Extra", title: "Earned / possible", width: 112, align: "right" as const }
       ]
     },
@@ -121,7 +126,8 @@ export function TotalsGradesTable({
   /** After a Portfolio score saves (reload totals so Final and the grade follow it). */
   onPortfolioSaved?: () => void;
 }) {
-  const groups = totalsGroups(cycles);
+  const policy = useClassPolicy();
+  const groups = totalsGroups(cycles, livestreamMaxPoints(policy), policy.grading.packages.finalCutPoints, policy.grading.portfolioPoints);
   const portfolio = usePortfolioGrades();
   const savePortfolio = async (userId: string, points: number | null) => {
     await portfolio.save(userId, points);

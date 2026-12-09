@@ -22,6 +22,11 @@ vi.mock("@/src/lib/rate-limit", () => ({
 import { PATCH } from "@/app/api/livestreams/events/[eventId]/route";
 import { POST } from "@/app/api/livestreams/events/route";
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
+});
+
 const patch = (body: unknown) => PATCH(new Request("http://localhost/api/livestreams/events/event", {
   method: "PATCH", body: JSON.stringify(body)
 }), { params: Promise.resolve({ eventId: "event" }) });

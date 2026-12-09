@@ -22,7 +22,7 @@ import {
 import { assertValidCycleNumber, setCyclesPerSemester } from "@/src/server/program-settings";
 import { setQueuedForAir } from "@/src/server/publishing-queue";
 import { listUpcomingShows } from "@/src/server/show-schedule";
-import { MAX_PORTFOLIO_POINTS } from "@/src/lib/grading";
+import { FINAL_CUT_POINTS_LIMIT } from "@/src/lib/policy/grading-policy";
 import { currentPortfolioSemester, portfolioSemesterSchema } from "@/src/lib/portfolio";
 import { isExcludedFromGrading, loadNonGradableEmails } from "@/src/lib/gradable-roster";
 import { calculateExtensionDays, parseDateInput, sanitizeFreeExtensionDays } from "@/src/lib/extensions";
@@ -32,9 +32,9 @@ import {
   effectiveDeadline,
   memberLatePenaltyMultiplier
 } from "@/src/lib/package-extensions";
-import { MAX_EFFORT_POINTS } from "@/src/lib/package-grades";
 import { officialFinalCutPoints } from "@/src/lib/package-review-mail";
 import { capAwardedForRevision } from "@/src/lib/package-revisions";
+import { getClassPolicy } from "@/src/server/class-policy";
 
 const PROPOSAL_TTL_MS = 10 * 60 * 1000;
 const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -138,7 +138,8 @@ const setGradePayload = z
   .object({
     userId: z.string().min(1),
     cycleNumber: z.number().int().min(1).max(8),
-    points: z.number().min(0).max(MAX_EFFORT_POINTS).nullable().optional(),
+    // At most the policy's final cut points; checked when the action runs.
+    points: z.number().min(0).max(FINAL_CUT_POINTS_LIMIT).nullable().optional(),
     ungraded: z.boolean().optional(),
     feedback: z.string().trim().max(2000).optional(),
     turnedInDate: z.string().nullable().optional(),
@@ -169,7 +170,8 @@ const setPortfolioPayload = z.object({
   userId: z.string().min(1),
   /** Semester label the score is for; filled with the current one when the preview is made. */
   semester: portfolioSemesterSchema.optional(),
-  points: z.number().int().min(0).max(MAX_PORTFOLIO_POINTS),
+  // At most the policy's portfolio points; checked when the action runs.
+  points: z.number().int().min(0).max(1000),
   feedback: z.string().trim().max(1200).optional()
 });
 
@@ -933,7 +935,12 @@ export async function proposeAssistantAction(
           [
             { label: "Person", value: person.name },
             { label: "Cycle", value: String(parsed.cycleNumber) },
-            { label: "Quality", value: parsed.ungraded ? "Ungraded (—)" : `${parsed.points}/50` },
+            {
+              label: "Quality",
+              value: parsed.ungraded
+                ? "Ungraded (—)"
+                : `${parsed.points}/${(await getClassPolicy()).grading.packages.finalCutPoints}`
+            },
             ...(parsed.feedback ? [{ label: "Feedback", value: parsed.feedback }] : []),
             ...(parsed.turnedInDate ? [{ label: "Turned in", value: parsed.turnedInDate }] : []),
             ...(parsed.publish ? [{ label: "Publish", value: "Yes" }] : [])
@@ -947,20 +954,21 @@ export async function proposeAssistantAction(
       if (!query) {
         throw new Error("Name the person.");
       }
-      if (!Number.isFinite(points)) {
-        throw new Error("points is required (0–100).");
+      const portfolioMax = (await getClassPolicy()).grading.portfolioPoints;
+      if (!Number.isFinite(points) || points > portfolioMax) {
+        throw new Error(`points is required (0–${portfolioMax}).`);
       }
       const person = pickOne(await loadDirectory(), query, "person");
       const parsed = setPortfolioPayload.parse({
         userId: person.userId,
-        semester: currentPortfolioSemester(),
+        semester: currentPortfolioSemester(new Date(), await getClassPolicy()),
         points,
         feedback: args.feedback
       });
       return {
         preview: createAssistantActionPreview(actorUserId, "set_portfolio", parsed, "Set portfolio grade", [
           { label: "Person", value: person.name },
-          { label: "Portfolio", value: `${parsed.points}/100` },
+          { label: "Portfolio", value: `${parsed.points}/${portfolioMax}` },
           ...(parsed.semester ? [{ label: "Semester", value: parsed.semester }] : []),
           ...(parsed.feedback ? [{ label: "Feedback", value: parsed.feedback }] : [])
         ])
@@ -1387,7 +1395,11 @@ export async function executeAssistantAction(params: {
       existing?.awardedFinalCutPoints != null
         ? Math.max(existing.revisionCount, 1) + (existing.awardedFinalCutPoints !== payload.points ? 1 : 0)
         : 1;
-    const cappedAwarded = capAwardedForRevision(payload.points, nextRevisionCount);
+    const { grading } = await getClassPolicy();
+    if (payload.points > grading.packages.finalCutPoints) {
+      throw new Error(`Points must be 0–${grading.packages.finalCutPoints}.`);
+    }
+    const cappedAwarded = capAwardedForRevision(payload.points, nextRevisionCount, grading);
     const progressRow = await prisma.packageProgressRow.findFirst({
       where: { cycleNumber: payload.cycleNumber, members: { some: { userId: payload.userId } } },
       select: {
@@ -1399,7 +1411,7 @@ export async function executeAssistantAction(params: {
     });
     const approvedDays = approvedExtensionDaysFor(progressRow, payload.userId);
     const deadline = effectiveDeadline(cycle?.finalCutDate ?? null, approvedDays);
-    const late = calculateLatePenalty(deadline, turnedInDate, progressRow?.finalCutMediaItem?.createdAt);
+    const late = calculateLatePenalty(deadline, turnedInDate, progressRow?.finalCutMediaItem?.createdAt, grading.late);
     const officialPoints = officialFinalCutPoints(
       cappedAwarded,
       memberLatePenaltyMultiplier(late, progressRow?.members[0]?.latePenaltyPercent)
@@ -1444,8 +1456,8 @@ export async function executeAssistantAction(params: {
     });
     return {
       message: payload.publish
-        ? `Set ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ${cappedAwarded}/50 and published it.`
-        : `Set ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ${cappedAwarded}/50.`
+        ? `Set ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ${cappedAwarded}/${grading.packages.finalCutPoints} and published it.`
+        : `Set ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ${cappedAwarded}/${grading.packages.finalCutPoints}.`
     };
   }
 
@@ -1462,13 +1474,17 @@ export async function executeAssistantAction(params: {
     if (isExcludedFromGrading(target, nonGradableEmails)) {
       throw new Error("That person is not on the gradebook.");
     }
-    const semester = payload.semester ?? currentPortfolioSemester();
+    const policy = await getClassPolicy();
+    if (payload.points > policy.grading.portfolioPoints) {
+      throw new Error(`Portfolio points must be 0–${policy.grading.portfolioPoints}.`);
+    }
+    const semester = payload.semester ?? currentPortfolioSemester(new Date(), policy);
     await prisma.portfolioGrade.upsert({
       where: { userId_semester: { userId: payload.userId, semester } },
       update: { points: payload.points, feedback: payload.feedback ?? "" },
       create: { userId: payload.userId, semester, points: payload.points, feedback: payload.feedback ?? "" }
     });
-    return { message: `Set ${userDisplayName(target)} portfolio to ${payload.points}/100.` };
+    return { message: `Set ${userDisplayName(target)} portfolio to ${payload.points}/${policy.grading.portfolioPoints}.` };
   }
 
   if (verified.kind === "publish_grade") {
@@ -1824,7 +1840,7 @@ export const ASSISTANT_ADMIN_TOOLS = [
     type: "function" as const,
     function: {
       name: "propose_set_portfolio",
-      description: "Propose a portfolio score out of 100. Does not save until approved.",
+      description: "Propose a portfolio score out of the class's portfolio points (100 unless changed in Admin). Does not save until approved.",
       parameters: {
         type: "object",
         properties: {

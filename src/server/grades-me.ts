@@ -3,13 +3,14 @@ import {
   packageCategoryScore,
   participationCategoryScore,
   portfolioCategoryScore,
-  GRADE_WEIGHTS
+  gradeWeights
 } from "@/src/lib/grading";
 import { PACKAGE_CYCLE_NUMBERS, gradePercentage, gradeTotal } from "@/src/lib/package-grades";
 import { hasPlatformRole } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 import { loadGradebookExtras } from "@/src/server/student-gradebook";
 import { buildGradeSummary } from "@/src/server/student-grade-summary";
+import { getClassPolicy } from "@/src/server/class-policy";
 
 /**
  * The signed-in student's own grades (`GET /api/grades/me` and the /grades page's first paint).
@@ -129,6 +130,7 @@ function loadGradeSources(userId: string, role: PlatformRole | null) {
 
 export async function loadMyGrades(userId: string, role: PlatformRole | null) {
   const isAdmin = hasPlatformRole(role, "EXECUTIVE_PRODUCER");
+  const { grading } = await getClassPolicy();
 
   // The cycle list doubles as the default-cycles check: in the rare case a default cycle is
   // missing, create it and load again, so nothing reads a half-made set of cycles.
@@ -197,7 +199,7 @@ export async function loadMyGrades(userId: string, role: PlatformRole | null) {
       previousEffortPoints: published && raw ? raw.previousEffortPoints : null,
       previousTeamworkPoints: published && raw ? raw.previousTeamworkPoints : null,
       totalPoints,
-      percentage: totalPoints === null ? null : gradePercentage(totalPoints),
+      percentage: totalPoints === null ? null : gradePercentage(totalPoints, grading.packages.finalCutPoints),
       revised: published && raw ? Boolean(raw.revisedAt) : false,
       revisedAt: published && raw?.revisedAt ? raw.revisedAt.toISOString() : null,
       feedback: published && raw ? raw.feedback : null,
@@ -221,9 +223,9 @@ export async function loadMyGrades(userId: string, role: PlatformRole | null) {
     portfolioPoints: gradeSummary.portfolioPoints
   };
 
-  const packages = packageCategoryScore(gradeInput);
+  const packages = packageCategoryScore(gradeInput, grading);
   const participation = participationCategoryScore(gradeInput);
-  const portfolio = portfolioCategoryScore(gradeInput);
+  const portfolio = portfolioCategoryScore(gradeInput, grading);
 
   return {
     role,
@@ -231,12 +233,12 @@ export async function loadMyGrades(userId: string, role: PlatformRole | null) {
     summary: {
       publishedCycleCount: myPublishedTotals.length,
       averageTotal: myAverageTotal,
-      averagePercentage: myAverageTotal === null ? null : gradePercentage(myAverageTotal)
+      averagePercentage: myAverageTotal === null ? null : gradePercentage(myAverageTotal, grading.packages.finalCutPoints)
     },
     estimated: {
       percentage: gradeSummary.percentage,
       letter: gradeSummary.letter,
-      weights: GRADE_WEIGHTS,
+      weights: gradeWeights(grading),
       packages: {
         earned: packages.earned,
         possible: packages.possible,

@@ -17,6 +17,8 @@ import { getPlatformRoleForEmail, hasPlatformRole } from "@/src/lib/platform-adm
 import { userDisplayName } from "@/src/lib/user-display";
 import { prisma } from "@/src/lib/prisma";
 import { assertValidCycleNumber } from "@/src/server/program-settings";
+import { getClassPolicy } from "@/src/server/class-policy";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 import { buildGradeSummary } from "@/src/server/student-grade-summary";
 
 // Mutable on purpose: the `as const` select below would make an inline list readonly, which Prisma rejects.
@@ -84,8 +86,13 @@ async function loadGroupRows(cycleNumber?: number) {
 
 type GroupLookupRow = Awaited<ReturnType<typeof loadGroupRows>>[number];
 
-export function summarizeAssistantGroup(row: GroupLookupRow, detail = false, actorUserId?: string) {
-  const remaining = remainingFromApproval(row.approval);
+export function summarizeAssistantGroup(
+  row: GroupLookupRow,
+  detail = false,
+  actorUserId?: string,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
+) {
+  const remaining = remainingFromApproval(row.approval, policy.packages);
   const approvalStage = row.approval?.stage ?? "DRAFT";
   const aRollHasMedia = row.stageMedia.length > 0;
   const status = groupTileStatus({
@@ -184,17 +191,25 @@ async function viewerFor(actorUserId: string) {
 }
 
 export async function listAssistantGroups(params: { cycleNumber?: number; actorUserId: string }) {
-  const [rows, viewer] = await Promise.all([loadGroupRows(params.cycleNumber), viewerFor(params.actorUserId)]);
+  const [rows, viewer, classPolicy] = await Promise.all([
+    loadGroupRows(params.cycleNumber),
+    viewerFor(params.actorUserId),
+    getClassPolicy()
+  ]);
   const visible = filterAssistantLookupGroups(filledGroups(rows), viewer);
-  return visible.map((row) => summarizeAssistantGroup(row, false, viewer.currentUserId));
+  return visible.map((row) => summarizeAssistantGroup(row, false, viewer.currentUserId, classPolicy.grading));
 }
 
 export async function listAssistantProducedGroups(params: { cycleNumber?: number; actorUserId: string }) {
-  const [rows, viewer] = await Promise.all([loadGroupRows(params.cycleNumber), viewerFor(params.actorUserId)]);
+  const [rows, viewer, classPolicy] = await Promise.all([
+    loadGroupRows(params.cycleNumber),
+    viewerFor(params.actorUserId),
+    getClassPolicy()
+  ]);
   const visible = filterAssistantLookupGroups(filledGroups(rows), viewer).filter((row) =>
     isGroupAssignedToViewer(row, viewer.currentUserId)
   );
-  return visible.map((row) => summarizeAssistantGroup(row, false, viewer.currentUserId));
+  return visible.map((row) => summarizeAssistantGroup(row, false, viewer.currentUserId, classPolicy.grading));
 }
 
 export async function findAssistantGroupRow(params: {
@@ -487,8 +502,9 @@ export async function getAssistantGroup(params: {
   const row = await findAssistantGroupRow(params);
   const viewer = await viewerFor(params.actorUserId);
   const detail = await loadAssistantGroupDetail(row.id, Boolean(viewer.platformRole), params.actorUserId);
+  const classPolicy = await getClassPolicy();
   return {
-    ...summarizeAssistantGroup(row, true, params.actorUserId),
+    ...summarizeAssistantGroup(row, true, params.actorUserId, classPolicy.grading),
     ...detail
   };
 }

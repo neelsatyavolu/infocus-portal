@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useHolidayContests } from "@/components/use-holiday-contests";
 import { needsThanksgivingWelcome } from "@/src/lib/thanksgiving";
-import { isLeaderboardOpen } from "@/src/lib/thanksgiving-board";
+import { isLeaderboardOpen, type HarvestContest } from "@/src/lib/thanksgiving-board";
 import { LeafSprite, PieSprite, TurkeySprite } from "./sprites";
 
 const WELCOMED_KEY = "infocus-thanksgiving-welcome";
@@ -23,8 +24,8 @@ const CLIMB_THE_BOARD = [
 ] as const;
 
 /** The leaderboard line only while there is a leaderboard to climb (a contest year, before the reveal). */
-function whatHappens(): ReadonlyArray<readonly [string, string]> {
-  return isLeaderboardOpen(new Date()) ? [...WHAT_HAPPENS.slice(0, 2), CLIMB_THE_BOARD, ...WHAT_HAPPENS.slice(2)] : WHAT_HAPPENS;
+function whatHappens(contest: HarvestContest): ReadonlyArray<readonly [string, string]> {
+  return isLeaderboardOpen(new Date(), contest) ? [...WHAT_HAPPENS.slice(0, 2), CLIMB_THE_BOARD, ...WHAT_HAPPENS.slice(2)] : WHAT_HAPPENS;
 }
 
 export function needsWelcome(): boolean {
@@ -49,6 +50,7 @@ function markWelcomed() {
  */
 export function ThanksgivingWelcome({ onClosed }: { onClosed?: () => void }) {
   const [open, setOpen] = useState(needsWelcome);
+  const { thanksgiving: contest } = useHolidayContests();
 
   function close() {
     markWelcomed();
@@ -69,7 +71,7 @@ export function ThanksgivingWelcome({ onClosed }: { onClosed?: () => void }) {
           <DialogDescription>Through November 30, InFocus Portal is dressed for the harvest.</DialogDescription>
         </DialogHeader>
         <ul className="space-y-3 text-sm">
-          {whatHappens().map(([title, detail]) => (
+          {whatHappens(contest).map(([title, detail]) => (
             <li key={title}>
               <span className="font-semibold text-foreground">{title}</span>{" "}
               <span className="text-muted-foreground">{detail}</span>

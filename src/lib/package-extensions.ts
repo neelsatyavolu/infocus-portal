@@ -1,7 +1,11 @@
 import { finalCutClosesAt, pacificDateKey } from "@/src/lib/deadlines";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
+
+/** The late and extension rules execs set in Admin → Class rules (`policy.late`). */
+export type LatePolicy = GradingPolicy["late"];
 
 /**
- * Extension policy for 2026-27.
+ * Extension policy for 2026-27 (the defaults below; execs can change them in Admin → Class rules).
  *
  * The 14-day allowance pool is abolished. Extensions are granted only on
  * request, at producer discretion, and require two producer approvals.
@@ -10,12 +14,12 @@ import { finalCutClosesAt, pacificDateKey } from "@/src/lib/deadlines";
  * deadline costs 20%; more than 14 days past costs 30% and cannot be repaired
  * by a second revision.
  */
-export const REQUIRED_EXTENSION_APPROVALS = 2;
+export const REQUIRED_EXTENSION_APPROVALS = DEFAULT_GRADING_POLICY.late.extensionApprovals;
 /** Window event fired after a member or producer responds, so the sidebar badge refreshes. */
 export const EXTENSION_REQUESTS_CHANGED_EVENT = "infocus-extension-requests-changed";
-export const LATE_PENALTY_MULTIPLIER = 0.2;
-export const SEVERELY_LATE_PENALTY_MULTIPLIER = 0.3;
-export const SEVERELY_LATE_THRESHOLD_DAYS = 14;
+export const LATE_PENALTY_MULTIPLIER = DEFAULT_GRADING_POLICY.late.latePenaltyPercent / 100;
+export const SEVERELY_LATE_PENALTY_MULTIPLIER = DEFAULT_GRADING_POLICY.late.severePenaltyPercent / 100;
+export const SEVERELY_LATE_THRESHOLD_DAYS = DEFAULT_GRADING_POLICY.late.severeAfterDays;
 /** Extension days allow one decimal place: 0.1 day (2.4 hours) up to 30 days. */
 export const MIN_EXTENSION_DAYS = 0.1;
 export const MAX_EXTENSION_DAYS = 30;
@@ -72,7 +76,8 @@ export function daysPastDeadline(deadline: Date | null, turnedInAt: Date | null)
 export function calculateLatePenalty(
   deadline: Date | null,
   turnedInAt: Date | null,
-  uploadedAt?: Date | null
+  uploadedAt?: Date | null,
+  late: LatePolicy = DEFAULT_GRADING_POLICY.late
 ): LatePenalty {
   const daysLate =
     daysPastDeadline(deadline, turnedInAt) || (uploadedPastClose(deadline, turnedInAt, uploadedAt) ? 1 : 0);
@@ -81,15 +86,15 @@ export function calculateLatePenalty(
     return { penaltyMultiplier: 0, daysLate: 0, blocksSecondRevision: false };
   }
 
-  if (daysLate > SEVERELY_LATE_THRESHOLD_DAYS) {
+  if (daysLate > late.severeAfterDays) {
     return {
-      penaltyMultiplier: SEVERELY_LATE_PENALTY_MULTIPLIER,
+      penaltyMultiplier: late.severePenaltyPercent / 100,
       daysLate,
       blocksSecondRevision: true
     };
   }
 
-  return { penaltyMultiplier: LATE_PENALTY_MULTIPLIER, daysLate, blocksSecondRevision: false };
+  return { penaltyMultiplier: late.latePenaltyPercent / 100, daysLate, blocksSecondRevision: false };
 }
 
 function uploadedPastClose(deadline: Date | null, turnedInAt: Date | null, uploadedAt: Date | null | undefined) {
@@ -176,7 +181,8 @@ export function hasMemberDisagreed(state: ExtensionMemberConsentState) {
  */
 export function isExtensionGranted(
   state: ExtensionApprovalState &
-    Partial<ExtensionMemberConsentState> & { producerGranted?: boolean }
+    Partial<ExtensionMemberConsentState> & { producerGranted?: boolean },
+  requiredApprovals: number = REQUIRED_EXTENSION_APPROVALS
 ) {
   if (state.approvals.some((entry) => !entry.approved)) {
     return false;
@@ -197,7 +203,7 @@ export function isExtensionGranted(
     state.approvals.filter((entry) => entry.approved).map((entry) => entry.userId)
   );
 
-  return distinctApprovers.size >= REQUIRED_EXTENSION_APPROVALS;
+  return distinctApprovers.size >= requiredApprovals;
 }
 
 /**

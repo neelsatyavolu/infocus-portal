@@ -30,6 +30,7 @@ import {
 } from "@/src/server/extension-requests";
 import { resolveActiveCycleNumber, resolveStudentCycleNumber } from "@/src/server/package-cycle-stage";
 import { getCycleNumbers, MAX_CYCLES_PER_SEMESTER } from "@/src/server/program-settings";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { labeledUser, userDisplayName } from "@/src/lib/user-display";
 
 const extensionDaysSchema = z.number().refine(isValidExtensionDays, EXTENSION_DAYS_ERROR);
@@ -102,7 +103,8 @@ function serializeRequest(entry: {
     }>;
   } | null;
 },
-  viewer?: { userId: string; role: Parameters<typeof hasPlatformRole>[0] }
+  viewer?: { userId: string; role: Parameters<typeof hasPlatformRole>[0] },
+  approvalsRequired: number = REQUIRED_EXTENSION_APPROVALS
 ) {
   const groupMembers: MemberSnapshot[] = (entry.progressRow?.members ?? []).map((member) => ({
     userId: member.userId,
@@ -169,7 +171,7 @@ function serializeRequest(entry: {
           members: entry.progressRow?.members ?? []
         })
       : false,
-    approvalsRequired: REQUIRED_EXTENSION_APPROVALS,
+    approvalsRequired,
     approvals: entry.approvals.map((approval) => ({
       userId: approval.userId,
       approved: approval.approved,
@@ -207,13 +209,16 @@ async function loadSerializedRequests(
   where: Record<string, unknown>,
   viewer?: { userId: string; role: Parameters<typeof hasPlatformRole>[0] }
 ) {
-  const requests = await prisma.packageExtensionRequest.findMany({
-    where,
-    orderBy: [{ status: "asc" }, { createdAt: "desc" }],
-    include: requestInclude
-  });
+  const [requests, policy] = await Promise.all([
+    prisma.packageExtensionRequest.findMany({
+      where,
+      orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+      include: requestInclude
+    }),
+    getClassPolicy()
+  ]);
 
-  return requests.map((entry) => serializeRequest(entry, viewer));
+  return requests.map((entry) => serializeRequest(entry, viewer, policy.grading.late.extensionApprovals));
 }
 
 export async function GET() {
@@ -257,7 +262,7 @@ export async function GET() {
       canDecide: requests.some((entry) => entry.canDecide),
       canGrant: mayGrantExtensions(access.role),
       currentUserId: userId,
-      approvalsRequired: REQUIRED_EXTENSION_APPROVALS,
+      approvalsRequired: (await getClassPolicy()).grading.late.extensionApprovals,
       activeCycleNumber,
       cycleNumbers,
       requests
@@ -536,7 +541,7 @@ export async function PATCH(request: Request) {
         userId: entry.userId,
         agreed: entry.agreed
       }))
-    });
+    }, (await getClassPolicy()).grading.late.extensionApprovals);
 
     const status = denied ? "DENIED" : granted ? "APPROVED" : "PENDING";
 

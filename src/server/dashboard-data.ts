@@ -5,8 +5,10 @@ import {
   groupMembersIncludeUserName
 } from "@/src/lib/group-members";
 import { pacificDateKey } from "@/src/lib/deadlines";
-import { MAX_FINAL_CUT_POINTS } from "@/src/lib/grading";
-import { MAX_CHECK_IN_POINTS_PER_CYCLE } from "@/src/lib/package-stages";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
+import { gradeWeights, type GradeWeights } from "@/src/lib/grading";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
+import { getClassPolicy } from "@/src/server/class-policy";
 import {
   approvedExtensionDaysFor,
   extensionRequestVisibleTo,
@@ -69,6 +71,8 @@ export type DashboardData = {
 export type StudentDashboardSnapshot = {
   letter: string | null;
   percentage: number | null;
+  /** Category weights as fractions (Admin → Class rules). */
+  weights: GradeWeights;
   packages: { earned: number; possible: number };
   participation: { earned: number; possible: number };
   livestreamHours: number;
@@ -147,7 +151,8 @@ async function loadStudentExtensionStatus(userId: string, cycleNumber: number) {
 export function snapshotPackageTotals(
   finalCutPoints: Array<number | null>,
   checkInPoints: Array<number | null>,
-  checkInPossible?: Array<number | null>
+  checkInPossible?: Array<number | null>,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
   const finals = sumGraded(finalCutPoints);
   const checks = sumGraded(checkInPoints);
@@ -155,11 +160,11 @@ export function snapshotPackageTotals(
     if (earned === null) {
       return total;
     }
-    return total + (checkInPossible?.[index] ?? MAX_CHECK_IN_POINTS_PER_CYCLE);
+    return total + (checkInPossible?.[index] ?? maxCheckInPointsPerCycle(policy));
   }, 0);
   return {
     earned: finals.earned + checks.earned,
-    possible: finals.count * MAX_FINAL_CUT_POINTS + checkPossible
+    possible: finals.count * policy.packages.finalCutPoints + checkPossible
   };
 }
 
@@ -414,21 +419,24 @@ export async function loadStudentDashboardSnapshot(
   // them alongside it. The extras only use cycle numbers and check-ins for their `checkIns`, which
   // the snapshot never reads, so they don't wait for the summary.
   const cycleNumber = resolveStudentCycleNumber(userId);
-  const [gradeSummary, extras, extension, unread] = await Promise.all([
+  const [gradeSummary, extras, extension, unread, policy] = await Promise.all([
     buildGradeSummary(userId, undefined, known),
     loadGradebookExtras(userId, [], []),
     cycleNumber.then((cycle) => loadStudentExtensionStatus(userId, cycle)),
-    cycleNumber.then((cycle) => loadStageCommentUnread(userId, cycle))
+    cycleNumber.then((cycle) => loadStageCommentUnread(userId, cycle)),
+    getClassPolicy()
   ]);
   const thisWeek = pickCurrentParticipationWeek(extras.weeks);
 
   return {
     letter: gradeSummary.letter,
     percentage: gradeSummary.percentage,
+    weights: gradeWeights(policy.grading),
     packages: snapshotPackageTotals(
       gradeSummary.countedFinalCutPoints,
       gradeSummary.countedCheckInPoints,
-      gradeSummary.countedCheckInPossible
+      gradeSummary.countedCheckInPossible,
+      policy.grading
     ),
     participation: {
       earned: gradeSummary.participationEarned,

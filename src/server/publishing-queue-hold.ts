@@ -1,6 +1,7 @@
 import { prisma } from "@/src/lib/prisma";
 import { QUEUE_HOLD_LABEL_MAX, QUEUE_UPCOMING_SHOW_COUNT } from "@/src/lib/publishing-queue";
 import { defaultKindForDateKey, holidayLabelForDateKey } from "@/src/lib/school-schedule";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { listUpcomingShowDays } from "@/src/server/show-schedule";
 
 /**
@@ -36,7 +37,7 @@ export async function releaseShowDay(date: string) {
   await requireUpcomingShow(date);
   const row = await prisma.schoolCalendarDay.findUnique({ where: { date }, select: { source: true } });
   if (!row) return;
-  const plainShowDay = defaultKindForDateKey(date) === "SHOW" && !holidayLabelForDateKey(date);
+  const plainShowDay = defaultKindForDateKey(date, await getClassPolicy()) === "SHOW" && !holidayLabelForDateKey(date);
   if (row.source === "manual" && plainShowDay) {
     await prisma.schoolCalendarDay.deleteMany({ where: { date } });
     return;

@@ -3,7 +3,9 @@ import { sendBrandedEmails } from "@/src/lib/email";
 import { mainAppOrigin } from "@/src/lib/hosts";
 import { pacificDateKey } from "@/src/lib/meetings/schedule";
 import { prisma } from "@/src/lib/prisma";
-import { FIRST_SHOW_DATE, addDaysToDateKey, formatShowDateLabel, listShowDatesThrough } from "@/src/lib/show-assignment";
+import { earliestFirstShowDate } from "@/src/lib/school-schedule";
+import { addDaysToDateKey, formatShowDateLabel, listShowDatesThrough } from "@/src/lib/show-assignment";
+import { getClassPolicy } from "@/src/server/class-policy";
 import {
   SHOW_ROLES_REMINDER_INTERVAL_MS,
   latestFilmedShowDate,
@@ -53,11 +55,12 @@ async function loadShowRoleLines(dateKey: string) {
 export async function runShowRolesConfirmReminders(now = new Date()) {
   const today = pacificDateKey(now);
   const horizon = addDaysToDateKey(today, 7);
+  const policy = await getClassPolicy();
   const [overrides, sessions] = await Promise.all([
-    loadScheduleOverrides(FIRST_SHOW_DATE, horizon),
+    loadScheduleOverrides(earliestFirstShowDate(policy), horizon),
     loadPalyClassSessions(addDaysToDateKey(today, -14), horizon)
   ]);
-  const dateKey = latestFilmedShowDate(listShowDatesThrough(horizon, overrides), sessions, now);
+  const dateKey = latestFilmedShowDate(listShowDatesThrough(horizon, overrides, policy), sessions, now);
   if (!dateKey) return { sent: 0, reason: "no show yet" };
 
   const existing = await prisma.showRolesConfirmation.findUnique({ where: { date: dateKey } });

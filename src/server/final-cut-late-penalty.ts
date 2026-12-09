@@ -9,6 +9,7 @@ import {
 import { isExecutiveProducer } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 import { officialFinalCutPoints } from "@/src/lib/package-review-mail";
+import { getClassPolicy } from "@/src/server/class-policy";
 
 /**
  * Sets (or clears, with null) an exec's late penalty override for one member, then
@@ -66,7 +67,11 @@ export async function setFinalCutLatePenalty(input: {
     cycle?.finalCutDate ?? null,
     approvedExtensionDaysFor(member.row, input.memberUserId)
   );
-  const multiplier = memberLatePenaltyMultiplier(calculateLatePenalty(deadline, grade.turnedInDate, member.row.finalCutMediaItem?.createdAt), input.percent);
+  const { late } = (await getClassPolicy()).grading;
+  const multiplier = memberLatePenaltyMultiplier(
+    calculateLatePenalty(deadline, grade.turnedInDate, member.row.finalCutMediaItem?.createdAt, late),
+    input.percent
+  );
   await prisma.packageGrade.update({
     where: { id: grade.id },
     data: { finalCutPoints: officialFinalCutPoints(grade.awardedFinalCutPoints, multiplier) }

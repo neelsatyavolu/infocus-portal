@@ -38,7 +38,9 @@ import { buildPlatformAccess } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 import { addDaysToDateKey, formatShowDateShort, parseDateKeyUtc } from "@/src/lib/show-assignment";
 import { labeledUser } from "@/src/lib/user-display";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 import { ASSOCIATE_REVIEW_AUDIT } from "@/src/server/associate-review-history";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { mayDecideExtensionRequest } from "@/src/server/extension-requests";
 import { canManageLivestreams } from "@/src/server/livestream-access";
 import {
@@ -202,7 +204,12 @@ function personName(person: { name: string | null; nickname?: string | null; ema
   return person ? labeledUser(person).name?.trim() || person.email || null : null;
 }
 
-function toGroupRow(record: GroupRecord, readyAt: Map<string, Date>, finalCutGrades: FinalCutGrade[]) {
+function toGroupRow(
+  record: GroupRecord,
+  readyAt: Map<string, Date>,
+  finalCutGrades: FinalCutGrade[],
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
+) {
   const memberIds = record.members.map((member) => member.userId);
   const officiallyGraded = new Set(finalCutGrades.map((grade) => grade.userId));
   const published = new Set(finalCutGrades.filter((grade) => grade.publishedAt).map((grade) => grade.userId));
@@ -237,7 +244,7 @@ function toGroupRow(record: GroupRecord, readyAt: Map<string, Date>, finalCutGra
     brainstormDocUrl: record.brainstormDocUrl,
     proofs: serializeProofs(record.proofOfContacts),
     approvalStage: record.approval?.stage ?? "DRAFT",
-    remainingExecutiveSignoffs: remainingFromApproval(record.approval),
+    remainingExecutiveSignoffs: remainingFromApproval(record.approval, policy.packages),
     awaitingRevisedInitialCut: record.awaitingRevisedInitialCut,
     initialCutVersionNumber: cutVersion?.versionNumber ?? null,
     initialCutNeedsRevisions: cutVersion?.approvalStatus === "NEEDS_CHANGES",
@@ -254,7 +261,7 @@ function toGroupRow(record: GroupRecord, readyAt: Map<string, Date>, finalCutGra
     finalCutGradesPublished: hasFinalCut && memberIds.every((id) => published.has(id)),
     finalCutScoredByUserIds: gradersDoneWithGroup(
       record.finalCutScores,
-      membersAwaitingFinalCutScores(memberIds, record.finalCutScores, finalCutGrades)
+      membersAwaitingFinalCutScores(memberIds, record.finalCutScores, finalCutGrades, policy)
     )
   };
   const readySince: GroupReadySince = {
@@ -310,11 +317,12 @@ export function buildGroupsPart(
   viewer: ExecutiveViewer,
   dates: CycleDates | null,
   now: Date,
-  graders: Grader[] | null = null
+  graders: Grader[] | null = null,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
   const mapped = new Map(
     records.map((record) => {
-      const group = toGroupRow(record, readyAt, finalCutGrades);
+      const group = toGroupRow(record, readyAt, finalCutGrades, policy);
       return [record.id, group] as const;
     })
   );
@@ -322,7 +330,13 @@ export function buildGroupsPart(
     [...mapped.values()].map(({ row }) => row),
     { platformRole: viewer.role, currentUserId: viewer.userId, producerCategory: null }
   );
-  const ctx = { platformRole: viewer.role, currentUserId: viewer.userId, cycleDates: dates, now };
+  const ctx = {
+    platformRole: viewer.role,
+    currentUserId: viewer.userId,
+    cycleDates: dates,
+    now,
+    checkInPoints: policy.packages.checkInPoints
+  };
   const facts: GroupFacts[] = rows.map((row, index) => {
     const group = mapped.get(row.id ?? "");
     return {
@@ -371,7 +385,8 @@ export function buildAllCyclesPart(
   cycles: Cycle[],
   activeCycle: number,
   now: Date,
-  graders: Grader[] | null = null
+  graders: Grader[] | null = null,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
   // A row or grade without a cycle number counts as the current cycle's; cycle 0 (custom
   // Publishing Queue packages) is never a roster group.
@@ -385,7 +400,8 @@ export function buildAllCyclesPart(
       viewer,
       cycleDatesOf(cycles.find((cycle) => cycle.cycleNumber === number)),
       now,
-      graders
+      graders,
+      policy
     );
     const cycleLabel = number === activeCycle ? null : `Cycle ${number}`;
     return {
@@ -601,7 +617,7 @@ export async function loadExecutiveDashboard(viewer: ExecutiveViewer, now: Date 
 
   // Wave 3 (4 at most): when each group became ready, the Final Cut graders (two lookups side
   // by side), and two weeks of livestreams with their crew and pending sign-up counts.
-  const [readyAt, graders, livestreams] = await Promise.all([
+  const [readyAt, graders, livestreams, classPolicy] = await Promise.all([
     groupRecords
       ? attempt("groups", failed, () => loadReadyAt(groupRecords[0].map((record) => record.id)))
       : Promise.resolve(null),
@@ -623,12 +639,23 @@ export async function loadExecutiveDashboard(viewer: ExecutiveViewer, now: Date 
             orderBy: { startsAt: "asc" }
           })
         )
-      : Promise.resolve(null)
+      : Promise.resolve(null),
+    getClassPolicy()
   ]);
 
   const groups =
     groupRecords && readyAt && cycleNumber !== null
-      ? buildAllCyclesPart(groupRecords[0], groupRecords[1], readyAt, viewer, cycles ?? [], cycleNumber, now, graders)
+      ? buildAllCyclesPart(
+          groupRecords[0],
+          groupRecords[1],
+          readyAt,
+          viewer,
+          cycles ?? [],
+          cycleNumber,
+          now,
+          graders,
+          classPolicy.grading
+        )
       : null;
   const calendar =
     calendarBase && livestreams

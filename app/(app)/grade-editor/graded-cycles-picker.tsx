@@ -11,8 +11,8 @@ import type { CycleTab } from "./grade-editor-types";
 
 /**
  * Executive-only: picks which of this semester's cycles count toward an associate producer's
- * grade. No picks = the automatic rule (best 2 in S1, best 3 in S2). Picks from the other
- * semester are kept when saving.
+ * grade. No picks = the automatic rule: their best `grading.packages.associateRequired` cycles
+ * (2 in S1, 3 in S2 by default; Admin → Class rules). Picks from the other semester are kept when saving.
  */
 export function GradedCyclesPicker({
   name,

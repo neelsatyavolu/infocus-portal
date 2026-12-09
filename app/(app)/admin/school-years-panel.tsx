@@ -22,10 +22,35 @@ const FIELDS = [
 ] as const;
 
 /**
+ * Dates that work themselves out from the calendar unless someone sets them. Blank is saved as
+ * absent, so the automatic rule applies. Each hint says what blank means.
+ */
+const AUTO_FIELDS = [
+  {
+    key: "firstParticipationDate",
+    label: "First graded participation day",
+    hint: "Blank: the first Tuesday or Thursday class after the first week of school."
+  },
+  {
+    key: "semesterOneEnd",
+    label: "S1 end",
+    hint: "Blank: the end of December finals week. Livestream credit and portfolios close here."
+  },
+  {
+    key: "semesterTwoStart",
+    label: "S2 start",
+    hint: "Blank: the first class after winter break."
+  }
+] as const;
+
+type DateKeyField = (typeof FIELDS)[number]["key"] | (typeof AUTO_FIELDS)[number]["key"];
+
+/**
  * Year | six dates | remove, spread across the panel so it lines up with the footer buttons.
  * From @6xl only: the tracks need about 1100px; narrower rows stack.
  */
 const WORK_DAY_KEYS = new Set<string>(["firstSemesterLastWorkDay", "secondSemesterLastWorkDay"]);
+const AUTO_KEYS = new Set<string>(AUTO_FIELDS.map((field) => field.key));
 
 const YEAR_GRID =
   "grid grid-cols-[minmax(0,1fr)_2.5rem] gap-x-3 gap-y-3 @6xl:grid-cols-[7rem_repeat(6,minmax(9rem,1fr))_2.5rem] @6xl:items-center";
@@ -46,6 +71,9 @@ function yearsKey(years: readonly SchoolYear[]) {
         year.lastDay,
         year.firstSemesterLastWorkDay ?? "",
         year.secondSemesterLastWorkDay ?? "",
+        year.firstParticipationDate ?? "",
+        year.semesterOneEnd ?? "",
+        year.semesterTwoStart ?? "",
         year.source
       ].join("|")
     )
@@ -88,10 +116,13 @@ export function SchoolYearsPanel({
   const dirty = draftKey !== savedKey;
   const needsCheck = years.some((year) => year.source === "feed");
 
-  function change(index: number, key: (typeof FIELDS)[number]["key"], value: string) {
+  function change(index: number, key: DateKeyField, value: string) {
     // A cleared S2 first show is left out, so second semester has shows from its start. A cleared
     // last turn-in day is saved as null, so turn-in stays open (absent would take the default).
-    const next = value || (key === "secondSemesterFirstShowDate" ? undefined : WORK_DAY_KEYS.has(key) ? null : value);
+    // A cleared automatic date is left out, so its rule applies.
+    const next =
+      value ||
+      (key === "secondSemesterFirstShowDate" || AUTO_KEYS.has(key) ? undefined : WORK_DAY_KEYS.has(key) ? null : value);
     setYears((current) => current.map((year, at) => (at === index ? { ...year, [key]: next } : year)));
   }
 
@@ -152,7 +183,7 @@ export function SchoolYearsPanel({
             {needsCheck ? <StatusTag tone="warning">Check dates</StatusTag> : null}
           </>
         }
-        description="Shows run Wednesday and Friday from the first show to the last day of school, except in second semester before its first show (S2 first show). PA runs on Mondays. Nothing is scheduled over the summer. After a last turn-in day (11:59 PM Pacific), students can't upload stage work or brainstorm material until the next semester starts; leave it blank to keep turn-in open."
+        description="Shows run Wednesday and Friday from the first show to the last day of school, except in second semester before its first show (S2 first show). PA runs on Mondays. Nothing is scheduled over the summer. After a last turn-in day (11:59 PM Pacific), students can't upload stage work or brainstorm material until the next semester starts; leave it blank to keep turn-in open. The grading dates under each year are worked out from the calendar; set one only if the automatic date is wrong."
       />
 
       <div aria-hidden="true" className={cn(YEAR_GRID, "hidden border-t border-border px-4 py-2 @6xl:grid md:px-5")}>
@@ -195,6 +226,30 @@ export function SchoolYearsPanel({
                   />
                 </label>
               ))}
+              <div className="col-span-2 grid gap-3 @2xl:grid-cols-3 @6xl:col-span-6 @6xl:col-start-2 @6xl:row-start-2">
+                {AUTO_FIELDS.map((field) => {
+                  const id = `year-${index}-${field.key}`;
+                  return (
+                    <div key={field.key} className="flex min-w-0 flex-col gap-1.5">
+                      <label htmlFor={id} className={COLUMN_LABEL_CLASS}>
+                        {field.label}
+                        <span className="sr-only"> {title}</span>
+                      </label>
+                      <Input
+                        id={id}
+                        type="date"
+                        value={year[field.key] ?? ""}
+                        onChange={(event) => change(index, field.key, event.target.value)}
+                        aria-describedby={`${id}-hint`}
+                        className="w-full font-mono tabular-nums"
+                      />
+                      <p id={`${id}-hint`} className="text-xs leading-snug text-muted-foreground">
+                        {field.hint}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
               <div className="col-start-2 row-start-1 flex justify-end @6xl:col-start-8">
                 {years.length > 1 ? (
                   <RemoveButton

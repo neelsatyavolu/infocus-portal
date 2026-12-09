@@ -34,7 +34,7 @@ Each Ideas run gets the first 8 gaps on the list, with why each matters now and 
 - infocusnews.tv is read through InFocus Drive, the same way stories are posted (`publishing-queue.md`). YouTube captions for the lean check also come through Drive (`/api/service/youtube/transcript/<id>`, using `DRIVE_SERVICE_TOKEN`).
 - The lean rubric is versioned (`LEAN_RUBRIC_VERSION` in `src/lib/coverage-lean-prompts.ts`); changing a prompt re-reads every story on the next check.
 - Changing the group list (`COVERAGE_TAXONOMY_VERSION` in `src/lib/coverage-groups.ts`) files every story again on the next run.
-- The calendar is for one school year (`COVERAGE_CALENDAR_YEAR`). Each August, update the dated moments and story starters (new fall play, new results) in `src/lib/coverage-groups.ts`.
+- The calendar is labeled with the current school year (from Admin → Configuration's school years). Its moments are by month and repeat each year. Each August, update the dated moments and story starters (new fall play, new results) in `src/lib/coverage-groups.ts`.
 
 ## Political lean
 

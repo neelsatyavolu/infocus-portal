@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { HARVEST_CONTEST, isLeaderboardOpen } from "@/src/lib/thanksgiving-board";
-import { HARVEST_HOUR_WINDOW, inHarvestHourWindow } from "@/src/lib/thanksgiving-harvest-hour";
+import { useHolidayContests } from "@/components/use-holiday-contests";
+import { isLeaderboardOpen, type HarvestContest } from "@/src/lib/thanksgiving-board";
+import { inHarvestHourWindow } from "@/src/lib/thanksgiving-harvest-hour";
 import { formatCountdown, inFinalHour } from "@/src/lib/thanksgiving-standings";
 import { cn } from "@/src/lib/utils";
 import { LeafSprite } from "./sprites";
@@ -15,8 +16,8 @@ const SECOND_MS = 1_000;
 const MAX_WAIT_MS = 60 * 60_000;
 
 /** The next moment this strip might have something to show (a window opening), or null after the last. */
-function nextWake(now: number): number | null {
-  const starts = [HARVEST_HOUR_WINDOW.from.getTime(), HARVEST_CONTEST.hiddenFrom.getTime()];
+function nextWake(now: number, contest: HarvestContest): number | null {
+  const starts = [contest.harvestHourWindow.from.getTime(), contest.hiddenFrom.getTime()];
   const upcoming = starts.filter((start) => start > now);
   return upcoming.length > 0 ? Math.min(...upcoming) : null;
 }
@@ -45,7 +46,8 @@ export function usePoll(active: boolean, run: () => void) {
 
 /** Only while a contest runs (isLeaderboardOpen): no strip, timers or polling in any other year. */
 export function ContestCountdown() {
-  return isLeaderboardOpen(new Date()) ? <ContestCountdownStrip /> : null;
+  const { thanksgiving } = useHolidayContests();
+  return isLeaderboardOpen(new Date(), thanksgiving) ? <ContestCountdownStrip contest={thanksgiving} /> : null;
 }
 
 /**
@@ -53,13 +55,13 @@ export function ContestCountdown() {
  * the server only reveals it once it has started) and the dark final hour before the close, with
  * the viewer's own points (nobody sees the standings then). Shows nothing the rest of the time.
  */
-function ContestCountdownStrip() {
+function ContestCountdownStrip({ contest }: { contest: HarvestContest }) {
   const [now, setNow] = useState(() => Date.now());
   const [hourEndsAt, setHourEndsAt] = useState<number | null>(null);
   const [mine, setMine] = useState<string | null>(null);
 
-  const harvestWindow = inHarvestHourWindow(now);
-  const finalHour = inFinalHour(now);
+  const harvestWindow = inHarvestHourWindow(now, contest.harvestHourWindow);
+  const finalHour = inFinalHour(now, contest);
   const harvestLive = hourEndsAt !== null && now < hourEndsAt;
 
   // The clock: every second inside a window, otherwise asleep until the next one opens.
@@ -68,11 +70,11 @@ function ContestCountdownStrip() {
       const id = window.setInterval(() => setNow(Date.now()), SECOND_MS);
       return () => window.clearInterval(id);
     }
-    const wake = nextWake(Date.now());
+    const wake = nextWake(Date.now(), contest);
     if (wake === null) return;
     const id = window.setTimeout(() => setNow(Date.now()), Math.min(wake - Date.now(), MAX_WAIT_MS));
     return () => window.clearTimeout(id);
-  }, [harvestWindow, finalHour, now]);
+  }, [harvestWindow, finalHour, now, contest]);
 
   const announced = useRef(false);
   const checkHour = useCallback(async () => {
@@ -91,7 +93,7 @@ function ContestCountdownStrip() {
   usePoll(finalHour, checkPoints);
 
   if (!harvestLive && !finalHour) return null;
-  const left = harvestLive ? (hourEndsAt ?? now) - now : HARVEST_CONTEST.closesAt.getTime() - now;
+  const left = harvestLive ? (hourEndsAt ?? now) - now : contest.closesAt.getTime() - now;
   const parts = harvestLive
     ? ["Harvest hour", "Everything counts double", `${formatCountdown(left)} left`]
     : ["Final hour", `${formatCountdown(left)} left`, "The board is dark", mine];

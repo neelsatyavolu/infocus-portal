@@ -1,15 +1,33 @@
 import type { PackageApprovalStage } from "@prisma/client";
 import { pacificDateKey } from "@/src/lib/deadlines";
+import { isSeededHoliday, utcWeekdayFromDateKey } from "@/src/lib/school-schedule";
+import { addDaysToDateKey } from "@/src/lib/show-assignment";
 
 /** Reviewers are reminded after this long, and again every interval after that. */
 export const REVIEW_REMINDER_INTERVAL_MS = 12 * 60 * 60 * 1000;
 
-/** Pacific dates (inclusive) when review reminders to producers, executives and advisers stay quiet. */
-const REVIEW_REMINDER_PAUSES = [{ from: "2026-11-21", to: "2026-11-29" }] as const; // Thanksgiving break
+/** True when Monday to Friday of the week starting `monday` are all days off. */
+function isWeekOff(monday: string, isDayOff: (dateKey: string) => boolean) {
+  return [0, 1, 2, 3, 4].every((offset) => isDayOff(addDaysToDateKey(monday, offset)));
+}
 
-export function reviewRemindersPaused(now: Date) {
+/**
+ * Review reminders to producers, executives and advisers stay quiet over a break: any Monday-to-
+ * Friday week with no school (Thanksgiving, winter and spring break, summer), plus the weekends on
+ * either side, in Pacific time. Thanksgiving 2026 pauses Sat Nov 21 to Sun Nov 29. A single
+ * holiday doesn't pause them. `isDayOff` reads the school calendar (src/server/package-review-
+ * reminders.ts); by default only the built-in 2026–27 holidays count.
+ */
+export function reviewRemindersPaused(now: Date, isDayOff: (dateKey: string) => boolean = isSeededHoliday) {
   const today = pacificDateKey(now);
-  return REVIEW_REMINDER_PAUSES.some((pause) => today >= pause.from && today <= pause.to);
+  const weekday = utcWeekdayFromDateKey(today);
+  if (weekday === 6) {
+    return isWeekOff(addDaysToDateKey(today, 2), isDayOff) || isWeekOff(addDaysToDateKey(today, -5), isDayOff);
+  }
+  if (weekday === 0) {
+    return isWeekOff(addDaysToDateKey(today, 1), isDayOff) || isWeekOff(addDaysToDateKey(today, -6), isDayOff);
+  }
+  return isWeekOff(addDaysToDateKey(today, 1 - weekday), isDayOff);
 }
 
 export type ReviewStage = "ASSOCIATE_REVIEW" | "ADVISER_REVIEW" | "EXECUTIVE_REVIEW";

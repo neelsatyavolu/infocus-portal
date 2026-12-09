@@ -1,8 +1,9 @@
 import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
-import { GRADE_WEIGHTS } from "@/src/lib/grading";
+import { gradeWeights } from "@/src/lib/grading";
 import { ok } from "@/src/lib/http";
 import { getPlatformAccess, hasPlatformRole } from "@/src/lib/platform-admin";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { buildGradeSummary } from "@/src/server/student-grade-summary";
 
 /**
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
 
     const summary = await buildGradeSummary(requestedUserId ?? userId);
 
-    return ok({ weights: GRADE_WEIGHTS, ...summary });
+    return ok({ weights: gradeWeights((await getClassPolicy()).grading), ...summary });
   } catch (error) {
     return handleRouteError(error);
   }

@@ -9,14 +9,15 @@ import {
   automaticPenaltyLabel,
   formatPts,
   memberGradeSummary,
-  PART_MAX,
   penaltyTriggerLabel,
   percentOf,
   typedTotal,
   type GradeDraft
 } from "@/components/package-stages/grade-helpers";
 import { firstName, personLabel } from "@/components/package-stages/types";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { LATE_PENALTY_OVERRIDE_PERCENTS } from "@/src/lib/package-extensions";
+import { finalCutPartMax } from "@/src/lib/package-final-cut-scores";
 import { cn } from "@/src/lib/utils";
 
 export type MemberGradeRowsProps = {
@@ -36,11 +37,14 @@ function PartInput({
   value,
   onChange,
   label,
+  max,
   touch = false
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
+  /** Highest quality or effort score (half the policy's final cut points). */
+  max: number;
   /** Phone cards: 40px tall, full width. */
   touch?: boolean;
 }) {
@@ -49,7 +53,7 @@ function PartInput({
       value={value}
       onChange={(event) => onChange(event.target.value)}
       inputMode="decimal"
-      placeholder={`0–${PART_MAX}`}
+      placeholder={`0–${max}`}
       aria-label={label}
       className={cn("px-2 font-mono-broadcast tabular-nums", touch ? "h-10" : "h-8 w-20 text-right")}
     />
@@ -106,9 +110,10 @@ function MemberDetail({
   viewerUserId: string;
   compact?: boolean;
 }) {
+  const revisionCapPercent = useClassPolicy().grading.packages.revisionCapPercent;
   return (
     <div className={cn("space-y-1 leading-snug text-muted-foreground", compact ? "text-xs" : "text-[13px]")}>
-      <p>{memberGradeSummary(member)}</p>
+      <p>{memberGradeSummary(member, revisionCapPercent)}</p>
       <GraderScores member={member} viewerUserId={viewerUserId} scoredOnly={compact} />
     </div>
   );
@@ -179,6 +184,9 @@ export function MemberGradeTable({
   savingPenaltyFor,
   onPenaltyChange
 }: MemberGradeRowsProps) {
+  const { grading } = useClassPolicy();
+  const finalMax = grading.packages.finalCutPoints;
+  const partMax = finalCutPartMax(grading);
   return (
     <TableShell caption="Member grades" tableClassName="[&_tbody_tr:hover]:bg-transparent">
       <thead>
@@ -187,18 +195,18 @@ export function MemberGradeTable({
           {canGrade ? (
             <>
               <th scope="col" className="text-right!">
-                Quality /25
+                Quality /{partMax}
               </th>
               <th scope="col" className="text-right!">
-                Effort /25
+                Effort /{partMax}
               </th>
               <th scope="col" className="text-right!">
-                Yours /50
+                Yours /{finalMax}
               </th>
             </>
           ) : null}
           <th scope="col" className="text-right!">
-            Official /50
+            Official /{finalMax}
           </th>
           <th scope="col">Late penalty</th>
         </tr>
@@ -207,7 +215,7 @@ export function MemberGradeTable({
         {members.map((member) => {
           const name = personLabel(member);
           const entry = draft[member.userId] ?? EMPTY_ENTRY;
-          const total = typedTotal(entry);
+          const total = typedTotal(entry, partMax);
           const editable = canGrade && !member.locked;
           return [
             <tr key={member.userId} className="[&>td]:border-b-0!">
@@ -222,6 +230,7 @@ export function MemberGradeTable({
                   <td className="text-right">
                     {editable ? (
                       <PartInput
+                        max={partMax}
                         value={entry.quality}
                         onChange={(value) => onDraftChange(member.userId, { ...entry, quality: value })}
                         label={`${name} quality score`}
@@ -233,6 +242,7 @@ export function MemberGradeTable({
                   <td className="text-right">
                     {editable ? (
                       <PartInput
+                        max={partMax}
                         value={entry.effort}
                         onChange={(value) => onDraftChange(member.userId, { ...entry, effort: value })}
                         label={`${name} effort score`}
@@ -280,12 +290,15 @@ export function MemberGradeCards({
   savingPenaltyFor,
   onPenaltyChange
 }: MemberGradeRowsProps) {
+  const { grading } = useClassPolicy();
+  const finalMax = grading.packages.finalCutPoints;
+  const partMax = finalCutPartMax(grading);
   return (
     <ul className="divide-y divide-border rounded-md border border-border">
       {members.map((member) => {
         const name = personLabel(member);
         const entry = draft[member.userId] ?? EMPTY_ENTRY;
-        const total = typedTotal(entry);
+        const total = typedTotal(entry, partMax);
         const editable = canGrade && !member.locked;
         return (
           <li key={member.userId} className="min-w-0 space-y-3 p-4">
@@ -304,8 +317,9 @@ export function MemberGradeCards({
             {editable ? (
               <div className="grid grid-cols-3 items-end gap-3">
                 <label className="min-w-0 space-y-1">
-                  <span className={CAPS}>Quality /25</span>
+                  <span className={CAPS}>Quality /{partMax}</span>
                   <PartInput
+                    max={partMax}
                     touch
                     value={entry.quality}
                     onChange={(value) => onDraftChange(member.userId, { ...entry, quality: value })}
@@ -313,8 +327,9 @@ export function MemberGradeCards({
                   />
                 </label>
                 <label className="min-w-0 space-y-1">
-                  <span className={CAPS}>Effort /25</span>
+                  <span className={CAPS}>Effort /{partMax}</span>
                   <PartInput
+                    max={partMax}
                     touch
                     value={entry.effort}
                     onChange={(value) => onDraftChange(member.userId, { ...entry, effort: value })}
@@ -322,7 +337,7 @@ export function MemberGradeCards({
                   />
                 </label>
                 <div className="min-w-0 space-y-1">
-                  <div className={CAPS}>Yours /50</div>
+                  <div className={CAPS}>Yours /{finalMax}</div>
                   <div className="flex h-10 items-center font-mono-broadcast tabular-nums text-foreground">
                     {total == null ? "—" : total.toFixed(1)}
                   </div>
@@ -360,6 +375,7 @@ export function MemberGradeCompact({
   savingPenaltyFor,
   onPenaltyChange
 }: MemberGradeRowsProps) {
+  const partMax = finalCutPartMax(useClassPolicy().grading);
   return (
     <ul className="divide-y divide-border rounded-md border border-border">
       {members.map((member) => {
@@ -388,8 +404,9 @@ export function MemberGradeCompact({
               {editable ? (
                 <>
                   <label className="min-w-0 space-y-1">
-                    <span className={CAPS}>Q /25</span>
+                    <span className={CAPS}>Q /{partMax}</span>
                     <PartInput
+                      max={partMax}
                       touch
                       value={entry.quality}
                       onChange={(value) => onDraftChange(member.userId, { ...entry, quality: value })}
@@ -397,8 +414,9 @@ export function MemberGradeCompact({
                     />
                   </label>
                   <label className="min-w-0 space-y-1">
-                    <span className={CAPS}>E /25</span>
+                    <span className={CAPS}>E /{partMax}</span>
                     <PartInput
+                      max={partMax}
                       touch
                       value={entry.effort}
                       onChange={(value) => onDraftChange(member.userId, { ...entry, effort: value })}

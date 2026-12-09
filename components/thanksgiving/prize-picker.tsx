@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { HARVEST_CONTEST } from "@/src/lib/thanksgiving-board";
+import { useHolidayContests } from "@/components/use-holiday-contests";
 
 export type PrizeOption = { id: string; topic: string; members: string[] };
 export type PrizeChooser = { userId: string; name: string };
@@ -34,8 +34,8 @@ export function PrizePicker({
   forSelf,
   onGiven,
   endpoint = "/api/thanksgiving/prize",
-  prizeDays = HARVEST_CONTEST.prizeDays,
-  cycle = HARVEST_CONTEST.prizeCycle
+  prizeDays: prizeDaysProp,
+  cycle: cycleProp
 }: {
   chooser: PrizeChooser;
   options: readonly PrizeOption[];
@@ -46,6 +46,9 @@ export function PrizePicker({
   prizeDays?: number;
   cycle?: number;
 }) {
+  const { thanksgiving } = useHolidayContests();
+  const prizeDays = prizeDaysProp ?? thanksgiving.prizeDays;
+  const cycle = cycleProp ?? thanksgiving.prizeCycle;
   const [rowId, setRowId] = useState("");
   const [busy, setBusy] = useState(false);
   const picked = options.find((option) => option.id === rowId) ?? null;

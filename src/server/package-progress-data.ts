@@ -15,6 +15,7 @@ import { previousTeammatesByUserFromGroups } from "@/src/lib/consecutive-groupma
 import { normalizeEmail, PLATFORM_SUPER_ADMIN_EMAIL } from "@/src/lib/platform-admin";
 import { cycleSemesterTerm } from "@/src/lib/package-grades";
 import { getCycleNumbers } from "@/src/server/program-settings";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { labeledUser, userDisplayName } from "@/src/lib/user-display";
 import { isExcludedFromGrading, loadNonGradableEmails } from "@/src/lib/gradable-roster";
 
@@ -312,7 +313,7 @@ export async function loadPackageProgressData(requestedCycleNumber?: number | nu
 
   const activeCycleNumber = requestedCycleNumber ?? activeCycleNumberFor(cycles);
 
-  const [rows, producers, executives, previousCycleRows, finalCutGrades, releaseState] = await Promise.all([
+  const [rows, producers, executives, previousCycleRows, finalCutGrades, releaseState, classPolicy] = await Promise.all([
     prisma.packageProgressRow.findMany({
       where: { cycleNumber: activeCycleNumber },
       orderBy: { rowOrder: "asc" },
@@ -379,7 +380,8 @@ export async function loadPackageProgressData(requestedCycleNumber?: number | nu
     prisma.packageCycle.findUnique({
       where: { cycleNumber: activeCycleNumber },
       select: { packageOfCycleReleasedAt: true }
-    })
+    }),
+    getClassPolicy()
   ]);
   // Winners stay with the graders (Final Cut panel) until an executive releases the cycle.
   const packageOfCycleReleased = Boolean(releaseState?.packageOfCycleReleasedAt);
@@ -469,7 +471,7 @@ export async function loadPackageProgressData(requestedCycleNumber?: number | nu
       brainstormDocUrl: row.brainstormDocUrl,
       proofs: serializeProofs(row.proofOfContacts),
       approvalStage: row.approval?.stage ?? "DRAFT",
-      remainingExecutiveSignoffs: remainingFromApproval(row.approval),
+      remainingExecutiveSignoffs: remainingFromApproval(row.approval, classPolicy.grading.packages),
       awaitingRevisedInitialCut: row.awaitingRevisedInitialCut,
       initialCutVersionNumber: row.initialCutMediaItem?.currentVersion?.versionNumber ?? null,
       initialCutNeedsRevisions: row.initialCutMediaItem?.currentVersion?.approvalStatus === "NEEDS_CHANGES",
@@ -499,7 +501,8 @@ export async function loadPackageProgressData(requestedCycleNumber?: number | nu
         membersAwaitingFinalCutScores(
           row.members.map((member) => member.userId),
           row.finalCutScores,
-          finalCutGrades
+          finalCutGrades,
+          classPolicy.grading
         )
       )
     }))

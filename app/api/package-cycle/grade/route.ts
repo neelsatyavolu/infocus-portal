@@ -2,7 +2,10 @@ import { z } from "zod";
 import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { ok } from "@/src/lib/http";
-import { MAX_FINAL_CUT_EFFORT_POINTS, MAX_FINAL_CUT_QUALITY_POINTS } from "@/src/lib/package-final-cut-scores";
+import { FINAL_CUT_POINTS_LIMIT } from "@/src/lib/policy/grading-policy";
+
+// saveFinalCutGrade clamps each part to half the class policy's final cut points.
+const PART_LIMIT = FINAL_CUT_POINTS_LIMIT / 2;
 import { parseDateInput } from "@/src/lib/extensions";
 import { getPlatformAccess, isExecutiveProducer } from "@/src/lib/platform-admin";
 import { setFinalCutLatePenalty } from "@/src/server/final-cut-late-penalty";
@@ -14,8 +17,8 @@ const schema = z.object({
     .array(
       z.object({
         memberUserId: z.string().min(1),
-        qualityPoints: z.number().min(0).max(MAX_FINAL_CUT_QUALITY_POINTS),
-        effortPoints: z.number().min(0).max(MAX_FINAL_CUT_EFFORT_POINTS)
+        qualityPoints: z.number().min(0).max(PART_LIMIT),
+        effortPoints: z.number().min(0).max(PART_LIMIT)
       })
     )
     .min(1)

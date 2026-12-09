@@ -5,7 +5,8 @@ import { ChevronRight } from "lucide-react";
 import { cycleCheckInSummary } from "@/src/lib/grade-editor-summary";
 import { Skeleton } from "@/components/kit/skeleton";
 import { cn } from "@/src/lib/utils";
-import { MAX_PACKAGE_PER_CYCLE, type GradeRow, type TotalsRow } from "./grade-editor-types";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import type { GradeRow, TotalsRow } from "./grade-editor-types";
 import { emailLocalPart, isMissedFinalCut, latePenalizedPoints, rowLabel } from "./grade-editor-utils";
 import { RowSaveMark, RowStatusTag } from "./row-fields";
 
@@ -22,12 +23,12 @@ export function PhoneListSkeleton({ count = 8 }: { count?: number }) {
   );
 }
 
-function finalLabel(row: GradeRow) {
+function finalLabel(row: GradeRow, finalCutMax: number) {
   if (row.finalCutState === "EXEMPT") return "Exempt";
   const late = latePenalizedPoints(row);
-  if (late !== null) return `${late}/${MAX_PACKAGE_PER_CYCLE} late`;
-  if (row.effortPoints !== null) return `${row.effortPoints}/${MAX_PACKAGE_PER_CYCLE}`;
-  if (isMissedFinalCut(row)) return `0/${MAX_PACKAGE_PER_CYCLE}`;
+  if (late !== null) return `${late}/${finalCutMax} late`;
+  if (row.effortPoints !== null) return `${row.effortPoints}/${finalCutMax}`;
+  if (isMissedFinalCut(row)) return `0/${finalCutMax}`;
   return "—";
 }
 
@@ -53,6 +54,8 @@ export function CycleGradesList({
   empty: ReactNode;
   onOpenRow: (userId: string) => void;
 }) {
+  const grading = useClassPolicy().grading;
+  const finalCutMax = grading.packages.finalCutPoints;
   if (loading && rows.length === 0) return <PhoneListSkeleton />;
   if (rows.length === 0) return <>{empty}</>;
   return (
@@ -63,7 +66,7 @@ export function CycleGradesList({
       className={cn("divide-y divide-border transition-opacity", inert && "opacity-60")}
     >
       {rows.map((row) => {
-        const checkIns = cycleCheckInSummary(row.checkInScores);
+        const checkIns = cycleCheckInSummary(row.checkInScores, grading);
         const participation = participationByUserId.get(row.userId);
         const dirty = dirtyUserIds.has(row.userId);
         return (
@@ -86,7 +89,7 @@ export function CycleGradesList({
                   <RowSaveMark saving={savingUserId === row.userId} dirty={dirty} failed={failedUserId === row.userId} />
                 </span>
                 <span className="mt-1 block truncate font-mono-broadcast text-xs tabular-nums text-[var(--ink-text)]">
-                  Final {finalLabel(row)} · Check-ins{" "}
+                  Final {finalLabel(row, finalCutMax)} · Check-ins{" "}
                   {checkIns.possible > 0 ? `${checkIns.earned}/${checkIns.possible}` : "—"}
                   {participation ? ` · Part. ${participation.participationEarned}/${participation.participationPossible}` : ""}
                 </span>

@@ -5,12 +5,35 @@ import {
   isReviewStage,
   reviewReminderKey,
   reviewReminderNumber,
+  reviewRemindersPaused,
   reviewWaitingSince,
   type ReviewStage
 } from "@/src/lib/package-review-reminders";
+import { pacificDateKey } from "@/src/lib/deadlines";
+import { FINALS_FEED_SOURCE } from "@/src/lib/finals-weeks";
 import { prisma } from "@/src/lib/prisma";
+import { isSeededHoliday } from "@/src/lib/school-schedule";
+import { addDaysToDateKey } from "@/src/lib/show-assignment";
 import { resolveActiveCycleNumber } from "@/src/server/package-cycle-stage";
 import { notifyPackageReviewReminder } from "@/src/server/package-review-notify";
+
+/**
+ * Whether review reminders are paused for a break right now, from the school calendar: a day is
+ * off when its calendar row says no school (finals weeks don't count), or, with no row, when it is
+ * a built-in 2026–27 holiday.
+ */
+export async function loadReviewRemindersPaused(now = new Date()) {
+  const today = pacificDateKey(now);
+  const rows = await prisma.schoolCalendarDay.findMany({
+    where: { date: { gte: addDaysToDateKey(today, -7), lte: addDaysToDateKey(today, 7) } },
+    select: { date: true, kind: true, source: true }
+  });
+  const byDate = new Map(rows.map((row) => [row.date, row]));
+  return reviewRemindersPaused(now, (date) => {
+    const row = byDate.get(date);
+    return row ? row.kind === "HOLIDAY" && row.source !== FINALS_FEED_SOURCE : isSeededHoliday(date);
+  });
+}
 
 const KIND_BY_STAGE: Record<ReviewStage, ReviewMailKind> = {
   ASSOCIATE_REVIEW: "ap",

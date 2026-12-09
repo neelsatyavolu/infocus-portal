@@ -1,4 +1,6 @@
 import { deadlineClosesAt, finalCutClosesAt } from "@/src/lib/deadlines";
+import { DEFAULT_GRADING_POLICY } from "@/src/lib/policy/grading-policy";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { sendBrandedEmails } from "@/src/lib/email";
 import { mainAppOrigin } from "@/src/lib/hosts";
 import { pacificDateKey } from "@/src/lib/meetings/schedule";
@@ -147,7 +149,10 @@ function stageLabel(stage: DeadlineStage) {
   return stage === "pitching" ? "Pitch" : stageEmailLabel(stage);
 }
 
-export function stageDeadlineMail(reminder: StageDeadlineReminder) {
+export function stageDeadlineMail(
+  reminder: StageDeadlineReminder,
+  latePenaltyPercent: number = DEFAULT_GRADING_POLICY.late.latePenaltyPercent
+) {
   const label = stageLabel(reminder.stage);
   const topic = `${untitledTopic(reminder.groupTopic)} (Cycle ${reminder.cycleNumber})`;
   const when = reminder.closesAt.toLocaleString("en-US", {
@@ -164,7 +169,7 @@ export function stageDeadlineMail(reminder: StageDeadlineReminder) {
       : reminder.stage === "pitching"
         ? "Your producer marks the pitch once you've pitched."
         : reminder.stage === "final-cut"
-          ? "Nothing has been turned in yet. A late Final Cut loses 20%."
+          ? `Nothing has been turned in yet. A late Final Cut loses ${latePenaltyPercent}%.`
           : "Nothing has been turned in yet. A check-in with nothing turned in scores 0 after the deadline.";
   return {
     subject: `Due tomorrow: ${label} — ${untitledTopic(reminder.groupTopic)}`,
@@ -275,7 +280,7 @@ async function deliverReminder(reminder: StageDeadlineReminder) {
   ];
   if (active.length === 0) return false;
 
-  const mail = stageDeadlineMail(reminder);
+  const mail = stageDeadlineMail(reminder, (await getClassPolicy()).grading.late.latePenaltyPercent);
   const ctaUrl = `${mainAppOrigin().replace(/\/+$/, "")}${mail.path}`;
   const key = stageDeadlineReminderKey(reminder.rowId, reminder.stage, reminder.dueDateKey);
   if (emails.length > 0) {

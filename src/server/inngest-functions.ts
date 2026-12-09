@@ -21,8 +21,7 @@ import { runConfiguredHubBackup } from "@/src/server/hub-backup-run";
 import { getPendingMasterCalendarSyncMonths, syncMasterCalendarMonth } from "@/src/server/master-calendar-sync";
 import { notifyManagersOfReadyVersion } from "@/src/server/notify-media-ready";
 import { discoverYoutubePublications, publishYoutubePackage } from "@/src/server/youtube-publishing-jobs";
-import { runPackageReviewReminders } from "@/src/server/package-review-reminders";
-import { reviewRemindersPaused } from "@/src/lib/package-review-reminders";
+import { loadReviewRemindersPaused, runPackageReviewReminders } from "@/src/server/package-review-reminders";
 import { runShowRolesConfirmReminders } from "@/src/server/show-roles-confirm";
 import { runShowEditReminders } from "@/src/server/show-editor-notify";
 import { runAnchorReminders, runPaAnnouncerReminders } from "@/src/server/anchor-reminders";
@@ -39,6 +38,10 @@ import { renderBirthdayGif } from "@/src/server/birthday-slack-gif";
 import { runClassBoardSlackPost } from "@/src/server/class-board-slack";
 import { runChristmasSlackPost } from "@/src/server/christmas-slack";
 import { runHarvestSlackPost } from "@/src/server/thanksgiving-slack";
+import { christmasSlackPostTimes } from "@/src/lib/christmas-slack";
+import { pacificDateKey } from "@/src/lib/meetings/schedule";
+import { harvestSlackPostTimes, slackPostTimesOn } from "@/src/lib/thanksgiving-slack";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 import { MEETING_CALENDAR_EVENT, runMeetingCalendarJob } from "@/src/server/meetings-google-calendar";
 import { reticketScribes } from "@/src/server/meetings-housekeeping";
 import { retryScribeRekey, SCRIBE_REKEY_RETRY_EVENT, SCRIBE_RETRY_DELAYS_MS } from "@/src/server/meetings-scribe";
@@ -401,7 +404,7 @@ export const packageReviewRemindersHourly = inngest.createFunction(
     cron: "0 * * * *"
   },
   async ({ step }) => {
-    if (reviewRemindersPaused(new Date())) return { paused: true };
+    if (await loadReviewRemindersPaused()) return { paused: true };
     // One step each, so a slow or failing kind doesn't hold up (or re-send) the others.
     return {
       initialCut: await step.run("initial-cut", () => runPackageReviewReminders()),
@@ -544,42 +547,61 @@ export const classBoardSlackStandings = inngest.createFunction(
 );
 
 /**
- * Nov 1–5, every three hours except 3 AM Pacific (src/lib/thanksgiving-slack.ts): the Thanksgiving
- * leaderboard's top five in Slack #announcements until the board goes dark at 11 PM Thursday; then
- * 8:00 AM Friday Nov 6, the winner with the final top five. The event posts one now (for testing).
+ * Inngest crons are fixed strings, so the holiday Slack posts can't be scheduled from dates set in
+ * Admin. Instead each job runs at midnight Pacific every day in November and December, works out
+ * that day's post times from the configured contest, sleeps until each one and posts.
+ */
+const HOLIDAY_SLACK_DAILY_CRON = "TZ=America/Los_Angeles 0 0 * 11,12 *";
+
+/**
+ * The Thanksgiving leaderboard's top five in Slack #announcements, every three hours except 3 AM
+ * Pacific on the close day and the four days before it, until the board goes dark; then at the
+ * reveal the winner with the final top five (src/lib/thanksgiving-slack.ts harvestSlackPostTimes;
+ * 2026: Nov 1–5, then 8:00 AM Fri Nov 6). The event posts one now (for testing).
  */
 export const thanksgivingSlackStandings = inngest.createFunction(
   {
     id: "thanksgiving-slack-standings",
     concurrency: 1
   },
-  [
-    { cron: "TZ=America/Los_Angeles 0 0,6,9,12,15,18,21 1-5 11 *" },
-    { cron: "TZ=America/Los_Angeles 0 8 6 11 *" },
-    { event: "thanksgiving/slack.requested" }
-  ],
-  async () => {
-    return runHarvestSlackPost();
+  [{ cron: HOLIDAY_SLACK_DAILY_CRON }, { event: "thanksgiving/slack.requested" }],
+  async ({ event, step }) => {
+    if (event.name === "thanksgiving/slack.requested") return runHarvestSlackPost();
+    const times = await step.run("post-times", async () => {
+      const { thanksgiving } = await getHolidayContests();
+      return slackPostTimesOn(pacificDateKey(new Date()), harvestSlackPostTimes(thanksgiving)).map((at) => at.toISOString());
+    });
+    for (const at of times) {
+      await step.sleepUntil(`wait-${at}`, at);
+      await step.run(`post-${at}`, () => runHarvestSlackPost());
+    }
+    return { posts: times.length };
   }
 );
 
 /**
- * Noon Pacific every 3 days, Dec 1, 4, 7 and 10 (src/lib/christmas-slack.ts): the Christmas
- * leaderboard's top five in Slack #announcements; then 8:00 AM Sat Dec 12, the reveal (which also
- * grants the prize) with the final top five. The event posts one now (for testing).
+ * The Christmas leaderboard's top five in Slack #announcements at noon Pacific on the day before
+ * the close and every 3 days before that; then at the reveal (which also grants the prize) the
+ * winner with the final top five (src/lib/christmas-slack.ts christmasSlackPostTimes; 2026:
+ * Dec 1, 4, 7 and 10, then 8:00 AM Sat Dec 12). The event posts one now (for testing).
  */
 export const christmasSlackStandings = inngest.createFunction(
   {
     id: "christmas-slack-standings",
     concurrency: 1
   },
-  [
-    { cron: "TZ=America/Los_Angeles 0 12 1,4,7,10 12 *" },
-    { cron: "TZ=America/Los_Angeles 0 8 12 12 *" },
-    { event: "christmas/slack.requested" }
-  ],
-  async () => {
-    return runChristmasSlackPost();
+  [{ cron: HOLIDAY_SLACK_DAILY_CRON }, { event: "christmas/slack.requested" }],
+  async ({ event, step }) => {
+    if (event.name === "christmas/slack.requested") return runChristmasSlackPost();
+    const times = await step.run("post-times", async () => {
+      const { christmas } = await getHolidayContests();
+      return slackPostTimesOn(pacificDateKey(new Date()), christmasSlackPostTimes(christmas)).map((at) => at.toISOString());
+    });
+    for (const at of times) {
+      await step.sleepUntil(`wait-${at}`, at);
+      await step.run(`post-${at}`, () => runChristmasSlackPost());
+    }
+    return { posts: times.length };
   }
 );
 

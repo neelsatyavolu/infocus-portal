@@ -3,6 +3,7 @@ import { pacificDateKey } from "@/src/lib/deadlines";
 import { applicationsAppOrigin, teleprompterAppOrigin } from "@/src/lib/hosts";
 import { meetingsHomeUrl } from "@/src/lib/meetings/links";
 import { isChristmasLeaderboardOpen } from "@/src/lib/christmas-board";
+import { holidayContests, type HolidayContests } from "@/src/lib/holiday-contests";
 import { isLeaderboardOpen } from "@/src/lib/thanksgiving-board";
 import type { StageCommentUnread } from "@/src/lib/package-stage-comments";
 import type { CycleStageStatus } from "@/src/lib/package-stage-status";
@@ -74,9 +75,11 @@ export type SidebarNavContext = {
   thanksgiving?: boolean;
   /**
    * Christmas is on in this browser (src/lib/christmas.ts): the Leaderboard link goes to
-   * /christmas from Nov 28 until the winner is revealed (isChristmasLeaderboardOpen).
+   * /christmas from the opening until the winner is revealed (isChristmasLeaderboardOpen).
    */
   christmas?: boolean;
+  /** The contests as set in Admin (useHolidayContests()); defaults to the 2026 ones. */
+  contests?: HolidayContests;
   /** The time the leaderboard window is checked against (tests); defaults to now. */
   now?: Date;
 };
@@ -144,8 +147,9 @@ function item(id: SidebarNavItemId, href: string, label: string, extra: Partial<
 /** The seasonal Leaderboard link: Christmas's while it runs (it outranks Thanksgiving), else Thanksgiving's, else none. */
 function leaderboardItem(context: SidebarNavContext): SidebarNavItem | false {
   const now = context.now ?? new Date();
-  if (context.christmas && isChristmasLeaderboardOpen(now)) return item("leaderboard", "/christmas", "Leaderboard");
-  if (context.thanksgiving && isLeaderboardOpen(now)) return item("leaderboard", "/thanksgiving", "Leaderboard");
+  const contests = context.contests ?? holidayContests();
+  if (context.christmas && isChristmasLeaderboardOpen(now, contests.christmas)) return item("leaderboard", "/christmas", "Leaderboard");
+  if (context.thanksgiving && isLeaderboardOpen(now, contests.thanksgiving)) return item("leaderboard", "/thanksgiving", "Leaderboard");
   return false;
 }
 

@@ -11,6 +11,7 @@ import { HealthTag, ROW_ACTION_CLASS, RowsSkeleton } from "./admin-ui";
 import type { Health } from "./admin-status";
 import { formatWhen } from "./admin-types";
 import { CalendarDaysPanel } from "./calendar-days-panel";
+import { ClassPeriodSetting } from "./class-period-setting";
 import { formatDay } from "./configuration-format";
 import { SchoolYearsPanel } from "./school-years-panel";
 import type { AdminConfiguration } from "./use-admin-configuration";
@@ -94,6 +95,20 @@ export function ConfigurationSection({
         </SettingsPanel>
       ) : (
         <div className="space-y-4">
+          <SettingsPanel>
+            {config ? (
+              <ClassPeriodSetting
+                config={config}
+                onSaved={async (next) => {
+                  setConfig(next);
+                  await loadDays();
+                }}
+              />
+            ) : (
+              <RowsSkeleton />
+            )}
+          </SettingsPanel>
+
           <SettingsPanel>
             {config ? (
               <SchoolYearsPanel

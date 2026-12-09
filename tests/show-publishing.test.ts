@@ -33,6 +33,11 @@ import {
   attachEditedShow, confirmShowPublication, initShowUpload, showPublicationState
 } from "@/src/server/show-publishing";
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
+});
+
 const NOW = new Date("2026-09-21T20:00:00Z");
 const draft = { id: "pub", showDate: "2026-09-22", status: "DRAFT", nasPath: "Package Storage/Shows/2026-09-22/show.mp4" };
 const confirmInput = {

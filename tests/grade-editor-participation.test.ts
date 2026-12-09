@@ -7,6 +7,11 @@ const db = vi.hoisted(() => ({
 vi.mock("@/src/lib/prisma", () => ({ prisma: db }));
 import { loadGradeEditorParticipation } from "@/src/server/grade-editor-participation";
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
+});
+
 describe("Grade Editor participation", () => {
   it("keeps students separate, excludes current-week entries and respects school calendar overrides", async () => {
     db.participationEntry.findMany.mockResolvedValue([

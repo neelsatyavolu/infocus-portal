@@ -1,9 +1,11 @@
+import { participationPointsForDate } from "@/src/lib/grading";
+import type { GradingPolicy } from "@/src/lib/policy/grading-policy";
 import {
-  FIRST_PARTICIPATION_DATE,
-  participationPointsForDate,
+  participationStartFor,
   resolveScheduleDay,
   toUtcDateKey,
-  type ScheduleKind
+  type ScheduleKind,
+  type SchedulePolicy
 } from "@/src/lib/school-schedule";
 
 export type GradebookDay = {
@@ -72,10 +74,14 @@ export function buildParticipationWeeks(input: {
   semesterEnd: Date;
   entries: Array<{ date: Date; points: number; notes?: string }>;
   overrides?: ReadonlyMap<string, ScheduleKind> | null;
+  /** The ClassPolicy: each school year's first show and first participation day. */
+  policy?: SchedulePolicy;
+  /** PA and class-day points; the 10/20 defaults when omitted. */
+  grading?: GradingPolicy;
 }): GradebookWeek[] {
   const semesterStartKey = toUtcDateKey(input.semesterStart);
-  const gradeableStartKey =
-    semesterStartKey > FIRST_PARTICIPATION_DATE ? semesterStartKey : FIRST_PARTICIPATION_DATE;
+  const participationStart = participationStartFor(semesterStartKey, input.policy);
+  const gradeableStartKey = semesterStartKey > participationStart ? semesterStartKey : participationStart;
   const semesterEndKey = toUtcDateKey(input.semesterEnd);
   const entryByDate = new Map(
     input.entries.map((entry) => [toUtcDateKey(entry.date), entry])
@@ -99,7 +105,7 @@ export function buildParticipationWeeks(input: {
         continue;
       }
 
-      const resolved = resolveScheduleDay(dateKey, overrideMap);
+      const resolved = resolveScheduleDay(dateKey, overrideMap, input.policy);
       const entry = entryByDate.get(dateKey);
       days.push({
         date: dateKey,
@@ -107,7 +113,7 @@ export function buildParticipationWeeks(input: {
         kind: resolved.kind,
         label: resolved.label,
         points: entry ? entry.points : null,
-        maxPoints: participationPointsForDate(date, input.overrides),
+        maxPoints: participationPointsForDate(date, input.overrides, input.grading, input.policy),
         notes: entry?.notes ?? ""
       });
     }

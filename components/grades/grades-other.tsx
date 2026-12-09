@@ -8,12 +8,9 @@ import { formatHours, weightLabel } from "@/components/grades/grade-math";
 import { OTHER_BODY_CLASS, OTHER_LIVESTREAM_CLASS, OTHER_PORTFOLIO_CLASS } from "@/components/grades/grades-layout";
 import { PortfolioLinkForm } from "@/components/grades/portfolio-link-form";
 import { LIVESTREAM_SEEN_KEY, PORTFOLIO_SEEN_KEY } from "@/components/grades/grades-seen";
-import {
-  GRADE_WEIGHTS,
-  MAX_LIVESTREAM_POINTS,
-  MAX_PORTFOLIO_POINTS,
-  POINTS_PER_LIVESTREAM_HOUR
-} from "@/src/lib/grading";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { gradeWeights } from "@/src/lib/grading";
+import { livestreamMaxPoints } from "@/src/lib/livestream";
 import { cn } from "@/src/lib/utils";
 
 /**
@@ -43,10 +40,13 @@ export function GradesOther({
   /** Grid placement from the Overview (grades-layout.ts). */
   className?: string;
 }) {
+  const policy = useClassPolicy();
+  const livestreamMax = livestreamMaxPoints(policy);
   const hours = formatHours(livestreamHours);
   const required = formatHours(requiredHours);
-  const portfolioWeight = weightLabel(GRADE_WEIGHTS.portfolio);
-  const packagesWeight = weightLabel(GRADE_WEIGHTS.packages);
+  const weights = gradeWeights(policy.grading);
+  const portfolioWeight = weightLabel(weights.portfolio);
+  const packagesWeight = weightLabel(weights.packages);
   return (
     <Panel
       id="grades-other"
@@ -60,7 +60,7 @@ export function GradesOther({
           id="grades-livestream-label"
           label="Livestream"
           isNew={newKeys.has(LIVESTREAM_SEEN_KEY)}
-          points={<Points value={livestreamPoints} max={MAX_LIVESTREAM_POINTS} />}
+          points={<Points value={livestreamPoints} max={livestreamMax} />}
         />
         <ProgressBar
           value={livestreamHours}
@@ -70,7 +70,7 @@ export function GradesOther({
         />
         <p className="mt-2 text-xs leading-snug text-muted-foreground">
           {hours}/{required} hours completed, counted in Packages ({packagesWeight}). Full credit is {required}{" "}
-          hours ({MAX_LIVESTREAM_POINTS} points, {POINTS_PER_LIVESTREAM_HOUR} per hour). Partial hours scale linearly.
+          hours ({livestreamMax} points, {policy.grading.livestream.pointsPerHour} per hour). Partial hours scale linearly.
         </p>
       </section>
 
@@ -79,7 +79,7 @@ export function GradesOther({
           id="grades-portfolio-label"
           label="Portfolio"
           isNew={newKeys.has(PORTFOLIO_SEEN_KEY)}
-          points={<Points value={portfolioPoints} max={MAX_PORTFOLIO_POINTS} />}
+          points={<Points value={portfolioPoints} max={policy.grading.portfolioPoints} />}
         />
         <p className="mt-2 text-xs leading-snug text-muted-foreground">
           {portfolioPoints === null

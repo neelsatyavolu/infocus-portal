@@ -19,6 +19,8 @@ import {
   type GradeDraft
 } from "@/components/package-stages/grade-helpers";
 import { MemberGradeCards, MemberGradeCompact, MemberGradeTable } from "@/components/package-stages/grade-members";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { finalCutPartMax } from "@/src/lib/package-final-cut-scores";
 import { cn } from "@/src/lib/utils";
 
 export type FinalCutMemberGradeData = {
@@ -83,6 +85,7 @@ const CAPS = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-for
 
 /** Deadline / Submitted / Deduction as three equal cells in one card. */
 function TimingStrip({ grade, compact }: { grade: FinalCutGradeCardData; compact: boolean }) {
+  const severePenaltyPercent = useClassPolicy().grading.late.severePenaltyPercent;
   const cells = [
     {
       label: "Deadline",
@@ -99,7 +102,7 @@ function TimingStrip({ grade, compact }: { grade: FinalCutGradeCardData; compact
       label: "Deduction",
       value: grade.penaltyMultiplier > 0 ? `−${Math.round(grade.penaltyMultiplier * 100)}% late` : "None",
       detail: grade.blocksSecondRevision
-        ? "30% cannot be repaired"
+        ? `${severePenaltyPercent}% cannot be repaired`
         : grade.penaltyMultiplier > 0
           ? "Taken off the official grade"
           : grade.secondRevisionEligible
@@ -175,7 +178,9 @@ export function FinalCutGradeCard({
   /** Narrow column: short member rows and a tighter timing strip on every screen size. */
   compact?: boolean;
 }) {
-  const timing = lateStatus(grade);
+  const { grading } = useClassPolicy();
+  const partMax = finalCutPartMax(grading);
+  const timing = lateStatus(grade, grading.late);
   const [draft, setDraft] = useState<GradeDraft>(() => draftFrom(grade.members));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -199,7 +204,7 @@ export function FinalCutGradeCard({
   const dirty = canSave && draftIsDirty(grade.members, draft);
 
   async function save() {
-    const result = scoresFromDraft(grade.members, draft);
+    const result = scoresFromDraft(grade.members, draft, partMax);
     if ("error" in result) {
       setError(result.error ?? null);
       return;
@@ -280,7 +285,7 @@ export function FinalCutGradeCard({
       ) : null}
       <Disclosure summary="How grading works" storageKey="package-stages:grading-how:v1">
         <p className="max-w-3xl text-[13px] leading-relaxed text-muted-foreground">
-          Each executive producer scores every member: quality out of 25 and effort out of 25. A member&apos;s official
+          Each executive producer scores every member: quality out of {partMax} and effort out of {partMax}. A member&apos;s official
           grade is the average of those totals, then any revision cap and late deduction.
         </p>
       </Disclosure>

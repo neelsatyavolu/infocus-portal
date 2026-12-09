@@ -4,7 +4,9 @@ import { loadCollegeVisitBulletinAnnouncement } from "@/src/lib/college-visits-s
 import { mergeCollegeVisitIntoBulletin } from "@/src/lib/college-visits";
 import { finalCutHeadline } from "@/src/lib/package-headline";
 import { prisma } from "@/src/lib/prisma";
-import { FIRST_SHOW_DATE, addDaysToDateKey, listShowDatesThrough, todayDateKey } from "@/src/lib/show-assignment";
+import { earliestFirstShowDate } from "@/src/lib/school-schedule";
+import { addDaysToDateKey, listShowDatesThrough, todayDateKey } from "@/src/lib/show-assignment";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { RECENT_SHOW_COUNT, type ShowStoryData, type ShowSubmission } from "@/src/lib/show-story";
 import {
   collapseTeleprompterSpokenParagraphs,
@@ -28,8 +30,9 @@ export class ShowSummaryError extends Error {
 export async function listRecapShowDates(now = new Date()) {
   const today = todayDateKey(now);
   const endKey = addDaysToDateKey(today, 30);
-  const overrides = await loadScheduleOverrides(FIRST_SHOW_DATE, endKey);
-  const all = listShowDatesThrough(endKey, overrides);
+  const policy = await getClassPolicy();
+  const overrides = await loadScheduleOverrides(earliestFirstShowDate(policy), endKey);
+  const all = listShowDatesThrough(endKey, overrides, policy);
   const past = all.filter((date) => date <= today).slice(-RECENT_SHOW_COUNT).reverse();
   const next = all.find((date) => date > today);
   return { dates: next ? [next, ...past] : past, defaultDate: past[0] ?? next ?? today };

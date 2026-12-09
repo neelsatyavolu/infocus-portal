@@ -2,7 +2,7 @@ import { z } from "zod";
 import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { parseDateInput } from "@/src/lib/extensions";
-import { PARTICIPATION_POINTS_BLOCK_DAY, participationPointsForDate } from "@/src/lib/grading";
+import { participationPointsForDate } from "@/src/lib/grading";
 import { isExcludedFromGrading, loadNonGradableEmails } from "@/src/lib/gradable-roster";
 import { fail, ok } from "@/src/lib/http";
 import { getPlatformAccess, hasPlatformRole } from "@/src/lib/platform-admin";
@@ -13,12 +13,14 @@ import {
   pendingParticipationOverlay,
   submitParticipationGradeRequest
 } from "@/src/server/participation-grade-requests";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { loadScheduleOverrides } from "@/src/server/school-calendar-overrides";
 
 const entrySchema = z.object({
   userId: z.string().min(1),
   date: z.string(),
-  points: z.number().int().min(0).max(PARTICIPATION_POINTS_BLOCK_DAY),
+  // Clamped below to what that day is worth under the class policy.
+  points: z.number().int().min(0).max(100),
   notes: z.string().max(600).optional()
 });
 
@@ -49,7 +51,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const { start, end } = weekRange(searchParams.get("weekStart") ?? "");
 
-    const [users, entries, nonGradableEmails, pending, overrides] = await Promise.all([
+    const [users, entries, nonGradableEmails, pending, overrides, policy] = await Promise.all([
       prisma.user.findMany({
         select: { id: true, name: true, nickname: true, email: true },
         orderBy: [{ name: "asc" }, { email: "asc" }]
@@ -59,7 +61,8 @@ export async function GET(request: Request) {
       }),
       loadNonGradableEmails(),
       pendingParticipationOverlay({ start, end }),
-      loadScheduleOverrides()
+      loadScheduleOverrides(),
+      getClassPolicy()
     ]);
 
     const students = users.filter((user) => !isExcludedFromGrading(user, nonGradableEmails));
@@ -81,7 +84,7 @@ export async function GET(request: Request) {
         const date = new Date(start.getTime() + offset * 24 * 60 * 60 * 1000);
         return {
           date: date.toISOString().slice(0, 10),
-          maxPoints: participationPointsForDate(date, overrides)
+          maxPoints: participationPointsForDate(date, overrides, policy.grading, policy)
         };
       })
     });
@@ -112,7 +115,7 @@ export async function POST(request: Request) {
     }
 
     const payload = payloadSchema.parse(await request.json());
-    const overrides = await loadScheduleOverrides();
+    const [overrides, policy] = await Promise.all([loadScheduleOverrides(), getClassPolicy()]);
 
     const entries = payload.entries.map((entry) => {
       const date = parseDateInput(entry.date);
@@ -121,7 +124,7 @@ export async function POST(request: Request) {
       }
 
       // Never let a day be scored above what that weekday is worth.
-      const maxPoints = participationPointsForDate(date, overrides);
+      const maxPoints = participationPointsForDate(date, overrides, policy.grading, policy);
 
       return {
         userId: entry.userId,

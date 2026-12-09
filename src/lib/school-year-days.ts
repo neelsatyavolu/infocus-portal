@@ -28,9 +28,10 @@ function projectYear(year: SchoolYear): SchoolYear {
   };
 }
 
-/** YYYY-MM-DD second semester starts in the year that begins on `firstDay`. */
-function secondSemesterStart(firstDay: string) {
-  return semesterBounds(Number(firstDay.slice(0, 4)), 2).start.toISOString().slice(0, 10);
+/** YYYY-MM-DD second semester starts in `year` (its semesterTwoStart, else the fixed-date rule). */
+function secondSemesterStart(year: SchoolYear) {
+  const policy = { schoolYears: [year], classBreaks: [] };
+  return semesterBounds(Number(year.firstDay.slice(0, 4)), 2, policy).start.toISOString().slice(0, 10);
 }
 
 /** Wednesdays and Fridays from `from` up to (not including) `until` that are not holidays. */
@@ -72,7 +73,7 @@ export function schoolYearDays(years: readonly SchoolYear[]): GeneratedDay[] {
   years.forEach((year, index) => {
     days.push(...showDaysBefore(year.firstDay, year.firstShowDate));
     if (year.secondSemesterFirstShowDate) {
-      days.push(...showDaysBefore(secondSemesterStart(year.firstDay), year.secondSemesterFirstShowDate));
+      days.push(...showDaysBefore(secondSemesterStart(year), year.secondSemesterFirstShowDate));
     }
     const next = years[index + 1];
     if (!next) return;

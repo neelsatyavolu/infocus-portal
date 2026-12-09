@@ -1,5 +1,6 @@
 import type { ShowPublication } from "@prisma/client";
 import { prisma } from "@/src/lib/prisma";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { extractCalendarAnchors } from "@/src/lib/calendar-show-content";
 import { semesterForDate } from "@/src/lib/livestream";
 import { buildShowNasPath, isNasStorageEnabled, nasMintDownloadUrl, nasMintUploadSession, nasPosterPath, nasUploadBytes } from "@/src/lib/nas-storage";
@@ -19,8 +20,8 @@ export class ShowUploadError extends Error {
   constructor(message: string, public status = 400) { super(message); }
 }
 
-function semesterLabelFor(dateKey: string) {
-  return semesterForDate(new Date(`${dateKey}T12:00:00Z`)).label;
+async function semesterLabelFor(dateKey: string) {
+  return semesterForDate(new Date(`${dateKey}T12:00:00Z`), await getClassPolicy()).label;
 }
 
 /**
@@ -86,7 +87,7 @@ async function seasonSuggestion(showDate: string) {
   }
   if (!existingSeasons) return { seasonNumber: latestSeason?.seasonNumber ?? null, existingSeasons: null };
   const choice = chooseSeason({
-    highestSeason: existingSeasons[0] ?? null, latest: latestSeason, semesterLabel: semesterLabelFor(showDate)
+    highestSeason: existingSeasons[0] ?? null, latest: latestSeason, semesterLabel: await semesterLabelFor(showDate)
   });
   return { seasonNumber: choice.seasonNumber, existingSeasons };
 }
@@ -193,7 +194,7 @@ export async function confirmShowPublication(input: {
     where: { id: publication.id, status: "DRAFT" },
     data: {
       status: "UPLOADING", title: input.title, description: input.description, publishAt,
-      seasonNumber: input.seasonNumber, semesterLabel: semesterLabelFor(input.publishDate),
+      seasonNumber: input.seasonNumber, semesterLabel: await semesterLabelFor(input.publishDate),
       channelId: config.channelId, confirmedById: input.userId, confirmedAt: now, lastError: null
     }
   });

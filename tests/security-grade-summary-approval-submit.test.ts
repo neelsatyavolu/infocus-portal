@@ -11,6 +11,10 @@ const mocks = vi.hoisted(() => ({
   loadApprovalView: vi.fn()
 }));
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: async () => DEFAULT_CLASS_POLICY };
+});
 vi.mock("@/src/lib/auth", () => ({
   requireUserId: mocks.requireUserId,
   syncUserProfile: mocks.syncUserProfile

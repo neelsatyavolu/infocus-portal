@@ -9,6 +9,10 @@ const db = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
   $transaction: vi.fn()
 }));
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: async () => DEFAULT_CLASS_POLICY };
+});
 vi.mock("@/src/lib/prisma", () => ({ prisma: db }));
 vi.mock("@/src/server/associate-review-history", () => ({ recordAssociateReviewHistory: vi.fn() }));
 vi.mock("@/src/server/package-stage-comments", () => ({ createStageComment: vi.fn() }));

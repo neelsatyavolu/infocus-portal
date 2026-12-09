@@ -4,16 +4,17 @@ import { ok } from "@/src/lib/http";
 import {
   livestreamCreditFraction,
   livestreamAttendeeHours,
+  livestreamMaxPoints,
   livestreamPointsFromHours,
   livestreamPointsFromManagedCount,
-  REQUIRED_LIVESTREAM_HOURS,
+  livestreamRequiredHours,
   REQUIRED_MANAGED_LIVESTREAMS,
   semesterForDate
 } from "@/src/lib/livestream";
 import { isExcludedFromGrading, loadNonGradableEmails } from "@/src/lib/gradable-roster";
-import { MAX_LIVESTREAM_POINTS } from "@/src/lib/grading";
 import { getPlatformAccess } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { requireLivestreamManagerAccess } from "@/src/server/livestream-access";
 import { managedLivestreamCountsByUserIds } from "@/src/server/livestream-credit";
 import { userDisplayName } from "@/src/lib/user-display";
@@ -30,7 +31,10 @@ export async function GET() {
     const access = await getPlatformAccess(user.email);
     await requireLivestreamManagerAccess(user.id, access.role);
 
-    const semester = semesterForDate();
+    const policy = await getClassPolicy();
+    const semester = semesterForDate(new Date(), policy);
+    const requiredHours = livestreamRequiredHours(policy);
+    const maxPoints = livestreamMaxPoints(policy);
     const now = new Date();
 
     const [users, staffEmails, completedEvents, upcomingEvents] = await Promise.all([
@@ -98,18 +102,20 @@ export async function GET() {
         start: semester.start.toISOString(),
         end: semester.end.toISOString()
       },
-      requiredHours: REQUIRED_LIVESTREAM_HOURS,
+      requiredHours,
       requiredManagedEvents: REQUIRED_MANAGED_LIVESTREAMS,
-      maxPoints: MAX_LIVESTREAM_POINTS,
+      maxPoints,
       completedEventCount: completedEvents.length,
       rows: students.map((student) => {
         const hours = hoursByUser.get(student.id) ?? 0;
         const managedEvents = managedByUser.get(student.id);
         const isManager = managedEvents !== undefined;
         const points = isManager
-          ? livestreamPointsFromManagedCount(managedEvents)
-          : livestreamPointsFromHours(hours);
-        const fraction = isManager ? points / MAX_LIVESTREAM_POINTS : livestreamCreditFraction(hours);
+          ? livestreamPointsFromManagedCount(managedEvents, policy)
+          : livestreamPointsFromHours(hours, policy);
+        const fraction = isManager
+          ? Math.min(REQUIRED_MANAGED_LIVESTREAMS, managedEvents) / REQUIRED_MANAGED_LIVESTREAMS
+          : livestreamCreditFraction(hours, policy);
         const scheduledHours = isManager ? 0 : (scheduledHoursByUser.get(student.id) ?? 0);
         return {
           userId: student.id,
@@ -117,7 +123,7 @@ export async function GET() {
           email: student.email,
           completedHours: Number(hours.toFixed(2)),
           completedEvents: eventCountByUser.get(student.id) ?? 0,
-          requiredHours: REQUIRED_LIVESTREAM_HOURS,
+          requiredHours,
           isManager,
           managedEvents: managedEvents ?? 0,
           requiredManagedEvents: REQUIRED_MANAGED_LIVESTREAMS,
@@ -127,7 +133,7 @@ export async function GET() {
           // Credit if every livestream they're signed up for goes ahead (managers: unchanged).
           projectedPercent: isManager
             ? Math.round(fraction * 100)
-            : Math.round(livestreamCreditFraction(hours + scheduledHours) * 100),
+            : Math.round(livestreamCreditFraction(hours + scheduledHours, policy) * 100),
           points
         };
       })

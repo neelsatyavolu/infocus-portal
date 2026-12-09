@@ -6,7 +6,12 @@
  * - Wednesday + Friday: show days (broadcast) from FIRST_SHOW_DATE. Not class meetings.
  * - Holidays / staff days: nothing (0 pts, not gradeable)
  * - Mondays with no class (NO_MONDAY_CLASS_2026_27): no PA, 0 pts
- * - Days before FIRST_PARTICIPATION_DATE are not gradeable (0 pts)
+ * - Days before the school year's first participation day are not gradeable (0 pts)
+ *
+ * School years (first day, first show, first participation day) are edited in Admin →
+ * Configuration. Helpers take them as an optional last argument (`policy`, the ClassPolicy);
+ * without it they use the 2026–27 dates below. Holidays after 2026–27 come from Paly's school
+ * calendar and the bell schedule (SchoolCalendarDay rows), not from this file.
  *
  * Show days stay on the master calendar / teleprompter. Participation is
  * scored on class days, not on air days.
@@ -15,10 +20,16 @@
  * overrideKind argument on participationPointsForDate).
  */
 
-/** First day participation can be graded in 2026–27. Earlier class days stay on the calendar. */
+/**
+ * First day participation can be graded in 2026–27, used only when no school years are passed.
+ * Configured years use firstParticipationDateFor().
+ */
 export const FIRST_PARTICIPATION_DATE = "2026-08-18";
 
-/** First broadcast show of 2026–27. Earlier Wed/Fri stay class days, not air dates. */
+/**
+ * First broadcast show of 2026–27: the default school year's firstShowDate, used only when no
+ * school years are passed. Earlier Wed/Fri stay class days, not air dates.
+ */
 export const FIRST_SHOW_DATE = "2026-09-04";
 
 export const PARTICIPATION_POINTS_PA = 10;
@@ -41,6 +52,63 @@ export type SchoolCalendarEntry = {
   source: "seed" | "manual";
 };
 
+/** The parts of a school year (src/lib/program-config.ts) the schedule reads. */
+export type ScheduleYear = {
+  firstDay: string;
+  lastDay: string;
+  firstShowDate: string;
+  firstParticipationDate?: string;
+};
+
+/** Optional last argument of the schedule helpers: pass the ClassPolicy. Omitted, the 2026–27 dates apply. */
+export type SchedulePolicy = { schoolYears?: readonly ScheduleYear[] };
+
+function addDays(dateKey: string, days: number) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+/** The school year a date belongs to: the latest one that started by then, else the first. Null with no years. */
+export function scheduleYearFor(dateKey: string, policy?: SchedulePolicy): ScheduleYear | null {
+  const years = [...(policy?.schoolYears ?? [])].sort((a, b) => a.firstDay.localeCompare(b.firstDay));
+  if (years.length === 0) return null;
+  return years.filter((year) => year.firstDay <= dateKey).at(-1) ?? years[0];
+}
+
+/** The first show of the school year `dateKey` belongs to. */
+export function firstShowDateFor(dateKey: string, policy?: SchedulePolicy) {
+  return scheduleYearFor(dateKey, policy)?.firstShowDate ?? FIRST_SHOW_DATE;
+}
+
+/** The earliest first show of any school year: nothing airs before it. */
+export function earliestFirstShowDate(policy?: SchedulePolicy) {
+  const years = policy?.schoolYears ?? [];
+  if (years.length === 0) return FIRST_SHOW_DATE;
+  return years.reduce((earliest, year) => (year.firstShowDate < earliest ? year.firstShowDate : earliest), years[0].firstShowDate);
+}
+
+/**
+ * The first day participation is graded in a school year: the year's own date when set, else the
+ * first Tuesday or Thursday class after the first week of school (2026–27: first day Thu Aug 13,
+ * so Tue Aug 18). `isDayOff` skips holidays.
+ */
+export function firstParticipationDateFor(year: ScheduleYear, isDayOff: (dateKey: string) => boolean = isSeededHoliday) {
+  if (year.firstParticipationDate) return year.firstParticipationDate;
+  const weekday = utcWeekdayFromDateKey(year.firstDay);
+  const nextMonday = addDays(year.firstDay, (8 - weekday) % 7 || 7);
+  for (let offset = 0; offset < 60; offset += 1) {
+    const date = addDays(nextMonday, offset);
+    if (isParticipationClassWeekday(utcWeekdayFromDateKey(date)) && !isDayOff(date)) return date;
+  }
+  return nextMonday;
+}
+
+/** First gradeable participation day of the school year `dateKey` belongs to. */
+export function participationStartFor(dateKey: string, policy?: SchedulePolicy) {
+  const year = scheduleYearFor(dateKey, policy);
+  return year ? firstParticipationDateFor(year) : FIRST_PARTICIPATION_DATE;
+}
+
 /** UTC weekday: 0=Sun … 6=Sat */
 export function defaultScheduleKind(utcDay: number): ScheduleKind {
   if (utcDay === 1) return "PA";
@@ -49,9 +117,9 @@ export function defaultScheduleKind(utcDay: number): ScheduleKind {
 }
 
 /** The weekday rule for a date, before any holiday or calendar override. */
-export function defaultKindForDateKey(dateKey: string): ScheduleKind {
+export function defaultKindForDateKey(dateKey: string, policy?: SchedulePolicy): ScheduleKind {
   const kind = defaultScheduleKind(utcWeekdayFromDateKey(dateKey));
-  if (kind === "SHOW" && dateKey < FIRST_SHOW_DATE) {
+  if (kind === "SHOW" && dateKey < firstShowDateFor(dateKey, policy)) {
     return "NONE";
   }
   return kind;
@@ -109,7 +177,8 @@ export type ResolvedScheduleDay = {
  */
 export function resolveScheduleDay(
   dateKey: string,
-  overrides?: ReadonlyMap<string, { kind: ScheduleKind; label?: string }> | null
+  overrides?: ReadonlyMap<string, { kind: ScheduleKind; label?: string }> | null,
+  policy?: SchedulePolicy
 ): ResolvedScheduleDay {
   const override = overrides?.get(dateKey);
   if (override) {
@@ -138,16 +207,17 @@ export function resolveScheduleDay(
 
   return {
     date: dateKey,
-    kind: defaultKindForDateKey(dateKey),
+    kind: defaultKindForDateKey(dateKey, policy),
     label: ""
   };
 }
 
 /**
- * PAUSD 2026–27 no-school / staff days that cancel InFocus activity.
- * Source: PAUSD School Year Calendar 2026–27
- * (https://resources.finalsite.net/.../SchoolYearCalendar2026-27.pdf)
- * and Paly campus calendar. Admin can add more via SchoolCalendarDay.
+ * 2026–27 ONLY: PAUSD no-school / staff days that cancel InFocus activity, frozen as a fallback.
+ * Paly's school calendar feed is a rolling window and no longer lists the early ones. Later years
+ * come from Paly's school calendar (src/lib/school-holidays.ts) and bell schedule, written by the
+ * daily calendar sync as SchoolCalendarDay rows; do not add later years here.
+ * Source: PAUSD School Year Calendar 2026–27 and the Paly campus calendar.
  */
 export const PAUSD_NO_SCHOOL_2026_27: ReadonlyArray<{ date: string; label: string }> = [
   // Pre-term staff (not student class days; included for calendar completeness)
@@ -200,8 +270,9 @@ export const PAUSD_NO_SCHOOL_2026_27: ReadonlyArray<{ date: string; label: strin
 ];
 
 /**
- * Mondays when InFocus does not meet (no Monday schedule that week): no PA and
- * no participation. Add dates here as they come up.
+ * 2026–27 ONLY: Mondays when InFocus did not meet (no Monday schedule that week): no PA and no
+ * participation. Later years come from Paly's bell schedule (src/lib/no-class-days.ts) or a day
+ * set by hand in Admin; do not add dates here.
  */
 export const NO_MONDAY_CLASS_2026_27: ReadonlyArray<{ date: string; label: string }> = [
   { date: "2026-09-28", label: "No Monday class" }
@@ -224,7 +295,8 @@ export function isNoMondayClass(dateKey: string) {
  */
 export function scheduleKindForDate(
   date: Date,
-  overrides?: ReadonlyMap<string, ScheduleKind> | null
+  overrides?: ReadonlyMap<string, ScheduleKind> | null,
+  policy?: SchedulePolicy
 ): ScheduleKind {
   const key = toUtcDateKey(date);
   const override = overrides?.get(key);
@@ -240,26 +312,27 @@ export function scheduleKindForDate(
     return "NONE";
   }
 
-  return defaultKindForDateKey(key);
+  return defaultKindForDateKey(key, policy);
 }
 
-export function isParticipationGradeable(dateKey: string) {
-  return dateKey >= FIRST_PARTICIPATION_DATE;
+export function isParticipationGradeable(dateKey: string, policy?: SchedulePolicy) {
+  return dateKey >= participationStartFor(dateKey, policy);
 }
 
 /**
  * Participation points possible for a given date.
  * Holidays, non-class days (Wed/Fri shows by default), and days before
- * FIRST_PARTICIPATION_DATE return 0.
+ * the school year's first participation day return 0.
  */
 export function participationPointsForDate(
   date: Date,
-  overrides?: ReadonlyMap<string, ScheduleKind> | null
+  overrides?: ReadonlyMap<string, ScheduleKind> | null,
+  policy?: SchedulePolicy
 ) {
-  if (!isParticipationGradeable(toUtcDateKey(date))) {
+  if (!isParticipationGradeable(toUtcDateKey(date), policy)) {
     return 0;
   }
-  const kind = scheduleKindForDate(date, overrides);
+  const kind = scheduleKindForDate(date, overrides, policy);
   if (kind === "HOLIDAY") {
     return 0;
   }
@@ -275,12 +348,13 @@ export function participationPointsForDate(
 /** Mon–Fri max for a week starting at UTC Monday midnight. Holidays / pre-term days count as 0. */
 export function participationPointsForWeek(
   weekStart: Date,
-  overrides?: ReadonlyMap<string, ScheduleKind> | null
+  overrides?: ReadonlyMap<string, ScheduleKind> | null,
+  policy?: SchedulePolicy
 ) {
   let total = 0;
   for (let offset = 0; offset < 5; offset += 1) {
     const date = new Date(weekStart.getTime() + offset * 24 * 60 * 60 * 1000);
-    total += participationPointsForDate(date, overrides);
+    total += participationPointsForDate(date, overrides, policy);
   }
   return total;
 }

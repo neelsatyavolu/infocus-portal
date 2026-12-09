@@ -9,10 +9,12 @@ import {
   rankBoard,
   type BoardEntry,
   type DisqualifiedEntry,
+  type HarvestContest,
   type HarvestKind,
   type RankedEntry
 } from "@/src/lib/thanksgiving-board";
 import { inHarvestHour, HARVEST_HOUR_MULTIPLIER, type HarvestHour } from "@/src/lib/thanksgiving-harvest-hour";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 import { harvestHour } from "@/src/server/thanksgiving-harvest-hour";
 import {
   BOT_REASONS,
@@ -110,9 +112,11 @@ export type RecordedBatch = { accepted: number; rejected: number };
 export async function recordCatches(
   userId: string,
   input: { catches: readonly CatchInput[]; sentAt: number; automation: boolean },
-  now = new Date()
+  now = new Date(),
+  contest?: HarvestContest
 ): Promise<RecordedBatch> {
   if (input.catches.length === 0) return { accepted: 0, rejected: 0 };
+  const hour = harvestHour(contest ?? (await getHolidayContests()).thanksgiving);
   const year = harvestYear(now);
   const nowMs = now.getTime();
   const offsetMs = Number.isFinite(input.sentAt) ? nowMs - input.sentAt : 0;
@@ -134,7 +138,7 @@ export async function recordCatches(
       }))
     });
     const counts = acceptedCounts(verdicts);
-    const bonus = harvestHourBonus(verdicts, harvestHour());
+    const bonus = harvestHourBonus(verdicts, hour);
     await tx.thanksgivingScore.upsert({
       where: { userId_year: { userId, year } },
       create: { userId, year, ...counts, bonus },
@@ -229,11 +233,15 @@ export async function loadHarvestBoard(now = new Date()): Promise<HarvestBoard> 
  * worth, doubled in harvest hour), for the people in `people` (normally those ranked now, so
  * disqualified accounts stay off). Someone with nothing by then isn't on it.
  */
-export async function loadBoardAt(people: readonly { userId: string; name: string }[], at: Date): Promise<RankedEntry[]> {
+export async function loadBoardAt(
+  people: readonly { userId: string; name: string }[],
+  at: Date,
+  contest?: HarvestContest
+): Promise<RankedEntry[]> {
   if (people.length === 0) return [];
   const year = harvestYear(at);
   const userIds = people.map((person) => person.userId);
-  const hour = harvestHour();
+  const hour = harvestHour(contest ?? (await getHolidayContests()).thanksgiving);
   const hourEnd = new Date(Math.min(hour.endsAt.getTime(), at.getTime()));
   const [sums, doubled] = await Promise.all([
     prisma.thanksgivingCatch.groupBy({

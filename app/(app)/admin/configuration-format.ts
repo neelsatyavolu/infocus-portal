@@ -32,7 +32,8 @@ const SOURCE_LABELS: Record<string, string> = {
   manual: "Set by hand",
   feed: "From Paly's calendar",
   config: "From the school year",
-  bell: "From Paly's bell schedule"
+  bell: "From Paly's bell schedule",
+  "school-feed": "From Paly's school calendar"
 };
 
 export function kindLabel(kind: string) {

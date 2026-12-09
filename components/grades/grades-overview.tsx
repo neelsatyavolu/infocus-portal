@@ -14,8 +14,9 @@ import {
   OVERVIEW_PARTICIPATION_CLASS
 } from "@/components/grades/grades-layout";
 import type { EstimatedPayload, GradebookPayload, GradeTile, Totals } from "@/components/grades/grades-types";
-import { GRADE_WEIGHTS } from "@/src/lib/grading";
-import { REQUIRED_LIVESTREAM_HOURS } from "@/src/lib/livestream";
+import { gradeWeights } from "@/src/lib/grading";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { livestreamRequiredHours } from "@/src/lib/livestream";
 import type { GradebookCheckIn, GradebookWeek } from "@/src/lib/student-gradebook";
 
 /**
@@ -49,8 +50,9 @@ export function GradesOverview({
   onWeekIndex: (index: number) => void;
   newKeys: ReadonlySet<string>;
 }) {
+  const policy = useClassPolicy();
   const livestreamHours = gradebook?.livestreamHours ?? 0;
-  const requiredHours = gradebook?.requiredLivestreamHours ?? REQUIRED_LIVESTREAM_HOURS;
+  const requiredHours = gradebook?.requiredLivestreamHours ?? livestreamRequiredHours(policy);
   return (
     <div className="space-y-5">
       <GradeBand estimated={estimated} packageTotals={packageTotals} otherTotals={otherTotals} weeks={weeks} />
@@ -104,6 +106,7 @@ function GradeBand({
   otherTotals: Totals;
   weeks: GradebookWeek[];
 }) {
+  const weights = gradeWeights(useClassPolicy().grading);
   const participation = estimated?.participation ?? { earned: 0, possible: 0 };
   const gradedWeeks = weeks.filter((week) => week.graded).length;
   return (
@@ -117,13 +120,13 @@ function GradeBand({
         </div>
         <CategoryMeter
           label="Packages"
-          weight={weightLabel(GRADE_WEIGHTS.packages)}
+          weight={weightLabel(weights.packages)}
           totals={packageTotals}
           hint="Final cuts + check-ins"
         />
         <CategoryMeter
           label="Participation"
-          weight={weightLabel(GRADE_WEIGHTS.participation)}
+          weight={weightLabel(weights.participation)}
           totals={participation}
           hint={weeks.length > 0 ? `${gradedWeeks} of ${weeks.length} weeks graded` : "No weeks yet"}
         />

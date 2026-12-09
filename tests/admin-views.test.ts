@@ -7,6 +7,7 @@ describe("resolveTarget", () => {
     expect(resolveTarget("producer-team", true)).toEqual({ view: "people", section: "producer-team" });
     expect(resolveTarget("#package-cycles", false)).toEqual({ view: "school-year", section: "package-cycles" });
     expect(resolveTarget("#configuration", false)).toEqual({ view: "school-year", section: "configuration" });
+    expect(resolveTarget("#class-rules", false)).toEqual({ view: "school-year", section: "class-rules" });
     expect(resolveTarget("#integrations", true)).toEqual({ view: "system", section: "integrations" });
     expect(resolveTarget("#backups", true)).toEqual({ view: "system", section: "backups" });
     expect(resolveTarget("#danger-zone", true)).toEqual({ view: "system", section: "danger-zone" });

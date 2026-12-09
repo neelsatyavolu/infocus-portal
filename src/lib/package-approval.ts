@@ -1,4 +1,5 @@
 import type { PackageApprovalStage, PlatformRole } from "@prisma/client";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 
 /**
  * The 2026-27 package approval chain. No stage may be skipped.
@@ -60,8 +61,12 @@ export function approvalStageHandoff(stage: string | null | undefined): string |
   return APPROVAL_STAGE_HANDOFF[stage as PackageApprovalStage];
 }
 
-export const EXECUTIVE_SIGNOFFS_REQUIRED = 2;
-export const CONTROVERSIAL_SIGNOFFS_REQUIRED = 3;
+/** Defaults; execs set them in Admin → Class rules (`policy.packages.execSignoffs` / `controversialSignoffs`). */
+export const EXECUTIVE_SIGNOFFS_REQUIRED = DEFAULT_GRADING_POLICY.packages.execSignoffs;
+export const CONTROVERSIAL_SIGNOFFS_REQUIRED = DEFAULT_GRADING_POLICY.packages.controversialSignoffs;
+
+/** The sign-off counts Stage 3 needs. */
+export type SignoffPolicy = Pick<GradingPolicy["packages"], "execSignoffs" | "controversialSignoffs">;
 
 export type Signoff = {
   userId: string;
@@ -88,8 +93,11 @@ function isExecutive(role: PlatformRole | null) {
   return role === "EXECUTIVE_PRODUCER" || role === "SUPER_ADMIN";
 }
 
-export function requiredExecutiveSignoffs(controversial: boolean) {
-  return controversial ? CONTROVERSIAL_SIGNOFFS_REQUIRED : EXECUTIVE_SIGNOFFS_REQUIRED;
+export function requiredExecutiveSignoffs(
+  controversial: boolean,
+  signoffs: SignoffPolicy = DEFAULT_GRADING_POLICY.packages
+) {
+  return controversial ? signoffs.controversialSignoffs : signoffs.execSignoffs;
 }
 
 export function nextStage(stage: PackageApprovalStage): PackageApprovalStage {
@@ -138,8 +146,11 @@ function executiveApprovals(state: ApprovalState) {
   return approvers.size;
 }
 
-export function remainingExecutiveSignoffs(state: ApprovalState) {
-  return Math.max(0, requiredExecutiveSignoffs(state.controversial) - executiveApprovals(state));
+export function remainingExecutiveSignoffs(
+  state: ApprovalState,
+  signoffs: SignoffPolicy = DEFAULT_GRADING_POLICY.packages
+) {
+  return Math.max(0, requiredExecutiveSignoffs(state.controversial, signoffs) - executiveApprovals(state));
 }
 
 export function remainingFromApproval(
@@ -149,7 +160,8 @@ export function remainingFromApproval(
         signoffs?: Array<{ userId: string; stage: string; approved: boolean }>;
       }
     | null
-    | undefined
+    | undefined,
+  signoffs: SignoffPolicy = DEFAULT_GRADING_POLICY.packages
 ) {
   return remainingExecutiveSignoffs({
     stage: "EXECUTIVE_REVIEW",
@@ -159,7 +171,7 @@ export function remainingFromApproval(
       stage: entry.stage as PackageApprovalStage,
       approved: entry.approved
     }))
-  });
+  }, signoffs);
 }
 
 /** Sentence for titles and helper text. */
@@ -198,6 +210,8 @@ export type ApprovalDecision =
 export type DecisionContext = {
   /** Legacy Stage 1 hold from before Stage 1 approval advanced straight to Stage 2. */
   awaitingRevisedInitialCut?: boolean;
+  /** Stage 3 sign-off counts from the class policy; defaults to 2 (3 when controversial). */
+  signoffs?: SignoffPolicy;
 };
 
 /**
@@ -241,7 +255,7 @@ export function applyDecision(
     ]
   };
 
-  const remaining = remainingExecutiveSignoffs(withThisSignoff);
+  const remaining = remainingExecutiveSignoffs(withThisSignoff, context.signoffs);
   if (remaining > 0) {
     return { type: "AWAIT_SIGNOFFS", stage: "EXECUTIVE_REVIEW", remaining };
   }

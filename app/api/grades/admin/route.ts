@@ -6,9 +6,7 @@ import { afterResponse } from "@/src/lib/after-response";
 import { sendGradeEmails } from "@/src/lib/email";
 import { fail, ok } from "@/src/lib/http";
 import {
-  MAX_EFFORT_POINTS,
   MAX_TEAMWORK_POINTS,
-  MAX_TOTAL_POINTS,
   PACKAGE_CYCLE_NUMBERS,
   cycleNumberInTerm,
   cycleSemesterTerm,
@@ -17,6 +15,8 @@ import {
   semesterCycleNumberFilter
 } from "@/src/lib/package-grades";
 import { semesterForDate } from "@/src/lib/livestream";
+import { FINAL_CUT_POINTS_LIMIT } from "@/src/lib/policy/grading-policy";
+import { getClassPolicy } from "@/src/server/class-policy";
 import {
   approvedExtensionDaysFor,
   calculateLatePenalty,
@@ -52,7 +52,8 @@ const saveGradeSchema = z.object({
   action: z.literal("save"),
   cycleNumber: z.number().int().min(1).max(8),
   userId: z.string().min(1),
-  effortPoints: z.number().int().min(0).max(MAX_EFFORT_POINTS).nullable(),
+  // Checked against the policy's final cut points in POST.
+  effortPoints: z.number().int().min(0).max(FINAL_CUT_POINTS_LIMIT).nullable(),
   finalCutState: z.enum(["UNGRADED", "EXEMPT"]).nullable().optional(),
   teamworkPoints: z.number().int().min(0).max(MAX_TEAMWORK_POINTS).optional().default(0),
   feedback: z.string().max(2000).optional(),
@@ -91,7 +92,8 @@ const setCheckInSchema = z.object({
   userId: z.string().min(1),
   cycleNumber: z.number().int().min(1).max(8),
   stage: z.enum(["pitching", "proofOfContact", "aRollBRoll", "initialCut"]),
-  points: z.union([z.number().int().min(0).max(5), z.enum(["UNGRADED", "EXEMPT"])]).nullable()
+  // At most the policy's check-in points; checked in POST.
+  points: z.union([z.number().int().min(0).max(100), z.enum(["UNGRADED", "EXEMPT"])]).nullable()
 });
 
 const requestSchema = z.discriminatedUnion("action", [
@@ -148,7 +150,7 @@ function serializeGrade(grade: {
     eventType: "PUBLISHED" | "REVISED";
     occurredAt: Date;
   }>;
-}, options?: { finalCutDate?: Date | null }) {
+}, options?: { finalCutDate?: Date | null; finalCutMax?: number }) {
   const quality = grade.finalCutState ? null : grade.awardedFinalCutPoints ?? null;
   const totalPoints = quality;
   const extensionDetails = buildExtensionDetails({
@@ -167,7 +169,7 @@ function serializeGrade(grade: {
     previousEffortPoints: grade.previousEffortPoints,
     previousTeamworkPoints: grade.previousTeamworkPoints,
     totalPoints,
-    percentage: totalPoints === null ? null : gradePercentage(totalPoints),
+    percentage: totalPoints === null ? null : gradePercentage(totalPoints, options?.finalCutMax),
     revised: Boolean(grade.revisedAt),
     revisedAt: toIso(grade.revisedAt),
     feedback: grade.feedback,
@@ -220,6 +222,7 @@ async function notifyGradeUser(
     cycleNumber: number;
     totalPoints: number;
     percentage: number;
+    maxPoints: number;
   }
 ) {
   const preference = recipient.notificationPreference;
@@ -233,7 +236,7 @@ async function notifyGradeUser(
     isWebPushConfigured()
   ) {
     const title = payload.mode === "published" ? "Grade published" : "Grade updated";
-    const body = `Package Cycle ${payload.cycleNumber}: ${payload.totalPoints}/${MAX_TOTAL_POINTS} (${payload.percentage.toFixed(1)}%)`;
+    const body = `Package Cycle ${payload.cycleNumber}: ${payload.totalPoints}/${payload.maxPoints} (${payload.percentage.toFixed(1)}%)`;
 
     const results = await Promise.all(
       recipient.pushSubscriptions.map((subscription) =>
@@ -276,6 +279,7 @@ async function notifyGradeUser(
         cycleNumber: payload.cycleNumber,
         totalPoints: payload.totalPoints,
         percentage: payload.percentage,
+        maxPoints: payload.maxPoints,
         gradeUrl,
         mode: payload.mode
       });
@@ -299,7 +303,9 @@ export async function GET(request: Request) {
     const view = searchParams.get("view");
     const nonGradableEmails = await loadNonGradableEmails();
     // Only the current semester's cycles: S2's stored 4–6 show up (as its Cycles 1–3) from Jan 5.
-    const term = semesterForDate().term;
+    const classPolicy = await getClassPolicy();
+    const finalCutMax = classPolicy.grading.packages.finalCutPoints;
+    const term = semesterForDate(new Date(), classPolicy).term;
     const semesterCycles = { cycleNumber: semesterCycleNumberFilter(term) };
 
     if (view === "totals") {
@@ -618,7 +624,7 @@ export async function GET(request: Request) {
       return {
         cycleNumber: cycle.cycleNumber,
         averageTotal,
-        averagePercentage: averageTotal === null ? null : gradePercentage(averageTotal),
+        averagePercentage: averageTotal === null ? null : gradePercentage(averageTotal, finalCutMax),
         publishedCount: aggregate?.count ?? 0
       };
     });
@@ -660,7 +666,7 @@ export async function GET(request: Request) {
           previousEffortPoints: grade?.previousEffortPoints ?? null,
           previousTeamworkPoints: grade?.previousTeamworkPoints ?? null,
           totalPoints,
-          percentage: totalPoints === null ? null : gradePercentage(totalPoints),
+          percentage: totalPoints === null ? null : gradePercentage(totalPoints, finalCutMax),
           revised: Boolean(grade?.revisedAt),
           revisedAt: toIso(grade?.revisedAt ?? null),
           feedback: grade?.feedback ?? "",
@@ -693,6 +699,18 @@ export async function POST(request: Request) {
     await ensureDefaultCycles();
 
     const payload = requestSchema.parse(await request.json());
+    const { grading } = await getClassPolicy();
+    const finalCutMax = grading.packages.finalCutPoints;
+    if (payload.action === "save" && payload.effortPoints !== null && payload.effortPoints > finalCutMax) {
+      throw new Error("BAD_REQUEST");
+    }
+    if (
+      payload.action === "setCheckIn" &&
+      typeof payload.points === "number" &&
+      payload.points > grading.packages.checkInPoints
+    ) {
+      throw new Error("BAD_REQUEST");
+    }
     const targetUser = await prisma.user.findUnique({
       where: { id: payload.userId },
       select: {
@@ -802,7 +820,7 @@ export async function POST(request: Request) {
         existing?.awardedFinalCutPoints !== null && existing?.awardedFinalCutPoints !== undefined
           ? Math.max(existing.revisionCount, 1) + (existing.awardedFinalCutPoints !== payload.effortPoints ? 1 : 0)
           : Math.max(existing?.revisionCount ?? 0, 1);
-      const cappedAwarded = capAwardedForRevision(payload.effortPoints ?? 0, nextRevisionCount);
+      const cappedAwarded = capAwardedForRevision(payload.effortPoints ?? 0, nextRevisionCount, grading);
       const progressRow = await prisma.packageProgressRow.findFirst({
         where: {
           cycleNumber: payload.cycleNumber,
@@ -817,7 +835,7 @@ export async function POST(request: Request) {
       });
       const approvedDays = approvedExtensionDaysFor(progressRow, payload.userId);
       const deadline = effectiveDeadline(cycle?.finalCutDate ?? null, approvedDays);
-      const late = calculateLatePenalty(deadline, turnedInDate, progressRow?.finalCutMediaItem?.createdAt);
+      const late = calculateLatePenalty(deadline, turnedInDate, progressRow?.finalCutMediaItem?.createdAt, grading.late);
       const officialPoints = officialFinalCutPoints(
         cappedAwarded,
         memberLatePenaltyMultiplier(late, progressRow?.members[0]?.latePenaltyPercent)
@@ -929,12 +947,13 @@ export async function POST(request: Request) {
             mode: "updated",
             cycleNumber: updated.cycleNumber,
             totalPoints,
-            percentage: gradePercentage(totalPoints)
+            percentage: gradePercentage(totalPoints, finalCutMax),
+            maxPoints: finalCutMax
           })
         );
       }
 
-      return ok(serializeGrade(updated, { finalCutDate: cycle?.finalCutDate ?? null }));
+      return ok(serializeGrade(updated, { finalCutDate: cycle?.finalCutDate ?? null, finalCutMax }));
     }
 
     if (payload.action === "setTurnedInDate") {
@@ -1034,7 +1053,7 @@ export async function POST(request: Request) {
         }
       });
 
-      return ok(serializeGrade(updated, { finalCutDate: cycle?.finalCutDate ?? null }));
+      return ok(serializeGrade(updated, { finalCutDate: cycle?.finalCutDate ?? null, finalCutMax }));
     }
 
     if (payload.action === "setGradedCycles") {
@@ -1111,7 +1130,7 @@ export async function POST(request: Request) {
         where: { cycleNumber: payload.cycleNumber },
         select: { finalCutDate: true }
       });
-      return ok(serializeGrade(updated, { finalCutDate: cycle?.finalCutDate ?? null }));
+      return ok(serializeGrade(updated, { finalCutDate: cycle?.finalCutDate ?? null, finalCutMax }));
     }
 
     const existing = await prisma.packageGrade.findUnique({
@@ -1194,7 +1213,8 @@ export async function POST(request: Request) {
           mode: "published",
           cycleNumber: updated.cycleNumber,
           totalPoints,
-          percentage: gradePercentage(totalPoints)
+          percentage: gradePercentage(totalPoints, finalCutMax),
+          maxPoints: finalCutMax
         })
       );
     }
@@ -1203,7 +1223,7 @@ export async function POST(request: Request) {
       where: { cycleNumber: payload.cycleNumber },
       select: { finalCutDate: true }
     });
-    return ok(serializeGrade(updated, { finalCutDate: cycle?.finalCutDate ?? null }));
+    return ok(serializeGrade(updated, { finalCutDate: cycle?.finalCutDate ?? null, finalCutMax }));
   } catch (error) {
     return handleRouteError(error);
   }

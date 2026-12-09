@@ -27,6 +27,10 @@ vi.mock("@/src/server/thanksgiving-slack-image", () => ({ renderHarvestSlackImag
 vi.mock("@/src/server/thanksgiving-harvest-hour", () => ({
   harvestHour: () => ({ startsAt: new Date("2026-11-05T17:00:00-08:00"), endsAt: new Date("2026-11-05T18:00:00-08:00") })
 }));
+vi.mock("@/src/server/holiday-contests", async () => {
+  const { holidayContests } = await import("@/src/lib/holiday-contests");
+  return { getHolidayContests: async () => holidayContests() };
+});
 vi.mock("@/src/lib/hosts", () => ({ mainAppOrigin: () => "https://portal.example.edu/" }));
 
 import { harvestFooter, harvestTitle, runHarvestSlackPost } from "@/src/server/thanksgiving-slack";
@@ -128,7 +132,7 @@ describe("runHarvestSlackPost", () => {
   it("reveals the winner at 8 AM Friday with the board as it stood at the close", async () => {
     await runHarvestSlackPost(new Date(REVEAL));
     expect(mocks.settle).toHaveBeenCalled();
-    expect(mocks.boardAt).toHaveBeenCalledWith(rows, HARVEST_CONTEST.closesAt);
+    expect(mocks.boardAt).toHaveBeenCalledWith(rows, HARVEST_CONTEST.closesAt, HARVEST_CONTEST);
     const image = mocks.render.mock.calls[0][0];
     expect(image).toMatchObject({ title: "Abby wins!", footer: "Abby wins 2 extension days for their Cycle 2 group." });
     expect(image.rows[0].name).toBe("Otto");

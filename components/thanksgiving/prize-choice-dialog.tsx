@@ -1,39 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useHolidayContests } from "@/components/use-holiday-contests";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { HARVEST_CONTEST, harvestContestFor } from "@/src/lib/thanksgiving-board";
+import { harvestContestFor, type HarvestContest } from "@/src/lib/thanksgiving-board";
 import { PrizePicker, type PrizeChooser, type PrizeOption } from "./prize-picker";
 
-/** Asked only from the reveal through November. */
-const ASK_UNTIL = new Date("2026-12-01T00:00:00-08:00");
 
 type Pending = { chooser: PrizeChooser; options: PrizeOption[]; cycle?: number };
 
 /** Another season's prize (Christmas): its name, route, days and when to ask. Thanksgiving's by default. */
 export type PrizeDialogSeason = { name: string; endpoint: string; prizeDays: number; askFrom: Date; askUntil: Date };
 
-const THANKSGIVING: PrizeDialogSeason = {
-  name: "Thanksgiving",
-  endpoint: "/api/thanksgiving/prize",
-  prizeDays: HARVEST_CONTEST.prizeDays,
-  askFrom: HARVEST_CONTEST.revealAt,
-  askUntil: ASK_UNTIL
-};
+/** Thanksgiving's prize, asked only from the reveal through November of the contest's year. */
+function thanksgivingSeason(contest: HarvestContest): PrizeDialogSeason {
+  return {
+    name: "Thanksgiving",
+    endpoint: "/api/thanksgiving/prize",
+    prizeDays: contest.prizeDays,
+    askFrom: contest.revealAt,
+    askUntil: new Date(`${contest.year}-12-01T00:00:00-08:00`)
+  };
+}
 
 /**
  * When the Thanksgiving winner opens the Portal after the reveal and their own Cycle 2 group has
  * already turned in its Final Cut: a dialog to pick the group that gets the prize. "Later" closes
  * it; it asks again the next time the Portal loads, until they pick.
  */
-export function PrizeChoiceDialog({ season = THANKSGIVING }: { season?: PrizeDialogSeason }) {
+export function PrizeChoiceDialog({ season: seasonProp }: { season?: PrizeDialogSeason }) {
+  const { thanksgiving } = useHolidayContests();
+  const season = useMemo(() => seasonProp ?? thanksgivingSeason(thanksgiving), [seasonProp, thanksgiving]);
   const [pending, setPending] = useState<Pending | null>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const now = Date.now();
-    if (season === THANKSGIVING && !harvestContestFor(new Date(now))) return;
+    if (!seasonProp && !harvestContestFor(new Date(now), thanksgiving)) return;
     if (now < season.askFrom.getTime() || now >= season.askUntil.getTime()) return;
     let cancelled = false;
     void (async () => {
@@ -54,7 +58,7 @@ export function PrizeChoiceDialog({ season = THANKSGIVING }: { season?: PrizeDia
     return () => {
       cancelled = true;
     };
-  }, [season]);
+  }, [season, seasonProp, thanksgiving]);
 
   if (!pending) return null;
   return (

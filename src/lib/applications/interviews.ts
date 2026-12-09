@@ -3,21 +3,19 @@
  * (Application.interviewSlot). Pure, so the desk, the applicant page and tests agree.
  */
 
+import { DEFAULT_EVENTS_POLICY, type EventsPolicy } from "@/src/lib/policy/events-policy";
+
 export type InterviewSlot = { id: string; date: string; time: string };
 
-const DEFAULT_DAYS: [string, number][] = [
-  ["2027-03-04", 3],
-  ["2027-03-08", 1],
-  ["2027-03-09", 3],
-  ["2027-03-11", 3],
-  ["2027-03-15", 1],
-  ["2027-03-16", 3]
-];
+/** One slot per counted day (events policy interviewDays), ids s1, s2, … in that order, no times. */
+export function interviewSlotsFromDays(days: EventsPolicy["interviewDays"]): InterviewSlot[] {
+  return days
+    .flatMap(({ date, count }) => Array.from({ length: count }, () => date))
+    .map((date, index) => ({ id: `s${index + 1}`, date, time: "" }));
+}
 
-/** 14 slots, Mar 4–16 2027, numbered in order. */
-export const DEFAULT_INTERVIEW_SLOTS: InterviewSlot[] = DEFAULT_DAYS.flatMap(([date, count]) => Array.from({ length: count }, () => date)).map(
-  (date, index) => ({ id: `s${index + 1}`, date, time: "" })
-);
+/** The default interview days' slots: 14, Mar 4–16 2027, numbered in order. */
+export const DEFAULT_INTERVIEW_SLOTS: InterviewSlot[] = interviewSlotsFromDays(DEFAULT_EVENTS_POLICY.interviewDays);
 
 /** Slots in date order (stable within a day), each with its 1-based number. */
 export function numberedSlots(slots: InterviewSlot[]) {

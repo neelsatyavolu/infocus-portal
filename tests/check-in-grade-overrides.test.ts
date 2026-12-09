@@ -37,6 +37,11 @@ import { GET, POST } from "@/app/api/grades/admin/route";
 import { loadGradeEditorCredits } from "@/src/server/grade-editor-credits";
 import { buildGradeSummary } from "@/src/server/student-grade-summary";
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
+});
+
 const cycle = {
   cycleNumber: 1,
   pitchingDate: new Date("2026-08-28Z"),

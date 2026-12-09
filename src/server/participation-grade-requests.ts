@@ -2,6 +2,7 @@ import { PlatformRole, type Prisma } from "@prisma/client";
 import { toDateKey } from "@/src/lib/extensions";
 import { sendParticipationGradeRequestEmails } from "@/src/lib/email";
 import { participationPointsForDate } from "@/src/lib/grading";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { mainAppOrigin } from "@/src/lib/hosts";
 import {
   canReviewParticipationRequest,
@@ -240,11 +241,11 @@ export async function submitParticipationGradeRequest(actor: Actor, cells: Propo
     return { saved: withdrawn, pending: false as const, itemCount: 0, requestId: null as string | null, emailed: false };
   }
 
-  const overrides = await loadScheduleOverrides();
+  const [overrides, policy] = await Promise.all([loadScheduleOverrides(), getClassPolicy()]);
   const { autoApply, needsApproval } = splitParticipationChanges(
     changed.map((entry) => ({
       ...entry,
-      maxPoints: participationPointsForDate(utcDateFromKey(entry.dateKey), overrides)
+      maxPoints: participationPointsForDate(utcDateFromKey(entry.dateKey), overrides, policy.grading, policy)
     }))
   );
 

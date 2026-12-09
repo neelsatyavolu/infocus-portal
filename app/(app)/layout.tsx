@@ -1,12 +1,14 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { ClassPolicyProvider } from "@/components/class-policy-provider";
 import { InitialNavStatusProvider } from "@/components/shell/use-nav-status";
 import { TeleprompterShell } from "@/components/teleprompter-shell";
 import { isAppReviewEmail } from "@/src/lib/app-review";
 import { getRealSessionUser, getSessionUser, requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { EMBEDDED_APP_COOKIE } from "@/src/lib/embedded-app";
 import { resolveAppSurface } from "@/src/lib/hosts";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { startInitialNavStatus } from "@/src/server/nav-status";
 import { hasSharedVaultEntries } from "@/src/server/password-vault";
 import { hasTeleprompterKioskCookie } from "@/src/server/teleprompter-access";
@@ -51,19 +53,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <InitialNavStatusProvider value={shell.initialNavStatus}>
-      <AppShell
-        platformRole={shell.platformRole}
-        currentUser={shell.currentUser}
-        canViewAs={shell.canViewAs}
-        viewingAs={shell.viewingAs}
-        hasSharedPasswords={shell.hasSharedPasswords}
-        sampleOnly={shell.sampleOnly}
-        embedded={shell.embedded}
-      >
-        {children}
-      </AppShell>
-    </InitialNavStatusProvider>
+    <ClassPolicyProvider value={shell.classPolicy}>
+      <InitialNavStatusProvider value={shell.initialNavStatus}>
+        <AppShell
+          platformRole={shell.platformRole}
+          currentUser={shell.currentUser}
+          canViewAs={shell.canViewAs}
+          viewingAs={shell.viewingAs}
+          hasSharedPasswords={shell.hasSharedPasswords}
+          sampleOnly={shell.sampleOnly}
+          embedded={shell.embedded}
+        >
+          {children}
+        </AppShell>
+      </InitialNavStatusProvider>
+    </ClassPolicyProvider>
   );
 }
 
@@ -81,6 +85,8 @@ async function loadShell(userId: string, surface: string) {
   // where it's used; the no-op catch only keeps an early redirect from leaving it unhandled).
   const sharedVaultPromise = surface === "teleprompter" ? Promise.resolve(false) : hasSharedVaultEntries(userId);
   sharedVaultPromise.catch(() => undefined);
+  const classPolicyPromise = getClassPolicy();
+  classPolicyPromise.catch(() => undefined);
   const [user, realSession] = await Promise.all([syncUserProfile(userId), getRealSessionUser()]);
   const viewingAs = Boolean(realSession && realSession.userId !== userId);
   // Only look up a second role while viewing as someone else; otherwise it is the same person.
@@ -131,6 +137,7 @@ async function loadShell(userId: string, surface: string) {
     viewingAs,
     hasSharedPasswords,
     sampleOnly: isAppReviewEmail(user.email),
-    embedded
+    embedded,
+    classPolicy: await classPolicyPromise
   } as const;
 }

@@ -1,8 +1,8 @@
 import type { PlatformRole } from "@prisma/client";
 import {
-  MAX_PORTFOLIO_POINTS,
   hasGradeableWork,
   letterGrade,
+  participationPointsForDate,
   weightedGradePercentage,
   type GradeInput
 } from "@/src/lib/grading";
@@ -14,8 +14,8 @@ import { unresolvedFinalCutPoints } from "@/src/lib/package-revisions";
 import { checkInGradeForProgress, checkInOverrides, cycleCheckInDates } from "@/src/lib/package-stages";
 import { prisma } from "@/src/lib/prisma";
 import { semesterForDate } from "@/src/lib/livestream";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { portfolioPointsOrNull } from "@/src/lib/portfolio";
-import { participationPointsForDate } from "@/src/lib/school-schedule";
 import { resolveLivestreamPointsForUser } from "@/src/server/livestream-credit";
 import { getCycleNumbers } from "@/src/server/program-settings";
 import { loadScheduleOverrides } from "@/src/server/school-calendar-overrides";
@@ -37,6 +37,9 @@ export async function buildGradeSummary(
   known?: { platformRole: PlatformRole | null }
 ) {
   const cycleNumbers = await getCycleNumbers();
+  const policy = await getClassPolicy();
+  const grading = policy.grading;
+  const semesterLabel = semesterForDate(new Date(), policy).label;
 
   const [grades, rows, participation, portfolio, cycles, scheduleOverrides, resolvedLivestream, role, pickedByUser] =
     await Promise.all([
@@ -57,7 +60,7 @@ export async function buildGradeSummary(
       }),
       prisma.participationEntry.findMany({ where: { userId } }),
       prisma.portfolioGrade.findUnique({
-        where: { userId_semester: { userId, semester: semesterForDate().label } }
+        where: { userId_semester: { userId, semester: semesterLabel } }
       }),
       prisma.packageCycle.findMany({
         where: { cycleNumber: { in: cycleNumbers } },
@@ -111,12 +114,13 @@ export async function buildGradeSummary(
     const cycle = cycleByNumber.get(cycleNumber);
     const row = rowByCycle.get(cycleNumber);
     if (associate && !row) {
-      return checkInGradeForProgress({ now, dates: {}, row: null });
+      return checkInGradeForProgress({ now, dates: {}, row: null, pointsPerCheckIn: grading.packages.checkInPoints });
     }
     return checkInGradeForProgress({
       now,
       dates: cycle ? cycleCheckInDates(cycle, approvedExtensionDaysFor(row, userId)) : {},
       overrides: checkInOverrides(gradeByCycle.get(cycleNumber)),
+      pointsPerCheckIn: grading.packages.checkInPoints,
       row: row
         ? {
             pitching: row.pitching,
@@ -150,7 +154,8 @@ export async function buildGradeSummary(
       };
     }),
     role,
-    pickedByUser.get(userId)
+    pickedByUser.get(userId),
+    grading
   );
   const finalCutPoints = quota.displayFinalCutPoints;
   const checkInPoints = quota.displayCheckInPoints;
@@ -161,11 +166,11 @@ export async function buildGradeSummary(
   }));
 
   const participationEarned = participation.reduce((total, entry) => {
-    const possible = participationPointsForDate(entry.date, scheduleOverrides);
+    const possible = participationPointsForDate(entry.date, scheduleOverrides, grading, policy);
     return possible > 0 ? total + entry.points : total;
   }, 0);
   const participationPossible = participation.reduce(
-    (total, entry) => total + participationPointsForDate(entry.date, scheduleOverrides),
+    (total, entry) => total + participationPointsForDate(entry.date, scheduleOverrides, grading, policy),
     0
   );
 
@@ -182,8 +187,8 @@ export async function buildGradeSummary(
   };
 
   // A student with nothing gradeable yet has no grade, not a zero.
-  const gradeable = hasGradeableWork(input);
-  const percentage = gradeable ? weightedGradePercentage(input) : null;
+  const gradeable = hasGradeableWork(input, grading);
+  const percentage = gradeable ? weightedGradePercentage(input, grading) : null;
 
   return {
     cycleNumbers,
@@ -198,7 +203,7 @@ export async function buildGradeSummary(
     participationEarned,
     participationPossible,
     portfolioPoints: portfolioPointsOrNull(portfolio?.points),
-    maxPortfolioPoints: MAX_PORTFOLIO_POINTS,
+    maxPortfolioPoints: grading.portfolioPoints,
     percentage,
     letter: percentage === null ? null : letterGrade(percentage)
   };

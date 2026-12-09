@@ -9,11 +9,11 @@ import { PrizePanel } from "@/components/thanksgiving/prize-panel";
 import { ReviewPanel } from "@/components/thanksgiving/review-panel";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import {
-  CHRISTMAS_CONTEST,
   CHRISTMAS_GAME,
   isChristmasBoardHidden,
   isChristmasLeaderboardOpen,
-  seesChristmasBoard
+  seesChristmasBoard,
+  type ChristmasContest
 } from "@/src/lib/christmas-board";
 import { getPlatformAccess } from "@/src/lib/platform-admin";
 import { viewerPoints } from "@/src/lib/thanksgiving-board";
@@ -26,6 +26,7 @@ import {
   settleChristmasContest
 } from "@/src/server/christmas";
 import { mayGrantExtensions } from "@/src/server/extension-requests";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 import { seasonViewerFlag } from "@/src/server/seasonal-review";
 import { loadSeasonBoard, loadSeasonPastRanks } from "@/src/server/seasonal-scores";
 
@@ -37,7 +38,7 @@ const REVIEW_ROUTE = "/api/christmas/review";
 /**
  * Christmas leaderboard: everyone's presents, gingerbread men, cocoa and shooting stars this
  * season (src/lib/christmas-board.ts), the same page as /thanksgiving. Open to everyone signed in
- * from Nov 28 until the reveal (8:00 AM Sat, Dec 12). While the board is dark everyone sees only
+ * from the opening until the reveal (both set in Admin, events policy; 2026: Nov 28 to 8:00 AM Sat, Dec 12). While the board is dark everyone sees only
  * their own points except the super admin. After the reveal the page is gone, except for a winner
  * still picking a group for their prize, or an exec picking for them.
  */
@@ -47,16 +48,17 @@ export default async function ChristmasLeaderboardPage() {
   const access = await getPlatformAccess(user.email);
   const reviewer = mayGrantExtensions(access.role);
   const now = new Date();
-  if (!isChristmasLeaderboardOpen(now)) return <PrizeOnlyPage userId={userId} reviewer={reviewer} now={now} />;
-  const dark = isChristmasBoardHidden(now);
-  const hidden = !seesChristmasBoard(now, access.role);
+  const contest = (await getHolidayContests()).christmas;
+  if (!isChristmasLeaderboardOpen(now, contest)) return <PrizeOnlyPage userId={userId} reviewer={reviewer} now={now} contest={contest} />;
+  const dark = isChristmasBoardHidden(now, contest);
+  const hidden = !seesChristmasBoard(now, access.role, contest);
   await settleChristmasContest(now);
   const [board, flagged, review, choosers, cycle] = await Promise.all([
     loadSeasonBoard(CHRISTMAS_GAME, now),
     seasonViewerFlag(CHRISTMAS_GAME, userId, now),
     reviewer && !hidden ? loadChristmasReviewRows(now) : null,
     loadChristmasPrizeChoosers(userId, reviewer, now),
-    christmasPrizeCycle()
+    christmasPrizeCycle(contest)
   ]);
   const options = choosers.length > 0 ? await loadChristmasPrizeOptions() : [];
   const pastRanks = hidden ? new Map<string, number>() : await loadSeasonPastRanks(CHRISTMAS_GAME, board.rows, now);
@@ -70,13 +72,13 @@ export default async function ChristmasLeaderboardPage() {
       <PageHeader
         eyebrow={`Christmas ${board.year}`}
         title="Leaderboard"
-        description={`Catch falling presents, chase the gingerbread man, sip the cocoa and catch a shooting star. Everything counts one point, a shooting star counts five. First at ${CHRISTMAS_CONTEST.closesLabel} wins a pre-approved extension day for their Cycle ${cycle} group.`}
+        description={`Catch falling presents, chase the gingerbread man, sip the cocoa and catch a shooting star. Everything counts one point, a shooting star counts five. First at ${contest.closesLabel} wins a pre-approved extension day for their Cycle ${cycle} group.`}
       />
       <PrizePanel
         choosers={choosers}
         options={options}
         viewerId={userId}
-        season={{ endpoint: PRIZE_ROUTE, prizeDays: CHRISTMAS_CONTEST.prizeDays, cycle }}
+        season={{ endpoint: PRIZE_ROUTE, prizeDays: contest.prizeDays, cycle }}
       />
       {flagged ? (
         <Alert tone="warning" title="You're disqualified for now">
@@ -86,7 +88,7 @@ export default async function ChristmasLeaderboardPage() {
       ) : null}
       {dark && !hidden ? (
         <Alert tone="info" title="Only you can see the board right now">
-          Until the reveal at {CHRISTMAS_CONTEST.revealLabel}, everyone else, execs included, sees only their own points.
+          Until the reveal at {contest.revealLabel}, everyone else, execs included, sees only their own points.
         </Alert>
       ) : null}
       {hidden ? (
@@ -96,7 +98,7 @@ export default async function ChristmasLeaderboardPage() {
             {viewerPoints(board, userId)}
           </p>
           <p className="mt-3 text-sm text-[var(--ink-text)]">
-            The standings are hidden until the winner is revealed at {CHRISTMAS_CONTEST.revealLabel}.
+            The standings are hidden until the winner is revealed at {contest.revealLabel}.
           </p>
         </section>
       ) : board.rows.length > 0 || board.disqualified.length > 0 ? (
@@ -120,19 +122,19 @@ export default async function ChristmasLeaderboardPage() {
   );
 }
 
-async function PrizeOnlyPage({ userId, reviewer, now }: { userId: string; reviewer: boolean; now: Date }) {
+async function PrizeOnlyPage({ userId, reviewer, now, contest }: { userId: string; reviewer: boolean; now: Date; contest: ChristmasContest }) {
   await settleChristmasContest(now);
   const choosers = await loadChristmasPrizeChoosers(userId, reviewer, now);
   if (choosers.length === 0) redirect("/dashboard");
-  const [options, cycle] = await Promise.all([loadChristmasPrizeOptions(), christmasPrizeCycle()]);
+  const [options, cycle] = await Promise.all([loadChristmasPrizeOptions(), christmasPrizeCycle(contest)]);
   return (
     <div className="route-enter space-y-5">
-      <PageHeader eyebrow={`Christmas ${CHRISTMAS_CONTEST.year}`} title="Leaderboard prize" />
+      <PageHeader eyebrow={`Christmas ${contest.year}`} title="Leaderboard prize" />
       <PrizePanel
         choosers={choosers}
         options={options}
         viewerId={userId}
-        season={{ endpoint: PRIZE_ROUTE, prizeDays: CHRISTMAS_CONTEST.prizeDays, cycle }}
+        season={{ endpoint: PRIZE_ROUTE, prizeDays: contest.prizeDays, cycle }}
       />
     </div>
   );

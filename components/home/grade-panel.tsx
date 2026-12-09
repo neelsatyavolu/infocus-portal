@@ -1,6 +1,7 @@
 import { InlineError } from "@/components/kit/alert";
 import { Panel, PanelLink } from "@/components/kit/panel";
 import { formatHours } from "@/components/home/home-format";
+import { weightLabel } from "@/components/grades/grade-math";
 import { ValueRows } from "@/components/home/value-rows";
 import type { StudentDashboardSnapshot } from "@/src/server/dashboard-data";
 
@@ -45,8 +46,8 @@ export function GradePanel({ snapshot, className }: { snapshot: StudentDashboard
             aria-label="Grade parts"
             className="mt-auto"
             rows={[
-              { key: "packages", label: "Packages · 55%", value: earnedOf(snapshot.packages), href: "/grades" },
-              { key: "participation", label: "Participation · 35%", value: earnedOf(snapshot.participation), href: "/grades" },
+              { key: "packages", label: `Packages · ${weightLabel(snapshot.weights.packages)}`, value: earnedOf(snapshot.packages), href: "/grades" },
+              { key: "participation", label: `Participation · ${weightLabel(snapshot.weights.participation)}`, value: earnedOf(snapshot.participation), href: "/grades" },
               {
                 key: "livestream",
                 label: "Livestream",

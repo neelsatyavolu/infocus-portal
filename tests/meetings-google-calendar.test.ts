@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   realUser: vi.fn(),
   allowed: vi.fn(),
   access: vi.fn(),
+  meetingPolicy: { weekdays: [0, 1, 3], time: "21:15", durationMinutes: 60 } as { weekdays: number[]; time: string; durationMinutes: number },
   cookies: {} as Record<string, string | undefined>
 }));
 
@@ -31,13 +32,17 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (mocks.cookies[name] ? { value: mocks.cookies[name] } : undefined) })
 }));
 vi.mock("@/src/lib/inngest", () => ({ inngest: { send: vi.fn() } }));
+vi.mock("@/src/server/program-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/src/server/program-settings")>()),
+  getProgramConfig: async () => ({ meetings: mocks.meetingPolicy })
+}));
 
 import { GET as callback } from "@/app/api/admin/youtube/callback/route";
 import { GET as calendarConnect } from "@/app/api/admin/google-calendar/connect/route";
 import { encryptCalendarToken } from "@/src/lib/google-calendar-crypto";
 import { createConnectState, verifyConnectState } from "@/src/lib/youtube-credential-crypto";
 import { GOOGLE_CALENDAR_CONNECT_COOKIE } from "@/src/server/google-calendar-credential";
-import { calendarAttendees, runMeetingCalendarJob } from "@/src/server/meetings-google-calendar";
+import { calendarAttendees, runMeetingCalendarJob, seriesRrule } from "@/src/server/meetings-google-calendar";
 import { YOUTUBE_CONNECT_COOKIE, YOUTUBE_SCOPES } from "@/src/server/youtube-credential";
 
 const SECRET = "test-auth-secret";
@@ -77,6 +82,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   calls.length = 0;
   mocks.cookies = {};
+  mocks.meetingPolicy = { weekdays: [0, 1, 3], time: "21:15", durationMinutes: 60 };
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("APP_AUTH_SECRET", SECRET);
   vi.stubEnv("APP_BASE_URL", "https://portal.example.edu");
@@ -366,6 +372,69 @@ describe("only upcoming dates change", () => {
       expect(calls).toEqual([]);
       expect(mocks.meeting.update).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("a new meeting schedule (Admin)", () => {
+  const URL_ = "https://meet.example.edu/producers";
+  const series = (overrides: Record<string, unknown> = {}) => ({
+    id: "series-1",
+    summary: "InFocus Producer Meeting",
+    location: URL_,
+    description: `${URL_}\n\nEncrypted InFocus meeting. Sign in with your InFocus account.`,
+    start: { dateTime: "2026-10-04T21:15:00-07:00" },
+    end: { dateTime: "2026-10-04T22:15:00-07:00" },
+    recurrence: ["RRULE:FREQ=WEEKLY;BYDAY=SU,MO,WE"],
+    attendees: rows.map((row) => ({ email: row.email })),
+    ...overrides
+  });
+  const LATER = new Date("2026-10-10T19:00:00.000Z"); // Sat Oct 10, noon Pacific
+
+  it("leaves an unchanged schedule alone", async () => {
+    mocks.series.findUnique.mockResolvedValue({ googleEventId: "series-1" });
+    google({ "GET /series-1": () => json(series()) });
+    await runMeetingCalendarJob({ kind: "sync" }, LATER);
+    expect(calls.filter((call) => call.method !== "GET")).toEqual([]);
+  });
+
+  it("ends the old series now and starts one on the new days, time and length", async () => {
+    mocks.meetingPolicy = { weekdays: [4, 2], time: "19:30", durationMinutes: 45 };
+    mocks.series.findUnique.mockResolvedValue({ googleEventId: "series-1" });
+    google({
+      "GET /series-1": () => json(series()),
+      "PATCH /series-1": () => json({}),
+      "POST /": () => json({ id: "series-2" }),
+      "GET /series-2/instances": () => json({ items: [] })
+    });
+    await runMeetingCalendarJob({ kind: "sync" }, LATER);
+
+    const until = calls.find((call) => call.method === "PATCH" && call.url.pathname.endsWith("/series-1"))!;
+    expect(until.body).toEqual({ recurrence: ["RRULE:FREQ=WEEKLY;BYDAY=SU,MO,WE;UNTIL=20261010T190000Z"] });
+    const created = calls.find((call) => call.method === "POST")!;
+    expect(created.body).toMatchObject({
+      start: { dateTime: "2026-10-13T19:30:00", timeZone: "America/Los_Angeles" },
+      end: { dateTime: "2026-10-13T20:15:00", timeZone: "America/Los_Angeles" },
+      recurrence: ["RRULE:FREQ=WEEKLY;BYDAY=TU,TH"]
+    });
+    expect(mocks.series.upsert).toHaveBeenCalledWith(expect.objectContaining({ update: { googleEventId: "series-2" } }));
+  });
+
+  it("PATCHes start, end and rule in place when no date has happened yet", async () => {
+    mocks.meetingPolicy = { weekdays: [0, 1, 3], time: "20:00", durationMinutes: 60 };
+    mocks.series.findUnique.mockResolvedValue({ googleEventId: "series-1" });
+    google({ "GET /series-1": () => json(series()), "PATCH /series-1": () => json({}) });
+    await runMeetingCalendarJob({ kind: "sync" }, NOW); // Sat Oct 3: Sun Oct 4 is still ahead
+    expect(calls.some((call) => call.method === "POST")).toBe(false);
+    expect(calls.find((call) => call.method === "PATCH")!.body).toMatchObject({
+      start: { dateTime: "2026-10-04T20:00:00" },
+      end: { dateTime: "2026-10-04T21:00:00" },
+      recurrence: ["RRULE:FREQ=WEEKLY;BYDAY=SU,MO,WE"]
+    });
+  });
+
+  it("builds the weekly rule from the policy's days in calendar order", () => {
+    expect(seriesRrule({ weekdays: [0, 1, 3] })).toBe("RRULE:FREQ=WEEKLY;BYDAY=SU,MO,WE");
+    expect(seriesRrule({ weekdays: [5, 2, 2] })).toBe("RRULE:FREQ=WEEKLY;BYDAY=TU,FR");
   });
 });
 

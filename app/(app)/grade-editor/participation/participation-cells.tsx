@@ -2,7 +2,8 @@
 
 import { Clock, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PARTICIPATION_POINTS_PER_WEEK } from "@/src/lib/grading";
+import { participationPointsPerWeek } from "@/src/lib/grading";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { cn } from "@/src/lib/utils";
 import type { PendingItem } from "./participation-week";
 
@@ -111,11 +112,12 @@ export function CommentButton({
 
 /** The schedule rule and what each cell mark means (status is never colour alone). */
 export function ParticipationLegend({ offDays, className }: { offDays: string[]; className?: string }) {
+  const grading = useClassPolicy().grading;
   return (
     <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground", className)}>
       <p className="min-w-0">
-        {PARTICIPATION_POINTS_PER_WEEK} points a week: 10 on Mondays (PA), 20 on Tue/Thu class; Wed/Fri shows and holidays
-        off.
+        {participationPointsPerWeek(grading)} points a week: {grading.participation.paPoints} on Mondays (PA),{" "}
+        {grading.participation.classPoints} on Tue/Thu class; Wed/Fri shows and holidays off.
         {offDays.length > 0 ? ` Off this week: ${offDays.join(", ")}.` : ""}
       </p>
       <ul aria-label="Legend" className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:ml-auto">

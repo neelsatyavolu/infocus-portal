@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { CHRISTMAS_CONTEST, isChristmasLeaderboardOpen } from "@/src/lib/christmas-board";
+import { isChristmasLeaderboardOpen } from "@/src/lib/christmas-board";
 import { inFinalHourOf } from "@/src/lib/seasonal-contest";
 import { formatCountdown } from "@/src/lib/thanksgiving-standings";
 import { cn } from "@/src/lib/utils";
 import { usePoll } from "@/components/thanksgiving/contest-countdown";
+import { useHolidayContests } from "@/components/use-holiday-contests";
 import { TreeStarSprite } from "./sprites";
 
 const SECOND_MS = 1_000;
@@ -15,18 +16,20 @@ const MAX_WAIT_MS = 60 * 60_000;
 
 /** Only while the Christmas board is open: no strip, timers or polling the rest of the year. */
 export function ChristmasCountdown() {
-  return isChristmasLeaderboardOpen(new Date()) ? <ChristmasCountdownStrip /> : null;
+  const contest = useHolidayContests().christmas;
+  return isChristmasLeaderboardOpen(new Date(), contest) ? <ChristmasCountdownStrip /> : null;
 }
 
 /**
- * The Christmas contest's dark final hour (11 PM to 11:59 PM Fri, Dec 11): a strip under the top
+ * The Christmas contest's dark final hour (2026: 11 PM to 11:59 PM Fri, Dec 11; set in Admin): a strip under the top
  * bar counting down to the close, with the viewer's own points (nobody sees the standings then).
  * Shows nothing the rest of the time. Christmas has no harvest hour.
  */
 function ChristmasCountdownStrip() {
   const [now, setNow] = useState(() => Date.now());
   const [mine, setMine] = useState<string | null>(null);
-  const finalHour = inFinalHourOf(CHRISTMAS_CONTEST, now);
+  const contest = useHolidayContests().christmas;
+  const finalHour = inFinalHourOf(contest, now);
 
   // Every second in the final hour, otherwise asleep until it starts.
   useEffect(() => {
@@ -34,11 +37,11 @@ function ChristmasCountdownStrip() {
       const id = window.setInterval(() => setNow(Date.now()), SECOND_MS);
       return () => window.clearInterval(id);
     }
-    const wait = CHRISTMAS_CONTEST.hiddenFrom.getTime() - Date.now();
+    const wait = contest.hiddenFrom.getTime() - Date.now();
     if (wait <= 0) return;
     const id = window.setTimeout(() => setNow(Date.now()), Math.min(wait, MAX_WAIT_MS));
     return () => window.clearTimeout(id);
-  }, [finalHour, now]);
+  }, [finalHour, now, contest]);
 
   const checkPoints = useCallback(async () => {
     try {
@@ -54,7 +57,7 @@ function ChristmasCountdownStrip() {
   usePoll(finalHour, checkPoints);
 
   if (!finalHour) return null;
-  const parts = ["Final hour", `${formatCountdown(CHRISTMAS_CONTEST.closesAt.getTime() - now)} left`, "The board is dark", mine];
+  const parts = ["Final hour", `${formatCountdown(contest.closesAt.getTime() - now)} left`, "The board is dark", mine];
 
   return (
     // No live region: it ticks every second.

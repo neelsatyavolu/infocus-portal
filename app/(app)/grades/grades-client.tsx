@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { AllGradesView } from "@/components/grades/all-grades-view";
 import { otherTotalsOf, packageTotalsOf, semesterCyclesOf } from "@/components/grades/grade-math";
 import { weightLabel } from "@/components/grades/grade-math";
@@ -16,9 +17,9 @@ import { LoadingRegion } from "@/components/kit/skeleton";
 import { StatusTag } from "@/components/kit/status-tag";
 import { ViewTabPanel, ViewTabs, viewTabIds } from "@/components/kit/view-tabs";
 import { PageHeader } from "@/components/page-header";
-import { GRADE_WEIGHTS } from "@/src/lib/grading";
+import { gradeWeights, type GradeWeights } from "@/src/lib/grading";
 import { currentGradebookWeekIndex, type GradeTab } from "@/src/lib/grades-view";
-import { REQUIRED_LIVESTREAM_HOURS } from "@/src/lib/livestream";
+import { livestreamMaxPoints, livestreamRequiredHours, semesterForDate } from "@/src/lib/livestream";
 
 export type { GradesMePayload } from "@/components/grades/grades-types";
 
@@ -31,20 +32,22 @@ const SECTION_FOR_TAB: Partial<Record<GradeTab, string>> = {
   other: "grades-other"
 };
 
-const VIEW_COPY: Record<GradeView, { title: string; description: string }> = {
-  overview: {
-    title: "Grades",
-    // The band shows the Packages and Participation weights but not the portfolio's (its Other
-    // cell is livestream + portfolio), so the plate names all three.
-    description: `Packages ${weightLabel(GRADE_WEIGHTS.packages)} · participation ${weightLabel(
-      GRADE_WEIGHTS.participation
-    )} · portfolio ${weightLabel(GRADE_WEIGHTS.portfolio)}. Ungraded work doesn't count until a producer marks it.`
-  },
-  gradebook: {
-    title: "Gradebook",
-    description: "Every score this semester, grouped by category."
-  }
-};
+function viewCopy(weights: GradeWeights): Record<GradeView, { title: string; description: string }> {
+  return {
+    overview: {
+      title: "Grades",
+      // The band shows the Packages and Participation weights but not the portfolio's (its Other
+      // cell is livestream + portfolio), so the plate names all three.
+      description: `Packages ${weightLabel(weights.packages)} · participation ${weightLabel(
+        weights.participation
+      )} · portfolio ${weightLabel(weights.portfolio)}. Ungraded work doesn't count until a producer marks it.`
+    },
+    gradebook: {
+      title: "Gradebook",
+      description: "Every score this semester, grouped by category."
+    }
+  };
+}
 
 /** "What's new" memory, per person (shared lab computers) and per signature format. */
 const SEEN_STORAGE_PREFIX = "grades:seen:v2:";
@@ -157,11 +160,12 @@ export default function GradesClient({
 
   const estimated = data?.estimated;
   const gradebook = data?.gradebook;
+  const policy = useClassPolicy();
   const semesterLabel = gradebook?.semester.label;
   const weeks = useMemo(() => gradebook?.weeks ?? [], [gradebook?.weeks]);
   const semesterCycles = useMemo(() => semesterCyclesOf(orderedCycles, semesterLabel), [orderedCycles, semesterLabel]);
-  const packageTotals = useMemo(() => packageTotalsOf(estimated), [estimated]);
-  const otherTotals = useMemo(() => otherTotalsOf(estimated), [estimated]);
+  const packageTotals = useMemo(() => packageTotalsOf(estimated, policy.grading), [estimated, policy]);
+  const otherTotals = useMemo(() => otherTotalsOf(estimated, livestreamMaxPoints(policy)), [estimated, policy]);
   const checkInByCycle = useMemo(
     () => new Map((gradebook?.checkIns ?? []).map((row) => [row.cycleNumber, row])),
     [gradebook?.checkIns]
@@ -207,7 +211,7 @@ export default function GradesClient({
     </Panel>
   ) : null;
 
-  const copy = VIEW_COPY[view];
+  const copy = viewCopy(gradeWeights(policy.grading))[view];
   const showNew = view === "overview" && changes.length > 0;
   // What changed is said once: the "N new" tag plus this line (the rows carry their own New tags).
   const description = showNew ? `New since your last visit: ${summary}` : copy.description;
@@ -278,12 +282,12 @@ export default function GradesClient({
                 <AllGradesView
                   loading={loading}
                   intro={false}
-                  semesterLabel={semesterLabel ?? "26-27 S1"}
+                  semesterLabel={semesterLabel ?? semesterForDate(new Date(), policy).label}
                   cycles={orderedCycles}
                   estimated={estimated}
                   weeks={weeks}
                   livestreamHours={gradebook?.livestreamHours ?? 0}
-                  requiredHours={gradebook?.requiredLivestreamHours ?? REQUIRED_LIVESTREAM_HOURS}
+                  requiredHours={gradebook?.requiredLivestreamHours ?? livestreamRequiredHours(policy)}
                 />
               )
             : null}

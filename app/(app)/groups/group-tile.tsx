@@ -6,7 +6,8 @@ import { CalendarClock, Hourglass } from "lucide-react";
 import { StatusTag } from "@/components/kit/status-tag";
 import type { StatusToneInput } from "@/components/kit/tone";
 import { StageTrack } from "@/components/groups/stage-track";
-import { MAX_CHECK_IN_POINTS_PER_CYCLE } from "@/src/lib/package-stages";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { cn } from "@/src/lib/utils";
 import ApprovePitchButton from "./approve-pitch-button";
 import GroupNotesButton from "./group-notes-button";
@@ -61,6 +62,7 @@ function GroupTileBase({
   onNotesSaved: (rowId: string, value: string) => void;
   onPitchApproved: (rowId: string) => void;
 }) {
+  const checkInMax = maxCheckInPointsPerCycle(useClassPolicy().grading);
   const rowId = view.row.id;
   const people = `${view.memberNames} · AP ${view.apName} · EP ${view.epName}`;
   const canNotes = Boolean(rowId && view.canNotes);
@@ -107,7 +109,7 @@ function GroupTileBase({
           </p>
           <span title="Check-in points" className="shrink-0 font-mono-broadcast text-xs leading-5 tabular-nums text-muted-foreground">
             <span className="sr-only">Check-in points </span>
-            <span className="text-foreground">{view.checkIns}</span>/{MAX_CHECK_IN_POINTS_PER_CYCLE}
+            <span className="text-foreground">{view.checkIns}</span>/{checkInMax}
           </span>
         </div>
       </div>

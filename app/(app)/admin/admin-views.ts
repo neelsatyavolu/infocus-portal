@@ -21,6 +21,7 @@ const TARGET_VIEW = new Map<string, AdminView>(Object.entries({
   "school-year": "school-year",
   "package-cycles": "school-year",
   configuration: "school-year",
+  "class-rules": "school-year",
   system: "system",
   integrations: "system",
   backups: "system",

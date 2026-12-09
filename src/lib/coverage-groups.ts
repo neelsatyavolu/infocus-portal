@@ -1,4 +1,6 @@
+import { DEFAULT_CLASS_POLICY } from "@/src/lib/class-policy";
 import { moment, months, type CoverageTiming } from "@/src/lib/coverage-timing";
+import { schoolYearLabel, type SemesterPolicy } from "@/src/lib/livestream";
 
 /**
  * The campus and community groups the Coverage Map (/coverage) counts, researched in Nov 2026
@@ -6,11 +8,14 @@ import { moment, months, type CoverageTiming } from "@/src/lib/coverage-timing";
  * Campanile, Verde, PAUSD and City of Palo Alto pages. The tagger may only pick ids from this list,
  * so counts stay comparable from year to year.
  *
- * `moments` are this school year's dated events. Review them every August (COVERAGE_CALENDAR_YEAR).
+ * `moments` are dated events by month; they repeat each school year. Review them every August.
  * Changing ids, labels or hints changes COVERAGE_TAXONOMY_VERSION, which re-tags every story.
  */
 
-export const COVERAGE_CALENDAR_YEAR = "2026–27";
+/** The school year the group calendars are labeled with (e.g. "2026–27"), from the configured school years. */
+export function coverageCalendarYear(now: Date = new Date(), policy: SemesterPolicy = DEFAULT_CLASS_POLICY) {
+  return schoolYearLabel(now, policy);
+}
 
 export const COVERAGE_AREAS = ["sports", "arts", "student-life", "academics", "school", "community", "world"] as const;
 export type CoverageArea = (typeof COVERAGE_AREAS)[number];

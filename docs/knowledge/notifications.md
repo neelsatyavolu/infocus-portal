@@ -81,6 +81,8 @@ An hourly job nags whoever is holding work up, 12 hours after it started waiting
 
 Email and push, except participation (email only). Initial Cut and A-roll cover the active and later cycles; Final Cut grading also covers the cycle before the active one.
 
+Review reminders stop over a break: any Monday-to-Friday week with no school on the school calendar (Thanksgiving, winter and spring break, summer), plus the weekends on either side. Thanksgiving 2026 paused them from Saturday, November 21 to Sunday, November 29. A single holiday or a finals week does not pause them.
+
 ## Deadline reminders
 
 At 7:30 AM Pacific, every group member whose pitch, proof of contact, A-roll/B-roll, Initial Cut, or Final Cut is due tomorrow gets an email and push if the group hasn't turned it in yet. Each member's own approved extension days move their deadline, so a member with an extension gets it the day before their own deadline instead. Turned in means: the pitch marked by a producer, all three proof-of-contact images and the brainstorm doc, any A-roll/B-roll upload (approval is the producer's job), or an Initial or Final Cut upload. It goes out once per group, stage, and due date, whatever the Email switches say.
@@ -94,6 +96,7 @@ At 7:30 AM Pacific, every group member whose pitch, proof of contact, A-roll/B-r
 - **Birthdays**: 12:00 AM Pacific, a happy birthday with an animated card in #announcements for everyone born that day (see Settings → Profile above).
 - **Thanksgiving leaderboard**: Nov 1–5, every three hours except 3 AM Pacific, the leaderboard's top five in #announcements until the board goes dark at 11 PM Thursday; then 8 AM Friday Nov 6, the winner with the final top five.
 - **Christmas leaderboard**: noon Pacific every 3 days (Dec 1, 4, 7 and 10), the leaderboard's top five in #announcements; then 8 AM Saturday Dec 12, the winner with the final top five.
+- Both follow the contest dates set in Admin (the dates above are 2026's, the defaults): Thanksgiving posts on the close day and the four days before it until the board goes dark, Christmas at noon on the day before the close and every 3 days before that (after the opening), and each posts the winner at its reveal. The job checks every midnight in November and December which posts fall that day.
 
 ## Scheduled jobs you might notice
 

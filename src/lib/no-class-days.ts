@@ -5,16 +5,16 @@ import {
   type ScheduleKind
 } from "@/src/lib/school-schedule";
 
-/** SchoolCalendarDay.source for class days Paly's bell schedule skips (no 1st period). */
+/** SchoolCalendarDay.source for class days Paly's bell schedule skips (no InFocus period). */
 export const BELL_FEED_SOURCE = "bell";
-export const NO_CLASS_LABEL = "No class (no 1st period)";
+export const NO_CLASS_LABEL = "No class (no InFocus period)";
 
 export type NoClassDay = { date: string; kind: ScheduleKind; label: string };
 
 /**
- * The calendar day for a date InFocus would meet but 1st period does not: a Monday has no PA
+ * The calendar day for a date InFocus would meet but its period does not: a Monday has no PA
  * (NONE), a Tuesday or Thursday has no class (HOLIDAY, so it is worth 0). Wed/Fri shows do not
- * depend on 1st period and are left alone.
+ * depend on the class period and are left alone.
  */
 export function noClassDay(date: string): NoClassDay | null {
   const weekday = utcWeekdayFromDateKey(date);

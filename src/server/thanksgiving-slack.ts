@@ -1,12 +1,13 @@
 import { CLASS_BOARD_TIME_ZONE } from "@/src/lib/class-board";
 import { mainAppOrigin } from "@/src/lib/hosts";
 import { slackBotToken, SLACK_ANNOUNCEMENTS_CHANNEL_DEFAULT } from "@/src/lib/slack-api";
-import { HARVEST_CONTEST, type ContestResult, type PrizeStatus } from "@/src/lib/thanksgiving-board";
+import { HARVEST_CONTEST, type ContestResult, type HarvestContest, type PrizeStatus } from "@/src/lib/thanksgiving-board";
 import { inHarvestHour } from "@/src/lib/thanksgiving-harvest-hour";
 import { harvestSlackFileName, harvestSlackPostKind, harvestSlackText } from "@/src/lib/thanksgiving-slack";
 import { ensureSlackChannelJoined } from "@/src/server/slack-history";
 import { uploadFileToSlack } from "@/src/server/slack-upload";
 import { loadHarvestContest, settleHarvestContest } from "@/src/server/thanksgiving-contest";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 import { harvestHour } from "@/src/server/thanksgiving-harvest-hour";
 import { renderHarvestSlackImage } from "@/src/server/thanksgiving-slack-image";
 import { loadBoardAt, loadHarvestBoard } from "@/src/server/thanksgiving-scores";
@@ -34,14 +35,13 @@ function names(winners: ContestResult["winners"]) {
   return winners.map((winner) => winner.name).join(" and ");
 }
 
-const DAYS = `${HARVEST_CONTEST.prizeDays} extension days`;
-
-function prizeLine(name: string, prize: PrizeStatus) {
+function prizeLine(name: string, prize: PrizeStatus, contest: HarvestContest) {
+  const DAYS = `${contest.prizeDays} extension days`;
   switch (prize.kind) {
     case "own-group":
-      return `${name} wins ${DAYS} for their Cycle 2 group.`;
+      return `${name} wins ${DAYS} for their Cycle ${contest.prizeCycle} group.`;
     case "choosing":
-      return `${name} wins ${DAYS} to give to a Cycle 2 group still working.`;
+      return `${name} wins ${DAYS} to give to a Cycle ${contest.prizeCycle} group still working.`;
     case "gifted":
       return `${name} gave ${DAYS} to ${prize.to}.`;
     case "no-group":
@@ -57,12 +57,17 @@ export function harvestTitle(kind: "standings" | "final", result: ContestResult 
 }
 
 /** The line under the five: the prize while it runs (and harvest hour when it's on), where the prize went after. */
-export function harvestFooter(kind: "standings" | "final", result: ContestResult | null, harvestLive: boolean) {
+export function harvestFooter(
+  kind: "standings" | "final",
+  result: ContestResult | null,
+  harvestLive: boolean,
+  contest: HarvestContest = HARVEST_CONTEST
+) {
   if (kind === "final") {
     if (!result || result.winners.length === 0) return "The contest is closed. Thanks for playing!";
-    return result.winners.map((winner) => prizeLine(winner.name, winner.prize)).join(" ");
+    return result.winners.map((winner) => prizeLine(winner.name, winner.prize, contest)).join(" ");
   }
-  const prize = `First at ${HARVEST_CONTEST.closesLabel} wins ${DAYS} for a Cycle 2 group.`;
+  const prize = `First at ${contest.closesLabel} wins ${contest.prizeDays} extension days for a Cycle ${contest.prizeCycle} group.`;
   return harvestLive ? `Harvest hour is on: everything counts double. ${prize}` : prize;
 }
 
@@ -74,14 +79,15 @@ export function harvestFooter(kind: "standings" | "final", result: ContestResult
 export async function runHarvestSlackPost(now = new Date()) {
   const token = slackBotToken();
   if (!token) return { posted: false, reason: "Slack not configured" };
-  const kind = harvestSlackPostKind(now);
+  const { thanksgiving: contest } = await getHolidayContests();
+  const kind = harvestSlackPostKind(now, contest);
   if (!kind) return { posted: false, reason: "no post now" };
 
   // The reveal post names the winner, so reveal it first (a no-op once it's done).
-  if (kind === "final") await settleHarvestContest(now);
-  const [board, result] = await Promise.all([loadHarvestBoard(now), kind === "final" ? loadHarvestContest() : null]);
+  if (kind === "final") await settleHarvestContest(now, contest);
+  const [board, result] = await Promise.all([loadHarvestBoard(now), kind === "final" ? loadHarvestContest(now, contest) : null]);
   // The reveal shows the board as it stood at the close, not what was caught overnight.
-  const ranked = kind === "final" ? await loadBoardAt(board.rows, HARVEST_CONTEST.closesAt) : board.rows;
+  const ranked = kind === "final" ? await loadBoardAt(board.rows, contest.closesAt, contest) : board.rows;
   const rows = ranked.slice(0, TOP);
   if (rows.length === 0) return { posted: false, reason: "nobody on the board" };
 
@@ -89,7 +95,7 @@ export async function runHarvestSlackPost(now = new Date()) {
     rows,
     title: harvestTitle(kind, result),
     stamp: imageStamp(now),
-    footer: harvestFooter(kind, result, inHarvestHour(harvestHour(), now))
+    footer: harvestFooter(kind, result, inHarvestHour(harvestHour(contest), now), contest)
   });
   const channel = announcementsChannel();
   await ensureSlackChannelJoined(token, channel);

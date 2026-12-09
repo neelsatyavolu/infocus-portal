@@ -30,14 +30,11 @@ import {
 import { formatHours, pctOf, weightLabel } from "@/components/grades/grade-math";
 import { WhatIfRail, type WeightedCategory } from "@/components/grades/what-if-rail";
 import type { GradeScore } from "@/src/lib/grade-score";
-import {
-  GRADE_WEIGHTS,
-  MAX_FINAL_CUT_POINTS,
-  MAX_LIVESTREAM_POINTS,
-  MAX_PORTFOLIO_POINTS
-} from "@/src/lib/grading";
+import { gradeWeights } from "@/src/lib/grading";
+import { livestreamMaxPoints } from "@/src/lib/livestream";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { cycleSemesterTerm, parseSemesterTerm } from "@/src/lib/package-grades";
-import { MAX_CHECK_IN_POINTS_PER_CYCLE } from "@/src/lib/package-stages";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
 import type { GradebookWeek } from "@/src/lib/student-gradebook";
 import { cn } from "@/src/lib/utils";
 
@@ -92,6 +89,10 @@ export function AllGradesView({
   intro?: boolean;
 }) {
   const titleId = useId();
+  const policy = useClassPolicy();
+  const grading = policy.grading;
+  const livestreamMax = livestreamMaxPoints(policy);
+  const weights = gradeWeights(grading);
   const listRef = useRef<HTMLDivElement>(null);
   const [overrides, setOverrides] = useState<WhatIfOverrides>(EMPTY_OVERRIDES);
   const [openGroups, setOpenGroups] = useRememberedState<OpenGroups>("grades:all-grades:open:v1", DEFAULT_OPEN, isOpenGroups);
@@ -106,8 +107,8 @@ export function AllGradesView({
     [estimated, cycles, visibleCycles]
   );
   const whatIf = useMemo(
-    () => computeWhatIf(visibleEstimated, visibleCycles, weeks, overrides),
-    [visibleEstimated, visibleCycles, weeks, overrides]
+    () => computeWhatIf(visibleEstimated, visibleCycles, weeks, overrides, grading),
+    [visibleEstimated, visibleCycles, weeks, overrides, grading]
   );
 
   const hasWhatIf = hasOverrides(overrides);
@@ -152,7 +153,7 @@ export function AllGradesView({
         id: `fc-${cycle.cycleNumber}`,
         name: `Cycle ${cycle.cycleNumber} Final Cut`,
         official: officialFinal,
-        max: MAX_FINAL_CUT_POINTS,
+        max: grading.packages.finalCutPoints,
         value: cycle.cycleNumber in overrides.finalCuts ? overrides.finalCuts[cycle.cycleNumber] : officialFinal,
         onChange: (next: GradeScore) => {
           if (next === null) {
@@ -166,7 +167,7 @@ export function AllGradesView({
         id: `ci-${cycle.cycleNumber}`,
         name: `Cycle ${cycle.cycleNumber} Check-ins`,
         official: officialCheck,
-        max: officialCheckPossible ?? MAX_CHECK_IN_POINTS_PER_CYCLE,
+        max: officialCheckPossible ?? maxCheckInPointsPerCycle(grading),
         value: cycle.cycleNumber in overrides.checkIns ? overrides.checkIns[cycle.cycleNumber] : officialCheck,
         onChange: (next: GradeScore) => {
           if (next === null) {
@@ -203,7 +204,7 @@ export function AllGradesView({
       name: "Livestream",
       sub: `${formatHours(livestreamHours)}/${formatHours(requiredHours)} hours completed`,
       official: livestreamOfficial,
-      max: MAX_LIVESTREAM_POINTS,
+      max: livestreamMax,
       value: overrides.livestream !== undefined ? overrides.livestream : livestreamOfficial,
       onChange: (next: GradeScore) => setOtherOverride("livestream", next)
     },
@@ -211,7 +212,7 @@ export function AllGradesView({
       id: "portfolio",
       name: "Portfolio",
       official: portfolioOfficial,
-      max: MAX_PORTFOLIO_POINTS,
+      max: grading.portfolioPoints,
       value: overrides.portfolio !== undefined ? overrides.portfolio : portfolioOfficial,
       onChange: (next: GradeScore) => setOtherOverride("portfolio", next)
     }
@@ -229,17 +230,17 @@ export function AllGradesView({
     {
       key: "packages",
       label: "Packages",
-      weight: weightLabel(GRADE_WEIGHTS.packages),
+      weight: weightLabel(weights.packages),
       hint: "Final cuts, check-ins and livestream",
       score: categoryTotals?.packages ?? null
     },
     {
       key: "participation",
       label: "Participation",
-      weight: weightLabel(GRADE_WEIGHTS.participation),
+      weight: weightLabel(weights.participation),
       score: categoryTotals?.participation ?? null
     },
-    { key: "portfolio", label: "Portfolio", weight: weightLabel(GRADE_WEIGHTS.portfolio), score: categoryTotals?.portfolio ?? null }
+    { key: "portfolio", label: "Portfolio", weight: weightLabel(weights.portfolio), score: categoryTotals?.portfolio ?? null }
   ];
 
   const resetWhatIf = () => setOverrides(EMPTY_OVERRIDES);

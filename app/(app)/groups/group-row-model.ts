@@ -141,6 +141,8 @@ type RowViewContext = {
   currentUserId: string;
   cycleDates: CycleDates | null;
   now: Date;
+  /** Points per check-in from the class policy; 5 when omitted. */
+  checkInPoints?: number;
 };
 
 function memberLabel(member: GroupMember) {
@@ -279,7 +281,7 @@ export function buildGroupRowView(row: GroupRow, index: number, ctx: RowViewCont
     schedule: scheduleInput ? groupScheduleStatus(scheduleInput) : null,
     extensionLabel: extensionLabelFor(row),
     nextDueLabel: scheduleInput ? groupNextDueLabel(scheduleInput) : null,
-    checkIns: checkInPointsForCycle(row),
+    checkIns: checkInPointsForCycle(row, ctx.checkInPoints),
     memberNames: members.length === 0 ? "No members" : members.map(firstName).join(", "),
     apName: producerDisplayName(row.assignedProducer) ?? "—",
     epName: producerDisplayName(row.assignedExecutiveProducer) ?? "—",

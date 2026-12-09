@@ -23,9 +23,10 @@ import { useShellCrumbs } from "@/components/shell/use-shell-crumbs";
 import { useOnMeetHost, useSlackCatchUp, useToastOffset } from "@/components/shell/use-shell-effects";
 import { useShellLink } from "@/components/shell/use-shell-link";
 import { useShellNav } from "@/components/shell/use-shell-nav";
+import { useHolidayContests } from "@/components/use-holiday-contests";
 import { setClientCacheOwner } from "@/src/lib/client-cache";
 import { isRailRoute, isWideRoute } from "@/src/lib/sidebar-nav";
-import { CHRISTMAS_CONTEST } from "@/src/lib/christmas-board";
+import type { ChristmasContest } from "@/src/lib/christmas-board";
 import { useChristmasActive } from "@/src/lib/use-christmas";
 import { useHalloweenActive } from "@/src/lib/use-halloween";
 import { useSeasonalGoodiesOn } from "@/src/lib/use-seasonal-goodies";
@@ -76,14 +77,16 @@ const CreateFolderDialog = dynamic(() => import("@/components/shell/create-folde
   ssr: false
 });
 
-/** The Christmas prize dialog: from the reveal through December (src/lib/christmas-board.ts). */
-const CHRISTMAS_PRIZE_DIALOG = {
-  name: "Christmas",
-  endpoint: "/api/christmas/prize",
-  prizeDays: CHRISTMAS_CONTEST.prizeDays,
-  askFrom: CHRISTMAS_CONTEST.revealAt,
-  askUntil: new Date("2027-01-01T00:00:00-08:00")
-};
+/** The Christmas prize dialog: from the reveal through December of the contest's year (src/lib/christmas-board.ts). */
+function christmasPrizeDialog(contest: ChristmasContest) {
+  return {
+    name: "Christmas",
+    endpoint: "/api/christmas/prize",
+    prizeDays: contest.prizeDays,
+    askFrom: contest.revealAt,
+    askUntil: new Date(`${contest.year + 1}-01-01T00:00:00-08:00`)
+  };
+}
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -125,6 +128,8 @@ export function AppShell({
   const halloween = useHalloweenActive();
   const thanksgiving = useThanksgivingActive();
   const christmas = useChristmasActive();
+  const christmasContest = useHolidayContests().christmas;
+  const christmasPrize = useMemo(() => christmasPrizeDialog(christmasContest), [christmasContest]);
   const goodiesOn = useSeasonalGoodiesOn();
   // No seasonal visitors (turkey, leaves, pumpkins) on the PA script page.
   const seasonalDecor = chrome && !onMeetHost && !pathname.startsWith(PA_SCRIPT_PATH);
@@ -340,7 +345,7 @@ export function AppShell({
         {thanksgiving && seasonalGoodies ? <ThanksgivingGoodies /> : null}
         {christmas && seasonalGoodies ? <ChristmasGoodies canSummonDelivery={canViewAs} /> : null}
         {chrome && !onMeetHost && !sampleOnly ? <PrizeChoiceDialog /> : null}
-        {chrome && !onMeetHost && !sampleOnly ? <PrizeChoiceDialog season={CHRISTMAS_PRIZE_DIALOG} /> : null}
+        {chrome && !onMeetHost && !sampleOnly ? <PrizeChoiceDialog season={christmasPrize} /> : null}
         {canViewAs && viewAsMounted ? (
           <ViewAsMenu currentUser={currentUser} canViewAs={canViewAs} viewingAs={viewingAs} open={viewAsOpen} onOpenChange={setViewAsOpen} />
         ) : null}

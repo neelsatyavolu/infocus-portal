@@ -2,9 +2,10 @@
 
 import type { TotalsAdjustments } from "@/src/lib/grade-editor-csv";
 import { gradeScoreInput, parseGradeScore } from "@/src/lib/grade-score";
-import { REQUIRED_LIVESTREAM_HOURS } from "@/src/lib/livestream";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { livestreamMaxPoints, livestreamRequiredHours } from "@/src/lib/livestream";
 import { cn } from "@/src/lib/utils";
-import { MAX_LIVESTREAM, type TotalsCycleEntry, type TotalsRow } from "./grade-editor-types";
+import type { TotalsCycleEntry, TotalsRow } from "./grade-editor-types";
 import { clampNonNegative, nextCycleOverrides } from "./grade-editor-utils";
 import { MONO_FIELD, ScoreInput } from "./grade-editor-table";
 
@@ -37,9 +38,10 @@ export function CycleTotalField({
   update: Update;
   size?: Size;
 }) {
+  const finalCutMax = useClassPolicy().grading.packages.finalCutPoints;
   const override = adjustments.cycleOverrides[entry.cycleNumber];
   const onChange = (raw: string) => {
-    const nextOverrides = nextCycleOverrides(adjustments.cycleOverrides, entry.cycleNumber, raw);
+    const nextOverrides = nextCycleOverrides(adjustments.cycleOverrides, entry.cycleNumber, raw, finalCutMax);
     if (nextOverrides) update({ cycleOverrides: nextOverrides });
   };
   if (entry.missing && entry.totalPoints !== null) {
@@ -112,7 +114,7 @@ export function CheckInsTotalField({
   );
 }
 
-/** "x/8 hrs" completed, then the livestream score out of 40. */
+/** "x/8 hrs" completed, then the livestream score out of the configured max (40). */
 export function LivestreamField({
   row,
   adjustments,
@@ -124,13 +126,15 @@ export function LivestreamField({
   update: Update;
   size?: Size;
 }) {
+  const policy = useClassPolicy();
+  const requiredHours = livestreamRequiredHours(policy);
   return (
     <span className="inline-flex items-center gap-1.5">
       <span
         className="whitespace-nowrap font-mono-broadcast text-[11px] tabular-nums text-muted-foreground"
-        title={`${row.livestreamHours}/${REQUIRED_LIVESTREAM_HOURS} hours completed`}
+        title={`${row.livestreamHours}/${requiredHours} hours completed`}
       >
-        {row.livestreamHours}/{REQUIRED_LIVESTREAM_HOURS} hrs
+        {row.livestreamHours}/{requiredHours} hrs
       </span>
       <ScoreInput
         label={`${studentLabel(row)} livestream score`}
@@ -139,7 +143,7 @@ export function LivestreamField({
         size={size}
         navKey="total-livestream"
         onChange={(raw) => {
-          const score = parseGradeScore(raw, MAX_LIVESTREAM);
+          const score = parseGradeScore(raw, livestreamMaxPoints(policy));
           if (score !== undefined) update({ livestream: score });
         }}
       />

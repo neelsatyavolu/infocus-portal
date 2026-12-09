@@ -9,9 +9,10 @@ import { ReviewPanel } from "@/components/thanksgiving/review-panel";
 import { TurkeySprite } from "@/components/thanksgiving/sprites";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { getPlatformAccess } from "@/src/lib/platform-admin";
-import { HARVEST_CONTEST, isBoardHidden, isLeaderboardOpen, seesBoard, viewerPoints } from "@/src/lib/thanksgiving-board";
+import { isBoardHidden, isLeaderboardOpen, seesBoard, viewerPoints, type HarvestContest } from "@/src/lib/thanksgiving-board";
 import { rankMove, viewerGapLine, type RankMove } from "@/src/lib/thanksgiving-standings";
 import { mayGrantExtensions } from "@/src/server/extension-requests";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 import { settleHarvestContest } from "@/src/server/thanksgiving-contest";
 import { loadPrizeChoosers, loadPrizeOptions } from "@/src/server/thanksgiving-prize";
 import { loadReviewRows, viewerFlag } from "@/src/server/thanksgiving-review";
@@ -33,17 +34,18 @@ export default async function ThanksgivingLeaderboardPage() {
   const access = await getPlatformAccess(user.email);
   const reviewer = mayGrantExtensions(access.role);
   const now = new Date();
-  if (!isLeaderboardOpen(now)) return <PrizeOnlyPage userId={userId} reviewer={reviewer} now={now} />;
-  const dark = isBoardHidden(now);
-  const hidden = !seesBoard(now, access.role);
-  await settleHarvestContest(now);
+  const { thanksgiving: contest } = await getHolidayContests();
+  if (!isLeaderboardOpen(now, contest)) return <PrizeOnlyPage userId={userId} reviewer={reviewer} now={now} contest={contest} />;
+  const dark = isBoardHidden(now, contest);
+  const hidden = !seesBoard(now, access.role, contest);
+  await settleHarvestContest(now, contest);
   const [board, flagged, review, choosers] = await Promise.all([
     loadHarvestBoard(now),
     viewerFlag(userId),
-    reviewer && !hidden ? loadReviewRows() : null,
-    loadPrizeChoosers(userId, reviewer)
+    reviewer && !hidden ? loadReviewRows(now, contest) : null,
+    loadPrizeChoosers(userId, reviewer, now, contest)
   ]);
-  const options = choosers.length > 0 ? await loadPrizeOptions() : [];
+  const options = choosers.length > 0 ? await loadPrizeOptions(contest) : [];
   const pastRanks = hidden ? new Map<string, number>() : await loadPastRanks(board.rows, now);
   const moves: Record<string, RankMove> = Object.fromEntries(
     board.rows.map((row) => [row.userId, rankMove(row.rank, pastRanks.get(row.userId))])
@@ -66,7 +68,7 @@ export default async function ThanksgivingLeaderboardPage() {
       ) : null}
       {dark && !hidden ? (
         <Alert tone="info" title="Only you can see the board right now">
-          Until the reveal at {HARVEST_CONTEST.revealLabel}, everyone else, execs included, sees only their own points.
+          Until the reveal at {contest.revealLabel}, everyone else, execs included, sees only their own points.
         </Alert>
       ) : null}
       {hidden ? (
@@ -76,7 +78,7 @@ export default async function ThanksgivingLeaderboardPage() {
             {viewerPoints(board, userId)}
           </p>
           <p className="mt-3 text-sm text-[var(--ink-text)]">
-            The standings are hidden until the winner is revealed at {HARVEST_CONTEST.revealLabel}.
+            The standings are hidden until the winner is revealed at {contest.revealLabel}.
           </p>
         </section>
       ) : board.rows.length > 0 || board.disqualified.length > 0 ? (
@@ -96,14 +98,24 @@ export default async function ThanksgivingLeaderboardPage() {
   );
 }
 
-async function PrizeOnlyPage({ userId, reviewer, now }: { userId: string; reviewer: boolean; now: Date }) {
-  await settleHarvestContest(now);
-  const choosers = await loadPrizeChoosers(userId, reviewer, now);
+async function PrizeOnlyPage({
+  userId,
+  reviewer,
+  now,
+  contest
+}: {
+  userId: string;
+  reviewer: boolean;
+  now: Date;
+  contest: HarvestContest;
+}) {
+  await settleHarvestContest(now, contest);
+  const choosers = await loadPrizeChoosers(userId, reviewer, now, contest);
   if (choosers.length === 0) redirect("/dashboard");
-  const options = await loadPrizeOptions();
+  const options = await loadPrizeOptions(contest);
   return (
     <div className="route-enter space-y-5">
-      <PageHeader eyebrow={`Thanksgiving ${HARVEST_CONTEST.year}`} title="Leaderboard prize" />
+      <PageHeader eyebrow={`Thanksgiving ${contest.year}`} title="Leaderboard prize" />
       <PrizePanel choosers={choosers} options={options} viewerId={userId} />
     </div>
   );

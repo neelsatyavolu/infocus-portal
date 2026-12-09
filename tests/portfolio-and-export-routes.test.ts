@@ -35,6 +35,11 @@ import { GET as membersExport } from "@/app/api/members/export/route";
 import { GET as equipmentExport } from "@/app/api/equipment/manage/export/route";
 import { currentPortfolioSemester } from "@/src/lib/portfolio";
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
+});
+
 function asRole(role: string | null) {
   mocks.getPlatformAccess.mockResolvedValue({ role });
 }

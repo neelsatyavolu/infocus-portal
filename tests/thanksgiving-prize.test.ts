@@ -28,6 +28,9 @@ vi.mock("@/src/lib/prisma", () => {
   };
 });
 vi.mock("@/src/server/thanksgiving-contest", () => ({ loadHarvestContest: mocks.loadHarvestContest }));
+vi.mock("@/src/server/holiday-contests", async () => ({
+  getHolidayContests: async () => (await import("@/src/lib/holiday-contests")).holidayContests()
+}));
 vi.mock("@/src/server/extension-grant-notify", () => ({ notifyGroupOfExtensionDecision: mocks.notify }));
 vi.mock("@/src/lib/after-response", () => ({ afterResponse: (_: string, task: () => Promise<unknown>) => void task() }));
 

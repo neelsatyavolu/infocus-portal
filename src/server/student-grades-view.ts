@@ -1,5 +1,5 @@
 import {
-  GRADE_WEIGHTS,
+  gradeWeights,
   packageCategoryScore,
   participationCategoryScore,
   portfolioCategoryScore
@@ -7,12 +7,14 @@ import {
 import { cycleSemesterTerm } from "@/src/lib/package-grades";
 import { prisma } from "@/src/lib/prisma";
 import { semesterForDate } from "@/src/lib/livestream";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { loadGradebookExtras } from "@/src/server/student-gradebook";
 import { buildGradeSummary } from "@/src/server/student-grade-summary";
 
 export async function loadStudentGradebookView(userId: string) {
   const gradeSummary = await buildGradeSummary(userId);
-  const semester = semesterForDate();
+  const policy = await getClassPolicy();
+  const semester = semesterForDate(new Date(), policy);
   const [cycles, gradebook] = await Promise.all([
     prisma.packageCycle.findMany({
       orderBy: { cycleNumber: "asc" },
@@ -31,15 +33,15 @@ export async function loadStudentGradebookView(userId: string) {
     participationPossible: gradeSummary.participationPossible,
     portfolioPoints: gradeSummary.portfolioPoints
   };
-  const packages = packageCategoryScore(gradeInput);
+  const packages = packageCategoryScore(gradeInput, policy.grading);
   const participation = participationCategoryScore(gradeInput);
-  const portfolio = portfolioCategoryScore(gradeInput);
+  const portfolio = portfolioCategoryScore(gradeInput, policy.grading);
 
   return {
     estimated: {
       percentage: gradeSummary.percentage,
       letter: gradeSummary.letter,
-      weights: GRADE_WEIGHTS,
+      weights: gradeWeights(policy.grading),
       packages: {
         earned: packages.earned,
         possible: packages.possible,

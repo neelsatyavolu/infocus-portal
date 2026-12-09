@@ -71,6 +71,7 @@ import { notifyARollUploaded, notifyFinalCutUploaded, notifyPackageReview } from
 import { ensurePackageProgressDefaults, loadRequiredFinalCutGraders } from "@/src/server/package-progress-data";
 import { ensureCycleMediaFolder } from "@/src/server/cycle-project-folders";
 import { getWorkTurnInClosedAfter } from "@/src/server/program-settings";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { workTurnInClosedMessage } from "@/src/lib/work-turn-in";
 
 export function lastName(name: string | null | undefined) {
@@ -361,7 +362,7 @@ async function loadFinalCutGradePanel(input: {
   role: PlatformRole | null;
   userId: string;
 }): Promise<FinalCutGradePanel> {
-  const [graders, scores, row] = await Promise.all([
+  const [graders, scores, row, classPolicy] = await Promise.all([
     loadRequiredFinalCutGraders(),
     prisma.packageFinalCutScore.findMany({
       where: { rowId: input.rowId },
@@ -383,7 +384,8 @@ async function loadFinalCutGradePanel(input: {
           }
         }
       }
-    })
+    }),
+    getClassPolicy()
   ]);
   const members = row?.members ?? [];
   const memberIds = members.map((member) => member.userId);
@@ -423,7 +425,8 @@ async function loadFinalCutGradePanel(input: {
     grades.find((grade) => grade.turnedInDate)?.turnedInDate ??
     (row?.finalCutMediaItem ? uploadTurnInDate(row.finalCutMediaItem.createdAt, cycle?.finalCutDate ?? null) : null);
   const uploadedAt = row?.finalCutMediaItem?.createdAt ?? null;
-  const penalty = calculateLatePenalty(deadline, turnedIn, uploadedAt);
+  const grading = classPolicy.grading;
+  const penalty = calculateLatePenalty(deadline, turnedIn, uploadedAt, grading.late);
 
   const graderNames = [
     ...graders.map((grader) => ({
@@ -451,14 +454,15 @@ async function loadFinalCutGradePanel(input: {
     const memberPenalty = calculateLatePenalty(
       effectiveDeadline(cycle?.finalCutDate ?? null, approvedExtensionDaysFor(row, member.userId)),
       turnedIn,
-      uploadedAt
+      uploadedAt,
+      grading.late
     );
     const penaltyMultiplier = memberLatePenaltyMultiplier(memberPenalty, member.latePenaltyPercent);
     const preview = previewFinalCutOfficial({
       average: status.average,
       revisionCount: revisionCount > 0 ? revisionCount : 1,
       penaltyMultiplier
-    });
+    }, grading);
     return {
       userId: member.userId,
       name: userDisplayName(member.user) || member.user.name,
@@ -469,7 +473,7 @@ async function loadFinalCutGradePanel(input: {
         awardedPoints: awarded,
         revisionCount,
         scoresComplete: status.complete || legacyComplete
-      }),
+      }, grading),
       complete: status.complete,
       pendingCount: status.pendingIds.length,
       qualityAverage: status.qualityAverage,
@@ -479,7 +483,7 @@ async function loadFinalCutGradePanel(input: {
       revisionCapped: preview.revisionCapped,
       officialPoints: grade?.finalCutPoints != null && awarded != null ? grade.finalCutPoints : preview.official,
       revisionCount,
-      secondRevisionEligible: isEligibleForSecondRevision(awarded ?? status.average, revisionCount),
+      secondRevisionEligible: isEligibleForSecondRevision(awarded ?? status.average, revisionCount, grading),
       daysLate: memberPenalty.daysLate,
       penaltyMultiplier,
       automaticPenaltyMultiplier: memberPenalty.penaltyMultiplier,
@@ -600,7 +604,7 @@ export async function loadStudentNavGates(userId: string) {
     };
   }
   const approvalStage = row.approval?.stage ?? "DRAFT";
-  const remainingExecutiveSignoffs = remainingFromApproval(row.approval);
+  const remainingExecutiveSignoffs = remainingFromApproval(row.approval, (await getClassPolicy()).grading.packages);
   const approval = { stage: approvalStage };
   const statusInput = {
     proofOfContact: row.proofOfContact,
@@ -742,7 +746,8 @@ export async function loadCycleStageView(input: {
   // Before an executive releases the cycle, only the graders see the award (members, APs and the banner wait).
   const showAward = canGradeFinalCut(role) || awardReleased;
   const packageOfCycle = showAward ? packageOfCyclePanel : null;
-  const secondRevision = groupAllowsSecondFinalCut(existingGrades);
+  const grading = (await getClassPolicy()).grading;
+  const secondRevision = groupAllowsSecondFinalCut(existingGrades, grading);
   const reopened =
     input.slug === "final-cut" &&
     finalCutReopened({
@@ -852,7 +857,7 @@ export async function loadCycleStageView(input: {
         row.initialCutMediaItem?.currentVersion?.approvalStatus === "NEEDS_CHANGES",
       queuedForAirAt: row.queuedForAirAt?.toISOString() ?? null,
       approvalStage,
-      remainingExecutiveSignoffs: remainingFromApproval(row.approval),
+      remainingExecutiveSignoffs: remainingFromApproval(row.approval, grading.packages),
       assignedProducer: row.assignedProducer
         ? { id: row.assignedProducer.id, ...labeledUser(row.assignedProducer) }
         : null,
@@ -919,7 +924,7 @@ export async function initCycleStageUpload(input: {
       },
       select: { awardedFinalCutPoints: true, revisionCount: true }
     });
-    if (!groupAllowsSecondFinalCut(existingGrades)) {
+    if (!groupAllowsSecondFinalCut(existingGrades, (await getClassPolicy()).grading)) {
       throw new Error("CONFLICT");
     }
   }
@@ -1263,7 +1268,8 @@ export async function saveFinalCutGrade(input: {
   const gradeByMember = new Map(existingGrades.map((grade) => [grade.userId, grade]));
   const scoresWereComplete = (memberUserId: string) =>
     legacyComplete || memberGradeStatus({ requiredGraderIds, scores: scoresBefore, memberUserId }).complete;
-  // Members who already scored 75%+ keep that grade while the group revises for someone else.
+  const grading = (await getClassPolicy()).grading;
+  // Members who already scored 75%+ (the revision cap) keep that grade while the group revises for someone else.
   const entries = input.scores
     .filter((score) => {
       const grade = gradeByMember.get(score.memberUserId);
@@ -1271,11 +1277,11 @@ export async function saveFinalCutGrade(input: {
         awardedPoints: grade?.awardedFinalCutPoints ?? null,
         revisionCount: grade?.revisionCount ?? 0,
         scoresComplete: scoresWereComplete(score.memberUserId)
-      });
+      }, grading);
     })
     .map((score) => {
-      const qualityPoints = clampFinalCutPart(score.qualityPoints);
-      const effortPoints = clampFinalCutPart(score.effortPoints);
+      const qualityPoints = clampFinalCutPart(score.qualityPoints, grading);
+      const effortPoints = clampFinalCutPart(score.effortPoints, grading);
       return { memberUserId: score.memberUserId, qualityPoints, effortPoints, points: roundToTenth(qualityPoints + effortPoints) };
     });
 
@@ -1311,10 +1317,10 @@ export async function saveFinalCutGrade(input: {
       revisionCount: existing?.revisionCount ?? 0,
       scoresWereComplete: scoresWereComplete(entry.memberUserId)
     });
-    const awarded = capAwardedForRevision(status.average, revisionCount);
+    const awarded = capAwardedForRevision(status.average, revisionCount, grading);
     // Extensions can cover only some members, so the late penalty is per member.
     const deadline = effectiveDeadline(cycle?.finalCutDate ?? null, approvedExtensionDaysFor(row, entry.memberUserId));
-    const penalty = calculateLatePenalty(deadline, turnedIn, row.finalCutMediaItem?.createdAt);
+    const penalty = calculateLatePenalty(deadline, turnedIn, row.finalCutMediaItem?.createdAt, grading.late);
     const override = row.members.find((member) => member.userId === entry.memberUserId)?.latePenaltyPercent;
     const data = {
       awardedFinalCutPoints: awarded,
@@ -1398,6 +1404,7 @@ function notifyMembersGradesPublished(input: {
   cycleNumber: number;
   totalPoints: number;
   percentage: number;
+  maxPoints: number;
 }) {
   const baseUrl = process.env.APP_BASE_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "";
   const gradeUrl = baseUrl ? `${baseUrl.replace(/\/+$/, "")}/grades` : "/grades";
@@ -1414,6 +1421,7 @@ function notifyMembersGradesPublished(input: {
       cycleNumber: input.cycleNumber,
       totalPoints: input.totalPoints,
       percentage: input.percentage,
+      maxPoints: input.maxPoints,
       gradeUrl,
       mode: "published"
     })
@@ -1499,6 +1507,7 @@ export async function publishPackageCycleGrades(input: {
 
   if (newlyPublishedUserIds.length > 0) {
     const sample = existing.find((grade) => newlyPublishedUserIds.includes(grade.userId));
+    const finalCutMax = (await getClassPolicy()).grading.packages.finalCutPoints;
     const official = sample?.finalCutPoints ?? sample?.awardedFinalCutPoints ?? sample?.effortPoints ?? 0;
     notifyMembersGradesPublished({
       members: row.members
@@ -1506,7 +1515,8 @@ export async function publishPackageCycleGrades(input: {
         .map((member) => member.user),
       cycleNumber: row.cycleNumber,
       totalPoints: gradeTotal(official),
-      percentage: gradePercentage(gradeTotal(official))
+      percentage: gradePercentage(gradeTotal(official), finalCutMax),
+      maxPoints: finalCutMax
     });
   }
 

@@ -7,7 +7,9 @@ import { mainAppOrigin } from "@/src/lib/hosts";
 import { pacificDateKey } from "@/src/lib/meetings/schedule";
 import { normalizeEmail, PACKAGE_ADVISER_EMAIL } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
-import { FIRST_SHOW_DATE, addDaysToDateKey, formatShowDateLabel, listShowDatesThrough } from "@/src/lib/show-assignment";
+import { earliestFirstShowDate } from "@/src/lib/school-schedule";
+import { addDaysToDateKey, formatShowDateLabel, listShowDatesThrough } from "@/src/lib/show-assignment";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { showFilmingEndsAt } from "@/src/lib/show-roles-confirm";
 import { loadPalyClassSessions } from "@/src/server/paly-bell-schedule";
 import { loadShowAnchorNames } from "@/src/server/show-roles-confirm";
@@ -74,11 +76,12 @@ export async function runAnchorReminders(kind: AnchorReminderKind, now = new Dat
   const today = pacificDateKey(now);
   const filmingDay = kind === "night-before" ? addDaysToDateKey(today, 1) : today;
   const horizon = addDaysToDateKey(today, 7);
+  const policy = await getClassPolicy();
   const [overrides, sessions] = await Promise.all([
-    loadScheduleOverrides(FIRST_SHOW_DATE, horizon),
+    loadScheduleOverrides(earliestFirstShowDate(policy), horizon),
     loadPalyClassSessions(addDaysToDateKey(today, -7), horizon)
   ]);
-  const shows = listShowDatesThrough(horizon, overrides).filter(
+  const shows = listShowDatesThrough(horizon, overrides, policy).filter(
     (showDate) => showDate > filmingDay && pacificDateKey(showFilmingEndsAt(showDate, sessions)) === filmingDay
   );
   if (shows.length === 0) return { sent: 0, kind, filmingDay, reason: "no filming" };

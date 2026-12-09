@@ -24,6 +24,11 @@ vi.mock("@/src/lib/rate-limit", () => ({
 import { POST } from "@/app/api/livestreams/signups/route";
 import { GET } from "@/app/api/livestreams/route";
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
+});
+
 beforeEach(() => {
   vi.clearAllMocks();
   actor.role = null;

@@ -1,8 +1,11 @@
 import {
   FIRST_SHOW_DATE,
+  earliestFirstShowDate,
+  firstShowDateFor,
   resolveScheduleDay,
   toUtcDateKey,
-  type ScheduleKind
+  type ScheduleKind,
+  type SchedulePolicy
 } from "@/src/lib/school-schedule";
 
 export { FIRST_SHOW_DATE };
@@ -84,20 +87,23 @@ export function formatShowDateShort(dateKey: string) {
   });
 }
 
-function searchStartDateKey(fromDateKey: string) {
-  return fromDateKey < FIRST_SHOW_DATE ? FIRST_SHOW_DATE : fromDateKey;
+/** No show airs before its school year's first show. `policy` is the ClassPolicy (2026–27 when omitted). */
+function searchStartDateKey(fromDateKey: string, policy?: SchedulePolicy) {
+  const firstShow = firstShowDateFor(fromDateKey, policy);
+  return fromDateKey < firstShow ? firstShow : fromDateKey;
 }
 
 export function nextUpcomingShowDate(
   fromDateKey: string,
   overrides?: ScheduleOverrideMap | null,
-  options?: { includeToday?: boolean }
+  options?: { includeToday?: boolean; policy?: SchedulePolicy }
 ) {
-  const startKey = searchStartDateKey(fromDateKey);
+  const policy = options?.policy;
+  const startKey = searchStartDateKey(fromDateKey, policy);
   const includeToday = startKey === fromDateKey ? (options?.includeToday ?? true) : true;
   for (let offset = includeToday ? 0 : 1; offset <= 90; offset += 1) {
     const dateKey = addDaysToDateKey(startKey, offset);
-    if (resolveScheduleDay(dateKey, overrides).kind === "SHOW") {
+    if (resolveScheduleDay(dateKey, overrides, policy).kind === "SHOW") {
       return dateKey;
     }
   }
@@ -107,27 +113,29 @@ export function nextUpcomingShowDate(
 export function listUpcomingShowDates(
   fromDateKey: string,
   count = 8,
-  overrides?: ScheduleOverrideMap | null
+  overrides?: ScheduleOverrideMap | null,
+  policy?: SchedulePolicy
 ) {
-  const startKey = searchStartDateKey(fromDateKey);
+  const startKey = searchStartDateKey(fromDateKey, policy);
   const dates: string[] = [];
   for (let offset = 0; offset <= 120 && dates.length < count; offset += 1) {
     const dateKey = addDaysToDateKey(startKey, offset);
-    if (resolveScheduleDay(dateKey, overrides).kind === "SHOW") {
+    if (resolveScheduleDay(dateKey, overrides, policy).kind === "SHOW") {
       dates.push(dateKey);
     }
   }
   return dates;
 }
 
-/** Every SHOW day from the first air date through `endKey`, inclusive. */
-export function listShowDatesThrough(endKey: string, overrides?: ScheduleOverrideMap | null) {
-  if (endKey < FIRST_SHOW_DATE) {
+/** Every SHOW day from the first air date (of any configured school year) through `endKey`, inclusive. */
+export function listShowDatesThrough(endKey: string, overrides?: ScheduleOverrideMap | null, policy?: SchedulePolicy) {
+  const firstShow = earliestFirstShowDate(policy);
+  if (endKey < firstShow) {
     return [];
   }
   const dates: string[] = [];
-  for (let dateKey = FIRST_SHOW_DATE; dateKey <= endKey; dateKey = addDaysToDateKey(dateKey, 1)) {
-    if (resolveScheduleDay(dateKey, overrides).kind === "SHOW") {
+  for (let dateKey = firstShow; dateKey <= endKey; dateKey = addDaysToDateKey(dateKey, 1)) {
+    if (resolveScheduleDay(dateKey, overrides, policy).kind === "SHOW") {
       dates.push(dateKey);
     }
   }

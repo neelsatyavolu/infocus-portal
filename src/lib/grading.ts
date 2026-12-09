@@ -1,18 +1,32 @@
-import { MAX_CHECK_IN_POINTS_PER_CYCLE } from "@/src/lib/package-stages";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
+import {
+  participationPointsForDate as scheduledParticipationPointsForDate,
+  scheduleKindForDate,
+  type ScheduleKind,
+  type SchedulePolicy
+} from "@/src/lib/school-schedule";
+
+export type GradeWeights = { packages: number; participation: number; portfolio: number };
 
 /**
- * 2026-27 grading weights.
- *   55% packages, check-ins, and livestreams
- *   35% classroom participation
- *   10% final portfolio
+ * Category weights as fractions (0–1), from the grading policy's percents. Execs set them in
+ * Admin → Class rules; the 2026–27 default is 55% packages, check-ins and livestreams, 35%
+ * classroom participation, 10% final portfolio.
  */
-export const GRADE_WEIGHTS = {
-  packages: 0.55,
-  participation: 0.35,
-  portfolio: 0.1
-} as const;
+export function gradeWeights(policy: GradingPolicy = DEFAULT_GRADING_POLICY): GradeWeights {
+  return {
+    packages: policy.weights.packages / 100,
+    participation: policy.weights.participation / 100,
+    portfolio: policy.weights.portfolio / 100
+  };
+}
 
-export const MAX_FINAL_CUT_POINTS = 50;
+/** The default weights (0.55 / 0.35 / 0.10). Grade math takes the configured policy instead. */
+export const GRADE_WEIGHTS: GradeWeights = gradeWeights();
+
+/** Default points a final cut is graded out of; the configured value is `policy.packages.finalCutPoints`. */
+export const MAX_FINAL_CUT_POINTS = DEFAULT_GRADING_POLICY.packages.finalCutPoints;
 /** Full livestream credit is 8 hours/semester → 40 points (5 per hour). */
 export const POINTS_PER_LIVESTREAM_HOUR = 5;
 export const MAX_LIVESTREAM_POINTS = 40;
@@ -20,13 +34,14 @@ export const MAX_LIVESTREAM_POINTS = 40;
 export const POINTS_PER_LIVESTREAM = 20;
 /** @deprecated Prefer hour-based credit (8 hours / semester). */
 export const REQUIRED_LIVESTREAMS_PER_SEMESTER = 3;
-export const MAX_PORTFOLIO_POINTS = 100;
+/** Default points the portfolio is graded out of; the configured value is `policy.portfolioPoints`. */
+export const MAX_PORTFOLIO_POINTS = DEFAULT_GRADING_POLICY.portfolioPoints;
 
 /**
- * Participation schedule (2026–27):
+ * Participation schedule (2026–27 defaults):
  * Monday PA short period = 10; Tue/Thu class = 20 each; Wed/Fri shows none.
- * Holidays score 0. Nothing before FIRST_PARTICIPATION_DATE (2026-08-18).
- * See `src/lib/school-schedule.ts`.
+ * Holidays score 0. Nothing before the school year's first participation day (2026–27: Aug 18).
+ * Which days count is in `src/lib/school-schedule.ts`; the points come from the grading policy.
  */
 export {
   FIRST_PARTICIPATION_DATE,
@@ -35,10 +50,46 @@ export {
   PARTICIPATION_POINTS_PA,
   PARTICIPATION_POINTS_SHOW,
   PARTICIPATION_POINTS_PER_WEEK,
-  participationPointsForDate,
-  participationPointsForWeek,
   sumParticipationMax
 } from "@/src/lib/school-schedule";
+
+/**
+ * Participation points possible on a date: the policy's PA points on a PA day, its class points
+ * on a Tuesday/Thursday class day, 0 on every day the schedule does not score. `schedule` (the
+ * ClassPolicy) sets each school year's first show and first participation day.
+ */
+export function participationPointsForDate(
+  date: Date,
+  overrides?: ReadonlyMap<string, ScheduleKind> | null,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY,
+  schedule?: SchedulePolicy
+) {
+  if (scheduledParticipationPointsForDate(date, overrides, schedule) <= 0) {
+    return 0;
+  }
+  return scheduleKindForDate(date, overrides, schedule) === "PA"
+    ? policy.participation.paPoints
+    : policy.participation.classPoints;
+}
+
+/** Mon–Fri max for a week starting at UTC Monday midnight. Holidays / pre-term days count as 0. */
+export function participationPointsForWeek(
+  weekStart: Date,
+  overrides?: ReadonlyMap<string, ScheduleKind> | null,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY,
+  schedule?: SchedulePolicy
+) {
+  let total = 0;
+  for (let offset = 0; offset < 5; offset += 1) {
+    total += participationPointsForDate(new Date(weekStart.getTime() + offset * 24 * 60 * 60 * 1000), overrides, policy, schedule);
+  }
+  return total;
+}
+
+/** A normal week's participation points: one PA day and two class days (50 by default). */
+export function participationPointsPerWeek(policy: GradingPolicy = DEFAULT_GRADING_POLICY) {
+  return policy.participation.paPoints + 2 * policy.participation.classPoints;
+}
 
 export type CategoryScore = {
   earned: number;
@@ -84,7 +135,7 @@ function ratio(score: CategoryScore) {
   return score.earned / score.possible;
 }
 
-export function packageCategoryScore(input: GradeInput): CategoryScore {
+export function packageCategoryScore(input: GradeInput, policy: GradingPolicy = DEFAULT_GRADING_POLICY): CategoryScore {
   // Each component contributes to the denominator only once it is gradeable, so
   // an ungraded cycle or untracked livestream credit is not a silent zero.
   const finalCuts = graded(input.finalCutPoints);
@@ -93,15 +144,15 @@ export function packageCategoryScore(input: GradeInput): CategoryScore {
     if (earned === null) {
       return total;
     }
-    return total + (input.checkInPossible?.[index] ?? MAX_CHECK_IN_POINTS_PER_CYCLE);
+    return total + (input.checkInPossible?.[index] ?? maxCheckInPointsPerCycle(policy));
   }, 0);
 
   return {
     earned: sum(finalCuts) + sum(checkIns) + (input.livestreamPoints ?? 0),
     possible:
-      finalCuts.length * MAX_FINAL_CUT_POINTS +
+      finalCuts.length * policy.packages.finalCutPoints +
       checkInPossible +
-      (input.livestreamPoints === null ? 0 : MAX_LIVESTREAM_POINTS)
+      (input.livestreamPoints === null ? 0 : policy.livestream.requiredHours * policy.livestream.pointsPerHour)
   };
 }
 
@@ -113,13 +164,13 @@ export function participationCategoryScore(input: GradeInput): CategoryScore {
 }
 
 /**
- * An unmarked portfolio counts as full credit (100/100) until a grader saves a
+ * An unmarked portfolio counts as full credit (100/100 by default) until a grader saves a
  * score in the Grade Editor.
  */
-export function portfolioCategoryScore(input: GradeInput): CategoryScore {
+export function portfolioCategoryScore(input: GradeInput, policy: GradingPolicy = DEFAULT_GRADING_POLICY): CategoryScore {
   return {
-    earned: input.portfolioPoints ?? MAX_PORTFOLIO_POINTS,
-    possible: MAX_PORTFOLIO_POINTS
+    earned: input.portfolioPoints ?? policy.portfolioPoints,
+    possible: policy.portfolioPoints
   };
 }
 
@@ -128,15 +179,19 @@ export function portfolioCategoryScore(input: GradeInput): CategoryScore {
  * gradeable yet (possible = 0) is dropped and the remaining weights are
  * renormalised. Null when no category has anything gradeable.
  */
-export function weightedCategoryPercentage(scores: {
-  packages: CategoryScore;
-  participation: CategoryScore;
-  portfolio: CategoryScore;
-}) {
+export function weightedCategoryPercentage(
+  scores: {
+    packages: CategoryScore;
+    participation: CategoryScore;
+    portfolio: CategoryScore;
+  },
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
+) {
+  const weights = gradeWeights(policy);
   const categories: Array<{ weight: number; score: CategoryScore }> = [
-    { weight: GRADE_WEIGHTS.packages, score: scores.packages },
-    { weight: GRADE_WEIGHTS.participation, score: scores.participation },
-    { weight: GRADE_WEIGHTS.portfolio, score: scores.portfolio }
+    { weight: weights.packages, score: scores.packages },
+    { weight: weights.participation, score: scores.participation },
+    { weight: weights.portfolio, score: scores.portfolio }
   ];
 
   const active = categories.filter((category) => category.score.possible > 0);
@@ -157,14 +212,17 @@ export function weightedCategoryPercentage(scores: {
  * Weighted percentage across the three categories. An unmarked portfolio counts
  * as 100; with nothing else gradeable there is no grade (0, see hasGradeableWork).
  */
-export function weightedGradePercentage(input: GradeInput) {
-  if (!hasGradeableWork(input)) return 0;
+export function weightedGradePercentage(input: GradeInput, policy: GradingPolicy = DEFAULT_GRADING_POLICY) {
+  if (!hasGradeableWork(input, policy)) return 0;
   return (
-    weightedCategoryPercentage({
-      packages: packageCategoryScore(input),
-      participation: participationCategoryScore(input),
-      portfolio: portfolioCategoryScore(input)
-    }) ?? 0
+    weightedCategoryPercentage(
+      {
+        packages: packageCategoryScore(input, policy),
+        participation: participationCategoryScore(input),
+        portfolio: portfolioCategoryScore(input, policy)
+      },
+      policy
+    ) ?? 0
   );
 }
 
@@ -172,9 +230,9 @@ export function weightedGradePercentage(input: GradeInput) {
  * Whether any category has something gradeable. A student with nothing marked
  * yet has no grade at all -- reporting 0% (and therefore an F) would be wrong.
  */
-export function hasGradeableWork(input: GradeInput) {
+export function hasGradeableWork(input: GradeInput, policy: GradingPolicy = DEFAULT_GRADING_POLICY) {
   return (
-    packageCategoryScore(input).possible > 0 ||
+    packageCategoryScore(input, policy).possible > 0 ||
     participationCategoryScore(input).possible > 0 ||
     input.portfolioPoints !== null
   );

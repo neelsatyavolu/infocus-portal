@@ -1,6 +1,7 @@
 import { handleRouteError } from "@/src/lib/api-errors";
 import { buildCsv, csvFilename, csvResponse } from "@/src/lib/csv";
 import { semesterForDate } from "@/src/lib/livestream";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { hasPlatformRole } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 import { userDisplayName } from "@/src/lib/user-display";
@@ -31,13 +32,14 @@ export async function GET() {
       orderBy: [{ date: "asc" }, { userId: "asc" }]
     });
 
+    const policy = await getClassPolicy();
     const csv = buildCsv(
       ["Date", "Day", "Semester", "Name", "Email", "Points", "Comment", "Last saved"],
       entries.map((entry) => [
         // Participation dates are stored at UTC midnight of the school day.
         entry.date.toISOString().slice(0, 10),
         WEEKDAY[entry.date.getUTCDay()],
-        semesterForDate(entry.date).label,
+        semesterForDate(entry.date, policy).label,
         userDisplayName(entry.user) || entry.user.email,
         entry.user.email,
         entry.points,

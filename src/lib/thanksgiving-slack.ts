@@ -1,8 +1,10 @@
+import { pacificDateKey, pacificWallTimeToUtc } from "@/src/lib/meetings/schedule";
 import {
   HARVEST_CONTEST,
   HARVEST_KINDS,
   HARVEST_LABELS,
   harvestContestFor,
+  type HarvestContest,
   type HarvestCounts,
   type HarvestKind
 } from "@/src/lib/thanksgiving-board";
@@ -19,12 +21,46 @@ import {
 const FINAL_POST_GRACE_MS = 60 * 60_000;
 
 /** "standings" before the board goes dark, "final" for the reveal post, else null (also in a year with no contest). */
-export function harvestSlackPostKind(now: Date): "standings" | "final" | null {
-  if (!harvestContestFor(now)) return null;
+export function harvestSlackPostKind(now: Date, contest: HarvestContest = HARVEST_CONTEST): "standings" | "final" | null {
+  if (!harvestContestFor(now, contest)) return null;
   const time = now.getTime();
-  if (time < HARVEST_CONTEST.hiddenFrom.getTime()) return "standings";
-  const reveal = HARVEST_CONTEST.revealAt.getTime();
+  if (time < contest.hiddenFrom.getTime()) return "standings";
+  const reveal = contest.revealAt.getTime();
   return time >= reveal && time <= reveal + FINAL_POST_GRACE_MS ? "final" : null;
+}
+
+/** Standings posts go out at these Pacific hours… */
+const STANDINGS_HOURS = [0, 6, 9, 12, 15, 18, 21];
+/** …on the close day and the four days before it (2026: Nov 1–5). */
+const STANDINGS_DAYS = 5;
+
+/**
+ * Every post time of the contest, in order: the standings times before the board goes dark, then
+ * the reveal. The Inngest job (src/server/inngest-functions.ts) runs once a day and posts at the
+ * ones that fall on that day.
+ */
+export function harvestSlackPostTimes(contest: HarvestContest = HARVEST_CONTEST): Date[] {
+  const closeDay = pacificDateKey(contest.closesAt);
+  const times: Date[] = [];
+  for (let back = STANDINGS_DAYS - 1; back >= 0; back -= 1) {
+    const day = addDays(closeDay, -back);
+    for (const hour of STANDINGS_HOURS) {
+      const at = pacificWallTimeToUtc(day, hour, 0);
+      if (at.getTime() < contest.hiddenFrom.getTime()) times.push(at);
+    }
+  }
+  return [...times, contest.revealAt];
+}
+
+/** "YYYY-MM-DD" plus `days`. */
+function addDays(dateKey: string, days: number) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+/** The post times that fall on Pacific day `dateKey`. */
+export function slackPostTimesOn(dateKey: string, times: readonly Date[]): Date[] {
+  return times.filter((at) => pacificDateKey(at) === dateKey);
 }
 
 export function harvestSlackText(input: { kind: "standings" | "final"; boardUrl: string }) {

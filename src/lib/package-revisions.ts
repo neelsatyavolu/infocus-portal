@@ -1,10 +1,11 @@
 import type { PlatformRole } from "@prisma/client";
-import { MAX_FINAL_CUT_POINTS } from "@/src/lib/grading";
 import { clampFinalCutScore, type FinalCutMemberScore } from "@/src/lib/package-final-cut-scores";
 import { officialFinalCutPoints } from "@/src/lib/package-review-mail";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 
 /**
- * Revision + deadline policy for 2026-27.
+ * Revision + deadline policy for 2026-27 (defaults; the cap percent and final cut points are set
+ * in Admin → Class rules, `policy.packages.revisionCapPercent` and `finalCutPoints`).
  *
  * After the effective final-cut deadline (cycle date + approved extension), a
  * package that has not submitted a final cut through all three approval stages
@@ -16,10 +17,13 @@ import { officialFinalCutPoints } from "@/src/lib/package-review-mail";
  * below 75%. That member's revision is capped at 75%. Late 20%/30% is a separate
  * turn-in penalty applied after the quality cap.
  */
-export const SECOND_REVISION_CAP_MULTIPLIER = 0.75;
-export const SECOND_REVISION_CAP_POINTS = Math.floor(
-  SECOND_REVISION_CAP_MULTIPLIER * MAX_FINAL_CUT_POINTS
-);
+/** Highest score a second revision can earn, rounded down: 75% of 50 = 37 by default. */
+export function secondRevisionCapPoints(policy: GradingPolicy = DEFAULT_GRADING_POLICY) {
+  return Math.floor((policy.packages.revisionCapPercent / 100) * policy.packages.finalCutPoints);
+}
+
+export const SECOND_REVISION_CAP_MULTIPLIER = DEFAULT_GRADING_POLICY.packages.revisionCapPercent / 100;
+export const SECOND_REVISION_CAP_POINTS = secondRevisionCapPoints();
 
 export type UnresolvedFinalCutInput = {
   /** Producer true score. Null = not graded yet. */
@@ -48,7 +52,11 @@ export function isSecondRevision(revisionCount: number) {
   return revisionCount >= 2;
 }
 
-export function isEligibleForSecondRevision(awardedPoints: number | null, revisionCount: number) {
+export function isEligibleForSecondRevision(
+  awardedPoints: number | null,
+  revisionCount: number,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
+) {
   if (awardedPoints === null) {
     return false;
   }
@@ -57,14 +65,15 @@ export function isEligibleForSecondRevision(awardedPoints: number | null, revisi
     return false;
   }
 
-  return awardedPoints < SECOND_REVISION_CAP_POINTS;
+  return awardedPoints < secondRevisionCapPoints(policy);
 }
 
 /** The group may re-upload when any member scored below 75% and has not revised yet. */
 export function groupAllowsSecondFinalCut(
-  grades: Array<{ awardedFinalCutPoints: number | null; revisionCount: number }>
+  grades: Array<{ awardedFinalCutPoints: number | null; revisionCount: number }>,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
-  return grades.some((grade) => isEligibleForSecondRevision(grade.awardedFinalCutPoints, grade.revisionCount));
+  return grades.some((grade) => isEligibleForSecondRevision(grade.awardedFinalCutPoints, grade.revisionCount, policy));
 }
 
 /** Executive producers, the adviser and super admins may reopen a group's Final Cut. */
@@ -99,32 +108,42 @@ export function nextMemberRevisionCount(input: {
  * Revisions are per member. When the group re-uploads for a member below 75%,
  * a member who already scored 75% or more keeps their grade and is not re-scored.
  */
-export function memberGradeLocked(input: {
-  awardedPoints: number | null;
-  revisionCount: number;
-  scoresComplete: boolean;
-}) {
+export function memberGradeLocked(
+  input: {
+    awardedPoints: number | null;
+    revisionCount: number;
+    scoresComplete: boolean;
+  },
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
+) {
   return (
     input.awardedPoints !== null &&
     !input.scoresComplete &&
-    !isEligibleForSecondRevision(input.awardedPoints, input.revisionCount)
+    !isEligibleForSecondRevision(input.awardedPoints, input.revisionCount, policy)
   );
 }
 
-export function capAwardedForRevision(awardedPoints: number, revisionCount: number) {
-  const awarded = clampFinalCutScore(awardedPoints);
+export function capAwardedForRevision(
+  awardedPoints: number,
+  revisionCount: number,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
+) {
+  const awarded = clampFinalCutScore(awardedPoints, policy);
   if (!isSecondRevision(revisionCount)) {
     return awarded;
   }
 
-  return Math.min(awarded, SECOND_REVISION_CAP_POINTS);
+  return Math.min(awarded, secondRevisionCapPoints(policy));
 }
 
-export function previewFinalCutOfficial(input: {
-  average: number | null;
-  revisionCount: number;
-  penaltyMultiplier: number;
-}) {
+export function previewFinalCutOfficial(
+  input: {
+    average: number | null;
+    revisionCount: number;
+    penaltyMultiplier: number;
+  },
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
+) {
   if (input.average == null) {
     return {
       quality: null as number | null,
@@ -133,8 +152,8 @@ export function previewFinalCutOfficial(input: {
       revisionCapped: false
     };
   }
-  const quality = clampFinalCutScore(input.average);
-  const afterRevisionCap = capAwardedForRevision(quality, input.revisionCount);
+  const quality = clampFinalCutScore(input.average, policy);
+  const afterRevisionCap = capAwardedForRevision(quality, input.revisionCount, policy);
   return {
     quality,
     afterRevisionCap,
@@ -150,7 +169,8 @@ export function previewFinalCutOfficial(input: {
 export function membersAwaitingFinalCutScores(
   memberIds: string[],
   scores: FinalCutMemberScore[],
-  grades: Array<{ userId: string; awardedFinalCutPoints: number | null; revisionCount: number }>
+  grades: Array<{ userId: string; awardedFinalCutPoints: number | null; revisionCount: number }>,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
   const scoredMembers = new Set(scores.map((score) => score.memberUserId));
   const lockedMembers = new Set(
@@ -159,7 +179,7 @@ export function membersAwaitingFinalCutScores(
         (grade) =>
           grade.awardedFinalCutPoints !== null &&
           !scoredMembers.has(grade.userId) &&
-          !isEligibleForSecondRevision(grade.awardedFinalCutPoints, grade.revisionCount)
+          !isEligibleForSecondRevision(grade.awardedFinalCutPoints, grade.revisionCount, policy)
       )
       .map((grade) => grade.userId)
   );

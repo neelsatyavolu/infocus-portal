@@ -19,6 +19,10 @@ vi.mock("@/src/server/paly-bell-schedule", () => ({ loadPalyClassSessions: mocks
 vi.mock("@/src/server/show-schedule", () => ({ loadScheduleOverrides: vi.fn().mockResolvedValue(new Map()) }));
 vi.mock("@/src/server/show-roles-confirm", () => ({ loadShowAnchorNames: mocks.loadShowAnchorNames }));
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: async () => DEFAULT_CLASS_POLICY };
+});
 import { runAnchorReminders } from "@/src/server/anchor-reminders";
 
 // Wednesday, October 14, 2026 is a show day, filmed in 1st period on Tuesday the 13th. PDT is UTC-7.

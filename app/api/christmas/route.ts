@@ -5,7 +5,6 @@ import {
   acceptsChristmasCatches,
   christmasCarryOverKinds,
   christmasPhase,
-  CHRISTMAS_CONTEST,
   CHRISTMAS_GAME,
   CHRISTMAS_KINDS,
   seesChristmasBoard
@@ -18,6 +17,7 @@ import { viewerPoints } from "@/src/lib/thanksgiving-board";
 import { MAX_CATCHES_PER_BATCH } from "@/src/lib/thanksgiving-guard";
 import { loadChristmasContest, loadChristmasReviewRows, settleChristmasContest } from "@/src/server/christmas";
 import { mayGrantExtensions } from "@/src/server/extension-requests";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 import { requireRealUserId } from "@/src/server/native-push-devices";
 import { carryOverSeason, loadSeasonBoard, loadSeasonCounts, recordSeasonCatches } from "@/src/server/seasonal-scores";
 
@@ -55,13 +55,14 @@ export async function GET() {
     const access = await getPlatformAccess(user.email);
     const admin = mayGrantExtensions(access.role);
     const now = new Date();
+    const contest = (await getHolidayContests()).christmas;
     await settleChristmasContest(now);
     const [board, result, viewerCounts] = await Promise.all([
       loadSeasonBoard(CHRISTMAS_GAME, now),
       loadChristmasContest(now),
       loadSeasonCounts(CHRISTMAS_GAME, userId, now)
     ]);
-    const hidden = !seesChristmasBoard(now, access.role);
+    const hidden = !seesChristmasBoard(now, access.role, contest);
     return okUnmapped({
       ...board,
       ...(hidden ? { rows: [], disqualified: [] } : {}),
@@ -70,9 +71,9 @@ export async function GET() {
       viewerTotal: viewerPoints(board, userId),
       viewerCounts,
       contest: {
-        closesAt: CHRISTMAS_CONTEST.closesAt.toISOString(),
-        prizeDays: CHRISTMAS_CONTEST.prizeDays,
-        phase: christmasPhase(now),
+        closesAt: contest.closesAt.toISOString(),
+        prizeDays: contest.prizeDays,
+        phase: christmasPhase(now, contest),
         result
       },
       review: admin && !hidden ? await loadChristmasReviewRows(now) : null

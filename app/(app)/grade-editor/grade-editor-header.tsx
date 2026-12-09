@@ -5,7 +5,8 @@ import { PageHeader } from "@/components/page-header";
 import { Spinner } from "@/components/kit/spinner";
 import { CountBadge, SaveState, StatusTag, type SaveStateValue } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
-import { MAX_PACKAGE_PER_CYCLE, type CycleTab, type ViewMode } from "./grade-editor-types";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import type { CycleTab, ViewMode } from "./grade-editor-types";
 import { formatLongDate, formatPercent } from "./grade-editor-utils";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
@@ -65,6 +66,7 @@ export function GradeEditorHeader({
   publishAllDisabled: boolean;
   onPublishAll: () => void;
 }) {
+  const grading = useClassPolicy().grading;
   const focus = cycle?.focus?.trim();
 
   const status =
@@ -93,7 +95,9 @@ export function GradeEditorHeader({
       totalsLoading ? (
         "Loading totals…"
       ) : (
-        <span title="Packages (final cuts, check-ins, livestream) 55%, Participation 35%, Portfolio 10%. Only work that is due or graded counts, like the student gradebook.">
+        <span
+          title={`Packages (final cuts, check-ins, livestream) ${grading.weights.packages}%, Participation ${grading.weights.participation}%, Portfolio ${grading.weights.portfolio}%. Only work that is due or graded counts, like the student gradebook.`}
+        >
           {totalsReporterCount} reporters · weighted 55 / 35 / 10, work due so far
         </span>
       )
@@ -121,7 +125,7 @@ export function GradeEditorHeader({
               avg{" "}
               {stats.averageTotal === null
                 ? "—"
-                : `${stats.averageTotal.toFixed(1)}/${MAX_PACKAGE_PER_CYCLE} (${formatPercent(stats.averagePercentage)})`}
+                : `${stats.averageTotal.toFixed(1)}/${grading.packages.finalCutPoints} (${formatPercent(stats.averagePercentage)})`}
             </span>
           </>
         ) : null}

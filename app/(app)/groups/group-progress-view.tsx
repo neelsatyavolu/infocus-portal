@@ -5,11 +5,12 @@ import { Panel } from "@/components/kit/panel";
 import { LoadingRegion, TableSkeleton } from "@/components/kit/skeleton";
 import { StageStatusGroup, StageTotals, StageToggleGroup, type StageToggle } from "@/components/groups/stage-track";
 import {
-  MAX_CHECK_IN_POINTS_PER_CYCLE,
+  maxCheckInPointsPerCycle,
   PACKAGE_STAGE_LABELS,
   PACKAGE_STAGES,
   type PackageStage
 } from "@/src/lib/package-stages";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { cn } from "@/src/lib/utils";
 import { STAGE_SHORT, type ExecutiveBucket, type GroupRowView } from "./group-row-model";
 
@@ -56,10 +57,11 @@ function TopicLink({ view, block = false }: { view: GroupRowView; block?: boolea
 }
 
 function CheckIns({ value }: { value: number }) {
+  const max = maxCheckInPointsPerCycle(useClassPolicy().grading);
   return (
     <span className="font-mono-broadcast text-[13px] tabular-nums" title="Check-in points">
       <span className="text-foreground">{value}</span>
-      <span className="text-muted-foreground">/{MAX_CHECK_IN_POINTS_PER_CYCLE}</span>
+      <span className="text-muted-foreground">/{max}</span>
     </span>
   );
 }

@@ -1,32 +1,45 @@
 import type { PlatformRole } from "@prisma/client";
-import { MAX_FINAL_CUT_POINTS } from "@/src/lib/grading";
 import { cycleSemesterTerm } from "@/src/lib/package-grades";
-import { MAX_CHECK_IN_POINTS_PER_CYCLE } from "@/src/lib/package-stages";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 
-/** Regular reporters: 3 packages in S1, 4 in S2 (capped by how many cycles exist). */
-export const STUDENT_REQUIRED_CYCLES = { 1: 3, 2: 4 } as const;
-/** Associate producers: 2 packages in S1, 3 in S2. */
-export const ASSOCIATE_REQUIRED_CYCLES = { 1: 2, 2: 3 } as const;
+/**
+ * Associate producers: 2 packages in S1, 3 in S2 by default (`policy.packages.associateRequired`,
+ * set in Admin → Class rules). Regular reporters make one package per cycle in the semester.
+ */
+export const ASSOCIATE_REQUIRED_CYCLES = {
+  1: DEFAULT_GRADING_POLICY.packages.associateRequired.s1,
+  2: DEFAULT_GRADING_POLICY.packages.associateRequired.s2
+} as const;
 
 export function isAssociateProducerRole(role: PlatformRole | null | undefined) {
   return role === "ASSOCIATE_PRODUCER";
 }
 
+/**
+ * Packages a student must make in semester `term`, where `availableCount` is how many cycles that
+ * semester has (the cycles cyclesPerSemester turns on). Reporters make one per cycle; associates
+ * make the policy's count for the semester, capped at the cycles that exist.
+ */
 export function requiredCyclesForRole(
   role: PlatformRole | null | undefined,
   term: 1 | 2,
-  availableCount: number
+  availableCount: number,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
-  const table = isAssociateProducerRole(role) ? ASSOCIATE_REQUIRED_CYCLES : STUDENT_REQUIRED_CYCLES;
-  return Math.min(table[term], Math.max(0, availableCount));
+  const available = Math.max(0, availableCount);
+  if (!isAssociateProducerRole(role)) return available;
+  const associate = policy.packages.associateRequired;
+  return Math.min(term === 1 ? associate.s1 : associate.s2, available);
 }
 
 export function semesterCheckInMax(
   role: PlatformRole | null | undefined,
   term: 1 | 2,
-  availableCount: number
+  availableCount: number,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
-  return requiredCyclesForRole(role, term, availableCount) * MAX_CHECK_IN_POINTS_PER_CYCLE;
+  return requiredCyclesForRole(role, term, availableCount, policy) * maxCheckInPointsPerCycle(policy);
 }
 
 export type CycleQuotaInput = {
@@ -51,10 +64,10 @@ export type CycleQuotaResult = {
   countedCheckInPossible: Array<number | null>;
 };
 
-function cycleRank(cycle: CycleQuotaInput) {
+function cycleRank(cycle: CycleQuotaInput, finalCutMax: number) {
   const earned = (cycle.finalCutPoints ?? 0) + (cycle.checkInPoints ?? 0);
   const possible =
-    (cycle.finalCutPoints !== null ? MAX_FINAL_CUT_POINTS : 0) +
+    (cycle.finalCutPoints !== null ? finalCutMax : 0) +
     (cycle.checkInPoints !== null ? (cycle.checkInPossible ?? 0) : 0);
   if (possible <= 0) return -1;
   return earned / possible;
@@ -72,8 +85,10 @@ function cycleRank(cycle: CycleQuotaInput) {
 export function applyCycleRequirementQuota(
   cycles: CycleQuotaInput[],
   role: PlatformRole | null | undefined,
-  pickedCycleNumbers?: readonly number[] | null
+  pickedCycleNumbers?: readonly number[] | null,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ): CycleQuotaResult {
+  const checkInMax = maxCheckInPointsPerCycle(policy);
   const countedCycles = cycles.map(() => true);
   const displayFinalCutPoints = cycles.map((cycle) => cycle.finalCutPoints);
   const displayCheckInPoints = cycles.map((cycle) => cycle.checkInPoints);
@@ -119,16 +134,16 @@ export function applyCycleRequirementQuota(
           const finalCut = zero && !cycle.finalCutExcluded ? 0 : null;
           displayFinalCutPoints[index] = finalCut;
           displayCheckInPoints[index] = zero ? 0 : null;
-          displayCheckInPossible[index] = zero ? MAX_CHECK_IN_POINTS_PER_CYCLE : null;
+          displayCheckInPossible[index] = zero ? checkInMax : null;
           countedFinalCutPoints[index] = finalCut;
           countedCheckInPoints[index] = zero ? 0 : null;
-          countedCheckInPossible[index] = zero ? MAX_CHECK_IN_POINTS_PER_CYCLE : null;
+          countedCheckInPossible[index] = zero ? checkInMax : null;
         }
       }
       continue;
     }
 
-    const required = requiredCyclesForRole(role, term, indices.length);
+    const required = requiredCyclesForRole(role, term, indices.length, policy);
     const memberIdx = indices.filter((index) => cycles[index]!.isMember);
     const skippedIdx = indices.filter((index) => !cycles[index]!.isMember);
 
@@ -142,7 +157,10 @@ export function applyCycleRequirementQuota(
       countedCheckInPossible[index] = null;
     }
 
-    const ranked = [...memberIdx].sort((left, right) => cycleRank(cycles[right]!) - cycleRank(cycles[left]!));
+    const ranked = [...memberIdx].sort(
+      (left, right) =>
+        cycleRank(cycles[right]!, policy.packages.finalCutPoints) - cycleRank(cycles[left]!, policy.packages.finalCutPoints)
+    );
     const kept = new Set(ranked.slice(0, required));
     for (const index of memberIdx) {
       if (kept.has(index)) continue;
@@ -162,10 +180,10 @@ export function applyCycleRequirementQuota(
       countedCycles[index] = true;
       displayFinalCutPoints[index] = cycles[index]!.finalCutExcluded ? null : 0;
       displayCheckInPoints[index] = 0;
-      displayCheckInPossible[index] = MAX_CHECK_IN_POINTS_PER_CYCLE;
+      displayCheckInPossible[index] = checkInMax;
       countedFinalCutPoints[index] = cycles[index]!.finalCutExcluded ? null : 0;
       countedCheckInPoints[index] = 0;
-      countedCheckInPossible[index] = MAX_CHECK_IN_POINTS_PER_CYCLE;
+      countedCheckInPossible[index] = checkInMax;
       selected += 1;
     }
   }

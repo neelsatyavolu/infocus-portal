@@ -7,7 +7,9 @@ import {
   resolveShowManagersForDates,
   type ShowManagerAssignment
 } from "@/src/lib/show-manager";
-import { FIRST_SHOW_DATE, isDateKey } from "@/src/lib/show-assignment";
+import { earliestFirstShowDate } from "@/src/lib/school-schedule";
+import { isDateKey } from "@/src/lib/show-assignment";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { loadScheduleOverrides } from "@/src/server/show-schedule";
 
 async function loadShowManagerCandidates() {
@@ -46,12 +48,14 @@ export async function resolveShowManagers(dateKeys: string[]): Promise<{
   }
 
   const endKey = unique.reduce((latest, dateKey) => (dateKey > latest ? dateKey : latest));
+  const policy = await getClassPolicy();
+  const firstShow = earliestFirstShowDate(policy);
   const [entries, scheduleOverrides] = await Promise.all([
     prisma.masterCalendarEntry.findMany({
-      where: { date: { gte: FIRST_SHOW_DATE, lte: endKey } },
+      where: { date: { gte: firstShow, lte: endKey } },
       select: { date: true, content: true }
     }),
-    loadScheduleOverrides(FIRST_SHOW_DATE, endKey)
+    loadScheduleOverrides(firstShow, endKey)
   ]);
 
   const overridesByDate = new Map<string, string>();
@@ -68,7 +72,8 @@ export async function resolveShowManagers(dateKeys: string[]): Promise<{
       dateKeys: unique,
       pool,
       overridesByDate,
-      scheduleOverrides
+      scheduleOverrides,
+      policy
     })
   };
 }

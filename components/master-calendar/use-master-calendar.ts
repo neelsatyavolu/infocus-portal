@@ -37,6 +37,8 @@ import {
   type ShowManagerAssignment
 } from "@/components/master-calendar/calendar-model";
 import { postJson, type ApiPayload } from "@/components/master-calendar/post-json";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { masterCalendarStartMonth } from "@/src/lib/master-calendar-month";
 
 /** A save that hasn't answered by then is sent again (post-json.ts); a normal one takes under 1 s. */
 const SAVE_RETRY_MS = 8000;
@@ -96,7 +98,8 @@ export type SyncState =
  */
 export function useMasterCalendar(initialData: CalendarResponse) {
   const initialEntries = useMemo(() => entriesRecord(initialData.entries), [initialData.entries]);
-  const [monthCursor, setMonthCursor] = useState(() => monthCursorFromKey(initialData.month));
+  const startMonth = masterCalendarStartMonth(useClassPolicy());
+  const [monthCursor, setMonthCursor] = useState(() => monthCursorFromKey(initialData.month, startMonth));
   const [entries, setEntries] = useState<Record<string, string>>(initialEntries);
   const [scheduleDays, setScheduleDays] = useState<ScheduleDay[]>(initialData.schedule ?? []);
   const [canEdit, setCanEdit] = useState(initialData.canEdit);
@@ -141,7 +144,7 @@ export function useMasterCalendar(initialData: CalendarResponse) {
   const monthKey = useMemo(() => toMonthKey(monthCursor), [monthCursor]);
   const weeks = useMemo(() => buildWeekRows(monthCursor), [monthCursor]);
   const monthTitle = formatMonthTitle(monthCursor);
-  const atCalendarStart = isCalendarStart(monthCursor);
+  const atCalendarStart = isCalendarStart(monthCursor, startMonth);
 
   useEffect(() => {
     syncingRef.current = syncing;
@@ -239,7 +242,7 @@ export function useMasterCalendar(initialData: CalendarResponse) {
   }, []);
 
   function shiftMonth(offset: number) {
-    const next = clampToCalendarStart(new Date(monthCursor.getFullYear(), monthCursor.getMonth() + offset, 1));
+    const next = clampToCalendarStart(new Date(monthCursor.getFullYear(), monthCursor.getMonth() + offset, 1), startMonth);
     const nextKey = toMonthKey(next);
     if (nextKey === monthKey) return;
     void loadMonth(nextKey, next);
@@ -247,7 +250,7 @@ export function useMasterCalendar(initialData: CalendarResponse) {
 
   /** Loads the current month. Returns false when it is already showing (nothing to load). */
   function goToCurrentMonth() {
-    const next = clampToCalendarStart(new Date());
+    const next = clampToCalendarStart(new Date(), startMonth);
     const nextKey = toMonthKey(next);
     if (nextKey === monthKey) return false;
     void loadMonth(nextKey, next);

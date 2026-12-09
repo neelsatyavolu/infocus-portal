@@ -7,8 +7,6 @@ import {
   type ClassBoardDeadline,
   type ClassBoardLivestream
 } from "@/src/lib/class-board";
-import { CHRISTMAS_CONTEST } from "@/src/lib/christmas-board";
-import { HARVEST_CONTEST } from "@/src/lib/thanksgiving-board";
 import { cn } from "@/src/lib/utils";
 import { CAPACITY_TONE, CREW_OPEN, dayKindTag, splitRoleLine } from "./board-format";
 import { BOARD_TEXT } from "./board-scale";
@@ -54,6 +52,9 @@ export type BoardHarvest = {
   harvestHourLive: boolean;
   /** The dark last hour until the reveal: no names, just when the winner comes out. */
   hidden: boolean;
+  /** The configured contest's close and reveal, e.g. "11:59 PM Fri, Dec 11" and "8:00 AM Sat, Dec 12". */
+  closesLabel: string;
+  revealLabel: string;
 };
 
 export function BoardRail({
@@ -174,13 +175,12 @@ function DueNext({ deadlines }: { deadlines: ClassBoardDeadline[] }) {
  */
 function Leaderboard({ harvest }: { harvest: BoardHarvest }) {
   const christmas = harvest.season === "christmas";
-  const contest = christmas ? CHRISTMAS_CONTEST : HARVEST_CONTEST;
   const meta = harvest.hidden
     ? "Board is dark"
     : harvest.harvestHourLive
       ? "Harvest hour · 2× points"
       : harvest.contestOpen
-      ? `Closes ${contest.closesLabel}`
+      ? `Closes ${harvest.closesLabel}`
         : christmas
           ? "Christmas"
           : "Thanksgiving";
@@ -191,7 +191,7 @@ function Leaderboard({ harvest }: { harvest: BoardHarvest }) {
       meta={meta}
       className={cn(christmas ? "christmas-show" : "thanksgiving-show", "border-t border-border md:col-span-2 md:row-start-3 lg:shrink-0")}
     >
-      {harvest.hidden ? <RailEmpty>{`Standings are hidden. Winner revealed ${contest.revealLabel}.`}</RailEmpty> : null}
+      {harvest.hidden ? <RailEmpty>{`Standings are hidden. Winner revealed ${harvest.revealLabel}.`}</RailEmpty> : null}
       <ol>
         {harvest.rows.map((row) => (
           <li key={row.userId} className={HARVEST_ROW}>

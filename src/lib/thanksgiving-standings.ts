@@ -1,4 +1,4 @@
-import { HARVEST_CONTEST, type RankedEntry } from "@/src/lib/thanksgiving-board";
+import { HARVEST_CONTEST, type HarvestContest, type RankedEntry } from "@/src/lib/thanksgiving-board";
 
 /**
  * Words and numbers around the Thanksgiving leaderboard: how far each person moved since
@@ -43,8 +43,8 @@ export function viewerGapLine(rows: readonly GapRow[], viewerId: string, tiebrea
 }
 
 /** The final hour before the close (the dark hour), when the top bar counts down. */
-export function inFinalHour(now: number): boolean {
-  return now >= HARVEST_CONTEST.hiddenFrom.getTime() && now <= HARVEST_CONTEST.closesAt.getTime();
+export function inFinalHour(now: number, contest: HarvestContest = HARVEST_CONTEST): boolean {
+  return now >= contest.hiddenFrom.getTime() && now <= contest.closesAt.getTime();
 }
 
 /** "59:12", or "1:00:00" for a full hour; never below 0:00. */

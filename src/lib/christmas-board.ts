@@ -1,6 +1,7 @@
 import { CHRISTMAS_WINDOW } from "@/src/lib/christmas";
 import { inWindowPacific, pacificDay } from "@/src/lib/season-window";
-import { isDarkAt, phaseOf, seesBoardAt, type ContestPhase, type ContestSchedule } from "@/src/lib/seasonal-contest";
+import { DEFAULT_EVENTS_POLICY, type ChristmasContestPolicy } from "@/src/lib/policy/events-policy";
+import { contestScheduleFrom, isDarkAt, phaseOf, seesBoardAt, type ContestPhase, type ContestSchedule } from "@/src/lib/seasonal-contest";
 import type { DisqualifiedSeasonEntry, RankedSeasonEntry, SeasonCounts, SeasonGame } from "@/src/lib/seasonal-game";
 
 /**
@@ -62,49 +63,48 @@ export function acceptsChristmasCatches(now: Date): boolean {
 }
 
 /**
- * The 2026 contest: whoever is first at 11:59 PM Pacific on Friday, December 11 wins a one-day
- * pre-approved extension for their package group in the cycle running then (src/server/christmas.ts
- * works the cycle out from the date). Blind from 11:00 PM; revealed at 8:00 AM Saturday on the
- * Portal and in Slack. The board keeps counting afterwards.
+ * The contest, set in Admin (events policy, contests.christmas): whoever is first at the close
+ * wins a pre-approved extension for their package group in the cycle running then
+ * (src/server/christmas.ts works the cycle out from the date). Blind for the last hour; revealed
+ * the next morning on the Portal and in Slack. The board keeps counting afterwards.
  */
-export const CHRISTMAS_CONTEST: ContestSchedule & { opensAt: Date } = {
-  year: 2026,
-  /** The season's first day (Pacific): the board, its link and the popup start here. */
-  opensAt: new Date("2026-11-28T00:00:00-08:00"),
-  closesAt: new Date("2026-12-11T23:59:59.999-08:00"),
-  closesLabel: "11:59 PM Fri, Dec 11",
-  hiddenFrom: new Date("2026-12-11T23:00:00-08:00"),
-  hiddenLabel: "11:00 PM",
-  revealAt: new Date("2026-12-12T08:00:00-08:00"),
-  revealLabel: "8:00 AM Sat, Dec 12",
-  prizeDays: 1
+export type ChristmasContest = ContestSchedule & {
+  /** The board, its link and the popup start here. */
+  opensAt: Date;
 };
 
-/** The contest for `now`'s board year, or null (no other year has one). */
-export function christmasContestFor(now: Date): typeof CHRISTMAS_CONTEST | null {
-  return christmasYear(now) === CHRISTMAS_CONTEST.year ? CHRISTMAS_CONTEST : null;
+export function christmasContestFrom(policy: ChristmasContestPolicy): ChristmasContest {
+  return { ...contestScheduleFrom(policy), opensAt: new Date(policy.opensAt) };
 }
 
-/** The leaderboard (its link, /christmas, the Class Board top five, the popup, the countdown): from the season's start until the reveal. */
-export function isChristmasLeaderboardOpen(now: Date): boolean {
+/** The 2026 contest (opens Nov 28; closes 11:59 PM Fri, Dec 11; reveal 8:00 AM Sat, Dec 12; one day): the default. */
+export const CHRISTMAS_CONTEST: ChristmasContest = christmasContestFrom(DEFAULT_EVENTS_POLICY.contests.christmas);
+
+/** The contest for `now`'s board year, or null (the configured close is in another year). */
+export function christmasContestFor(now: Date, contest: ChristmasContest = CHRISTMAS_CONTEST): ChristmasContest | null {
+  return christmasYear(now) === contest.year ? contest : null;
+}
+
+/** The leaderboard (its link, /christmas, the Class Board top five, the popup, the countdown): from the opening until the reveal. */
+export function isChristmasLeaderboardOpen(now: Date, contest: ChristmasContest = CHRISTMAS_CONTEST): boolean {
   const time = now.getTime();
-  return time >= CHRISTMAS_CONTEST.opensAt.getTime() && time < CHRISTMAS_CONTEST.revealAt.getTime();
+  return time >= contest.opensAt.getTime() && time < contest.revealAt.getTime();
 }
 
-export function christmasPhase(now: Date): ContestPhase {
-  return phaseOf(CHRISTMAS_CONTEST, now);
+export function christmasPhase(now: Date, contest: ChristmasContest = CHRISTMAS_CONTEST): ContestPhase {
+  return phaseOf(contest, now);
 }
 
-export function isChristmasBoardHidden(now: Date): boolean {
-  return isDarkAt(CHRISTMAS_CONTEST, now);
+export function isChristmasBoardHidden(now: Date, contest: ChristmasContest = CHRISTMAS_CONTEST): boolean {
+  return isDarkAt(contest, now);
 }
 
-export function seesChristmasBoard(now: Date, role: string | null | undefined): boolean {
-  return seesBoardAt(CHRISTMAS_CONTEST, now, role);
+export function seesChristmasBoard(now: Date, role: string | null | undefined, contest: ChristmasContest = CHRISTMAS_CONTEST): boolean {
+  return seesBoardAt(contest, now, role);
 }
 
-export function isChristmasContestOpen(now: Date): boolean {
-  return now.getTime() <= CHRISTMAS_CONTEST.closesAt.getTime();
+export function isChristmasContestOpen(now: Date, contest: ChristmasContest = CHRISTMAS_CONTEST): boolean {
+  return now.getTime() <= contest.closesAt.getTime();
 }
 
 const ONE: Record<ChristmasKind, string> = { gifts: "present", gingerbread: "gingerbread man", cocoa: "cocoa", stars: "shooting star" };

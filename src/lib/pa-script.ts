@@ -1,8 +1,18 @@
-import { resolveScheduleDay, type ScheduleKind } from "@/src/lib/school-schedule";
+import { resolveScheduleDay, type ScheduleKind, type SchedulePolicy } from "@/src/lib/school-schedule";
 import { addDaysToDateKey } from "@/src/lib/show-assignment";
 
-// PA scripts began with the 2026–27 school year.
+/** First day of 2026–27, when PA scripts began. Used only when no school years are passed. */
 export const PA_CALENDAR_START = "2026-08-13";
+
+/**
+ * No PA script before the current school year's first day: the first configured year that has
+ * not ended by `today` (or the last one). `policy` is the ClassPolicy; omitted, PA_CALENDAR_START.
+ */
+export function paCalendarStart(today: string, policy?: SchedulePolicy) {
+  const years = [...(policy?.schoolYears ?? [])].sort((a, b) => a.firstDay.localeCompare(b.firstDay));
+  if (years.length === 0) return PA_CALENDAR_START;
+  return (years.find((year) => year.lastDay >= today) ?? years[years.length - 1]).firstDay;
+}
 /** How far ahead the next PA day is looked for: longer than any summer break. */
 const PA_LOOKAHEAD_DAYS = 120;
 
@@ -22,13 +32,15 @@ export function paToday(now = new Date()) {
 
 export function nextPaDate(
   now = new Date(),
-  overrides?: ReadonlyMap<string, { kind: ScheduleKind; label?: string }>
+  overrides?: ReadonlyMap<string, { kind: ScheduleKind; label?: string }>,
+  policy?: SchedulePolicy
 ) {
   const today = paToday(now);
-  const start = today < PA_CALENDAR_START ? PA_CALENDAR_START : today;
+  const calendarStart = paCalendarStart(today, policy);
+  const start = today < calendarStart ? calendarStart : today;
   const end = paCalendarEnd(start);
   for (let date = start; date <= end; date = addDaysToDateKey(date, 1)) {
-    if (resolveScheduleDay(date, overrides).kind === "PA") return date;
+    if (resolveScheduleDay(date, overrides, policy).kind === "PA") return date;
   }
   return null;
 }

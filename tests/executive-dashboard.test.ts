@@ -18,6 +18,10 @@ const mocks = vi.hoisted(() => ({
   }
 }));
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn().mockResolvedValue(DEFAULT_CLASS_POLICY) };
+});
 vi.mock("@/src/lib/prisma", () => ({ prisma: mocks.prisma }));
 vi.mock("@/src/server/package-progress-data", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/src/server/package-progress-data")>()),

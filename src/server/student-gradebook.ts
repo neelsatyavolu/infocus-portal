@@ -1,6 +1,7 @@
-import { REQUIRED_LIVESTREAM_HOURS, semesterForDate } from "@/src/lib/livestream";
+import { livestreamRequiredHours, semesterForDate } from "@/src/lib/livestream";
 import { buildParticipationWeeks, type GradebookCheckIn, type GradebookWeek } from "@/src/lib/student-gradebook";
 import { prisma } from "@/src/lib/prisma";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { completedLivestreamHoursForUser } from "@/src/server/livestream-credit";
 import { loadScheduleOverrides } from "@/src/server/school-calendar-overrides";
 
@@ -23,7 +24,8 @@ export async function loadGradebookExtras(
   cycleNumbers: number[],
   checkIns?: GradebookCheckIn[]
 ): Promise<StudentGradebookExtras> {
-  const semester = semesterForDate();
+  const policy = await getClassPolicy();
+  const semester = semesterForDate(new Date(), policy);
 
   const [participation, portfolio, livestreamHours, overrides] = await Promise.all([
     prisma.participationEntry.findMany({
@@ -51,10 +53,12 @@ export async function loadGradebookExtras(
       semesterStart: semester.start,
       semesterEnd: semester.end,
       entries: participation,
-      overrides
+      overrides,
+      policy,
+      grading: policy.grading
     }),
     livestreamHours,
-    requiredLivestreamHours: REQUIRED_LIVESTREAM_HOURS,
+    requiredLivestreamHours: livestreamRequiredHours(policy),
     portfolioFeedback: portfolio?.feedback ?? "",
     portfolioLink: portfolio?.link ?? null,
     checkIns:

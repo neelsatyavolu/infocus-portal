@@ -13,6 +13,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // A test harvest hour on Wednesday 10:30–11:30 AM Pacific, ending half an hour before NOW (noon).
+vi.mock("@/src/server/holiday-contests", async () => ({
+  getHolidayContests: async () => (await import("@/src/lib/holiday-contests")).holidayContests()
+}));
 vi.mock("@/src/server/thanksgiving-harvest-hour", () => ({
   harvestHour: () => ({ startsAt: new Date("2026-11-04T10:30:00-08:00"), endsAt: new Date("2026-11-04T11:30:00-08:00") })
 }));

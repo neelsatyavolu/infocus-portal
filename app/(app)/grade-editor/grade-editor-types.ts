@@ -1,5 +1,7 @@
 import type { GradeScoreState } from "@prisma/client";
-import type { CheckInScores } from "@/src/lib/package-stages";
+import { maxCheckInPointsPerCycle, type CheckInScores } from "@/src/lib/package-stages";
+import { secondRevisionCapPoints } from "@/src/lib/package-revisions";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 
 /** Payload shapes for GET/POST /api/grades/admin, as the Grade Editor reads them. */
 
@@ -141,9 +143,9 @@ export type SortBy = "firstName" | "lastName";
 /** Which rows of a cycle the table shows. */
 export type CycleFilter = "all" | "to-publish" | "not-entered" | "missed" | "republish";
 
-export const MAX_PACKAGE_PER_CYCLE = 50;
-export const MAX_CHECK_INS_PER_CYCLE = 20;
-export const MAX_LIVESTREAM = 40;
+/** Defaults only; components read the configured values with useClassPolicy(). */
+export const MAX_PACKAGE_PER_CYCLE = DEFAULT_GRADING_POLICY.packages.finalCutPoints;
+export const MAX_CHECK_INS_PER_CYCLE = maxCheckInPointsPerCycle();
 export const MAX_FEEDBACK_LENGTH = 2000;
 export const MAX_NOTES_LENGTH = 5000;
 
@@ -166,4 +168,13 @@ export const PARTICIPATION_HINT =
   "Graded participation from weeks ending before this Monday, Pacific time. Ungraded days are excluded.";
 export const SCORE_GRAMMAR_HINT = "Enter points, - for ungraded, or \\ for exempt";
 /** The late and second-revision rules, shown in the legend and on the phone row sheet. */
-export const LATE_POLICY_HINT = "Late: 20% off, 30% after 14 days. A second revision after a grade below 75% is capped at 37/50.";
+export function latePolicyHint(policy: GradingPolicy = DEFAULT_GRADING_POLICY) {
+  const { late, packages } = policy;
+  return `Late: ${late.latePenaltyPercent}% off, ${late.severePenaltyPercent}% after ${late.severeAfterDays} days. A second revision after a grade below ${packages.revisionCapPercent}% is capped at ${secondRevisionCapPoints(policy)}/${packages.finalCutPoints}.`;
+}
+
+/** The same rules, shortened for the toolbar footer line. */
+export function latePolicyShort(policy: GradingPolicy = DEFAULT_GRADING_POLICY) {
+  const { late, packages } = policy;
+  return `Late −${late.latePenaltyPercent}%, −${late.severePenaltyPercent}% after ${late.severeAfterDays} days · 2nd revision under ${packages.revisionCapPercent}% capped at ${secondRevisionCapPoints(policy)}/${packages.finalCutPoints}`;
+}

@@ -1,6 +1,7 @@
 import { prisma } from "@/src/lib/prisma";
-import { harvestTotal, harvestYear, isLeaderboardOpen } from "@/src/lib/thanksgiving-board";
+import { harvestTotal, harvestYear, isLeaderboardOpen, type HarvestContest } from "@/src/lib/thanksgiving-board";
 import { BOT_REASONS } from "@/src/lib/thanksgiving-guard";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 
 export type ReviewRow = {
   userId: string;
@@ -19,8 +20,8 @@ export type ReviewRow = {
  * catches, so a cheater stands out before the contest closes. Empty once the winner is revealed
  * (or in a year with no contest): there is nothing left to win.
  */
-export async function loadReviewRows(now = new Date()): Promise<ReviewRow[]> {
-  if (!isLeaderboardOpen(now)) return [];
+export async function loadReviewRows(now = new Date(), contest?: HarvestContest): Promise<ReviewRow[]> {
+  if (!isLeaderboardOpen(now, contest ?? (await getHolidayContests()).thanksgiving)) return [];
   const year = harvestYear(now);
   const [scores, rejections] = await Promise.all([
     prisma.thanksgivingScore.findMany({
@@ -77,7 +78,7 @@ export async function loadReviewRows(now = new Date()): Promise<ReviewRow[]> {
  * contest runs.
  */
 export async function setReviewFlag(userId: string, flagged: boolean, by: string, now = new Date()) {
-  if (!isLeaderboardOpen(now)) throw new Error("FORBIDDEN");
+  if (!isLeaderboardOpen(now, (await getHolidayContests()).thanksgiving)) throw new Error("FORBIDDEN");
   const year = harvestYear(now);
   const score = await prisma.thanksgivingScore.findUnique({ where: { userId_year: { userId, year } }, select: { id: true } });
   if (!score) throw new Error("NOT_FOUND");

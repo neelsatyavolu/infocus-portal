@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { HARVEST_CONTEST, isLeaderboardOpen, type ContestPhase, type ContestResult, type RankedEntry } from "@/src/lib/thanksgiving-board";
+import { useHolidayContests } from "@/components/use-holiday-contests";
+import { isLeaderboardOpen, type ContestPhase, type ContestResult, type RankedEntry } from "@/src/lib/thanksgiving-board";
 import { cn } from "@/src/lib/utils";
 import { HarvestBoard } from "./harvest-board";
 import { carryOverHarvestOnce, flushHarvestTally } from "./harvest-tally";
@@ -24,17 +25,17 @@ type Board = {
   contest: { closesAt: string; prizeDays: number; phase: ContestPhase; result: ContestResult | null };
 };
 
-function alreadySeen(): boolean {
+function alreadySeen(year: number): boolean {
   try {
-    return window.localStorage.getItem(SEEN_KEY) === String(HARVEST_CONTEST.year);
+    return window.localStorage.getItem(SEEN_KEY) === String(year);
   } catch {
     return true;
   }
 }
 
-function markSeen() {
+function markSeen(year: number) {
   try {
-    window.localStorage.setItem(SEEN_KEY, String(HARVEST_CONTEST.year));
+    window.localStorage.setItem(SEEN_KEY, String(year));
   } catch {
     // Storage blocked: alreadySeen() says yes, so it never repeats.
   }
@@ -55,25 +56,26 @@ async function fetchBoard(): Promise<Board | null> {
 export function LeaderboardPopup({ ready }: { ready: boolean }) {
   const [board, setBoard] = useState<Board | null>(null);
   const [open, setOpen] = useState(false);
+  const { thanksgiving: contest } = useHolidayContests();
 
   useEffect(() => {
-    if (!ready || alreadySeen() || !isLeaderboardOpen(new Date())) return;
+    if (!ready || alreadySeen(contest.year) || !isLeaderboardOpen(new Date(), contest)) return;
     let cancelled = false;
     void (async () => {
       await carryOverHarvestOnce();
       await flushHarvestTally();
       const loaded = await fetchBoard().catch(() => null);
-      if (cancelled || !loaded || loaded.year !== HARVEST_CONTEST.year) return;
+      if (cancelled || !loaded || loaded.year !== contest.year) return;
       setBoard(loaded);
       setOpen(true);
     })();
     return () => {
       cancelled = true;
     };
-  }, [ready]);
+  }, [ready, contest]);
 
   function close() {
-    markSeen();
+    markSeen(contest.year);
     setOpen(false);
   }
 

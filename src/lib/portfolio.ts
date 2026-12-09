@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { semesterForDate } from "@/src/lib/livestream";
+import { DEFAULT_CLASS_POLICY } from "@/src/lib/class-policy";
+import { semesterForDate, type SemesterPolicy } from "@/src/lib/livestream";
 
 /**
  * A portfolio row can exist before it is graded (the student submitted a link first); its
@@ -10,14 +11,14 @@ export function portfolioPointsOrNull(points: number | null | undefined): number
 }
 
 /** Semester label (e.g. "2026-27 S1") the portfolio belongs to; the current one by default. */
-export function currentPortfolioSemester(now: Date = new Date()) {
-  return semesterForDate(now).label;
+export function currentPortfolioSemester(now: Date = new Date(), policy: SemesterPolicy = DEFAULT_CLASS_POLICY) {
+  return semesterForDate(now, policy).label;
 }
 
 export const portfolioSemesterSchema = z
   .string()
   .trim()
-  .regex(/^\d{4}-\d{2} S[12]$/, "Semester must look like 2026-27 S1.");
+  .regex(/^\d{4}-\d{2} S[12]$/, `Semester must look like ${semesterForDate().label}.`);
 
 export const portfolioLinkSchema = z
   .string()

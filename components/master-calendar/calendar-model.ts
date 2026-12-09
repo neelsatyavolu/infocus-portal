@@ -23,6 +23,7 @@ import {
   type ScheduleKind
 } from "@/src/lib/school-schedule";
 import { spiritWeekCrewRoles, spiritWeekTheme } from "@/src/lib/spirit-week";
+import { DEFAULT_EVENTS_POLICY, type EventsPolicy } from "@/src/lib/policy/events-policy";
 import type { CalendarBirthday } from "@/src/lib/birthdays";
 
 type CalendarEntry = { date: string; content: string };
@@ -87,12 +88,15 @@ export const NOTES_TEXT_STYLES = `text-left text-[13px] leading-5 text-foregroun
 // ---------------------------------------------------------------------------------------------
 // Dates
 
-function startMonthDate() {
-  return new Date(CALENDAR_START.year, CALENDAR_START.month, 1);
+/** `startMonth` ("YYYY-MM", masterCalendarStartMonth of the ClassPolicy); CALENDAR_START when omitted. */
+function startMonthDate(startMonth?: string) {
+  if (!startMonth) return new Date(CALENDAR_START.year, CALENDAR_START.month, 1);
+  const [year, month] = startMonth.split("-").map(Number);
+  return new Date(year, month - 1, 1);
 }
 
-export function clampToCalendarStart(value: Date) {
-  const start = startMonthDate();
+export function clampToCalendarStart(value: Date, startMonth?: string) {
+  const start = startMonthDate(startMonth);
   return value < start ? start : new Date(value.getFullYear(), value.getMonth(), 1);
 }
 
@@ -100,13 +104,14 @@ export function toMonthKey(value: Date) {
   return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}`;
 }
 
-export function monthCursorFromKey(monthKey: string) {
+export function monthCursorFromKey(monthKey: string, startMonth?: string) {
   const [year, month] = monthKey.split("-").map(Number);
-  return clampToCalendarStart(new Date(year, month - 1, 1));
+  return clampToCalendarStart(new Date(year, month - 1, 1), startMonth);
 }
 
-export function isCalendarStart(monthCursor: Date) {
-  return monthCursor.getFullYear() === CALENDAR_START.year && monthCursor.getMonth() === CALENDAR_START.month;
+export function isCalendarStart(monthCursor: Date, startMonth?: string) {
+  const start = startMonthDate(startMonth);
+  return monthCursor.getFullYear() === start.getFullYear() && monthCursor.getMonth() === start.getMonth();
 }
 
 export function toDateKey(value: Date) {
@@ -351,7 +356,8 @@ function buildDayModel({
   showManager,
   birthdays,
   todayKey,
-  canEdit
+  canEdit,
+  spiritWeek
 }: {
   dateKey: string;
   weekdayIndex: number;
@@ -362,6 +368,7 @@ function buildDayModel({
   birthdays: CalendarBirthday[];
   todayKey: string | null;
   canEdit: boolean;
+  spiritWeek: EventsPolicy["spiritWeek"];
 }): DayModel {
   const { kind, label } = schedule;
   const storedContent = stripImageToken(rawContent);
@@ -369,14 +376,14 @@ function buildDayModel({
   const displayContent = storedContent || template;
   const isShow = kind === "SHOW";
   const isPa = kind === "PA";
-  const theme = isShow || isPa ? spiritWeekTheme(dateKey) : null;
+  const theme = isShow || isPa ? spiritWeekTheme(dateKey, spiritWeek) : null;
   const anchors = isShow ? extractCalendarAnchors(displayContent) : [];
   const paNames = isPa ? extractCalendarPaAnnouncers(displayContent) : [];
   const spirit: SpiritDay | null = theme
     ? {
         theme,
         unsorted: extractCalendarCrew(displayContent, "Filmers"),
-        lists: spiritWeekCrewRoles(dateKey).map((role) => ({ role, names: extractCalendarCrew(displayContent, role) }))
+        lists: spiritWeekCrewRoles(dateKey, spiritWeek).map((role) => ({ role, names: extractCalendarCrew(displayContent, role) }))
       }
     : null;
   const upcoming = todayKey ? dateKey >= todayKey : true;
@@ -417,7 +424,8 @@ export function buildDayModels({
   showManagers,
   birthdays = {},
   todayKey,
-  canEdit
+  canEdit,
+  spiritWeek = DEFAULT_EVENTS_POLICY.spiritWeek
 }: {
   weeks: Array<Array<Date | null>>;
   entries: Record<string, string>;
@@ -427,6 +435,8 @@ export function buildDayModels({
   birthdays?: Record<string, CalendarBirthday[]>;
   todayKey: string | null;
   canEdit: boolean;
+  /** Spirit Week as set in Admin (events policy). */
+  spiritWeek?: EventsPolicy["spiritWeek"];
 }) {
   const scheduleByDate = new Map(scheduleDays.map((day) => [day.date, day]));
   const days: DayModel[] = [];
@@ -444,7 +454,8 @@ export function buildDayModels({
           showManager: showManagers[dateKey],
           birthdays: birthdays[dateKey] ?? [],
           todayKey,
-          canEdit
+          canEdit,
+          spiritWeek
         })
       );
     });

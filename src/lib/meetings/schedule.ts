@@ -1,19 +1,32 @@
+import { DEFAULT_MEETING_POLICY, type MeetingPolicy } from "@/src/lib/policy/meeting-policy";
+
 /**
- * Default recurring producer meeting: Sunday, Monday and Wednesday at 9:15 PM Pacific, 60 minutes.
- * Pure date math (Intl only), DST-correct: each slot is 21:15 Pacific wall time on its own date.
+ * The recurring producer meeting. Its days, time and length come from the meeting policy (Admin);
+ * the 2026–27 default is Sunday, Monday and Wednesday at 9:15 PM Pacific, 60 minutes.
+ * Pure date math (Intl only), DST-correct: each slot is the configured Pacific wall time on its own date.
  */
 
 export const MEETINGS_TIME_ZONE = "America/Los_Angeles";
 export const UPCOMING_WINDOW_DAYS = 21;
 
+/** "HH:MM" → hour and minute. */
+export function meetingPolicyTime(policy: Pick<MeetingPolicy, "time"> = DEFAULT_MEETING_POLICY) {
+  const [hour, minute] = policy.time.split(":").map(Number);
+  return { hour, minute };
+}
+
+/**
+ * The series' fixed identity (seriesKey, title) plus the default schedule. The schedule fields are
+ * the 2026–27 defaults only: anything that acts on the schedule takes the configured MeetingPolicy.
+ */
 export const PRODUCER_SERIES = {
   seriesKey: "producers",
   title: "InFocus Producer Meeting",
   /** 0 = Sunday … 6 = Saturday */
-  weekdays: [0, 1, 3] as readonly number[],
-  hour: 21,
-  minute: 15,
-  durationMinutes: 60
+  weekdays: DEFAULT_MEETING_POLICY.weekdays as readonly number[],
+  hour: meetingPolicyTime().hour,
+  minute: meetingPolicyTime().minute,
+  durationMinutes: DEFAULT_MEETING_POLICY.durationMinutes
 } as const;
 
 /** Scheduled meetings open this long before they start (everyone, hosts included). */
@@ -85,9 +98,15 @@ export function pacificLocalStamp(instant: Date) {
   return `${p.year}${pad(p.month)}${pad(p.day)}T${pad(p.hour)}${pad(p.minute)}${pad(p.second)}`;
 }
 
-/** Original start of a default-series slot (its occurrenceKey at 21:15 Pacific), even after it moved. */
-export function producerSlotStart(occurrenceKey: string) {
-  return pacificWallTimeToUtc(occurrenceKey, PRODUCER_SERIES.hour, PRODUCER_SERIES.minute);
+/** Original start of a default-series slot (its occurrenceKey at the series time, Pacific), even after it moved. */
+export function producerSlotStart(occurrenceKey: string, policy: Pick<MeetingPolicy, "time"> = DEFAULT_MEETING_POLICY) {
+  const { hour, minute } = meetingPolicyTime(policy);
+  return pacificWallTimeToUtc(occurrenceKey, hour, minute);
+}
+
+/** The slot is on one of the series' weekdays (by its Pacific date). */
+export function isProducerMeetingDay(occurrenceKey: string, policy: Pick<MeetingPolicy, "weekdays"> = DEFAULT_MEETING_POLICY) {
+  return policy.weekdays.includes(weekdayOfKey(occurrenceKey));
 }
 
 /** The UTC instant of `hour:minute` Pacific wall time on Pacific date `dateKey` ("YYYY-MM-DD"). */
@@ -113,17 +132,20 @@ function weekdayOfKey(dateKey: string) {
  * Slots of the default producer series that have not ended yet and start within the next
  * `windowDays` days. `occurrenceKey` is the slot's Pacific date and never changes when moved.
  */
-export function producerOccurrences(now: Date, windowDays = UPCOMING_WINDOW_DAYS): SeriesOccurrence[] {
-  const series = PRODUCER_SERIES;
+export function producerOccurrences(
+  now: Date,
+  windowDays = UPCOMING_WINDOW_DAYS,
+  policy: MeetingPolicy = DEFAULT_MEETING_POLICY
+): SeriesOccurrence[] {
   const today = pacificDateKey(now);
   const horizon = now.getTime() + windowDays * DAY_MS;
-  const durationMs = series.durationMinutes * 60 * 1000;
+  const durationMs = policy.durationMinutes * 60 * 1000;
   const slots: SeriesOccurrence[] = [];
 
   for (let offset = 0; offset <= windowDays; offset += 1) {
     const occurrenceKey = addDaysToKey(today, offset);
-    if (!series.weekdays.includes(weekdayOfKey(occurrenceKey))) continue;
-    const startsAt = pacificWallTimeToUtc(occurrenceKey, series.hour, series.minute);
+    if (!isProducerMeetingDay(occurrenceKey, policy)) continue;
+    const startsAt = producerSlotStart(occurrenceKey, policy);
     if (startsAt.getTime() + durationMs <= now.getTime()) continue;
     if (startsAt.getTime() > horizon) continue;
     slots.push({ occurrenceKey, startsAt });

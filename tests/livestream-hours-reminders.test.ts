@@ -12,6 +12,11 @@ import {
   sendLivestreamHoursReminders
 } from "@/src/server/livestream-hours-reminders";
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
+});
+
 const user = (id: string, email: string | null, overrides: Record<string, unknown> = {}) => ({
   id,
   name: `${id[0]!.toUpperCase()}${id.slice(1)} Lane`,

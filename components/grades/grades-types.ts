@@ -1,4 +1,4 @@
-import type { GRADE_WEIGHTS } from "@/src/lib/grading";
+import type { GradeWeights } from "@/src/lib/grading";
 import type { GradebookCheckIn, GradebookWeek } from "@/src/lib/student-gradebook";
 
 /** One cycle grade as GET /api/grades/me returns it (dates are ISO strings). */
@@ -22,7 +22,7 @@ export type GradeTile = {
 export type EstimatedPayload = {
   percentage: number | null;
   letter: string | null;
-  weights: typeof GRADE_WEIGHTS;
+  weights: GradeWeights;
   packages: {
     earned: number;
     possible: number;

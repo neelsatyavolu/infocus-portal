@@ -4,11 +4,15 @@ import { mainAppOrigin } from "@/src/lib/hosts";
 import {
   REQUIRED_LIVESTREAM_HOURS,
   livestreamGradeDeadline,
+  livestreamRequiredHours,
   semesterForDate,
-  type AcademicSemester
+  type AcademicSemester,
+  type SemesterPolicy
 } from "@/src/lib/livestream";
+import { DEFAULT_CLASS_POLICY } from "@/src/lib/class-policy";
 import { pacificDateKey } from "@/src/lib/meetings/schedule";
 import { prisma } from "@/src/lib/prisma";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { completedLivestreamHoursByUserIds } from "@/src/server/livestream-credit";
 
 const PACIFIC = "America/Los_Angeles";
@@ -18,8 +22,8 @@ export const LIVESTREAM_NUDGE_WINDOW_MS = 14 * DAY_MS;
 const MAX_LISTED_EVENTS = 5;
 
 /** The semester whose livestream grades post within the next two weeks, or null. */
-export function livestreamNudgeSemester(now: Date): AcademicSemester | null {
-  const semester = semesterForDate(now);
+export function livestreamNudgeSemester(now: Date, policy: SemesterPolicy = DEFAULT_CLASS_POLICY): AcademicSemester | null {
+  const semester = semesterForDate(now, policy);
   const left = livestreamGradeDeadline(semester).getTime() - now.getTime();
   return left > 0 && left <= LIVESTREAM_NUDGE_WINDOW_MS ? semester : null;
 }
@@ -45,19 +49,22 @@ export function selectLivestreamNudges(input: {
   nonGradableEmails: Set<string>;
   managerUserIds: Set<string>;
   hoursByUser: Map<string, number>;
+  /** Hours for full credit (grading.livestream.requiredHours). */
+  requiredHours?: number;
 }): LivestreamNudge[] {
+  const requiredHours = input.requiredHours ?? REQUIRED_LIVESTREAM_HOURS;
   return input.users.flatMap((user) => {
     if (!user.email || input.managerUserIds.has(user.id)) return [];
     if (isExcludedFromGrading(user, input.nonGradableEmails)) return [];
     const hoursDone = roundHours(input.hoursByUser.get(user.id) ?? 0);
-    if (hoursDone >= REQUIRED_LIVESTREAM_HOURS) return [];
+    if (hoursDone >= requiredHours) return [];
     return [
       {
         userId: user.id,
         email: user.notificationEmail?.trim() || user.email,
         name: user.nickname?.trim() || user.name?.trim().split(/\s+/)[0] || "there",
         hoursDone,
-        hoursNeeded: roundHours(REQUIRED_LIVESTREAM_HOURS - hoursDone)
+        hoursNeeded: roundHours(requiredHours - hoursDone)
       }
     ];
   });
@@ -82,7 +89,12 @@ function eventLine(event: OpenLivestream) {
   return `${event.title}: ${when} (${event.openSlots} open ${event.openSlots === 1 ? "slot" : "slots"})`;
 }
 
-export function livestreamNudgeMail(nudge: LivestreamNudge, deadline: Date, events: OpenLivestream[]) {
+export function livestreamNudgeMail(
+  nudge: LivestreamNudge,
+  deadline: Date,
+  events: OpenLivestream[],
+  requiredHours: number = REQUIRED_LIVESTREAM_HOURS
+) {
   const deadlineLabel = deadline.toLocaleDateString("en-US", {
     timeZone: PACIFIC,
     weekday: "long",
@@ -95,7 +107,7 @@ export function livestreamNudgeMail(nudge: LivestreamNudge, deadline: Date, even
     heading: "Livestream hours",
     paragraphs: [
       `Hi ${nudge.name},`,
-      `You have ${hoursLabel(nudge.hoursDone)} of livestreams this semester and need ${REQUIRED_LIVESTREAM_HOURS} for full credit, so ${hoursLabel(nudge.hoursNeeded)} to go. Livestream grades post on ${deadlineLabel} with whatever hours you have by then.`,
+      `You have ${hoursLabel(nudge.hoursDone)} of livestreams this semester and need ${requiredHours} for full credit, so ${hoursLabel(nudge.hoursNeeded)} to go. Livestream grades post on ${deadlineLabel} with whatever hours you have by then.`,
       open.length > 0
         ? `Livestreams with open slots: ${open.map(eventLine).join("; ")}.`
         : "No upcoming livestream has an open slot right now. Check the schedule for new ones."
@@ -123,7 +135,8 @@ async function loadOpenLivestreams(now: Date, semester: AcademicSemester): Promi
 
 /** Who to nudge and what's open, computed once per run. Empty outside the two-week window. */
 export async function selectLivestreamHoursReminders(now = new Date()) {
-  const semester = livestreamNudgeSemester(now);
+  const policy = await getClassPolicy();
+  const semester = livestreamNudgeSemester(now, policy);
   if (!semester) return { semesterLabel: null, nudges: [] as LivestreamNudge[], events: [] as OpenLivestream[] };
 
   const [users, nonGradableEmails, managers] = await Promise.all([
@@ -147,7 +160,8 @@ export async function selectLivestreamHoursReminders(now = new Date()) {
     users: users.map((user) => ({ ...user, notificationEmail: user.notificationPreference?.notificationEmail ?? null })),
     nonGradableEmails,
     managerUserIds: new Set(managers.map((manager) => manager.userId)),
-    hoursByUser
+    hoursByUser,
+    requiredHours: livestreamRequiredHours(policy)
   });
   return { semesterLabel: semester.label, nudges, events };
 }
@@ -160,12 +174,13 @@ export async function sendLivestreamHoursReminders(input: {
   now?: Date;
 }) {
   const now = input.now ?? new Date();
-  const semester = semesterForDate(now);
+  const policy = await getClassPolicy();
+  const semester = semesterForDate(now, policy);
   const deadline = livestreamGradeDeadline(semester);
   const day = pacificDateKey(now);
   let sent = 0;
   for (const nudge of input.nudges) {
-    const mail = livestreamNudgeMail(nudge, deadline, input.events);
+    const mail = livestreamNudgeMail(nudge, deadline, input.events, livestreamRequiredHours(policy));
     try {
       const result = await sendBrandedEmails({
         recipients: [nudge.email],

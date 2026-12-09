@@ -2,13 +2,15 @@
 
 Weighted **55 / 35 / 10**: Packages / Participation / Portfolio.
 
+The numbers on this page are the defaults. An administrator can change them in **Admin → Class rules**: the category weights, PA and class-day participation points, final cut points, points per check-in, how many cycles an associate producer is graded on (2 in S1, 3 in S2), the second-revision cap (75%), executive sign-offs (2, or 3 when controversial), extension approvals (2), late penalties (20%, 30% after 14 days), livestream hours and points per hour, and portfolio points. Grades, the Grade Editor, the CSV export, the student Grades page and their wording all follow the saved values. Participation and check-in scores already saved are stored as points, so changing those point values does not rescale them. Reporters are graded on one package per cycle in the semester; associates on their best cycles up to the configured count.
+
 Every cycle deadline closes at **11:59 PM Pacific** on its date (check-ins release, Final Cut lateness, and when a cycle stops being current). Exception: the 2026-27 cycle 1 Final Cut closed at 2 AM Pacific on Sep 30.
 
 Null = ungraded (a dash, excluded). `0` = graded and earned nothing. A day-one student has no grade, not 0% F. The Portal assistant can clear a cycle grade back to ungraded; that is not the same as setting 0.
 
 ## Packages (55%)
 
-Per cycle: 50 pts final cut + 20 pts check-ins + 40 pts livestream (5 × 8 hours).
+Per cycle: 50 pts final cut + 20 pts check-ins (4 × 5). Livestream: 40 pts (5 per hour × 8 hours by default; the maximum is the required hours times the points per hour set in Admin → Class rules).
 
 A student's livestream grade posts as soon as they meet the requirement (8 hours, or 4 managed livestreams for appointed managers): 40/40. Everyone else's posts **two weeks before the semester ends, at midnight Pacific** (S1: December 4; S2: May 20), finished or not. Until then, their livestream score shows **—** and contributes neither earned nor possible points to grades or the Grade Editor Total/CSV defaults. Completed hours remain visible as **x/8 hours completed** in the Grade Editor and student grade views. On release, completed hours count at 5 points/hour, capped at 40 (appointed livestream managers instead get 10 points per managed completed livestream, capped at 4 = 40); an empty tracker remains ungraded.
 
@@ -49,7 +51,7 @@ Producer view: `/grade-editor` to enter scores; the Student tab is one reporter'
 
 ## Participation (35%)
 
-50 pts/week: Monday PA 10, Tuesday class 20, Thursday class 20. Show days (Wed/Fri) none. Holidays 0. Finals weeks 0 (every day, Monday to Friday; see Calendar and show). A Monday, Tuesday or Thursday with no class is 0. InFocus is 1st period, so once a day the Portal reads Paly's bell schedule and marks every Monday, Tuesday or Thursday whose schedule skips 1st period (for example Nov 9, 2026, which ran 0, 5–7 and PRIME) as **No class (no 1st period)**. Nobody has to add those by hand. Sep 28, 2026 is also in `NO_MONDAY_CLASS_2026_27` in `src/lib/school-schedule.ts`. First gradeable day: Tuesday, August 18, 2026.
+50 pts/week: Monday PA 10, Tuesday class 20, Thursday class 20. Show days (Wed/Fri) none. Holidays 0. Finals weeks 0 (every day, Monday to Friday; see Calendar and show). A Monday, Tuesday or Thursday with no class is 0. InFocus is 1st period, so once a day the Portal reads Paly's bell schedule and marks every Monday, Tuesday or Thursday whose schedule skips 1st period (for example Nov 9, 2026, which ran 0, 5–7 and PRIME) as **No class (no 1st period)**. Nobody has to add those by hand. Sep 28, 2026 is also in `NO_MONDAY_CLASS_2026_27` in `src/lib/school-schedule.ts`. First gradeable day of each school year: the year's first participation day if one is set in Admin, otherwise the first Tuesday or Thursday class after the first week of school (2026–27: school started Thursday, August 13, so Tuesday, August 18, 2026). Earlier days in that year are worth 0.
 
 The Grade Editor **Total grade** tab groups its columns as **Total grade** (second, right after the reporter and pinned beside it: a letter tag beside the weighted percentage, the same 55 / 35 / 10 weighting as the student gradebook over work due or graded so far), **Packages** (one column per cycle plus a read-only **Subtotal**), and **Semester credits** (Check-ins, Livestream, Participation, Portfolio, Extra; Portfolio is the only one that saves, and on phones it is in the reporter's sheet). Notes open from the speech-bubble button at the end of the row. A reporter with temporary edits is tagged **Edited**. It shows Participation as **earned/possible (X/Y)** for the current semester. Both numbers include only graded days in weeks that have fully ended: Sunday through 11:59:59 p.m. Pacific stays excluded, then the week is included at Monday midnight. Current/future weeks, ungraded days, holidays, and nonparticipation days contribute to neither number. Before any eligible grades exist, the column shows 0/0. These points count in the Total grade tab's Participation share (35%) and the CSV export. Edit participation in the Grade Editor's **Participation** tab.
 

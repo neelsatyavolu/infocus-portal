@@ -13,7 +13,8 @@ import { CountBadge, StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/src/lib/utils";
-import { LATE_POLICY_HINT, type CycleFilter, type SortBy, type ViewMode } from "./grade-editor-types";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { latePolicyHint, latePolicyShort, type CycleFilter, type SortBy, type ViewMode } from "./grade-editor-types";
 import { STATUS_TONE } from "./grade-editor-utils";
 
 const SORT_LABELS: Record<SortBy, string> = { firstName: "First name", lastName: "Last name" };
@@ -198,8 +199,6 @@ export function CycleFilterRow({
 }
 
 const GRAMMAR_TEXT = "- ungraded, \\ exempt: both left out of totals.";
-/** The late and revision rules, shortened for the footer line (LATE_POLICY_HINT on hover). */
-const LATE_POLICY_SHORT = "Late −20%, −30% after 14 days · 2nd revision under 75% capped at 37/50";
 const TOTAL_RULE = "Edits here only change this page and the CSV, and are gone after a reload. Notes save automatically.";
 
 /**
@@ -209,7 +208,8 @@ const TOTAL_RULE = "Edits here only change this page and the CSV, and are gone a
  * which carry the same words.
  */
 export function Legend({ viewMode }: { viewMode: Exclude<ViewMode, "student" | "participation"> }) {
-  const rule = viewMode === "cycle" ? LATE_POLICY_HINT : `Temporary: ${TOTAL_RULE}`;
+  const grading = useClassPolicy().grading;
+  const rule = viewMode === "cycle" ? latePolicyHint(grading) : `Temporary: ${TOTAL_RULE}`;
   return (
     <p
       title={`${GRAMMAR_TEXT} Enter / Shift+Enter in a score box: next or previous row. ${rule}`}
@@ -230,7 +230,7 @@ export function Legend({ viewMode }: { viewMode: Exclude<ViewMode, "student" | "
           Temporary
         </StatusTag>
       ) : null}
-      <span className="min-w-0 truncate">{viewMode === "cycle" ? LATE_POLICY_SHORT : TOTAL_RULE}</span>
+      <span className="min-w-0 truncate">{viewMode === "cycle" ? latePolicyShort(grading) : TOTAL_RULE}</span>
     </p>
   );
 }

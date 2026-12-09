@@ -41,6 +41,7 @@ import { GroupsTilesSkeleton, GroupsTilesView, NoGroupsState, type TileSections 
 import { GroupsToolbar, type GroupsFilter } from "./groups-toolbar";
 import { outstandingByCycle } from "./outstanding-packages";
 import { useGroupsPrefs } from "./use-groups-prefs";
+import { useClassPolicy } from "@/components/class-policy-provider";
 
 export type { GroupsPayload } from "./group-row-model";
 
@@ -111,6 +112,7 @@ function rememberGroupOrder(ids: string[]) {
 }
 
 export default function GroupsClient({ initialData }: { initialData: GroupsPayload }) {
+  const checkInPoints = useClassPolicy().grading.packages.checkInPoints;
   const { producerCategory, platformRole, currentUserId, canEdit } = initialData;
   const currentCycle = initialData.activeCycleNumber;
   const isAssociate = platformRole === "ASSOCIATE_PRODUCER";
@@ -364,27 +366,27 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
   const rowsCycleDates = cycles.find((cycle) => cycle.cycleNumber === rowsCycle)?.dates ?? null;
 
   const views = useMemo(() => {
-    const context = { platformRole, currentUserId, cycleDates: rowsCycleDates, now: new Date(now) };
+    const context = { platformRole, currentUserId, cycleDates: rowsCycleDates, now: new Date(now), checkInPoints };
     const built = visibleGroupRows(rows, { platformRole, currentUserId, producerCategory }).map((row, index) =>
       buildGroupRowView(row, index, context)
     );
     // Executives and the adviser see their queue first everywhere (Progress buckets too).
     if (!isExecutiveRole) return built;
     return [...built].sort((a, b) => (a.attention === "needed" ? 0 : 1) - (b.attention === "needed" ? 0 : 1));
-  }, [rows, rowsCycleDates, now, platformRole, currentUserId, producerCategory, isExecutiveRole]);
+  }, [rows, rowsCycleDates, now, platformRole, currentUserId, producerCategory, isExecutiveRole, checkInPoints]);
 
   const allGroups = useMemo(() => {
     if (!allCycleRows) return null;
     const viewer = { platformRole, currentUserId, producerCategory };
     const items = allCycleRows.flatMap(({ cycleNumber, dates, rows: cycleRows }) => {
-      const context = { platformRole, currentUserId, cycleDates: dates, now: new Date(now) };
+      const context = { platformRole, currentUserId, cycleDates: dates, now: new Date(now), checkInPoints };
       return visibleGroupRows(cycleRows, viewer).map((row, index) => ({
         cycleNumber,
         view: buildGroupRowView(row, index, context)
       }));
     });
     return outstandingByCycle(items);
-  }, [allCycleRows, now, platformRole, currentUserId, producerCategory]);
+  }, [allCycleRows, now, platformRole, currentUserId, producerCategory, checkInPoints]);
   const allCount = allGroups?.reduce((sum, group) => sum + group.packages.length, 0) ?? 0;
 
   const stats = useMemo(

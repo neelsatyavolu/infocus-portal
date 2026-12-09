@@ -2,10 +2,10 @@ import { z } from "zod";
 import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { fail, ok } from "@/src/lib/http";
-import { DEFAULT_LIVESTREAM_CAPACITY } from "@/src/lib/livestream";
 import { getPlatformAccess } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 import { getRequestKey, limitByKey } from "@/src/lib/rate-limit";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { requireLivestreamManagerAccess } from "@/src/server/livestream-access";
 
 const createSchema = z.object({
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
         status,
         availability: body.availability ?? "UNCONFIRMED",
         hours: body.hours ?? null,
-        capacity: body.capacity ?? DEFAULT_LIVESTREAM_CAPACITY,
+        capacity: body.capacity ?? (await getClassPolicy()).grading.livestream.capacity,
         notes: body.notes ?? "",
         managerUserId: body.managerUserId ?? null,
         attendees: attendeeUserIds.length

@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CalendarPlus, Hourglass, Plus } from "lucide-react";
 import { ExportCsvButton } from "@/components/kit/export-csv-button";
@@ -34,8 +35,16 @@ function contextOf(view: RequestView) {
   return `${view.title} · Cycle ${view.entry.cycleNumber}`;
 }
 
+const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five"];
+
+/** "two" for the default 2 approvals; digits past five. */
+function approvalsWord(count: number) {
+  return COUNT_WORDS[count] ?? String(count);
+}
+
 export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) {
   const data = useExtensionRequests();
+  const approvals = approvalsWord(useClassPolicy().grading.late.extensionApprovals);
   const { payload } = data;
   const views = useMemo(() => (payload ? viewsOf(payload) : null), [payload]);
   const queue = useRequestQueue(views);
@@ -134,8 +143,8 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
         title="Extension Requests"
         description={
           viewer.isProducer
-            ? "Every member agrees first, then two producer approvals. The first approver sets the days and who gets them."
-            : "Ask for more time for your whole package group. Every member agrees, then two producers approve."
+            ? `Every member agrees first, then ${approvals} producer approval${approvals === "one" ? "" : "s"}. The first approver sets the days and who gets them.`
+            : `Ask for more time for your whole package group. Every member agrees, then ${approvals} producer${approvals === "one" ? "" : "s"} approve${approvals === "one" ? "s" : ""}.`
         }
         actions={
           <>

@@ -11,8 +11,8 @@ import { cycleScoresOf, cycleStatusOf, cycleTopic, shortDateFromIso } from "@/co
 import { cycleSeenKey } from "@/components/grades/grades-seen";
 import { PACKAGE_ROW_CLASS } from "@/components/grades/grades-layout";
 import type { EstimatedPayload, GradeTile } from "@/components/grades/grades-types";
-import { MAX_FINAL_CUT_POINTS } from "@/src/lib/grading";
-import { MAX_CHECK_IN_POINTS_PER_CYCLE, POINTS_PER_CHECK_IN } from "@/src/lib/package-stages";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
 import type { GradebookCheckIn } from "@/src/lib/student-gradebook";
 import { cn } from "@/src/lib/utils";
 
@@ -39,6 +39,7 @@ export function GradesPackages({
   /** Grid placement from the Overview (grades-layout.ts). */
   className?: string;
 }) {
+  const checkInPoints = useClassPolicy().grading.packages.checkInPoints;
   return (
     <Panel
       id="grades-packages"
@@ -48,7 +49,7 @@ export function GradesPackages({
       className={cn("scroll-mt-20", className)}
       footer={
         <span>
-          Each check-in is {POINTS_PER_CHECK_IN} points after its deadline. A/B-roll needs approval; Brainstorm and
+          Each check-in is {checkInPoints} points after its deadline. A/B-roll needs approval; Brainstorm and
           Initial need submission.
         </span>
       }
@@ -83,6 +84,7 @@ function PackageRow({
   stages: GradebookCheckIn | undefined;
   isNew: boolean;
 }) {
+  const grading = useClassPolicy().grading;
   const status = cycleStatusOf(cycle);
   const topic = cycleTopic(cycle);
   const revisedOn = cycle.published && cycle.revised ? shortDateFromIso(cycle.revisedAt) : null;
@@ -115,11 +117,11 @@ function PackageRow({
         </div>
       </div>
 
-      <ScoreStat label="Final cut" value={scores.finalCut} max={MAX_FINAL_CUT_POINTS} className="sm:text-right" />
+      <ScoreStat label="Final cut" value={scores.finalCut} max={grading.packages.finalCutPoints} className="sm:text-right" />
       <ScoreStat
         label="Check-ins"
         value={scores.checkIn}
-        max={scores.checkPossible ?? MAX_CHECK_IN_POINTS_PER_CYCLE}
+        max={scores.checkPossible ?? maxCheckInPointsPerCycle(grading)}
         className="sm:text-right"
       />
 

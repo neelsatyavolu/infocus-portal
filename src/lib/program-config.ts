@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { FIRST_SHOW_DATE } from "@/src/lib/school-schedule";
+import { DEFAULT_EVENTS_POLICY, eventsPolicySchema } from "@/src/lib/policy/events-policy";
+import { DEFAULT_GRADING_POLICY, gradingPolicySchema } from "@/src/lib/policy/grading-policy";
+import { DEFAULT_MEETING_POLICY, meetingPolicySchema } from "@/src/lib/policy/meeting-policy";
 import { normalizeShowRolesConfig } from "@/src/show-roles/lib/constants";
 
 /**
@@ -26,6 +29,15 @@ export const schoolYearSchema = z
     firstSemesterLastWorkDay: dateKey.nullable().optional(),
     /** Last day students can turn in work in second semester (closes 11:59:59 PM Pacific). Null = no cutoff. */
     secondSemesterLastWorkDay: dateKey.nullable().optional(),
+    /**
+     * First day participation is graded. Unset: the first Tuesday or Thursday class after the first
+     * week of school (2026–27: Aug 18).
+     */
+    firstParticipationDate: dateKey.optional(),
+    /** Last day of semester 1 (livestream credit, portfolios). Unset: the end of December finals week. */
+    semesterOneEnd: dateKey.optional(),
+    /** First day of semester 2. Unset: the first class after winter break. */
+    semesterTwoStart: dateKey.optional(),
     /** "feed" when the Portal read the year from Paly's calendar and nobody has confirmed it yet. */
     source: z.enum(["manual", "feed"]).default("manual")
   })
@@ -78,13 +90,45 @@ const calendarSyncSchema = z.object({
 
 export type CalendarSyncStatus = z.infer<typeof calendarSyncSchema>;
 
+/** InFocus's class period on Paly's bell schedule. */
+export const DEFAULT_CLASS_PERIOD = 1;
+export const MIN_CLASS_PERIOD = 0;
+export const MAX_CLASS_PERIOD = 8;
+
+const classBreakSchema = z.object({
+  /** The class period's final. InFocus does not meet after it until `resume`. */
+  final: dateKey,
+  /** First class after the break. Null when Paly's calendar doesn't list one yet. */
+  resume: dateKey.nullable()
+});
+
+export type ClassBreak = z.infer<typeof classBreakSchema>;
+
+/** A part of the config that falls back to its default on its own, so one bad value can't reset the rest. */
+function lenient<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, fallback: T) {
+  return z.unknown().transform((value): T => {
+    const parsed = schema.safeParse(value ?? undefined);
+    return parsed.success ? parsed.data : fallback;
+  });
+}
+
 export const programConfigSchema = z.object({
   schoolYears: z.array(schoolYearSchema).min(1).max(12).default([...DEFAULT_SCHOOL_YEARS]),
   calendarSync: calendarSyncSchema.nullable().default(null),
   /** The Show's crew roles and backup count (Edit roles on The Show). Unreadable values fall back to the defaults. */
   showRoles: z.unknown().transform(normalizeShowRolesConfig),
   /** Execs paused the story-ideas lookup on /ideas: the job skips new sets until resumed. */
-  ideasPaused: z.boolean().default(false)
+  ideasPaused: z.boolean().default(false),
+  /** InFocus's period on Paly's bell schedule. Class times, no-class days and breaks are read for it. */
+  classPeriod: z.number().int().min(MIN_CLASS_PERIOD).max(MAX_CLASS_PERIOD).default(DEFAULT_CLASS_PERIOD),
+  /** Each final of `classPeriod` and the first class after it, written by the daily calendar sync. */
+  classBreaks: z.array(classBreakSchema).max(40).default([]),
+  /** Grading rules (Admin → Class rules). Unreadable values fall back to the 2026–27 rules. */
+  grading: lenient(gradingPolicySchema, DEFAULT_GRADING_POLICY),
+  /** The repeating Producer Meeting's days and time. */
+  meetings: lenient(meetingPolicySchema, DEFAULT_MEETING_POLICY),
+  /** Spirit Week, holiday contests and interview days. */
+  events: lenient(eventsPolicySchema, DEFAULT_EVENTS_POLICY)
 });
 
 export type ProgramConfig = z.infer<typeof programConfigSchema>;

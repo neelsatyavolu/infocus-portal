@@ -2,6 +2,7 @@ import type { GradeScoreState, PackageCategory } from "@prisma/client";
 import { brainstormMaterialsReady } from "@/src/lib/package-brainstorm";
 import { deadlinePassed } from "@/src/lib/deadlines";
 import { effectiveDeadline } from "@/src/lib/package-extensions";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 
 /**
  * The five stages a package moves through in a cycle. Only the first four are
@@ -62,8 +63,16 @@ export function checkInOverrides(grade: {
   };
 }
 
-export const POINTS_PER_CHECK_IN = 5;
-export const MAX_CHECK_IN_POINTS_PER_CYCLE = CHECK_IN_STAGES.length * POINTS_PER_CHECK_IN;
+/** Default points per check-in; the configured value is `policy.packages.checkInPoints`. */
+export const POINTS_PER_CHECK_IN = DEFAULT_GRADING_POLICY.packages.checkInPoints;
+
+/** Check-in points a cycle can earn: one check-in per stage (4 × 5 = 20 by default). */
+export function maxCheckInPointsPerCycle(policy: GradingPolicy = DEFAULT_GRADING_POLICY) {
+  return CHECK_IN_STAGES.length * policy.packages.checkInPoints;
+}
+
+/** The default cycle maximum (20). Grade math takes the configured policy instead. */
+export const MAX_CHECK_IN_POINTS_PER_CYCLE = maxCheckInPointsPerCycle();
 
 export const PACKAGE_STAGE_LABELS: Record<PackageStage, string> = {
   pitching: "Package Pitching",
@@ -159,6 +168,8 @@ export type CheckInCycleInput = {
   submitted: Partial<Record<CheckInStage, boolean>>;
   approved: Partial<Record<CheckInStage, boolean>>;
   overrides?: Partial<CheckInScores>;
+  /** Points each check-in is worth; defaults to the 2026–27 value (5). */
+  pointsPerCheckIn?: number;
 };
 
 export type CheckInCycleGrade = {
@@ -183,6 +194,7 @@ export function checkInDeadlinePassed(deadline: Date | null | undefined, now: Da
  * Producer approval still counts if the upload heuristic missed the work.
  */
 export function checkInGradeForCycle(input: CheckInCycleInput): CheckInCycleGrade {
+  const pointsPerCheckIn = input.pointsPerCheckIn ?? POINTS_PER_CHECK_IN;
   const stages: Record<CheckInStage, boolean> = {
     pitching: false,
     proofOfContact: false,
@@ -199,12 +211,12 @@ export function checkInGradeForCycle(input: CheckInCycleInput): CheckInCycleGrad
 
     const override = input.overrides?.[stage];
     if (typeof override === "string") continue;
-    possible += POINTS_PER_CHECK_IN;
+    possible += pointsPerCheckIn;
     const credit = stage === "aRollBRoll"
       ? Boolean(input.approved[stage])
       : Boolean(input.submitted[stage] || input.approved[stage]);
-    const points = override ?? (credit ? POINTS_PER_CHECK_IN : 0);
-    stages[stage] = points === POINTS_PER_CHECK_IN;
+    const points = override ?? (credit ? pointsPerCheckIn : 0);
+    stages[stage] = points === pointsPerCheckIn;
     earned += points;
   }
 
@@ -232,12 +244,14 @@ export function checkInGradeForProgress(input: {
   dates: CheckInCycleInput["dates"];
   row: CheckInProgressSnapshot | null | undefined;
   overrides?: Partial<CheckInScores>;
+  pointsPerCheckIn?: number;
 }): CheckInCycleGrade {
   const row = input.row;
   return checkInGradeForCycle({
     now: input.now,
     dates: input.dates,
     overrides: input.overrides,
+    pointsPerCheckIn: input.pointsPerCheckIn,
     submitted: {
       // Pitching has no upload. Being on the package is the turn-in; producer
       // approval still counts if they were marked without a row snapshot.
@@ -260,12 +274,13 @@ export function releasedCheckInScores(
   grade: CheckInCycleGrade,
   dates: CheckInCycleInput["dates"],
   now: Date,
-  overrides: Partial<CheckInScores> = {}
+  overrides: Partial<CheckInScores> = {},
+  pointsPerCheckIn: number = POINTS_PER_CHECK_IN
 ): CheckInScores {
   return Object.fromEntries(CHECK_IN_STAGES.map((stage) => [
     stage,
     checkInDeadlinePassed(dates[stage], now)
-      ? overrides[stage] ?? (grade.stages[stage] ? POINTS_PER_CHECK_IN : 0)
+      ? overrides[stage] ?? (grade.stages[stage] ? pointsPerCheckIn : 0)
       : null
   ])) as CheckInScores;
 }
@@ -372,9 +387,9 @@ export function groupNavTabDone(slug: GroupNavSlug, input: GroupNavState): boole
  * Check-in credit is earned per completed stage, so a student who misses an early
  * stage but completes later ones still banks the stages they did finish.
  */
-export function checkInPointsForCycle(completion: StageCompletion) {
+export function checkInPointsForCycle(completion: StageCompletion, pointsPerCheckIn: number = POINTS_PER_CHECK_IN) {
   return CHECK_IN_STAGES.reduce(
-    (total, stage) => (completion[stage] ? total + POINTS_PER_CHECK_IN : total),
+    (total, stage) => (completion[stage] ? total + pointsPerCheckIn : total),
     0
   );
 }

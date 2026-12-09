@@ -24,6 +24,11 @@ import { completedLivestreamHoursByUserIds, completedLivestreamHoursForUser, res
 import { livestreamPointsFromManagedCount, semesterForDate } from "@/src/lib/livestream";
 import { GET } from "@/app/api/livestreams/completion/route";
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
+});
+
 const at = new Date("2026-09-18T12:00:00Z");
 const rows = [
   { userId: "student", creditHours: null, event: { hours: 3, startsAt: at } },
@@ -134,7 +139,7 @@ describe("adjusted livestream credit", () => {
     expect(data.rows[0]).toMatchObject({ isManager: true, managedEvents: 3, creditPercent: 75, points: 30 });
   });
   it("maps managed counts to points", () => {
-    expect([0, 1, 4, 9].map(livestreamPointsFromManagedCount)).toEqual([0, 10, 40, 40]);
+    expect([0, 1, 4, 9].map((count) => livestreamPointsFromManagedCount(count))).toEqual([0, 10, 40, 40]);
   });
   it("leaves grades ungraded until a completed event exists", async () => {
     db.livestreamEvent.count.mockResolvedValue(0);

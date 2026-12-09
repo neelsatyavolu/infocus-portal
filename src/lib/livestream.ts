@@ -1,19 +1,29 @@
 /**
  * Livestream master tracker — semester windows and hour-based credit.
  *
- * Required: 8 hours per semester for full credit. Partial is proportional
- * (e.g. 4 hours = 50%). Points scale against MAX_LIVESTREAM_POINTS (40; 5/hour).
- * Appointed livestream managers instead need 4 managed livestreams (10 pts each).
+ * Full credit takes `grading.livestream.requiredHours` a semester (8 by default). Partial is
+ * proportional (4 of 8 hours = 50%). Points scale against requiredHours × pointsPerHour (40).
+ * Appointed livestream managers instead need 4 managed livestreams.
  *
- * Semester windows (calendar dates, fixed each year):
- *   S1: Aug 13 – Dec 18
- *   S2: Jan 5  – Jun 3
+ * Semester windows come from the configured school years (ClassPolicy.schoolYears):
+ *   S1: first day of school – `semesterOneEnd`, else the Friday of December finals week
+ *       (from the class period's finals in ClassPolicy.classBreaks), else Dec 18
+ *   S2: `semesterTwoStart`, else the first class after that final, else Jan 5 – last day of school
+ * A year nobody has set up uses the fixed dates (Aug 13 – Dec 18, Jan 5 – Jun 3).
  */
 
-import { MAX_LIVESTREAM_POINTS } from "@/src/lib/grading";
+import { DEFAULT_CLASS_POLICY, type ClassPolicy } from "@/src/lib/class-policy";
+import type { ClassBreak } from "@/src/lib/program-config";
 
-export const REQUIRED_LIVESTREAM_HOURS = 8;
-export const DEFAULT_LIVESTREAM_CAPACITY = 4;
+/** The 2026–27 value. Code that grades or shows the requirement reads livestreamRequiredHours(policy). */
+export const REQUIRED_LIVESTREAM_HOURS = DEFAULT_CLASS_POLICY.grading.livestream.requiredHours;
+/** The 2026–27 value. New events take grading.livestream.capacity from the policy. */
+export const DEFAULT_LIVESTREAM_CAPACITY = DEFAULT_CLASS_POLICY.grading.livestream.capacity;
+
+/** What semester dates are read from. A full ClassPolicy works. */
+export type SemesterPolicy = Pick<ClassPolicy, "schoolYears" | "classBreaks">;
+/** What livestream credit is read from. A full ClassPolicy works. */
+export type LivestreamCreditPolicy = { grading: Pick<ClassPolicy["grading"], "livestream"> };
 
 export type SemesterTerm = 1 | 2;
 
@@ -36,53 +46,75 @@ function utcDate(year: number, month: number, day: number, endOfDay = false): Da
   return new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
 }
 
-export function semesterBounds(academicYearStart: number, term: SemesterTerm): AcademicSemester {
+function dateFromKey(dateKey: string, endOfDay = false): Date {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return utcDate(year, month, day, endOfDay);
+}
+
+/** The class period's December final for the year starting `academicYearStart` (Nov–Jan), if synced. */
+function winterBreak(academicYearStart: number, breaks: readonly ClassBreak[]): ClassBreak | null {
+  const from = `${academicYearStart}-11-01`;
+  const to = `${academicYearStart + 1}-01-31`;
+  const inWindow = breaks.filter((entry) => entry.final >= from && entry.final <= to);
+  return inWindow.sort((a, b) => a.final.localeCompare(b.final)).at(-1) ?? null;
+}
+
+/** End of the Friday in the Monday–Sunday week of `dateKey`. */
+function fridayOfWeekEnd(dateKey: string): Date {
+  const date = dateFromKey(dateKey, true);
+  const weekday = date.getUTCDay();
+  date.setUTCDate(date.getUTCDate() + 5 - (weekday === 0 ? 7 : weekday));
+  return date;
+}
+
+export function semesterBounds(
+  academicYearStart: number,
+  term: SemesterTerm,
+  policy: SemesterPolicy = DEFAULT_CLASS_POLICY
+): AcademicSemester {
   const yy = String(academicYearStart + 1).slice(-2);
+  const year = policy.schoolYears.find((entry) => Number(entry.firstDay.slice(0, 4)) === academicYearStart);
+  const winter = winterBreak(academicYearStart, policy.classBreaks);
   if (term === 1) {
     return {
       academicYearStart,
       term: 1,
       label: `${academicYearStart}-${yy} S1`,
-      start: utcDate(academicYearStart, 8, 13),
-      end: utcDate(academicYearStart, 12, 18, true)
+      start: year ? dateFromKey(year.firstDay) : utcDate(academicYearStart, 8, 13),
+      end: year?.semesterOneEnd
+        ? dateFromKey(year.semesterOneEnd, true)
+        : winter
+          ? fridayOfWeekEnd(winter.final)
+          : utcDate(academicYearStart, 12, 18, true)
     };
   }
 
+  const start = year?.semesterTwoStart ?? winter?.resume;
   return {
     academicYearStart,
     term: 2,
     label: `${academicYearStart}-${yy} S2`,
-    start: utcDate(academicYearStart + 1, 1, 5),
-    end: utcDate(academicYearStart + 1, 6, 3, true)
+    start: start ? dateFromKey(start) : utcDate(academicYearStart + 1, 1, 5),
+    end: year ? dateFromKey(year.lastDay, true) : utcDate(academicYearStart + 1, 6, 3, true)
   };
 }
 
 /**
- * Map a date onto the academic semester it falls in (or the most recent one
- * during summer / winter breaks).
+ * Map a date onto the academic semester it falls in. Winter break counts as S1 (until S2
+ * starts) and summer as the S2 just finished (until the next first day of school).
  */
-export function semesterForDate(date: Date = new Date()): AcademicSemester {
+export function semesterForDate(date: Date = new Date(), policy: SemesterPolicy = DEFAULT_CLASS_POLICY): AcademicSemester {
   const y = date.getUTCFullYear();
-  const m = date.getUTCMonth() + 1;
-  const d = date.getUTCDate();
+  const t = date.getTime();
+  const academicYearStart = t >= semesterBounds(y, 1, policy).start.getTime() ? y : y - 1;
+  const second = semesterBounds(academicYearStart, 2, policy);
+  return t >= second.start.getTime() ? second : semesterBounds(academicYearStart, 1, policy);
+}
 
-  // Jan 1–4: winter break after S1 → stay on S1 of AY that started previous year
-  if (m === 1 && d < 5) {
-    return semesterBounds(y - 1, 1);
-  }
-
-  // Jan 5 – Jun 3: S2 of AY that started previous calendar year
-  if (m < 6 || (m === 6 && d <= 3)) {
-    return semesterBounds(y - 1, 2);
-  }
-
-  // Jun 4 – Aug 12: summer after S2
-  if (m < 8 || (m === 8 && d < 13)) {
-    return semesterBounds(y - 1, 2);
-  }
-
-  // Aug 13 – Dec 31: S1 of AY starting this calendar year
-  return semesterBounds(y, 1);
+/** The school year `date` falls in, e.g. "2026–27" (summer counts as the year just finished). */
+export function schoolYearLabel(date: Date = new Date(), policy: SemesterPolicy = DEFAULT_CLASS_POLICY) {
+  const start = semesterForDate(date, policy).academicYearStart;
+  return `${start}–${String(start + 1).slice(-2)}`;
 }
 
 export function isDateInSemester(date: Date, semester: AcademicSemester) {
@@ -104,29 +136,40 @@ export function livestreamGradesReleased(at: Date, semester = semesterForDate(at
   return at.getTime() >= livestreamGradeDeadline(semester).getTime();
 }
 
+/** Hours of livestream work a semester for full credit. */
+export function livestreamRequiredHours(policy: LivestreamCreditPolicy = DEFAULT_CLASS_POLICY) {
+  return policy.grading.livestream.requiredHours;
+}
+
+/** Full livestream credit in points: requiredHours × pointsPerHour (40 by default). */
+export function livestreamMaxPoints(policy: LivestreamCreditPolicy = DEFAULT_CLASS_POLICY) {
+  const { requiredHours, pointsPerHour } = policy.grading.livestream;
+  return requiredHours * pointsPerHour;
+}
+
 /** Fraction of full credit from completed hours (0–1). */
-export function livestreamCreditFraction(completedHours: number) {
+export function livestreamCreditFraction(completedHours: number, policy: LivestreamCreditPolicy = DEFAULT_CLASS_POLICY) {
   if (!Number.isFinite(completedHours) || completedHours <= 0) {
     return 0;
   }
-  return Math.min(1, completedHours / REQUIRED_LIVESTREAM_HOURS);
+  return Math.min(1, completedHours / livestreamRequiredHours(policy));
 }
 
 /**
  * Convert completed hours → package-category livestream points.
- * 8h → MAX_LIVESTREAM_POINTS (40); 4h → 20; over-hours capped at max.
+ * Required hours → livestreamMaxPoints (40); half → 20; over-hours capped at max.
  */
-export function livestreamPointsFromHours(completedHours: number): number {
-  return Math.round(livestreamCreditFraction(completedHours) * MAX_LIVESTREAM_POINTS);
+export function livestreamPointsFromHours(completedHours: number, policy: LivestreamCreditPolicy = DEFAULT_CLASS_POLICY): number {
+  return Math.round(livestreamCreditFraction(completedHours, policy) * livestreamMaxPoints(policy));
 }
 
 /** Appointed livestream managers earn credit per managed livestream instead of hours. */
 export const REQUIRED_MANAGED_LIVESTREAMS = 4;
 
-/** 4 managed → MAX_LIVESTREAM_POINTS (40; 10 each); extra managed events are capped. */
-export function livestreamPointsFromManagedCount(managedCount: number): number {
+/** 4 managed → livestreamMaxPoints (40; 10 each); extra managed events are capped. */
+export function livestreamPointsFromManagedCount(managedCount: number, policy: LivestreamCreditPolicy = DEFAULT_CLASS_POLICY): number {
   const counted = Math.min(REQUIRED_MANAGED_LIVESTREAMS, Math.max(0, Math.floor(managedCount)));
-  return (counted * MAX_LIVESTREAM_POINTS) / REQUIRED_MANAGED_LIVESTREAMS;
+  return (counted * livestreamMaxPoints(policy)) / REQUIRED_MANAGED_LIVESTREAMS;
 }
 
 /** Schedule order: today and later first, then events from earlier days (each by date). */

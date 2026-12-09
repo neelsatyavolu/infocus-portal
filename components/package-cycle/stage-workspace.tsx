@@ -1,5 +1,7 @@
 "use client";
 
+import { useClassPolicy } from "@/components/class-policy-provider";
+import type { GradingPolicy } from "@/src/lib/policy/grading-policy";
 import { useCallback, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Play, Upload } from "lucide-react";
@@ -69,13 +71,14 @@ function dropHint(slug: CycleStageSlug, hasMedia: boolean, withRule: boolean) {
   return rule ? `${rule} ${hint}` : hint;
 }
 
-function finalCutRule(allowSecondFinalCut: boolean | undefined, reopened?: boolean) {
+function finalCutRule(allowSecondFinalCut: boolean | undefined, reopened: boolean | undefined, grading: GradingPolicy) {
+  const cap = `${grading.packages.revisionCapPercent}%`;
   if (reopened) {
     return "An executive producer reopened this Final Cut. Your upload becomes a new version of it, and your original turn-in date still counts.";
   }
   return allowSecondFinalCut
-    ? "Second revision: you can replace this Final Cut. The quality score is capped at 75%. Late turn-in is a separate 20%/30% penalty."
-    : "You can only upload Final Cut once unless the first grade is below 75%.";
+    ? `Second revision: you can replace this Final Cut. The quality score is capped at ${cap}. Late turn-in is a separate ${grading.late.latePenaltyPercent}%/${grading.late.severePenaltyPercent}% penalty.`
+    : `You can only upload Final Cut once unless the first grade is below ${cap}.`;
 }
 
 function emptyMediaTitle(slug: CycleStageSlug, reviewStage: 1 | 2 | 3 | undefined) {
@@ -121,6 +124,7 @@ export function StageWorkspace({
   initialView?: Promise<StageView | null>;
 }) {
   const { view, loading, refreshing, error, reload } = useStageView(slug, rowId, reviewStage, initialView);
+  const grading = useClassPolicy().grading;
   // Bumped on every page reload so the feedback panel fetches its thread again too.
   const [feedbackSignal, setFeedbackSignal] = useState(0);
   const reloadAll = useCallback(() => {
@@ -292,7 +296,7 @@ export function StageWorkspace({
   if (slug === "final-cut" && canUpload && !studentPage) {
     callouts.push(
       <Alert key="rule" tone="warning">
-        {finalCutRule(view.allowSecondFinalCut, view.finalCutReopened)}
+        {finalCutRule(view.allowSecondFinalCut, view.finalCutReopened, grading)}
       </Alert>
     );
   }
@@ -329,7 +333,7 @@ export function StageWorkspace({
         open={upload.finalCutConfirm.open}
         onOpenChange={upload.finalCutConfirm.onOpenChange}
         title="Upload this Final Cut?"
-        description={`Headline: "${upload.finalCutConfirm.headline}". You cannot replace it later unless the first grade is below 75%.`}
+        description={`Headline: "${upload.finalCutConfirm.headline}". You cannot replace it later unless the first grade is below ${grading.packages.revisionCapPercent}%.`}
         confirmLabel="Upload Final Cut"
         cancelLabel="Not yet"
         tone="default"
@@ -534,7 +538,7 @@ export function StageWorkspace({
               view.workTurnInClosedAfter
                 ? workTurnInClosedMessage(view.workTurnInClosedAfter)
                 : slug === "final-cut" && canUpload
-                  ? finalCutRule(view.allowSecondFinalCut, view.finalCutReopened)
+                  ? finalCutRule(view.allowSecondFinalCut, view.finalCutReopened, grading)
                   : null
             }
           />

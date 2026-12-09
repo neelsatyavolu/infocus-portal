@@ -6,11 +6,13 @@ import { KeyValueList } from "@/components/kit/key-value";
 import { Panel } from "@/components/kit/panel";
 import { Skeleton } from "@/components/kit/skeleton";
 import { StatusTag } from "@/components/kit/status-tag";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import { producersMeetingUrl } from "@/src/lib/meetings/links";
 import { formatDuration, pacificTimeLabel } from "@/src/lib/meetings/client/time";
-import { PRODUCER_SERIES } from "@/src/lib/meetings/schedule";
+import { PRODUCER_SERIES, meetingPolicyTime } from "@/src/lib/meetings/schedule";
+import type { MeetingPolicy } from "@/src/lib/policy/meeting-policy";
 import type { MeetingSummary } from "@/src/lib/meetings/types";
 import { CopyLinkButton } from "./copy-link-button";
 import { shortDateLabel, wallTimeLabel, weekdayListLabel } from "./day-label";
@@ -19,7 +21,11 @@ import { ROW_CONTROL } from "./meeting-row-parts";
 /** Narrow card: the two buttons share its width. Wide card (the strip): their natural width. */
 const BUTTON_WIDTH = "flex-auto @min-[36rem]:flex-none";
 
-const CADENCE = `${weekdayListLabel(PRODUCER_SERIES.weekdays)} · ${wallTimeLabel(PRODUCER_SERIES.hour, PRODUCER_SERIES.minute)} · ${formatDuration(PRODUCER_SERIES.durationMinutes)}`;
+function cadenceLabel(meetings: MeetingPolicy) {
+  const { hour, minute } = meetingPolicyTime(meetings);
+  const days = [...new Set(meetings.weekdays)].sort((a, b) => a - b);
+  return `${weekdayListLabel(days)} · ${wallTimeLabel(hour, minute)} · ${formatDuration(meetings.durationMinutes)}`;
+}
 
 /**
  * The recurring InFocus Producer Meeting in one card: its cadence, an "On now" tag while one is
@@ -45,13 +51,14 @@ export const ProducerSeriesCard = memo(function ProducerSeriesCard({
   onOpenInvites: () => void;
 }) {
   const url = producersMeetingUrl();
+  const { meetings } = useClassPolicy();
   return (
     <Panel
       id="meetings-series"
       title={PRODUCER_SERIES.title}
       titleAs="h2"
       status={live ? <StatusTag tone="neutral">On now</StatusTag> : null}
-      description={CADENCE}
+      description={cadenceLabel(meetings)}
       className="@container"
     >
       <div className="grid min-w-0 gap-3 @min-[36rem]:grid-cols-[minmax(0,1fr)_auto] @min-[36rem]:items-end @min-[36rem]:gap-x-6">

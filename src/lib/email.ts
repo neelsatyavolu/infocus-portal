@@ -17,6 +17,8 @@ type GradeEmailPayload = {
   cycleNumber: number;
   totalPoints: number;
   percentage: number;
+  /** Points the final cut is out of (the grading policy's; 50 by default). */
+  maxPoints?: number;
   gradeUrl: string;
   mode: "published" | "updated";
 };
@@ -307,7 +309,7 @@ export async function sendGradeEmails(payload: GradeEmailPayload) {
       ? `Your Package Cycle ${payload.cycleNumber} grade is published`
       : `Your Package Cycle ${payload.cycleNumber} grade was updated`,
     heading: published ? "Grade published" : "Grade updated",
-    paragraphs: [intro, `Score: ${payload.totalPoints}/${MAX_TOTAL_POINTS} (${payload.percentage.toFixed(1)}%)`],
+    paragraphs: [intro, `Score: ${payload.totalPoints}/${payload.maxPoints ?? MAX_TOTAL_POINTS} (${payload.percentage.toFixed(1)}%)`],
     ctaLabel: "Open grade viewer",
     ctaUrl: payload.gradeUrl
   });

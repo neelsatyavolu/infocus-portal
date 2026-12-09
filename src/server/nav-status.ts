@@ -26,6 +26,8 @@ import { countExtensionRequestsAwaitingUser } from "@/src/server/extension-reque
 import { canManageLivestreams } from "@/src/server/livestream-access";
 import { visibleMeetingWhere } from "@/src/server/meetings-access";
 import { loadStudentNavGates } from "@/src/server/package-cycle-stage";
+import { getClassPolicy } from "@/src/server/class-policy";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 import { activeCycleNumberFor, ensurePackageProgressDefaults } from "@/src/server/package-progress-data";
 
 /**
@@ -158,7 +160,8 @@ type FinalCutGrade = { userId: string; awardedFinalCutPoints: number | null; rev
 function toAttentionRow(
   row: GroupAttentionRow,
   finalCutGrades: FinalCutGrade[],
-  officiallyGraded: ReadonlySet<string>
+  officiallyGraded: ReadonlySet<string>,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ): AttentionRow {
   const memberIds = row.members.map((member) => member.userId);
   return {
@@ -185,7 +188,7 @@ function toAttentionRow(
       Boolean(row.finalCutMediaItemId) && memberIds.length > 0 && memberIds.every((id) => officiallyGraded.has(id)),
     finalCutScoredByUserIds: gradersDoneWithGroup(
       row.finalCutScores,
-      membersAwaitingFinalCutScores(memberIds, row.finalCutScores, finalCutGrades)
+      membersAwaitingFinalCutScores(memberIds, row.finalCutScores, finalCutGrades, policy)
     )
   };
 }
@@ -197,13 +200,14 @@ function toAttentionRow(
 export function countGroupsNeedingViewer(
   rows: GroupAttentionRow[],
   finalCutGrades: FinalCutGrade[],
-  viewer: NavStatusViewer
+  viewer: NavStatusViewer,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
   const officiallyGraded = new Set(
     finalCutGrades.filter((grade) => grade.awardedFinalCutPoints !== null).map((grade) => grade.userId)
   );
   const visible = visibleGroupRows(
-    rows.map((row) => toAttentionRow(row, finalCutGrades, officiallyGraded)),
+    rows.map((row) => toAttentionRow(row, finalCutGrades, officiallyGraded, policy)),
     { platformRole: viewer.role, currentUserId: viewer.userId, producerCategory: null }
   );
   return visible.filter((row) => viewerAttention(viewer.role, viewer.userId, row) === "needed").length;
@@ -217,16 +221,17 @@ function seesGroupAttention(role: PlatformRole | null) {
 async function loadGroupsPart(viewer: NavStatusViewer) {
   if (!seesGroupAttention(viewer.role)) return null;
   const cycleNumber = activeCycleNumberFor(await ensurePackageProgressDefaults());
-  const [rows, finalCutGrades] = await Promise.all([
+  const [rows, finalCutGrades, classPolicy] = await Promise.all([
     prisma.packageProgressRow.findMany({ where: { cycleNumber }, select: GROUP_ATTENTION_SELECT }),
     canGradeFinalCut(viewer.role)
       ? prisma.packageGrade.findMany({
           where: { cycleNumber, awardedFinalCutPoints: { not: null } },
           select: { userId: true, awardedFinalCutPoints: true, revisionCount: true }
         })
-      : Promise.resolve([] as FinalCutGrade[])
+      : Promise.resolve([] as FinalCutGrade[]),
+    getClassPolicy()
   ]);
-  return countGroupsNeedingViewer(rows, finalCutGrades, viewer);
+  return countGroupsNeedingViewer(rows, finalCutGrades, viewer, classPolicy.grading);
 }
 
 async function loadMeetingsPart(viewer: NavStatusViewer) {

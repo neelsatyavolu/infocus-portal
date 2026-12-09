@@ -4,9 +4,10 @@ import { handleRouteError } from "@/src/lib/api-errors";
 import { okUnmapped } from "@/src/lib/http";
 import { getPlatformAccess } from "@/src/lib/platform-admin";
 import { getRequestKey, limitByKey } from "@/src/lib/rate-limit";
-import { contestPhase, HARVEST_CONTEST, HARVEST_KINDS, seesBoard, viewerPoints } from "@/src/lib/thanksgiving-board";
+import { contestPhase, HARVEST_KINDS, seesBoard, viewerPoints } from "@/src/lib/thanksgiving-board";
 import { MAX_CATCHES_PER_BATCH } from "@/src/lib/thanksgiving-guard";
 import { mayGrantExtensions } from "@/src/server/extension-requests";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 import { requireRealUserId } from "@/src/server/native-push-devices";
 import { loadHarvestContest, settleHarvestContest } from "@/src/server/thanksgiving-contest";
 import { loadReviewRows } from "@/src/server/thanksgiving-review";
@@ -51,9 +52,10 @@ export async function GET() {
     const access = await getPlatformAccess(user.email);
     const admin = mayGrantExtensions(access.role);
     const now = new Date();
-    await settleHarvestContest(now);
-    const [board, result] = await Promise.all([loadHarvestBoard(now), loadHarvestContest()]);
-    const hidden = !seesBoard(now, access.role);
+    const { thanksgiving } = await getHolidayContests();
+    await settleHarvestContest(now, thanksgiving);
+    const [board, result] = await Promise.all([loadHarvestBoard(now), loadHarvestContest(now, thanksgiving)]);
+    const hidden = !seesBoard(now, access.role, thanksgiving);
     return okUnmapped({
       ...board,
       ...(hidden ? { rows: [], disqualified: [] } : {}),
@@ -61,12 +63,12 @@ export async function GET() {
       viewerId: userId,
       viewerTotal: viewerPoints(board, userId),
       contest: {
-        closesAt: HARVEST_CONTEST.closesAt.toISOString(),
-        prizeDays: HARVEST_CONTEST.prizeDays,
-        phase: contestPhase(now),
+        closesAt: thanksgiving.closesAt.toISOString(),
+        prizeDays: thanksgiving.prizeDays,
+        phase: contestPhase(now, thanksgiving),
         result
       },
-      review: admin && !hidden ? await loadReviewRows() : null
+      review: admin && !hidden ? await loadReviewRows(now, thanksgiving) : null
     });
   } catch (error) {
     return handleRouteError(error);
@@ -87,11 +89,12 @@ export async function POST(request: Request) {
     if (!parsed.success) throw new Error("That catch couldn't be counted.");
     const { catches, sentAt, automation, carryOver, add } = parsed.data;
     // Lock in the contest before anything after its close is counted.
-    await settleHarvestContest();
+    const { thanksgiving } = await getHolidayContests();
+    await settleHarvestContest(new Date(), thanksgiving);
     if (add) await rejectOutdatedBatch(userId, add as Record<string, number>);
     if (carryOver) await carryOverHarvest(userId, carryOver);
     const recorded = catches?.length
-      ? await recordCatches(userId, { catches, sentAt: sentAt ?? Date.now(), automation: automation === true })
+      ? await recordCatches(userId, { catches, sentAt: sentAt ?? Date.now(), automation: automation === true }, new Date(), thanksgiving)
       : { accepted: 0, rejected: 0 };
     return okUnmapped(recorded);
   } catch (error) {

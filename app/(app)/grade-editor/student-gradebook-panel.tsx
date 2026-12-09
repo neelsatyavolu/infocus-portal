@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { RotateCw, SearchX, UserRound, Users } from "lucide-react";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { AllGradesView, type AllGradesEstimated } from "@/components/grades/all-grades-view";
 import { Alert } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
@@ -13,7 +14,7 @@ import { Skeleton } from "@/components/kit/skeleton";
 import { Button } from "@/components/ui/button";
 import { cachedValue, rememberValue } from "@/src/lib/client-cache";
 import { neighborIds } from "@/src/lib/keyboard-nav";
-import { REQUIRED_LIVESTREAM_HOURS } from "@/src/lib/livestream";
+import { livestreamRequiredHours, semesterForDate } from "@/src/lib/livestream";
 import { sortNamedPeople } from "@/src/lib/name-sort";
 import type { GradebookWeek } from "@/src/lib/student-gradebook";
 import { cn } from "@/src/lib/utils";
@@ -67,6 +68,7 @@ export function StudentGradebookPanel({
   /** The reporter list is still loading (nothing to show yet). */
   loading?: boolean;
 }) {
+  const policy = useClassPolicy();
   const [query, setQuery] = useState("");
   const [payload, setPayload] = useState<StudentGradebookPayload | null>(null);
   const [loading, setLoading] = useState(false);
@@ -234,12 +236,12 @@ export function StudentGradebookPanel({
         <AllGradesView
           key={selectedUserId}
           loading={loading}
-          semesterLabel={payload?.gradebook.semester.label ?? "26-27 S1"}
+          semesterLabel={payload?.gradebook.semester.label ?? semesterForDate(new Date(), policy).label}
           cycles={payload?.cycles ?? []}
           estimated={payload?.estimated}
           weeks={payload?.gradebook.weeks ?? []}
           livestreamHours={payload?.gradebook.livestreamHours ?? 0}
-          requiredHours={payload?.gradebook.requiredLivestreamHours ?? REQUIRED_LIVESTREAM_HOURS}
+          requiredHours={payload?.gradebook.requiredLivestreamHours ?? livestreamRequiredHours(policy)}
           intro={false}
         />
       )}

@@ -7,7 +7,8 @@ import { ActionMenu } from "@/components/kit/menu";
 import { ExportCsvButton } from "@/components/kit/export-csv-button";
 import { PageHeader } from "@/components/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { REQUIRED_LIVESTREAM_HOURS, REQUIRED_MANAGED_LIVESTREAMS } from "@/src/lib/livestream";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { livestreamMaxPoints, REQUIRED_MANAGED_LIVESTREAMS } from "@/src/lib/livestream";
 import { cn } from "@/src/lib/utils";
 import type { Payload, View } from "./livestreams-model";
 
@@ -20,12 +21,12 @@ const TITLE = "Livestreams";
  * own: what a decision does on Sign ups, the credit rule on Completion, and on the Schedule
  * what this person can do there.
  */
-function description(data: Payload, view: View) {
+function description(data: Payload, view: View, maxPoints: number) {
   if (view === "signups") {
     return "Approving adds the person to the crew. Completion updates once the event is marked Completed.";
   }
   if (view === "completion") {
-    return `Full credit is ${REQUIRED_LIVESTREAM_HOURS} h; partial credit scales (4 h = 50%). Managers need ${REQUIRED_MANAGED_LIVESTREAMS} managed livestreams (10 pts each).`;
+    return `Full credit is ${data.requiredHours} h; partial credit scales (${data.requiredHours / 2} h = 50%). Managers need ${REQUIRED_MANAGED_LIVESTREAMS} managed livestreams (${maxPoints / REQUIRED_MANAGED_LIVESTREAMS} pts each).`;
   }
   if (!data.canSignup) {
     return "Every livestream this semester. Managers assign crew from Edit and can't request slots.";
@@ -59,6 +60,7 @@ export function LivestreamsHeader({
   onManagers: () => void;
   onAddEvent: () => void;
 }) {
+  const maxPoints = livestreamMaxPoints(useClassPolicy());
   if (!data) {
     return (
       <PageHeader
@@ -83,7 +85,7 @@ export function LivestreamsHeader({
         </>
       }
       title={TITLE}
-      description={description(data, view)}
+      description={description(data, view, maxPoints)}
       actions={
         <>
           <IconButton

@@ -1,5 +1,6 @@
 import { PACKAGE_ADVISER_EMAIL, PLATFORM_SUPER_ADMIN_EMAIL, normalizeEmail } from "@/src/lib/platform-admin";
 import { castDisplayNames, sortNamedPeople, type NamedPerson } from "@/src/lib/name-sort";
+import type { SchedulePolicy } from "@/src/lib/school-schedule";
 import { listShowDatesThrough, type ScheduleOverrideMap } from "@/src/lib/show-assignment";
 
 export const SHOW_MANAGER_ROLES = ["ASSOCIATE_PRODUCER", "EXECUTIVE_PRODUCER", "SUPER_ADMIN"] as const;
@@ -88,12 +89,14 @@ export function resolveShowManagersForDates(input: {
   overridesByDate: ReadonlyMap<string, string>;
   scheduleOverrides?: ScheduleOverrideMap | null;
   endKey?: string;
+  /** The ClassPolicy: the rotation counts shows from the first configured school year's first show. */
+  policy?: SchedulePolicy;
 }) {
   const requestedEnd = input.dateKeys.reduce((latest, dateKey) => (dateKey > latest ? dateKey : latest), "");
   const endKey = [requestedEnd, input.endKey ?? ""].reduce((latest, dateKey) =>
     dateKey > latest ? dateKey : latest
   );
-  const showDates = endKey ? listShowDatesThrough(endKey, input.scheduleOverrides) : [];
+  const showDates = endKey ? listShowDatesThrough(endKey, input.scheduleOverrides, input.policy) : [];
   const requested = new Set(input.dateKeys);
   const result: Record<string, ShowManagerAssignment> = {};
   let previousName = "";

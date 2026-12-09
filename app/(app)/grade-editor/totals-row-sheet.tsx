@@ -16,6 +16,8 @@ import { PortfolioCell, usePortfolioGrades } from "./portfolio-column";
 import { CheckInsTotalField, CycleTotalField, ExtraField, LivestreamField } from "./totals-fields";
 import type { TotalsRowView } from "./totals-grades-table";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
+import { livestreamMaxPoints } from "@/src/lib/livestream";
+import { useClassPolicy } from "@/components/class-policy-provider";
 
 function Line({ label, children, title }: { label: string; children: ReactNode; title?: string }) {
   return (
@@ -50,6 +52,7 @@ export function TotalsRowSheet({
   /** After a Portfolio score saves (reload totals so the grade follows it). */
   onPortfolioSaved: () => void;
 }) {
+  const policy = useClassPolicy();
   const { row, adjustments, summary, edited } = view;
   const portfolio = usePortfolioGrades();
   const savePortfolio = async (points: number | null) => {
@@ -83,7 +86,7 @@ export function TotalsRowSheet({
     >
       <div className="space-y-6">
         <section className="space-y-1">
-          <SectionLabel as="h3" rule end="/50 each">
+          <SectionLabel as="h3" rule end={`/${policy.grading.packages.finalCutPoints} each`}>
             Packages
           </SectionLabel>
           {row.cycleTotals.map((entry) => (
@@ -106,13 +109,13 @@ export function TotalsRowSheet({
           <Line label="Check-ins">
             <CheckInsTotalField row={row} adjustments={adjustments} checkInMax={summary.checkInMax} update={update} size="touch" />
           </Line>
-          <Line label="Livestream (out of 40)">
+          <Line label={`Livestream (out of ${livestreamMaxPoints(policy)})`}>
             <LivestreamField row={row} adjustments={adjustments} update={update} size="touch" />
           </Line>
           <Line label="Participation" title={PARTICIPATION_HINT}>
             <PointsReadout earned={row.participationEarned} possible={row.participationPossible} />
           </Line>
-          <Line label="Portfolio (out of 100, saves)">
+          <Line label={`Portfolio (out of ${policy.grading.portfolioPoints}, saves)`}>
             <PortfolioCell name={personLabel(row)} entry={portfolio.byUserId.get(row.userId)} onSave={savePortfolio} />
           </Line>
           <Line label="Extra (earned / possible)">

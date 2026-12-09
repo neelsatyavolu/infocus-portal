@@ -6,7 +6,8 @@ import { InlineNote } from "@/components/kit/alert";
 import { Sheet } from "@/components/kit/sheet";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
-import { COVERAGE_AREA_LABELS, COVERAGE_CALENDAR_YEAR, type CoverageArea } from "@/src/lib/coverage-groups";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { COVERAGE_AREA_LABELS, coverageCalendarYear, type CoverageArea } from "@/src/lib/coverage-groups";
 import { MONTH_SHORT } from "@/src/lib/coverage-timing";
 import {
   formatCoverageMonth,
@@ -214,11 +215,12 @@ function GroupBrief({ group }: { group: CoverageGroupSummary }) {
   // Compared by value: the map crosses from the server as JSON, so object identity is lost.
   const soon = new Set(group.upcoming.map((entry) => `${entry.month}:${entry.label}`));
   const isSoon = (entry: { month: number; label: string }) => soon.has(`${entry.month}:${entry.label}`);
+  const calendarYear = coverageCalendarYear(new Date(), useClassPolicy());
   return (
     <>
       {group.moments.length ? (
-        <section aria-label={`${COVERAGE_CALENDAR_YEAR} calendar`}>
-          <h3 className={sheetLabel}>{COVERAGE_CALENDAR_YEAR} calendar</h3>
+        <section aria-label={`${calendarYear} calendar`}>
+          <h3 className={sheetLabel}>{calendarYear} calendar</h3>
           <ul className="mt-2 space-y-1.5">
             {group.moments.map((entry) => (
               <li key={`${entry.month}-${entry.label}`} className="flex items-baseline gap-3 text-sm">

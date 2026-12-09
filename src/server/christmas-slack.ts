@@ -1,10 +1,11 @@
 import { CLASS_BOARD_TIME_ZONE } from "@/src/lib/class-board";
-import { CHRISTMAS_CONTEST, CHRISTMAS_GAME, christmasBreakdown } from "@/src/lib/christmas-board";
+import { CHRISTMAS_CONTEST, CHRISTMAS_GAME, christmasBreakdown, type ChristmasContest } from "@/src/lib/christmas-board";
 import { christmasSlackFileName, christmasSlackPostKind, christmasSlackText } from "@/src/lib/christmas-slack";
 import { mainAppOrigin } from "@/src/lib/hosts";
 import { slackBotToken, SLACK_ANNOUNCEMENTS_CHANNEL_DEFAULT } from "@/src/lib/slack-api";
 import type { ContestResult, PrizeStatus } from "@/src/lib/thanksgiving-board";
 import { christmasPrizeCycle, loadChristmasContest, settleChristmasContest } from "@/src/server/christmas";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 import { loadSeasonBoard, loadSeasonBoardAt } from "@/src/server/seasonal-scores";
 import { ensureSlackChannelJoined } from "@/src/server/slack-history";
 import { uploadFileToSlack } from "@/src/server/slack-upload";
@@ -35,9 +36,12 @@ function imageStamp(now: Date) {
   return `${part("weekday")} ${part("month")} ${part("day")} · ${part("hour")}:${part("minute")} ${part("dayPeriod")}`.toUpperCase();
 }
 
-const DAYS = CHRISTMAS_CONTEST.prizeDays === 1 ? "an extension day" : `${CHRISTMAS_CONTEST.prizeDays} extension days`;
+function extensionDays(contest: ChristmasContest) {
+  return contest.prizeDays === 1 ? "an extension day" : `${contest.prizeDays} extension days`;
+}
 
-function prizeLine(name: string, prize: PrizeStatus, cycle: number) {
+function prizeLine(name: string, prize: PrizeStatus, cycle: number, contest: ChristmasContest) {
+  const DAYS = extensionDays(contest);
   switch (prize.kind) {
     case "own-group":
       return `${name} wins ${DAYS} for their Cycle ${cycle} group.`;
@@ -56,12 +60,17 @@ export function christmasTitle(kind: "standings" | "final", result: ContestResul
   return `${result.winners.map((winner) => winner.name).join(" and ")} ${result.winners.length > 1 ? "win" : "wins"}!`;
 }
 
-export function christmasFooter(kind: "standings" | "final", result: ContestResult | null, cycle: number) {
+export function christmasFooter(
+  kind: "standings" | "final",
+  result: ContestResult | null,
+  cycle: number,
+  contest: ChristmasContest = CHRISTMAS_CONTEST
+) {
   if (kind === "final") {
     if (!result || result.winners.length === 0) return "The contest is closed. Thanks for playing!";
-    return result.winners.map((winner) => prizeLine(winner.name, winner.prize, cycle)).join(" ");
+    return result.winners.map((winner) => prizeLine(winner.name, winner.prize, cycle, contest)).join(" ");
   }
-  return `First at ${CHRISTMAS_CONTEST.closesLabel} wins ${DAYS} for a Cycle ${cycle} group.`;
+  return `First at ${contest.closesLabel} wins ${extensionDays(contest)} for a Cycle ${cycle} group.`;
 }
 
 /**
@@ -73,17 +82,18 @@ export function christmasFooter(kind: "standings" | "final", result: ContestResu
 export async function runChristmasSlackPost(now = new Date()) {
   const token = slackBotToken();
   if (!token) return { posted: false, reason: "Slack not configured" };
-  const kind = christmasSlackPostKind(now);
+  const { christmas: contest } = await getHolidayContests();
+  const kind = christmasSlackPostKind(now, contest);
   if (!kind) return { posted: false, reason: "no post now" };
 
   if (kind === "final") await settleChristmasContest(now);
   const [board, result, cycle] = await Promise.all([
     loadSeasonBoard(CHRISTMAS_GAME, now),
     kind === "final" ? loadChristmasContest(now) : null,
-    christmasPrizeCycle()
+    christmasPrizeCycle(contest)
   ]);
   // The reveal shows the board as it stood at the close, not what was caught overnight.
-  const ranked = kind === "final" ? await loadSeasonBoardAt(CHRISTMAS_GAME, board.rows, CHRISTMAS_CONTEST.closesAt) : board.rows;
+  const ranked = kind === "final" ? await loadSeasonBoardAt(CHRISTMAS_GAME, board.rows, contest.closesAt) : board.rows;
   const rows = ranked.slice(0, TOP);
   if (rows.length === 0) return { posted: false, reason: "nobody on the board" };
 
@@ -91,7 +101,7 @@ export async function runChristmasSlackPost(now = new Date()) {
     rows: rows.map((row) => ({ ...row, detail: christmasBreakdown(row) })),
     title: christmasTitle(kind, result),
     stamp: imageStamp(now),
-    footer: christmasFooter(kind, result, cycle),
+    footer: christmasFooter(kind, result, cycle, contest),
     theme: CHRISTMAS_IMAGE_THEME
   });
   const channel = process.env.SLACK_ANNOUNCEMENTS_CHANNEL?.trim() || SLACK_ANNOUNCEMENTS_CHANNEL_DEFAULT;

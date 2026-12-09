@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { MAX_PORTFOLIO_POINTS } from "@/src/lib/grading";
 import { cn } from "@/src/lib/utils";
 import { ScoreInput } from "./grade-editor-table";
@@ -14,13 +15,16 @@ import { ScoreInput } from "./grade-editor-table";
  */
 export type PortfolioEntry = { points: number | null; link: string | null };
 
-export const PORTFOLIO_COLUMN = {
-  label: "Portfolio",
-  sub: `/${MAX_PORTFOLIO_POINTS}`,
-  title: "Saved portfolio score for this semester (empty = ungraded)",
-  width: 112,
-  align: "right" as const
-};
+/** The Total grade table's Portfolio column, out of the policy's portfolio points. */
+export function portfolioColumn(maxPoints: number = MAX_PORTFOLIO_POINTS) {
+  return {
+    label: "Portfolio",
+    sub: `/${maxPoints}`,
+    title: "Saved portfolio score for this semester (empty = ungraded)",
+    width: 112,
+    align: "right" as const
+  };
+}
 
 type PortfolioPayload = {
   semester: string;
@@ -74,13 +78,13 @@ export function usePortfolioGrades(semester?: string) {
   return { semester: semesterLabel, byUserId, save };
 }
 
-/** Parses a typed score: "" or "-" clears it; otherwise a whole number 0–100. undefined = invalid. */
-export function parsePortfolioInput(raw: string): number | null | undefined {
+/** Parses a typed score: "" or "-" clears it; otherwise a whole number 0–maxPoints. undefined = invalid. */
+export function parsePortfolioInput(raw: string, maxPoints: number = MAX_PORTFOLIO_POINTS): number | null | undefined {
   const value = raw.trim();
   if (value === "" || value === "-") return null;
   if (!/^\d+(\.\d+)?$/.test(value)) return undefined;
   const points = Math.round(Number(value));
-  return points <= MAX_PORTFOLIO_POINTS ? points : undefined;
+  return points <= maxPoints ? points : undefined;
 }
 
 export function PortfolioCell({
@@ -92,15 +96,16 @@ export function PortfolioCell({
   entry: PortfolioEntry | undefined;
   onSave: (points: number | null) => Promise<void>;
 }) {
+  const maxPoints = useClassPolicy().grading.portfolioPoints;
   const saved = entry?.points ?? null;
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function commit() {
     if (draft === null) return;
-    const points = parsePortfolioInput(draft);
+    const points = parsePortfolioInput(draft, maxPoints);
     if (points === undefined) {
-      toast.error(`Portfolio score must be 0–${MAX_PORTFOLIO_POINTS}, or empty for ungraded.`);
+      toast.error(`Portfolio score must be 0–${maxPoints}, or empty for ungraded.`);
       setDraft(null);
       return;
     }
@@ -136,7 +141,7 @@ export function PortfolioCell({
       <span className={cn(saving && "opacity-60")}>
         <ScoreInput
           label={`${name} portfolio score`}
-          title="Saved score out of 100. Empty or - for ungraded."
+          title={`Saved score out of ${maxPoints}. Empty or - for ungraded.`}
           value={draft ?? (saved === null ? "" : String(saved))}
           max={null}
           inputMode="numeric"

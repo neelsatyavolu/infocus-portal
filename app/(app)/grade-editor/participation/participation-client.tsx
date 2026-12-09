@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/page-header";
 import { isNameSortKey, nameSortMenuEntries, useIsApplePlatform, useMounted } from "@/components/people/people-ui";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { sumParticipationMax } from "@/src/lib/grading";
 import { type NameSortKey, sortNamedPeople } from "@/src/lib/name-sort";
 import { ParticipationCommentDialog } from "./participation-comment-dialog";
@@ -53,6 +54,7 @@ function plural(count: number, one: string, many: string) {
  * Editor about unsaved scores, so leaving the tab can ask first.
  */
 export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {
+  const participationWeight = useClassPolicy().grading.weights.participation;
   const mounted = useMounted();
   const apple = useIsApplePlatform();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -236,7 +238,7 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
   return (
     <div className="route-enter space-y-5">
       <PageHeader
-        eyebrow="Classroom · 35% of grade"
+        eyebrow={`Classroom · ${participationWeight}% of grade`}
         title="Participation"
         description="Full marks post now. Docked scores wait for the adviser or another executive producer to approve."
         actions={<ExportCsvButton href="/api/participation/export" title="Every saved participation score, all weeks" />}

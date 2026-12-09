@@ -9,10 +9,10 @@ import { Spinner } from "@/components/kit/spinner";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import {
   CHECK_IN_LABELS,
   FINAL_CUT_REQUIRED_HINT,
-  MAX_PACKAGE_PER_CYCLE,
   SCORE_GRAMMAR_HINT,
   type GradeRow
 } from "./grade-editor-types";
@@ -114,6 +114,7 @@ export function ScoreField({
   size?: FieldSize;
   navKey?: string;
 }) {
+  const finalCutMax = useClassPolicy().grading.packages.finalCutPoints;
   const [editing, setEditing] = useState(false);
   const late = latePenalizedPoints(row);
   return (
@@ -129,7 +130,7 @@ export function ScoreField({
       placeholder={isMissedFinalCut(row) ? "0" : "—"}
       title={row.published ? `Editing unpublishes this grade until you publish again. ${SCORE_GRAMMAR_HINT}` : SCORE_GRAMMAR_HINT}
       onChange={(raw) => {
-        const score = parseGradeScore(raw, MAX_PACKAGE_PER_CYCLE);
+        const score = parseGradeScore(raw, finalCutMax);
         if (score === undefined) return;
         onChange({
           effortPoints: numericGradeScore(score),
@@ -148,22 +149,23 @@ export function ScoreField({
  * unsaved edit shows the typed score until the save returns the new official points.
  */
 export function ScorePercent({ row }: { row: GradeRow }) {
+  const finalCutMax = useClassPolicy().grading.packages.finalCutPoints;
   const missed = isMissedFinalCut(row);
   const exempt = row.finalCutState === "EXEMPT";
   const late = latePenalizedPoints(row);
   const points = late ?? row.effortPoints ?? (missed ? 0 : null);
-  const percent = points === null ? null : (points / MAX_PACKAGE_PER_CYCLE) * 100;
+  const percent = points === null ? null : (points / finalCutMax) * 100;
   const title = missed
     ? "No approved Final Cut by the deadline"
     : exempt
       ? "Exempt: left out of totals"
       : late !== null
-        ? `${late}/${MAX_PACKAGE_PER_CYCLE} after the late penalty (${row.effortPoints}/${MAX_PACKAGE_PER_CYCLE} before)`
+        ? `${late}/${finalCutMax} after the late penalty (${row.effortPoints}/${finalCutMax} before)`
         : percent === null
           ? undefined
           : row.officialPoints === null
-            ? `Out of ${MAX_PACKAGE_PER_CYCLE}, before any late penalty (saving)`
-            : `Out of ${MAX_PACKAGE_PER_CYCLE}, no late penalty`;
+            ? `Out of ${finalCutMax}, before any late penalty (saving)`
+            : `Out of ${finalCutMax}, no late penalty`;
   return (
     <span title={title} className="inline-flex items-baseline gap-1">
       <span

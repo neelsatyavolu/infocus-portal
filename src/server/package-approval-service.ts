@@ -25,6 +25,7 @@ import { prisma } from "@/src/lib/prisma";
 import { wrapReviewNotice } from "@/src/lib/package-review-notice";
 import { createStageComment } from "@/src/server/package-stage-comments";
 import { afterResponse } from "@/src/lib/after-response";
+import { getClassPolicy } from "@/src/server/class-policy";
 
 /**
  * Approval hangs off the package (PackageProgressRow), not off any single cut:
@@ -179,7 +180,7 @@ export async function loadApprovalView(progressRowId: string, actor: ApprovalAct
     controversial: approval.controversial,
     canSetControversial: mayFlagControversial(actor.role) && approval.stage !== "APPROVED",
     socialMedia: approval.socialMedia,
-    remainingExecutiveSignoffs: remainingExecutiveSignoffs(state),
+    remainingExecutiveSignoffs: remainingExecutiveSignoffs(state, (await getClassPolicy()).grading.packages),
     canAct: canAct && !state.signoffs.some((entry) =>
       entry.stage === state.stage && entry.userId === actor.userId && entry.approved),
     canUnapprove: !row?.queuedForAirAt && unapproveStage(state, {
@@ -256,6 +257,7 @@ export async function recordDecision(
 ) {
   const approval = await getOrCreateApproval(progressRowId);
   const state = toApprovalState(approval);
+  const signoffs = (await getClassPolicy()).grading.packages;
   const [ownsCategory, packageMember] = await Promise.all([
     actorOwnsPackage(actor.email, progressRowId, actor.userId, actor.role),
     actorIsPackageMember(progressRowId, actor.userId)
@@ -283,7 +285,7 @@ export async function recordDecision(
     state,
     { userId: actor.userId, role: actor.role, ownsCategory, isPackageMember: packageMember },
     approved,
-    { awaitingRevisedInitialCut: row?.awaitingRevisedInitialCut ?? false }
+    { awaitingRevisedInitialCut: row?.awaitingRevisedInitialCut ?? false, signoffs }
   );
 
   if (decision.type === "FORBIDDEN") {
@@ -365,7 +367,7 @@ export async function recordDecision(
 
     const distinctApprovers = new Set(executiveApprovals.map((entry) => entry.userId)).size;
 
-    if (distinctApprovers >= requiredExecutiveSignoffs(approval.controversial)) {
+    if (distinctApprovers >= requiredExecutiveSignoffs(approval.controversial, signoffs)) {
       await tx.packageApproval.update({
         where: { id: approval.id },
         data: { stage: "APPROVED" }
@@ -613,6 +615,7 @@ export async function submitCutReview(
 
 export async function setControversial(progressRowId: string, controversial: boolean) {
   const approval = await getOrCreateApproval(progressRowId);
+  const signoffs = (await getClassPolicy()).grading.packages;
 
   return prisma.$transaction(async (tx) => {
     const updated = await tx.packageApproval.update({
@@ -627,7 +630,7 @@ export async function setControversial(progressRowId: string, controversial: boo
       where: { approvalId: approval.id, stage: "EXECUTIVE_REVIEW", approved: true },
       select: { userId: true }
     });
-    if (new Set(approvers.map((entry) => entry.userId)).size < requiredExecutiveSignoffs(controversial)) {
+    if (new Set(approvers.map((entry) => entry.userId)).size < requiredExecutiveSignoffs(controversial, signoffs)) {
       return updated;
     }
     return tx.packageApproval.update({ where: { id: approval.id }, data: { stage: "APPROVED" } });

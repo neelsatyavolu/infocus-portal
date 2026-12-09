@@ -11,6 +11,10 @@ const mocks = vi.hoisted(() => ({
   workTurnInClosedAfter: vi.fn(async (): Promise<string | null> => null)
 }));
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn().mockResolvedValue(DEFAULT_CLASS_POLICY) };
+});
 vi.mock("@/src/lib/prisma", () => ({
   prisma: {
     packageProgressRow: {

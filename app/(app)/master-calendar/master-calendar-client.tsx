@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassPolicy } from "@/components/class-policy-provider";
 import {
   useCallback,
   useEffect,
@@ -110,6 +111,7 @@ export default function MasterCalendarClient({
 }) {
   const cal = useMasterCalendar(initialData);
   const todayKey = useTodayKey(serverTodayKey);
+  const { spiritWeek } = useClassPolicy().events;
 
   const days = useMemo(
     () =>
@@ -121,9 +123,10 @@ export default function MasterCalendarClient({
         showManagers: cal.showManagers,
         birthdays: cal.birthdays,
         todayKey,
-        canEdit: cal.canEdit
+        canEdit: cal.canEdit,
+        spiritWeek
       }),
-    [cal.weeks, cal.entries, cal.scheduleDays, cal.queuedPackages, cal.showManagers, cal.birthdays, todayKey, cal.canEdit]
+    [cal.weeks, cal.entries, cal.scheduleDays, cal.queuedPackages, cal.showManagers, cal.birthdays, todayKey, cal.canEdit, spiritWeek]
   );
   const dayByKey = useMemo(() => new Map(days.map((day) => [day.dateKey, day])), [days]);
   const rows = useMemo(() => buildWeekSegments(cal.weeks, dayByKey), [cal.weeks, dayByKey]);

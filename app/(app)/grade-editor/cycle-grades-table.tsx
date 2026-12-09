@@ -2,15 +2,15 @@
 
 import type { ReactNode } from "react";
 import { cycleCheckInSummary } from "@/src/lib/grade-editor-summary";
-import { CHECK_IN_STAGES, type CheckInStage } from "@/src/lib/package-stages";
+import { CHECK_IN_STAGES, maxCheckInPointsPerCycle, type CheckInStage } from "@/src/lib/package-stages";
+import type { GradingPolicy } from "@/src/lib/policy/grading-policy";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { Skeleton } from "@/components/kit/skeleton";
 import { cn } from "@/src/lib/utils";
 import {
   CHECK_IN_LABELS,
   CHECK_IN_SHORT_LABELS,
   FINAL_CUT_REQUIRED_HINT,
-  MAX_CHECK_INS_PER_CYCLE,
-  MAX_PACKAGE_PER_CYCLE,
   PARTICIPATION_HINT,
   type GradeRow,
   type TotalsRow
@@ -64,7 +64,8 @@ const PIN_ACTIONS_HEAD = "lg:right-0 lg:z-30";
  * reporter and Status / Actions are pinned right, so on a narrower window only the check-ins and
  * participation (mostly automatic) scroll sideways.
  */
-function cycleGroups(locked: boolean): HeaderGroup[] {
+function cycleGroups(locked: boolean, grading: GradingPolicy): HeaderGroup[] {
+  const finalCutMax = grading.packages.finalCutPoints;
   return [
     { label: "", columns: [{ label: "Reporter" }] },
     {
@@ -72,8 +73,8 @@ function cycleGroups(locked: boolean): HeaderGroup[] {
       columns: [
         {
           label: "Score",
-          sub: `/${MAX_PACKAGE_PER_CYCLE}`,
-          title: `Final Cut score out of ${MAX_PACKAGE_PER_CYCLE} and its percentage after any late penalty`,
+          sub: `/${finalCutMax}`,
+          title: `Final Cut score out of ${finalCutMax} and its percentage after any late penalty`,
           width: 132
         },
         {
@@ -86,7 +87,7 @@ function cycleGroups(locked: boolean): HeaderGroup[] {
     },
     {
       label: "Check-ins",
-      hint: "5 pts each",
+      hint: `${grading.packages.checkInPoints} pts each`,
       columns: [
         ...CHECK_IN_STAGES.map((stage) => ({
           label: CHECK_IN_SHORT_LABELS[stage],
@@ -96,7 +97,7 @@ function cycleGroups(locked: boolean): HeaderGroup[] {
         })),
         {
           label: "Total",
-          title: `Released check-ins this cycle, out of ${MAX_CHECK_INS_PER_CYCLE}`,
+          title: `Released check-ins this cycle, out of ${maxCheckInPointsPerCycle(grading)}`,
           width: 72,
           align: "right" as const
         }
@@ -179,7 +180,8 @@ export function CycleGradesTable({
   /** Shown under the header rows when there are no visible rows. */
   empty: ReactNode;
 }) {
-  const groups = cycleGroups(state.locked);
+  const grading = useClassPolicy().grading;
+  const groups = cycleGroups(state.locked, grading);
   const showEmpty = !loading && rows.length === 0;
   return (
     <>
@@ -219,7 +221,7 @@ function CycleGradeRow({
   participation: TotalsRow | null;
 }) {
   const dirty = state.dirtyUserIds.has(row.userId);
-  const checkIns = cycleCheckInSummary(row.checkInScores);
+  const checkIns = cycleCheckInSummary(row.checkInScores, useClassPolicy().grading);
   const checkInsCounted = checkIns.possible > 0;
   const name = rowLabel(row);
 

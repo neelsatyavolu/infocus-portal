@@ -7,6 +7,7 @@ import { getPlatformAccess } from "@/src/lib/platform-admin";
 import { userDisplayName } from "@/src/lib/user-display";
 import { loadChristmasReviewRows, setChristmasReviewFlag } from "@/src/server/christmas";
 import { mayGrantExtensions } from "@/src/server/extension-requests";
+import { getHolidayContests } from "@/src/server/holiday-contests";
 
 const reviewSchema = z.object({ userId: z.string().min(1).max(200), flagged: z.boolean() });
 
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
     const userId = await requireUserId();
     const user = await syncUserProfile(userId);
     const access = await getPlatformAccess(user.email);
-    if (!mayGrantExtensions(access.role) || !seesChristmasBoard(new Date(), access.role)) throw new Error("FORBIDDEN");
+    if (!mayGrantExtensions(access.role) || !seesChristmasBoard(new Date(), access.role, (await getHolidayContests()).christmas)) throw new Error("FORBIDDEN");
     const parsed = reviewSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new Error("BAD_REQUEST");
     await setChristmasReviewFlag({ ...parsed.data, by: userDisplayName(user, "an exec") });

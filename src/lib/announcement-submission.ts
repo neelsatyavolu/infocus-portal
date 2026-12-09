@@ -1,10 +1,9 @@
 import type { z } from "zod";
 import type { announcementSubmitSchema } from "@/src/lib/announcement-submission-schema";
-import { resolveScheduleDay } from "@/src/lib/school-schedule";
+import { firstShowDateFor, resolveScheduleDay, type SchedulePolicy } from "@/src/lib/school-schedule";
 import {
   addDaysToDateKey,
   DATE_KEY_PATTERN,
-  FIRST_SHOW_DATE,
   formatShowDateShort,
   listUpcomingShowDates
 } from "@/src/lib/show-assignment";
@@ -81,19 +80,21 @@ export function toDateKey(value: string | null | undefined, iso?: string | null)
   return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
 }
 
-export function showDatesInRange(startDate: string, endDate: string) {
+/** Show days from `startDate` through `endDate`. `policy` (the ClassPolicy) sets each year's first show. */
+export function showDatesInRange(startDate: string, endDate: string, policy?: SchedulePolicy) {
   if (!isDateKey(startDate) || !isDateKey(endDate) || endDate < startDate) {
     return [];
   }
 
   const shows: string[] = [];
-  let key = startDate < FIRST_SHOW_DATE ? FIRST_SHOW_DATE : startDate;
+  const firstShow = firstShowDateFor(startDate, policy);
+  let key = startDate < firstShow ? firstShow : startDate;
   if (key > endDate) {
     return [];
   }
 
   for (let step = 0; step < 180 && key <= endDate; step += 1) {
-    if (resolveScheduleDay(key).kind === "SHOW") {
+    if (resolveScheduleDay(key, null, policy).kind === "SHOW") {
       shows.push(key);
     }
     key = addDaysToDateKey(key, 1);

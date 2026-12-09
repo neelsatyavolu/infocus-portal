@@ -12,6 +12,10 @@ vi.mock("@/src/lib/prisma", () => ({ prisma: { schoolCalendarDay: {
   upsert: mocks.upsert, findUnique: mocks.findUnique, update: mocks.update, deleteMany: mocks.deleteMany
 } } }));
 vi.mock("@/src/server/show-schedule", () => ({ listUpcomingShowDays: mocks.listUpcomingShowDays }));
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: async () => DEFAULT_CLASS_POLICY };
+});
 import { DELETE, POST } from "@/app/api/package-cycle/queue/hold/route";
 
 // 2026-12-11 is a Friday (a regular show day); 2026-12-15 is a Tuesday switched to a show.

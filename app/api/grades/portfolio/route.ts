@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
-import { MAX_PORTFOLIO_POINTS } from "@/src/lib/grading";
 import { ok } from "@/src/lib/http";
 import { getPlatformAccess, hasPlatformRole, seesStudentGrades } from "@/src/lib/platform-admin";
 import {
@@ -11,12 +10,14 @@ import {
   portfolioSemesterSchema
 } from "@/src/lib/portfolio";
 import { prisma } from "@/src/lib/prisma";
+import { getClassPolicy } from "@/src/server/class-policy";
 
 const payloadSchema = z.object({
   userId: z.string().min(1),
   semester: portfolioSemesterSchema.optional(),
   /** null clears the score back to ungraded (a link the student submitted is kept). */
-  points: z.number().int().min(0).max(MAX_PORTFOLIO_POINTS).nullable(),
+  // At most the policy's portfolio points; checked in POST.
+  points: z.number().int().min(0).max(1000).nullable(),
   feedback: z.string().max(1200).optional()
 });
 
@@ -38,7 +39,8 @@ export async function GET(request: Request) {
   try {
     await requireGrader();
     const requested = new URL(request.url).searchParams.get("semester");
-    const semester = requested ? portfolioSemesterSchema.parse(requested) : currentPortfolioSemester();
+    const policy = await getClassPolicy();
+    const semester = requested ? portfolioSemesterSchema.parse(requested) : currentPortfolioSemester(new Date(), policy);
 
     const grades = await prisma.portfolioGrade.findMany({
       where: { semester },
@@ -47,7 +49,7 @@ export async function GET(request: Request) {
 
     return ok({
       semester,
-      maxPoints: MAX_PORTFOLIO_POINTS,
+      maxPoints: policy.grading.portfolioPoints,
       grades: grades.map((grade) => ({
         userId: grade.userId,
         points: portfolioPointsOrNull(grade.points),
@@ -65,8 +67,12 @@ export async function POST(request: Request) {
   try {
     await requireGrader();
     const payload = payloadSchema.parse(await request.json());
-    const semester = payload.semester ?? currentPortfolioSemester();
+    const policy = await getClassPolicy();
+    const semester = payload.semester ?? currentPortfolioSemester(new Date(), policy);
     const points = payload.points ?? null;
+    if (points !== null && points > policy.grading.portfolioPoints) {
+      throw new Error("BAD_REQUEST");
+    }
     const feedback = payload.feedback?.trim();
 
     const saved = await prisma.portfolioGrade.upsert({
@@ -92,7 +98,7 @@ export async function PUT(request: Request) {
 
     const { link: raw } = linkPayloadSchema.parse(await request.json());
     const link = raw ? raw : null;
-    const semester = currentPortfolioSemester();
+    const semester = currentPortfolioSemester(new Date(), await getClassPolicy());
 
     const saved = await prisma.portfolioGrade.upsert({
       where: { userId_semester: { userId: user.id, semester } },

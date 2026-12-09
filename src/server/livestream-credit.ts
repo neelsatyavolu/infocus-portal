@@ -2,27 +2,34 @@ import {
   isDateInSemester,
   livestreamAttendeeHours,
   livestreamGradesReleased,
+  livestreamMaxPoints,
   livestreamPointsFromHours,
   livestreamPointsFromManagedCount,
   semesterForDate,
   type AcademicSemester
 } from "@/src/lib/livestream";
-import { MAX_LIVESTREAM_POINTS } from "@/src/lib/grading";
 import { prisma } from "@/src/lib/prisma";
+import { getClassPolicy } from "@/src/server/class-policy";
+
+/** The semester `at` falls in, by the configured school years. */
+async function currentSemester(at: Date = new Date()) {
+  return semesterForDate(at, await getClassPolicy());
+}
 
 /**
  * Sum COMPLETED-event hours for a user within a semester (attendee rows only).
  */
 export async function completedLivestreamHoursForUser(
   userId: string,
-  semester: AcademicSemester = semesterForDate()
+  semester?: AcademicSemester
 ) {
+  const range = semester ?? (await currentSemester());
   const attendances = await prisma.livestreamAttendee.findMany({
     where: {
       userId,
       event: {
         status: "COMPLETED",
-        startsAt: { gte: semester.start, lte: semester.end }
+        startsAt: { gte: range.start, lte: range.end }
       }
     },
     select: {
@@ -32,7 +39,7 @@ export async function completedLivestreamHoursForUser(
   });
 
   return attendances.reduce((total, row) => {
-    if (!isDateInSemester(row.event.startsAt, semester)) {
+    if (!isDateInSemester(row.event.startsAt, range)) {
       return total;
     }
     return total + livestreamAttendeeHours(row.event.hours, row.creditHours);
@@ -65,7 +72,8 @@ export async function resolveLivestreamPointsByUserIds(
     return result;
   }
 
-  const semester = semesterForDate(at);
+  const policy = await getClassPolicy();
+  const semester = semesterForDate(at, policy);
   const completedCount = await prisma.livestreamEvent.count({
     where: {
       status: "COMPLETED",
@@ -85,9 +93,9 @@ export async function resolveLivestreamPointsByUserIds(
     const managedCount = managedByUser.get(userId);
     const points =
       managedCount !== undefined
-        ? livestreamPointsFromManagedCount(managedCount)
-        : livestreamPointsFromHours(hoursByUser.get(userId) ?? 0);
-    if (released || points >= MAX_LIVESTREAM_POINTS) {
+        ? livestreamPointsFromManagedCount(managedCount, policy)
+        : livestreamPointsFromHours(hoursByUser.get(userId) ?? 0, policy);
+    if (released || points >= livestreamMaxPoints(policy)) {
       result.set(userId, points);
     }
   }
@@ -100,9 +108,10 @@ export async function resolveLivestreamPointsByUserIds(
  */
 export async function managedLivestreamCountsByUserIds(
   userIds: string[],
-  semester: AcademicSemester = semesterForDate()
+  semester?: AcademicSemester
 ): Promise<Map<string, number>> {
   if (userIds.length === 0) return new Map();
+  const range = semester ?? (await currentSemester());
   const [managers, events] = await Promise.all([
     prisma.livestreamManager.findMany({
       where: { userId: { in: userIds } },
@@ -112,7 +121,7 @@ export async function managedLivestreamCountsByUserIds(
       where: {
         managerUserId: { in: userIds },
         status: "COMPLETED",
-        startsAt: { gte: semester.start, lte: semester.end }
+        startsAt: { gte: range.start, lte: range.end }
       },
       select: { managerUserId: true, hours: true, startsAt: true }
     })
@@ -121,7 +130,7 @@ export async function managedLivestreamCountsByUserIds(
   const counts = new Map(managers.map((row) => [row.userId, 0]));
   for (const event of events) {
     if (!event.managerUserId || !counts.has(event.managerUserId)) continue;
-    if (!event.hours || !isDateInSemester(event.startsAt, semester)) continue;
+    if (!event.hours || !isDateInSemester(event.startsAt, range)) continue;
     counts.set(event.managerUserId, (counts.get(event.managerUserId) ?? 0) + 1);
   }
   return counts;
@@ -130,15 +139,16 @@ export async function managedLivestreamCountsByUserIds(
 /** Completed hours remain visible even while grades are unreleased. */
 export async function completedLivestreamHoursByUserIds(
   userIds: string[],
-  semester: AcademicSemester = semesterForDate()
+  semester?: AcademicSemester
 ): Promise<Map<string, number>> {
   if (userIds.length === 0) return new Map();
+  const range = semester ?? (await currentSemester());
   const attendances = await prisma.livestreamAttendee.findMany({
     where: {
       userId: { in: userIds },
       event: {
         status: "COMPLETED",
-        startsAt: { gte: semester.start, lte: semester.end }
+        startsAt: { gte: range.start, lte: range.end }
       }
     },
     select: {
@@ -150,7 +160,7 @@ export async function completedLivestreamHoursByUserIds(
 
   const hoursByUser = new Map<string, number>();
   for (const row of attendances) {
-    if (!isDateInSemester(row.event.startsAt, semester)) continue;
+    if (!isDateInSemester(row.event.startsAt, range)) continue;
     hoursByUser.set(row.userId, (hoursByUser.get(row.userId) ?? 0) + livestreamAttendeeHours(row.event.hours, row.creditHours));
   }
 

@@ -8,7 +8,8 @@ import {
   weightedGradePercentage,
   type GradeInput
 } from "@/src/lib/grading";
-import { MAX_CHECK_IN_POINTS_PER_CYCLE } from "@/src/lib/package-stages";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 import type { GradebookWeek } from "@/src/lib/student-gradebook";
 import type { EstimatedPayload } from "@/components/grades/grades-types";
 
@@ -72,7 +73,8 @@ export function computeWhatIf(
   estimated: AllGradesEstimated | undefined,
   cycles: AllGradesCycle[],
   weeks: GradebookWeek[],
-  overrides: WhatIfOverrides
+  overrides: WhatIfOverrides,
+  policy: GradingPolicy = DEFAULT_GRADING_POLICY
 ) {
   if (!estimated) return null;
 
@@ -87,7 +89,7 @@ export function computeWhatIf(
   const checkInPossible = (estimated.packages.checkInPossible ?? []).map((value, index) => {
     const cycleNumber = cycles[index]?.cycleNumber ?? index + 1;
     if (cycleNumber in overrides.checkIns) {
-      return typeof overrides.checkIns[cycleNumber] === "number" ? (value ?? MAX_CHECK_IN_POINTS_PER_CYCLE) : null;
+      return typeof overrides.checkIns[cycleNumber] === "number" ? (value ?? maxCheckInPointsPerCycle(policy)) : null;
     }
     return value ?? null;
   });
@@ -121,22 +123,22 @@ export function computeWhatIf(
     participationPossible,
     portfolioPoints: overrides.portfolio !== undefined ? numericGradeScore(overrides.portfolio) : estimated.portfolio.points
   };
-  if (!hasGradeableWork(input)) {
+  if (!hasGradeableWork(input, policy)) {
     return {
       percentage: null,
       letter: null,
-      packages: packageCategoryScore(input),
+      packages: packageCategoryScore(input, policy),
       participation: participationCategoryScore(input),
-      portfolio: portfolioCategoryScore(input)
+      portfolio: portfolioCategoryScore(input, policy)
     };
   }
-  const percentage = weightedGradePercentage(input);
+  const percentage = weightedGradePercentage(input, policy);
   return {
     percentage,
     letter: letterGrade(percentage),
-    packages: packageCategoryScore(input),
+    packages: packageCategoryScore(input, policy),
     participation: participationCategoryScore(input),
-    portfolio: portfolioCategoryScore(input)
+    portfolio: portfolioCategoryScore(input, policy)
   };
 }
 

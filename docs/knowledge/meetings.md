@@ -41,7 +41,8 @@ Private video meetings for producers, with notes written on the InFocus Drive.
 
 ## Schedule
 
-- The **InFocus Producer Meeting** repeats every Sunday, Monday and Wednesday at 9:15 PM Pacific for 60 minutes. The next 21 days are always listed.
+- The **InFocus Producer Meeting** repeats every Sunday, Monday and Wednesday at 9:15 PM Pacific for 60 minutes. The next 21 days are always listed. Producer meetings are the night before class, so they stop for breaks: after the InFocus period's final (Period 1 Final, Dec 15, 2026), every slot is cancelled until the night before the first class back (Mon, Jan 4, 2027, before class on Jan 5). The Portal reads the final and the first class back from Paly's bell schedule each day; those slots show as cancelled and are cancelled on Google Calendar too. A break slot an exec moved by hand is left alone. The breaks are listed under **Admin → School year → School calendar → InFocus class period**.
+- Executive producers, the adviser and super admin can change the days, start time and length in **Admin** (the producer meeting settings). Sunday, Monday and Wednesday at 9:15 PM for 60 minutes is the default. After a change, upcoming meetings that nobody moved by hand follow it: ones on a day that stays move to the new time and length, ones on a dropped day are cancelled, cancelled ones on a day that was added back are scheduled again (not during a break), and the new days' meetings are created. A meeting someone moved by hand is left as it is. The InFocus Producer Meeting card shows the new schedule.
 - A host can **move** or **cancel** one occurrence (**⋯** on the meeting → **Move…** or **Cancel meeting…**). A moved occurrence stays moved; a cancelled one stays cancelled.
 - A live meeting can't be moved or cancelled. Use **End for everyone**.
 - **Stable link:** `meet.infocusportal.com/producers` always opens the current InFocus Producer Meeting (the live one, otherwise the next one). Before it opens, the page says when it opens.
@@ -59,6 +60,7 @@ Private video meetings for producers, with notes written on the InFocus Drive.
 - Changes reach Google in the background (retried if Google is briefly unavailable). **Sync now** re-checks everything.
 - **Only upcoming dates change.** Past meetings keep what they said at the time:
   - If the InFocus Producer Meeting's title, link or description changes after it has already met, the repeating event is split: the old one ends at the last past date, and a new one (with the new details and the same guests) starts at the next date. Moved or cancelled upcoming dates are applied to the new one. Guests get Google's update.
+  - If the days, time or length change in Admin, Google Calendar follows the same way: once the series has met, the old repeating event ends now (dates already past stay as they were) and a new one starts at the next date on the new schedule, with the same guests. Before the first date, the event is changed in place. A hand-moved meeting on a day the series no longer meets stays in the Portal but has no Google Calendar date.
   - Before the first date, the event is updated in place.
   - Adding or removing a guest updates the repeating event in place. Google lists guests for the whole series, so a new guest also shows on past dates there, but nothing else about past dates changes.
   - A meeting whose date has passed (including a one-off that has ended) is never edited or deleted.

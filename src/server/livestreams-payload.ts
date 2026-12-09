@@ -1,11 +1,7 @@
 import type { PlatformRole } from "@prisma/client";
-import {
-  capacityTone,
-  DEFAULT_LIVESTREAM_CAPACITY,
-  REQUIRED_LIVESTREAM_HOURS,
-  semesterForDate
-} from "@/src/lib/livestream";
+import { capacityTone, livestreamRequiredHours, semesterForDate } from "@/src/lib/livestream";
 import { prisma } from "@/src/lib/prisma";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { canAppointLivestreamManagers, canManageLivestreams, isLivestreamManager } from "@/src/server/livestream-access";
 import { userDisplayName } from "@/src/lib/user-display";
 
@@ -18,7 +14,8 @@ export async function loadLivestreamsPayload(user: { id: string }, role: Platfor
   const canManage = await canManageLivestreams(user.id, role);
   const canSignup = !(await isLivestreamManager(user.id));
   const canAppointManagers = canAppointLivestreamManagers(role);
-  const semester = semesterForDate();
+  const policy = await getClassPolicy();
+  const semester = semesterForDate(new Date(), policy);
 
   const [events, managers, myPendingSignups, allPendingSignups] = await Promise.all([
     prisma.livestreamEvent.findMany({
@@ -75,8 +72,8 @@ export async function loadLivestreamsPayload(user: { id: string }, role: Platfor
       start: semester.start.toISOString(),
       end: semester.end.toISOString()
     },
-    requiredHours: REQUIRED_LIVESTREAM_HOURS,
-    defaultCapacity: DEFAULT_LIVESTREAM_CAPACITY,
+    requiredHours: livestreamRequiredHours(policy),
+    defaultCapacity: policy.grading.livestream.capacity,
     canManage,
     canSignup,
     canAppointManagers,

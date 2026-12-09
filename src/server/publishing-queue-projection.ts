@@ -4,8 +4,8 @@ import { parseProgramConfig } from "@/src/lib/program-config";
 import { prisma } from "@/src/lib/prisma";
 import { CUSTOM_QUEUE_CYCLE_NUMBER, CUSTOM_QUEUE_GROUP_TYPE } from "@/src/lib/publishing-queue";
 import { projectOverflow, type ProjectionShowDay } from "@/src/lib/publishing-queue-projection";
-import { isSpecialShowDay, resolveScheduleDay } from "@/src/lib/school-schedule";
-import { FIRST_SHOW_DATE, addDaysToDateKey, todayDateKey } from "@/src/lib/show-assignment";
+import { firstShowDateFor, isSpecialShowDay, resolveScheduleDay, type SchedulePolicy } from "@/src/lib/school-schedule";
+import { addDaysToDateKey, todayDateKey } from "@/src/lib/show-assignment";
 import { getProgramSettings } from "@/src/server/program-settings";
 import { loadScheduleOverrides } from "@/src/server/show-schedule";
 
@@ -17,12 +17,13 @@ const CUSTOM_PACKAGE = {
   OR: [{ cycleNumber: CUSTOM_QUEUE_CYCLE_NUMBER }, { groupType: CUSTOM_QUEUE_GROUP_TYPE }]
 } satisfies Prisma.PackageProgressRowWhereInput;
 
-async function remainingShowDays(today: string, lastDay: string): Promise<ProjectionShowDay[]> {
+async function remainingShowDays(today: string, lastDay: string, policy: SchedulePolicy): Promise<ProjectionShowDay[]> {
   const overrides = await loadScheduleOverrides(today, lastDay);
   const days: ProjectionShowDay[] = [];
-  const start = today < FIRST_SHOW_DATE ? FIRST_SHOW_DATE : today;
+  const firstShow = firstShowDateFor(today, policy);
+  const start = today < firstShow ? firstShow : today;
   for (let date = start; date <= lastDay; date = addDaysToDateKey(date, 1)) {
-    const day = resolveScheduleDay(date, overrides);
+    const day = resolveScheduleDay(date, overrides, policy);
     if (day.kind === "SHOW") days.push({ date, special: isSpecialShowDay(day) });
   }
   return days;
@@ -32,7 +33,8 @@ async function remainingShowDays(today: string, lastDay: string): Promise<Projec
 export async function loadOverflowProjection(now = new Date()) {
   const today = todayDateKey(now);
   const settings = await getProgramSettings();
-  const year = [...parseProgramConfig(settings.config).schoolYears]
+  const { schoolYears } = parseProgramConfig(settings.config);
+  const year = [...schoolYears]
     .sort((a, b) => a.firstDay.localeCompare(b.firstDay))
     .find((entry) => entry.lastDay >= today);
   if (!year) return null;
@@ -49,7 +51,7 @@ export async function loadOverflowProjection(now = new Date()) {
         queuedForAirAt: { not: null }
       }
     }),
-    remainingShowDays(today, year.lastDay)
+    remainingShowDays(today, year.lastDay, { schoolYears })
   ]);
 
   const finalCutDates = new Map(cycles.map((cycle) => [cycle.cycleNumber, cycle.finalCutDate]));

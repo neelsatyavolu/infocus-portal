@@ -5,14 +5,17 @@ import {
   MEETINGS_TIME_ZONE,
   PRODUCER_SERIES,
   pacificDateKey,
+  isProducerMeetingDay,
   pacificLocalStamp,
   producerOccurrences,
   producerSlotStart
 } from "@/src/lib/meetings/schedule";
+import { DEFAULT_MEETING_POLICY, type MeetingPolicy } from "@/src/lib/policy/meeting-policy";
 import { prisma } from "@/src/lib/prisma";
 import { GoogleCalendarError, googleCalendarAccessToken, googleCalendarConnection } from "@/src/server/google-calendar-credential";
 import { execUserIds } from "@/src/server/meetings-people";
 import type { MeetingAccessFields } from "@/src/server/meetings-rules";
+import { getProgramConfig } from "@/src/server/program-settings";
 
 /**
  * Meeting invites as native Google Calendar events on the connected InFocus account's primary
@@ -26,7 +29,14 @@ const EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/eve
 const REQUEST_TIMEOUT_MS = 20_000;
 export const MEETING_CALENDAR_EVENT = "meetings/invites.send";
 export const MEETING_CALENDAR_DESCRIPTION = "Encrypted InFocus meeting. Sign in with your InFocus account.";
-const SERIES_RRULE = "RRULE:FREQ=WEEKLY;BYDAY=SU,MO,WE";
+const BYDAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+
+/** "RRULE:FREQ=WEEKLY;BYDAY=SU,MO,WE" for the policy's weekdays. */
+export function seriesRrule(policy: Pick<MeetingPolicy, "weekdays"> = DEFAULT_MEETING_POLICY) {
+  const days = [...new Set(policy.weekdays)].sort((a, b) => a - b).map((day) => BYDAY[day]);
+  return `RRULE:FREQ=WEEKLY;BYDAY=${days.join(",")}`;
+}
+const SERIES_RRULE = seriesRrule();
 
 const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 /** Older queued payloads (.ics era) are mapped onto the new kinds. */
@@ -144,13 +154,13 @@ function attendeeList(emails: string[]) {
   return emails.map((email) => ({ email }));
 }
 
-/** The recurring InFocus Producer Meeting: one event, weekly Sun/Mon/Wed at 21:15 Pacific, no Meet link. */
-export function seriesEventBody(firstStart: Date, attendees: string[]) {
+/** The recurring InFocus Producer Meeting: one event, weekly on the policy's days and time (Pacific), no Meet link. */
+export function seriesEventBody(firstStart: Date, attendees: string[], policy: MeetingPolicy = DEFAULT_MEETING_POLICY) {
   return {
     summary: PRODUCER_SERIES.title,
     ...details(producersMeetingUrl()),
-    ...times(firstStart, PRODUCER_SERIES.durationMinutes),
-    recurrence: [SERIES_RRULE],
+    ...times(firstStart, policy.durationMinutes),
+    recurrence: [seriesRrule(policy)],
     attendees: attendeeList(attendees),
     guestsCanSeeOtherGuests: false,
     reminders: { useDefault: false }
@@ -205,6 +215,22 @@ async function syncSeriesInstances(token: string, seriesEventId: string, now: Da
   }
 }
 
+/**
+ * The Google series still follows the policy's days, time and length. Only what Google returned is
+ * compared: a field it left out counts as unchanged.
+ */
+export function sameSchedule(event: GoogleEvent, policy: MeetingPolicy) {
+  const rule = (event.recurrence ?? []).find((line) => line.startsWith("RRULE:"));
+  const byDay = rule?.match(/BYDAY=([A-Z,]+)/)?.[1];
+  if (byDay && byDay.split(",").sort().join(",") !== seriesRrule(policy).split("BYDAY=")[1].split(",").sort().join(",")) return false;
+  if (!event.start?.dateTime) return true;
+  const start = new Date(event.start.dateTime);
+  const stamp = pacificLocalStamp(start);
+  if (`${stamp.slice(9, 11)}:${stamp.slice(11, 13)}` !== policy.time) return false;
+  if (!event.end?.dateTime) return true;
+  return new Date(event.end.dateTime).getTime() - start.getTime() === policy.durationMinutes * 60_000;
+}
+
 function sameStart(event: GoogleEvent, start: Date, durationMinutes: number) {
   const s = event.start?.dateTime ? new Date(event.start.dateTime).getTime() : NaN;
   const e = event.end?.dateTime ? new Date(event.end.dateTime).getTime() : NaN;
@@ -224,13 +250,12 @@ async function readEvent(token: string, id: string) {
   }
 }
 
-/** Start (UTC) of the last series slot (Sun/Mon/Wed 21:15 Pacific) that began before `now`. */
-export function lastSlotStartBefore(now: Date) {
+/** Start (UTC) of the last series slot (the policy's days and time, Pacific) that began before `now`. */
+export function lastSlotStartBefore(now: Date, policy: MeetingPolicy = DEFAULT_MEETING_POLICY) {
   for (let back = 0; back <= 7; back += 1) {
     const key = pacificDateKey(new Date(now.getTime() - back * 24 * 60 * 60 * 1000));
-    const weekday = new Date(`${key}T12:00:00.000Z`).getUTCDay();
-    if (!PRODUCER_SERIES.weekdays.includes(weekday)) continue;
-    const start = producerSlotStart(key);
+    if (!isProducerMeetingDay(key, policy)) continue;
+    const start = producerSlotStart(key, policy);
     if (start.getTime() < now.getTime()) return start;
   }
   return null;
@@ -252,20 +277,28 @@ export function rruleUntil(rule: string, until: Date) {
  * - Title, link or description differ and an occurrence already happened: split ("this and
  *   following"). The old event's rule gets UNTIL at the last slot before now, so past dates keep
  *   their old content, and a new event starts at the next slot with the new content and guests.
+ * - Days, time or length changed in Admin (meeting policy): same idea. Once a date has begun, the
+ *   old event ends at `now` (dates already under way stay) and a new one starts at the next slot
+ *   on the new schedule; before that, the event's start, end and rule are PATCHed in place.
  * - Otherwise PATCH in place: nothing has happened yet, or only the guest list changed. Guests are
  *   series-wide in Google (it shows them on past dates too), but no past content is rewritten.
- * Returns the current event id and whether a split happened (exceptions must be re-applied).
+ * Returns the current event id and whether exceptions must be re-applied (a split or a new schedule).
  */
-async function syncSeries(token: string, rows: { email: string; userId: string | null }[], now: Date) {
+async function syncSeries(
+  token: string,
+  rows: { email: string; userId: string | null }[],
+  now: Date,
+  policy: MeetingPolicy = DEFAULT_MEETING_POLICY
+) {
   const attendees = calendarAttendees(rows, null);
   const state = await prisma.meetingSeriesCalendar.findUnique({ where: { seriesKey: SERIES_KEY }, select: { googleEventId: true } });
   const existing = state?.googleEventId ? await readEvent(token, state.googleEventId) : null;
   const nextSlot = () => {
-    const next = producerOccurrences(now).find((slot) => slot.startsAt.getTime() > now.getTime());
-    return next?.startsAt ?? producerSlotStart(pacificDateKey(now));
+    const next = producerOccurrences(now, undefined, policy).find((slot) => slot.startsAt.getTime() > now.getTime());
+    return next?.startsAt ?? producerSlotStart(pacificDateKey(now), policy);
   };
   const createSeries = async () => {
-    const created = await calendarApi<GoogleEvent>(token, "POST", "", WRITE, seriesEventBody(nextSlot(), attendees));
+    const created = await calendarApi<GoogleEvent>(token, "POST", "", WRITE, seriesEventBody(nextSlot(), attendees, policy));
     await prisma.meetingSeriesCalendar.upsert({
       where: { seriesKey: SERIES_KEY },
       create: { seriesKey: SERIES_KEY, googleEventId: created!.id },
@@ -276,12 +309,32 @@ async function syncSeries(token: string, rows: { email: string; userId: string |
 
   if (!existing || existing.status === "cancelled") return { id: await createSeries(), split: false };
 
-  const want = seriesEventBody(now, attendees);
+  const want = seriesEventBody(now, attendees, policy);
   const contentChanged = !sameDetails(existing, want);
-  if (!contentChanged && sameAttendees(existing, attendees)) return { id: existing.id, split: false };
+  const scheduleChanged = !sameSchedule(existing, policy);
+  if (!contentChanged && !scheduleChanged && sameAttendees(existing, attendees)) return { id: existing.id, split: false };
 
   const seriesStart = existing.start?.dateTime ? new Date(existing.start.dateTime).getTime() : Infinity;
-  const lastPast = lastSlotStartBefore(now);
+  if (scheduleChanged) {
+    if (seriesStart < now.getTime()) {
+      const recurrence = (existing.recurrence ?? [SERIES_RRULE]).map((line) => (line.startsWith("RRULE:") ? rruleUntil(line, now) : line));
+      await calendarApi(token, "PATCH", `/${encodeURIComponent(existing.id)}`, WRITE, { recurrence });
+      return { id: await createSeries(), split: true };
+    }
+    const first = times(nextSlot(), policy.durationMinutes);
+    await calendarApi(token, "PATCH", `/${encodeURIComponent(existing.id)}`, WRITE, {
+      summary: want.summary,
+      location: want.location,
+      description: want.description,
+      start: first.start,
+      end: first.end,
+      recurrence: want.recurrence,
+      attendees: want.attendees,
+      guestsCanSeeOtherGuests: false
+    });
+    return { id: existing.id, split: true };
+  }
+  const lastPast = lastSlotStartBefore(now, policy);
   if (contentChanged && lastPast && seriesStart <= lastPast.getTime()) {
     const recurrence = (existing.recurrence ?? [SERIES_RRULE]).map((line) =>
       line.startsWith("RRULE:") ? rruleUntil(line, lastPast) : line
@@ -301,30 +354,32 @@ async function syncSeries(token: string, rows: { email: string; userId: string |
 }
 
 /** Moved or cancelled upcoming slots, applied to the series event (after a split they start over on the new one). */
-async function syncUpcomingExceptions(token: string, seriesEventId: string, now: Date) {
+async function syncUpcomingExceptions(token: string, seriesEventId: string, now: Date, policy: MeetingPolicy) {
   const slots = await prisma.meeting.findMany({
     where: { seriesKey: SERIES_KEY, startsAt: { gt: now }, status: { in: ["SCHEDULED", "CANCELED"] } },
     select: { occurrenceKey: true, startsAt: true, durationMinutes: true, status: true }
   });
   for (const slot of slots) {
     if (!slot.occurrenceKey) continue;
-    const original = producerSlotStart(slot.occurrenceKey);
+    const original = producerSlotStart(slot.occurrenceKey, policy);
     const changed =
       slot.status === "CANCELED" ||
       slot.startsAt.getTime() !== original.getTime() ||
-      slot.durationMinutes !== PRODUCER_SERIES.durationMinutes;
-    if (changed) await syncOccurrence(token, seriesEventId, slot.occurrenceKey, now);
+      slot.durationMinutes !== policy.durationMinutes;
+    if (changed) await syncOccurrence(token, seriesEventId, slot.occurrenceKey, now, policy);
   }
 }
 
 /** One series slot moved or cancelled: patch that instance (found by its original start). */
-async function syncOccurrence(token: string, seriesEventId: string, occurrenceKey: string, now: Date) {
+async function syncOccurrence(token: string, seriesEventId: string, occurrenceKey: string, now: Date, policy: MeetingPolicy) {
   const meeting = await prisma.meeting.findUnique({
     where: { seriesKey_occurrenceKey: { seriesKey: SERIES_KEY, occurrenceKey } },
     select: { startsAt: true, durationMinutes: true, status: true }
   });
   if (!meeting) return;
-  const originalStart = producerSlotStart(occurrenceKey);
+  // A day the series no longer meets on has no instance to patch.
+  if (!isProducerMeetingDay(occurrenceKey, policy)) return;
+  const originalStart = producerSlotStart(occurrenceKey, policy);
   // A slot whose date has passed is history: never rewrite it.
   if (originalStart.getTime() < now.getTime()) return;
   const found = await calendarApi<{ items?: GoogleEvent[] }>(token, "GET", `/${encodeURIComponent(seriesEventId)}/instances`, {
@@ -404,11 +459,11 @@ async function syncOneOff(token: string, meetingId: string, rows: { email: strin
 }
 
 /** "Sync now": the series (guests), its moved or cancelled upcoming slots, and every upcoming one-off event. */
-async function fullSync(token: string, now: Date) {
+async function fullSync(token: string, now: Date, policy: MeetingPolicy) {
   const rows = await inviteRows();
-  const series = await syncSeries(token, rows, now);
+  const series = await syncSeries(token, rows, now, policy);
   await syncSeriesInstances(token, series.id, now);
-  await syncUpcomingExceptions(token, series.id, now);
+  await syncUpcomingExceptions(token, series.id, now, policy);
   const oneOffs = await prisma.meeting.findMany({
     where: { seriesKey: null, calendarSequence: { gt: 0 }, startsAt: { gt: now }, status: { in: ["SCHEDULED", "CANCELED"] } },
     select: { id: true }
@@ -437,15 +492,16 @@ export async function runMeetingCalendarJob(data: unknown, now = new Date()) {
   try {
     const token = await googleCalendarAccessToken();
     if (!token) return { skipped: "not-connected" as const };
+    const policy = (await getProgramConfig()).meetings;
     if (job.kind === "sync") {
-      await fullSync(token, now);
+      await fullSync(token, now, policy);
     } else if (job.kind === "event") {
       await syncOneOff(token, job.meetingId, await inviteRows(), now);
     } else {
-      const series = await syncSeries(token, await inviteRows(), now);
+      const series = await syncSeries(token, await inviteRows(), now, policy);
       // After a split, every upcoming moved/cancelled slot (this one included) goes onto the new event.
-      if (series.split) await syncUpcomingExceptions(token, series.id, now);
-      else await syncOccurrence(token, series.id, job.occurrenceKey, now);
+      if (series.split) await syncUpcomingExceptions(token, series.id, now, policy);
+      else await syncOccurrence(token, series.id, job.occurrenceKey, now, policy);
     }
     await recordSync(now, null);
     return { synced: job.kind };

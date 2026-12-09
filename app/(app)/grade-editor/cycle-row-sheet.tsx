@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { History, UserRound } from "lucide-react";
 import { cycleCheckInSummary } from "@/src/lib/grade-editor-summary";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { CHECK_IN_STAGES } from "@/src/lib/package-stages";
 import { SectionLabel } from "@/components/kit/section";
 import { Sheet } from "@/components/kit/sheet";
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import {
   CHECK_IN_LABELS,
   FINAL_CUT_REQUIRED_HINT,
-  LATE_POLICY_HINT,
+  latePolicyHint,
   MAX_FEEDBACK_LENGTH,
   PARTICIPATION_HINT,
   type GradeRow,
@@ -70,8 +71,9 @@ export function CycleRowSheet({
   onNext: (() => void) | null;
   onOpenGradebook: () => void;
 }) {
+  const grading = useClassPolicy().grading;
   const dirty = state.dirtyUserIds.has(row.userId);
-  const checkIns = cycleCheckInSummary(row.checkInScores);
+  const checkIns = cycleCheckInSummary(row.checkInScores, grading);
   const checkInsCounted = checkIns.possible > 0;
 
   return (
@@ -96,7 +98,10 @@ export function CycleRowSheet({
           <SectionLabel as="h3" rule>
             Final cut
           </SectionLabel>
-          <Field label="Score (out of 50)" hint={`Type points, - for ungraded, or \\ for exempt. ${LATE_POLICY_HINT}`}>
+          <Field
+            label={`Score (out of ${grading.packages.finalCutPoints})`}
+            hint={`Type points, - for ungraded, or \\ for exempt. ${latePolicyHint(grading)}`}
+          >
             <ScorePercent row={row} />
             <ScoreField row={row} size="touch" onChange={(patch) => handlers.onUpdateRow(row.userId, patch)} />
           </Field>

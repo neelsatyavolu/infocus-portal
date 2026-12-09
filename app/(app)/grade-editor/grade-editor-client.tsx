@@ -16,6 +16,7 @@ import { TopBarSlot } from "@/components/shell/top-bar-slot";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { pacificDateKey } from "@/src/lib/deadlines";
 import { buildCycleGradesCsv, buildTotalGradesCsv, defaultTotalsAdjustments } from "@/src/lib/grade-editor-csv";
+import { useClassPolicy } from "@/components/class-policy-provider";
 import { neighborIds } from "@/src/lib/keyboard-nav";
 import { cn } from "@/src/lib/utils";
 import type { CycleFilter, CycleTab, ViewMode } from "./grade-editor-types";
@@ -107,6 +108,7 @@ function moveViewTabFocus(event: KeyboardEvent<HTMLDivElement>) {
 }
 
 export default function GradeEditorClient({ openParticipation = false }: { openParticipation?: boolean }) {
+  const grading = useClassPolicy().grading;
   const [cycles, setCycles] = useState<CycleTab[]>([]);
   /** The Participation tab has unsaved scores (it reports them), so leaving it asks first. */
   const [participationDirty, setParticipationDirty] = useState(false);
@@ -279,11 +281,11 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
         return {
           row,
           adjustments,
-          summary: totalsRowSummary(row, adjustments, totals.checkInPossible, cycles.length),
+          summary: totalsRowSummary(row, adjustments, totals.checkInPossible, cycles.length, grading),
           edited: hasTemporaryEdits(row, stored)
         };
       }),
-    [sortedTotalsRows, totals.totalsAdjustments, totals.checkInPossible, cycles.length]
+    [sortedTotalsRows, totals.totalsAdjustments, totals.checkInPossible, cycles.length, grading]
   );
   const visibleTotalsViews = useMemo(() => allTotalsViews.filter((view) => matchesSearch(view.row, search)), [allTotalsViews, search]);
   const temporaryEdits = useMemo(() => allTotalsViews.filter((view) => view.edited).length, [allTotalsViews]);
@@ -411,6 +413,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
         buildTotalGradesCsv({
           cycles,
           checkInPossible: totals.checkInPossible,
+          policy: grading,
           rows: sortedTotalsRows.map((row) => ({
             name: row.name,
             email: row.email,
@@ -426,7 +429,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
     }
     downloadFile(
       `package-cycle-${grades.activeCycleNumber}-grades.csv`,
-      buildCycleGradesCsv({ cycleNumber: grades.activeCycleNumber, rows: sortedRows })
+      buildCycleGradesCsv({ cycleNumber: grades.activeCycleNumber, rows: sortedRows, policy: grading })
     );
   }
 

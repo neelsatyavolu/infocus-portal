@@ -1,5 +1,6 @@
 import type { PlatformRole } from "@prisma/client";
 import { semesterForDate } from "@/src/lib/livestream";
+import { getClassPolicy } from "@/src/server/class-policy";
 import {
   applyCycleRequirementQuota,
   isAssociateProducerRole,
@@ -60,9 +61,12 @@ export async function loadGradeEditorCredits(input: {
 }> {
   const now = input.now ?? new Date();
   const cycleNumbers = input.cycles.map((cycle) => cycle.cycleNumber);
-  const term = semesterForDate(now).term;
+  const policy = await getClassPolicy();
+  const grading = policy.grading;
+  const semester = semesterForDate(now, policy);
+  const term = semester.term;
   const termCycleCount = input.cycles.filter((cycle) => cycleSemesterTerm(cycle.cycleNumber) === term).length;
-  const reporterMax = semesterCheckInMax(null, term, termCycleCount);
+  const reporterMax = semesterCheckInMax(null, term, termCycleCount, grading);
 
   const emptyCredits = (): GradeEditorCredits => ({
     checkInScoresByCycle: {},
@@ -115,7 +119,7 @@ export async function loadGradeEditorCredits(input: {
           }
         }),
     prisma.portfolioGrade.findMany({
-      where: { userId: { in: input.userIds }, semester: semesterForDate(now).label },
+      where: { userId: { in: input.userIds }, semester: semester.label },
       select: { userId: true, points: true }
     }),
     resolveLivestreamPointsByUserIds(input.userIds, now),
@@ -127,7 +131,7 @@ export async function loadGradeEditorCredits(input: {
       where: { userId: { in: input.userIds }, cycleNumber: { in: cycleNumbers } },
       select: { ...CHECK_IN_STATE_SELECT, userId: true, cycleNumber: true, pitchingPoints: true, proofOfContactPoints: true, aRollBRollPoints: true, initialCutPoints: true }
     }),
-    completedLivestreamHoursByUserIds(input.userIds, semesterForDate(now)),
+    completedLivestreamHoursByUserIds(input.userIds, semester),
     loadAssociateGradedCycles(input.userIds)
   ]);
 
@@ -188,14 +192,21 @@ export async function loadGradeEditorCredits(input: {
       const finalDeadline = effectiveDeadline(cycle.finalCutDate ?? null, extensionDays);
       const grade =
         associate && !row
-          ? checkInGradeForProgress({ now, dates: {}, row: null })
+          ? checkInGradeForProgress({ now, dates: {}, row: null, pointsPerCheckIn: grading.packages.checkInPoints })
           : checkInGradeForProgress({
               now,
               dates,
               row,
-              overrides
+              overrides,
+              pointsPerCheckIn: grading.packages.checkInPoints
             });
-      credits.checkInScoresByCycle[cycle.cycleNumber] = releasedCheckInScores(grade, dates, now, overrides);
+      credits.checkInScoresByCycle[cycle.cycleNumber] = releasedCheckInScores(
+        grade,
+        dates,
+        now,
+        overrides,
+        grading.packages.checkInPoints
+      );
       const finalDeadlinePassed = finalCutDeadlinePassed(finalDeadline, now);
       // Same rule as the student gradebook: an associate is not zeroed for a cycle they skipped,
       // unless an executive picked that cycle for their grade.
@@ -212,7 +223,7 @@ export async function loadGradeEditorCredits(input: {
         finalDeadlinePassed
       };
     });
-    const quota = applyCycleRequirementQuota(perCycle, role, picked);
+    const quota = applyCycleRequirementQuota(perCycle, role, picked, grading);
     credits.associate = associate;
     credits.gradedCycles = picked;
     // Only semesters with picks: elsewhere the Total view keeps counting every cycle as before.

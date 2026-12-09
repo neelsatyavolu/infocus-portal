@@ -10,7 +10,8 @@ import { Spinner } from "@/components/kit/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { MAX_EFFORT_POINTS, MAX_TEAMWORK_POINTS } from "@/src/lib/package-grades";
+import { useClassPolicy } from "@/components/class-policy-provider";
+import { MAX_TEAMWORK_POINTS } from "@/src/lib/package-grades";
 import { cn } from "@/src/lib/utils";
 import {
   MAX_FEEDBACK_LENGTH,
@@ -32,6 +33,7 @@ function showFooter(state: QuickGradesState, peopleCount: number) {
 }
 
 function GradeRow({ row, state }: { row: QuickGradeRow; state: QuickGradesState }) {
+  const maxEffort = useClassPolicy().grading.packages.finalCutPoints;
   const name = quickGradePersonLabel(row);
   const editorOpen = state.feedbackEditorUserId === row.userId && !row.disabled;
   const inputsDisabled = row.disabled || state.saving;
@@ -62,14 +64,14 @@ function GradeRow({ row, state }: { row: QuickGradeRow; state: QuickGradesState 
         <Input
           type="number"
           min={0}
-          max={MAX_EFFORT_POINTS}
+          max={maxEffort}
           step={1}
           inputMode="numeric"
-          aria-label={`Effort for ${name} (out of ${MAX_EFFORT_POINTS})`}
+          aria-label={`Effort for ${name} (out of ${maxEffort})`}
           value={row.effortPoints ?? ""}
           disabled={inputsDisabled}
           onChange={(event) =>
-            state.updateRow(row.userId, { effortPoints: normalizeQuickGradePoints(event.target.value, MAX_EFFORT_POINTS) })
+            state.updateRow(row.userId, { effortPoints: normalizeQuickGradePoints(event.target.value, maxEffort) })
           }
           className={NUMBER_INPUT_CLASS}
         />
@@ -127,6 +129,7 @@ function GradeRow({ row, state }: { row: QuickGradeRow; state: QuickGradesState 
 
 /** The grade rows (or the no-cycle / loading / nobody-assigned state). */
 export function QuickGradesBody({ state, peopleCount }: { state: QuickGradesState; peopleCount: number }) {
+  const maxEffort = useClassPolicy().grading.packages.finalCutPoints;
   if (!state.cycleNumber) {
     return (
       <Alert tone="warning" compact>
@@ -155,7 +158,7 @@ export function QuickGradesBody({ state, peopleCount }: { state: QuickGradesStat
   return (
     <div className="space-y-2">
       <div aria-hidden className="grid grid-cols-2 gap-2 px-3">
-        <span className={cn(LABEL_CLASS, "text-right")}>Effort /{MAX_EFFORT_POINTS}</span>
+        <span className={cn(LABEL_CLASS, "text-right")}>Effort /{maxEffort}</span>
         <span className={cn(LABEL_CLASS, "text-right")}>Teamwork /{MAX_TEAMWORK_POINTS}</span>
       </div>
       <ul className="space-y-2">

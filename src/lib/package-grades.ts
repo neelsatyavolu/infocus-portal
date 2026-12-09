@@ -47,6 +47,7 @@ export function gradeTotal(effortPoints: number, _teamworkPoints = 0) {
   return effortPoints;
 }
 
-export function gradePercentage(total: number) {
-  return Number(((total / MAX_TOTAL_POINTS) * 100).toFixed(1));
+/** A final cut score as a percent of `maxPoints` (the policy's final cut points; 50 by default). */
+export function gradePercentage(total: number, maxPoints: number = MAX_TOTAL_POINTS) {
+  return Number(((total / maxPoints) * 100).toFixed(1));
 }

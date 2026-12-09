@@ -1,6 +1,8 @@
 import { defaultConfig, type ApplicationConfig, type ApplicationKind } from "@/src/lib/applications/config";
 import { pacificInputToIso, toPacificInput } from "@/src/lib/applications/format";
+import { interviewSlotsFromDays } from "@/src/lib/applications/interviews";
 import { MANAGER_INTRO } from "@/src/lib/applications/manager-template";
+import { DEFAULT_EVENTS_POLICY, type EventsPolicy } from "@/src/lib/policy/events-policy";
 
 /**
  * What "New round" starts from, so the same two applications can be reused every year: titles,
@@ -66,7 +68,15 @@ export function managerSemester(now: Date) {
     : { semester: 2, schoolYear: start, due: endOfDayPacific(start + 1, 1, 7) };
 }
 
-export function roundTemplate(kind: ApplicationKind, now = new Date()): RoundTemplate {
+/**
+ * `interviewDays` are the interview days set in Admin (events policy). A producer round starts
+ * with their slots; a day from an earlier year than the round's is moved to the round's year.
+ */
+export function roundTemplate(
+  kind: ApplicationKind,
+  now = new Date(),
+  interviewDays: EventsPolicy["interviewDays"] = DEFAULT_EVENTS_POLICY.interviewDays
+): RoundTemplate {
   if (kind === "manager") {
     const { semester, schoolYear, due } = managerSemester(now);
     return {
@@ -80,11 +90,15 @@ export function roundTemplate(kind: ApplicationKind, now = new Date()): RoundTem
   // Producer applications pick next school year's leaders, due the end of February.
   const next = schoolYearStart(now) + 1;
   const config = defaultConfig("producer");
+  const slots = interviewSlotsFromDays(interviewDays);
   return {
     title: `${schoolYearLabel(next)} Producer Application`,
     positionLabel: "Executive Producer",
     intro: PRODUCER_INTRO,
     dueAt: atLeastOpen(endOfDayPacific(next, 2, 28), now),
-    config: { ...config, interviewSlots: config.interviewSlots.map((slot) => ({ ...slot, date: `${next}${slot.date.slice(4)}` })) }
+    config: {
+      ...config,
+      interviewSlots: slots.map((slot) => (Number(slot.date.slice(0, 4)) < next ? { ...slot, date: `${next}${slot.date.slice(4)}` } : slot))
+    }
   };
 }

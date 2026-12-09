@@ -1,13 +1,10 @@
 import { gradeScoreLabel, numericGradeScore, parseGradeScore, type GradeScore } from "@/src/lib/grade-score";
 import type { GradeScoreState } from "@prisma/client";
 import { editorWeightedPercentage } from "@/src/lib/grade-editor-summary";
-import { MAX_CHECK_IN_POINTS_PER_CYCLE } from "@/src/lib/package-stages";
+import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
 import { csvLine } from "@/src/lib/csv";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
-
-const MAX_PACKAGE_PER_CYCLE = 50;
-const MAX_LIVESTREAM = 40;
-const MAX_FINAL = 100;
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 
 export type TotalsAdjustments = {
   checkIns: GradeScore;
@@ -84,10 +81,12 @@ function rowName(name: string | null) {
 
 export function buildCycleGradesCsv({
   cycleNumber,
-  rows
+  rows,
+  policy = DEFAULT_GRADING_POLICY
 }: {
   cycleNumber: number;
   rows: CycleCsvRow[];
+  policy?: GradingPolicy;
 }) {
   const lines = [
     csvLine([
@@ -116,7 +115,7 @@ export function buildCycleGradesCsv({
         score === null ? null : gradeScoreLabel(score),
         row.teamworkPoints,
         total,
-        total === null ? null : ((total / MAX_PACKAGE_PER_CYCLE) * 100).toFixed(1),
+        total === null ? null : ((total / policy.packages.finalCutPoints) * 100).toFixed(1),
         row.turnedInDate,
         row.published ? "Yes" : "No",
         row.revised ? "Yes" : "No",
@@ -131,16 +130,21 @@ export function buildCycleGradesCsv({
 export function buildTotalGradesCsv({
   cycles,
   rows,
-  checkInPossible
+  checkInPossible,
+  policy = DEFAULT_GRADING_POLICY
 }: {
   cycles: TotalCsvCycle[];
   rows: TotalCsvRow[];
   checkInPossible?: number;
+  policy?: GradingPolicy;
 }) {
+  const finalCutMax = policy.packages.finalCutPoints;
+  const livestreamMax = policy.livestream.requiredHours * policy.livestream.pointsPerHour;
+  const finalMax = policy.portfolioPoints;
   const checkInMax =
     checkInPossible && checkInPossible > 0
       ? checkInPossible
-      : cycles.length * MAX_CHECK_IN_POINTS_PER_CYCLE;
+      : cycles.length * maxCheckInPointsPerCycle(policy);
   const lines = [
     csvLine([
       "Name",
@@ -167,12 +171,12 @@ export function buildTotalGradesCsv({
       const entry = row.cycleTotals.find((item) => item.cycleNumber === cycle.cycleNumber);
       const override = row.adjustments.cycleOverrides[cycle.cycleNumber];
       const value = override !== undefined
-        ? parseGradeScore(override, MAX_PACKAGE_PER_CYCLE) ?? null
+        ? parseGradeScore(override, finalCutMax) ?? null
         : entry?.totalPoints ?? entry?.finalCutState ?? null;
 
       if (typeof value === "number" && entry?.counted !== false) {
         packageSum += value;
-        packageMax += MAX_PACKAGE_PER_CYCLE;
+        packageMax += finalCutMax;
       }
 
       return value === null ? null : gradeScoreLabel(value);
@@ -188,9 +192,9 @@ export function buildTotalGradesCsv({
     const totalMax =
       packageMax +
       optionalMax(row.adjustments.checkIns, row.checkInPossible ?? checkInMax) +
-      optionalMax(row.adjustments.livestream, MAX_LIVESTREAM) +
+      optionalMax(row.adjustments.livestream, livestreamMax) +
       row.participationPossible +
-      optionalMax(row.adjustments.final, MAX_FINAL) +
+      optionalMax(row.adjustments.final, finalMax) +
       optionalMax(row.adjustments.extraPoints, row.adjustments.extraMax);
     // Weighted like the student gradebook; Total Grade / Total Max stay the plain point sums.
     const credit = (value: GradeScore, possible: number) => (typeof value === "number" ? { earned: value, possible } : null);
@@ -201,7 +205,7 @@ export function buildTotalGradesCsv({
       participation: { earned: row.participationEarned, possible: row.participationPossible },
       final: numericGradeScore(row.adjustments.final),
       extra: credit(row.adjustments.extraPoints, row.adjustments.extraMax)
-    });
+    }, policy);
 
     lines.push(
       csvLine([

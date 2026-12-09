@@ -16,6 +16,7 @@ import { syncTeleprompterPackageTosses } from "@/src/server/teleprompter-package
 import { loadScheduleOverrides, loadUpcomingScheduleOverrides } from "@/src/server/show-schedule";
 import { resolveScheduleDay } from "@/src/lib/school-schedule";
 import { spiritWeekRecapToss } from "@/src/lib/spirit-week";
+import { getClassPolicy } from "@/src/server/class-policy";
 import {
   backfillLegacyTeleprompterDocs,
   requireTeleprompterActor,
@@ -108,7 +109,7 @@ async function ensureShowDoc(params: {
     a2BulletinContent: bulletin.content,
     anchorName: anchorAssignments.anchorName,
     coanchorName: anchorAssignments.coanchorName,
-    packageToss: spiritWeekRecapToss(schedule.label)
+    packageToss: spiritWeekRecapToss(schedule.label, (await getClassPolicy()).events.spiritWeek)
   });
 
   const orderIndex = await prisma.teleprompterDoc.count({

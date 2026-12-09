@@ -1,16 +1,19 @@
 import { prisma } from "@/src/lib/prisma";
 import { getPlatformRoleForEmail, hasPlatformRole } from "@/src/lib/platform-admin";
 import { extractCalendarPaAnnouncers } from "@/src/lib/calendar-show-content";
-import { buildPaScript, nextPaDate, PA_CALENDAR_START, paCalendarEnd, paDateLabel, paToday, refreshPaNames, resolvePaPeople } from "@/src/lib/pa-script";
+import { buildPaScript, nextPaDate, paCalendarEnd, paCalendarStart, paDateLabel, paToday, refreshPaNames, resolvePaPeople } from "@/src/lib/pa-script";
 import { resolveScheduleDay, type ScheduleKind } from "@/src/lib/school-schedule";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { loadA2Bulletin, type BulletinAutofill } from "@/src/server/teleprompter-bulletin";
 
 type Actor = { userId: string; email?: string | null };
 
 async function scheduleOverrides(now: Date) {
   const today = paToday(now);
+  const calendarStart = paCalendarStart(today, await getClassPolicy());
+  const start = today < calendarStart ? calendarStart : today;
   const rows = await prisma.schoolCalendarDay.findMany({
-    where: { date: { gte: today < PA_CALENDAR_START ? PA_CALENDAR_START : today, lte: paCalendarEnd(today < PA_CALENDAR_START ? PA_CALENDAR_START : today) } },
+    where: { date: { gte: start, lte: paCalendarEnd(start) } },
     select: { date: true, kind: true, label: true }
   });
   return new Map(rows.map((row) => [row.date, { kind: row.kind as ScheduleKind, label: row.label }]));
@@ -35,7 +38,7 @@ function pageData(date: string, access: { announcers: string[]; canEdit: boolean
 }
 
 export async function loadPaPage(actor: Actor, now = new Date()) {
-  const date = nextPaDate(now, await scheduleOverrides(now));
+  const date = nextPaDate(now, await scheduleOverrides(now), await getClassPolicy());
   if (!date) return { date: null, dateLabel: "", announcers: [], canEdit: false, script: null };
   const access = await paAccess(actor, date);
   const [anchorName = "", coanchorName = ""] = access.announcers;
@@ -69,9 +72,10 @@ export async function loadPaPage(actor: Actor, now = new Date()) {
 
 export async function savePaScript(actor: Actor, input: { date: string; version: number } & ({ content: string } | { regenerate: true }), now = new Date()) {
   const today = paToday(now);
-  if (input.date < today || input.date < PA_CALENDAR_START || input.date > paCalendarEnd(today)) throw new Error("BAD_REQUEST");
+  const policy = await getClassPolicy();
+  if (input.date < today || input.date < paCalendarStart(today, policy) || input.date > paCalendarEnd(today)) throw new Error("BAD_REQUEST");
   const overrides = await scheduleOverrides(now);
-  if (resolveScheduleDay(input.date, overrides).kind !== "PA") throw new Error("BAD_REQUEST");
+  if (resolveScheduleDay(input.date, overrides, policy).kind !== "PA") throw new Error("BAD_REQUEST");
   const access = await paAccess(actor, input.date);
   if (!access.canEdit) throw new Error("FORBIDDEN");
   const stored = await prisma.paScript.findUnique({ where: { date: input.date } });

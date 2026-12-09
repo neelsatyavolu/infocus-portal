@@ -4,9 +4,9 @@ import {
   ASSOCIATE_REQUIRED_CYCLES,
   requiredCyclesForRole,
   semesterCheckInMax,
-  STUDENT_REQUIRED_CYCLES,
   type CycleQuotaInput
 } from "@/src/lib/package-cycle-requirements";
+import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/grading-policy";
 
 function cycle(partial: Partial<CycleQuotaInput> & Pick<CycleQuotaInput, "cycleNumber">): CycleQuotaInput {
   return {
@@ -20,9 +20,10 @@ function cycle(partial: Partial<CycleQuotaInput> & Pick<CycleQuotaInput, "cycleN
 }
 
 describe("requiredCyclesForRole", () => {
-  it("asks regular students for 3 S1 and 4 S2, associates for 2 and 3", () => {
-    expect(requiredCyclesForRole(null, 1, 3)).toBe(STUDENT_REQUIRED_CYCLES[1]);
-    expect(requiredCyclesForRole(null, 2, 4)).toBe(STUDENT_REQUIRED_CYCLES[2]);
+  it("asks reporters for one package per cycle in the semester, associates for 2 and 3", () => {
+    expect(requiredCyclesForRole(null, 1, 3)).toBe(3);
+    expect(requiredCyclesForRole(null, 2, 4)).toBe(4);
+    expect(requiredCyclesForRole(null, 2, 3)).toBe(3);
     expect(requiredCyclesForRole("ASSOCIATE_PRODUCER", 1, 3)).toBe(ASSOCIATE_REQUIRED_CYCLES[1]);
     expect(requiredCyclesForRole("ASSOCIATE_PRODUCER", 2, 4)).toBe(ASSOCIATE_REQUIRED_CYCLES[2]);
   });
@@ -183,5 +184,37 @@ describe("applyCycleRequirementQuota with executive-picked cycles", () => {
       cycle({ cycleNumber: 2, isMember: true, finalCutPoints: 30 })
     ];
     expect(applyCycleRequirementQuota(cycles, null, [2]).countedCycles).toEqual([true, true]);
+  });
+});
+
+describe("cycle requirements follow the class policy", () => {
+  const changed: GradingPolicy = {
+    ...DEFAULT_GRADING_POLICY,
+    packages: { ...DEFAULT_GRADING_POLICY.packages, associateRequired: { s1: 1, s2: 2 }, checkInPoints: 10, finalCutPoints: 100 }
+  };
+
+  it("matches the defaults when given the default policy", () => {
+    expect(requiredCyclesForRole("ASSOCIATE_PRODUCER", 1, 3, DEFAULT_GRADING_POLICY)).toBe(2);
+    expect(semesterCheckInMax(null, 1, 3, DEFAULT_GRADING_POLICY)).toBe(semesterCheckInMax(null, 1, 3));
+  });
+
+  it("uses the policy's associate counts and check-in points", () => {
+    expect(requiredCyclesForRole("ASSOCIATE_PRODUCER", 1, 3, changed)).toBe(1);
+    expect(requiredCyclesForRole("ASSOCIATE_PRODUCER", 2, 3, changed)).toBe(2);
+    // 4 check-ins × 10 points × 1 required cycle.
+    expect(semesterCheckInMax("ASSOCIATE_PRODUCER", 1, 3, changed)).toBe(40);
+  });
+
+  it("counts only the policy's number of best associate cycles", () => {
+    const cycles = [
+      cycle({ cycleNumber: 1, isMember: true, finalCutPoints: 60, checkInPoints: 20, checkInPossible: 40 }),
+      cycle({ cycleNumber: 2, isMember: true, finalCutPoints: 90, checkInPoints: 40, checkInPossible: 40 }),
+      cycle({ cycleNumber: 3, isMember: true, finalCutPoints: 80, checkInPoints: 30, checkInPossible: 40 })
+    ];
+    expect(applyCycleRequirementQuota(cycles, "ASSOCIATE_PRODUCER", undefined, changed).countedFinalCutPoints).toEqual([
+      null,
+      90,
+      null
+    ]);
   });
 });

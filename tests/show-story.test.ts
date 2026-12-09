@@ -22,6 +22,10 @@ vi.mock("@/src/server/announcement-submissions", () => ({ fetchSubmittedAnnounce
 vi.mock("@/src/lib/college-visits-sheet", () => ({ loadCollegeVisitBulletinAnnouncement: mocks.collegeVisit }));
 vi.mock("@google/genai", () => ({ GoogleGenAI: class { models = { generateContent: mocks.generateContent }; } }));
 
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: async () => DEFAULT_CLASS_POLICY };
+});
 import { GET, POST } from "@/app/api/managers/social-media/show/route";
 import { joinNames, packageByline, showApDate, showSlideFileName, showSlideName, showSlides } from "@/src/lib/show-story";
 import { bulletinParagraphs, listRecapShowDates, loadShowSubmissions } from "@/src/server/show-story";

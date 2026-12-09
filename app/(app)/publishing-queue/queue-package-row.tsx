@@ -86,7 +86,7 @@ export function QueuePackageRow({
   onMove?: (row: QueueRow) => void;
   /** Only when YouTube publishing is configured. */
   onPublish?: (row: QueueRow) => void;
-  /** Website co-reporters (infocusnews.tv byline); not on custom packages. */
+  /** Website co-reporters (infocusnews.tv byline). */
   onCoReporters?: (row: QueueRow) => void;
   /** Toss editor; custom packages only (others write theirs on the Final Cut tab). */
   onToss?: (row: QueueRow) => void;
@@ -185,7 +185,7 @@ export function QueuePackageRow({
       icon: UserPlus,
       disabled: busy,
       onSelect: () => onCoReporters?.(row),
-      hidden: !onCoReporters || Boolean(row.custom)
+      hidden: !onCoReporters
     },
     {
       key: "rename",

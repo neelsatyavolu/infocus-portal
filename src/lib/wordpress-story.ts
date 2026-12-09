@@ -132,9 +132,9 @@ export function tossReporterNames(toss: string) {
 export const MAX_EXTRA_WRITERS = 8;
 export const MAX_WRITER_NAME_LENGTH = 80;
 
-/** Co-reporter names a producer typed, split on commas, new lines and "and"/"&", without blanks or repeats. */
-export function parseWriterNames(text: string) {
-  const names = text.split(/,|\n|\s+(?:and|&)\s+/i).map((name) => name.replace(/\s+/g, " ").trim()).filter(Boolean);
+/** Co-reporter names a producer picked, tidied, without blanks or repeats. */
+export function uniqueWriterNames(picked: string[]) {
+  const names = picked.map((name) => name.replace(/\s+/g, " ").trim()).filter(Boolean);
   return names.filter((name, index) => names.findIndex((other) => samePerson(other, name) || other === name) === index);
 }
 

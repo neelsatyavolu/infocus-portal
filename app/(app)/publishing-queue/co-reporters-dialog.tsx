@@ -1,7 +1,7 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
-import { Field } from "@/components/kit/field";
+import { type FormEvent, useEffect, useState } from "react";
+import { PeoplePicker } from "@/components/meetings/people-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { focusRowMenu } from "./queue-package-row";
 import type { QueueRow } from "./queue-types";
 import { queueRowTitle } from "./queue-view-model";
@@ -20,7 +19,8 @@ export type CoReportersTarget = { row: QueueRow; returnFocusId?: string };
 
 /**
  * Website co-reporters: people who worked on a package but aren't on its Package Cycle roster.
- * They go on its infocusnews.tv byline only. Save closes the dialog once the names are saved.
+ * They go on its infocusnews.tv byline only. Producers pick them from the Portal's registered people, so the byline
+ * gets each person's full name. Save closes the dialog once the names are saved.
  */
 export function CoReportersDialog({
   open,
@@ -30,20 +30,27 @@ export function CoReportersDialog({
 }: {
   open: boolean;
   target: CoReportersTarget | null;
-  onSave: (rowId: string, names: string) => Promise<boolean>;
+  onSave: (rowId: string, names: string[]) => Promise<boolean>;
   onClose: () => void;
 }) {
-  const [names, setNames] = useState("");
+  const [names, setNames] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
+  const { people, error } = useWriterCandidates(open ? target?.row.id ?? null : null);
   // Each opening starts from the saved names (state adjusted during render, not in an effect).
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setNames(target?.row.extraWriters?.join(", ") ?? "");
+    if (open) setNames(target?.row.extraWriters ?? []);
   }
 
   const row = target?.row;
-  const members = row?.members.filter(Boolean).join(", ");
+  const memberNames = (row?.members ?? []).filter((name): name is string => Boolean(name));
+  const members = memberNames.join(", ");
+  // Names saved before the picker (typed by hand) stay listed, so they can be removed.
+  const saved = row?.extraWriters ?? [];
+  const choices = people
+    ? [...people, ...saved.filter((name) => !people.includes(name))].map((name) => ({ id: name, name }))
+    : null;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -71,17 +78,14 @@ export function CoReportersDialog({
               }. They aren't added to the package roster. A story that's already posted keeps its byline.`}
             </DialogDescription>
           </DialogHeader>
-          <Field label="Names" htmlFor="co-reporter-names" hint="Full names, separated by commas.">
-            <Input
-              id="co-reporter-names"
-              autoFocus
-              autoComplete="off"
-              aria-describedby="co-reporter-names-hint"
-              placeholder="Abby Lane, Otto Reyes"
-              value={names}
-              onChange={(event) => setNames(event.target.value)}
-            />
-          </Field>
+          <PeoplePicker
+            people={choices}
+            error={error}
+            selected={names}
+            onChange={setNames}
+            excludeIds={memberNames}
+            noun="people"
+          />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
@@ -94,4 +98,25 @@ export function CoReportersDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Everyone registered in the Portal, by full name; loaded the first time the dialog opens (the list is the same for every row). */
+function useWriterCandidates(rowId: string | null) {
+  const [people, setPeople] = useState<string[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!rowId || people) return;
+    let cancelled = false;
+    fetch(`/api/package-cycle/queue/${rowId}/writers`)
+      .then(async (response) => {
+        const payload = (await response.json().catch(() => null)) as { data?: { people?: string[] } } | null;
+        if (!response.ok || !payload?.data?.people) throw new Error("Couldn't load people.");
+        if (!cancelled) setPeople(payload.data.people);
+      })
+      .catch((err: unknown) => !cancelled && setError(err instanceof Error ? err.message : "Couldn't load people."));
+    return () => {
+      cancelled = true;
+    };
+  }, [rowId, people]);
+  return { people, error };
 }

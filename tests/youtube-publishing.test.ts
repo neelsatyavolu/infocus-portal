@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   row: vi.fn(), update: vi.fn(), upsert: vi.fn(), token: vi.fn(), progress: vi.fn(), chunk: vi.fn(), check: vi.fn(),
   source: vi.fn(), emails: vi.fn(), emailUpdate: vi.fn(), send: vi.fn(), manager: vi.fn(), managers: vi.fn(), rows: vi.fn(),
-  push: vi.fn(), event: vi.fn(), story: vi.fn()
+  push: vi.fn(), event: vi.fn(), story: vi.fn(), showToss: vi.fn()
 }));
 vi.mock("@/src/server/wordpress-story", () => ({ advanceWordpressStory: mocks.story }));
 vi.mock("@/src/lib/inngest", () => ({ inngest: { send: mocks.event } }));
@@ -12,7 +12,8 @@ vi.mock("@/src/lib/prisma", () => ({ prisma: {
   packageProgressRow: { findUnique: mocks.row, findMany: mocks.rows },
   publishingManager: { findUnique: mocks.manager, findMany: mocks.managers },
   youtubePublication: { update: mocks.update, upsert: mocks.upsert },
-  youtubePublicationEmail: { findMany: mocks.emails, update: mocks.emailUpdate }
+  youtubePublicationEmail: { findMany: mocks.emails, update: mocks.emailUpdate },
+  showToss: { findUnique: mocks.showToss }
 } }));
 vi.mock("@/src/lib/media-playback", () => ({ resolveOriginalDownloadUrl: mocks.source }));
 vi.mock("@/src/lib/email", () => ({ sendPreparedEmail: mocks.send }));
@@ -274,6 +275,25 @@ describe("infocusnews.tv story", () => {
       wordpressStatus: "POSTED", wordpressPostId: 900,
       emails: { createMany: { skipDuplicates: true, data: [expect.objectContaining({ payload: expect.objectContaining({ subject: "Scheduled: Story" }) })] } }
     }) });
+  });
+
+  it("reads the show's toss when the package has none of its own", async () => {
+    const pending = { ...ready, status: "PUBLISHED", wordpressStatus: "PENDING" };
+    mocks.row.mockResolvedValue({ id: "row", groupTopic: "Topic", finalCutToss: " ", queuedForAirAt: new Date(), queuedForShowDate: "2026-09-19",
+      members: [], extraWriters: [], youtubePublication: pending });
+    mocks.showToss.mockResolvedValue({ toss: "InFocus reporters Abby Lane and Otto Reyes have more." });
+    mocks.story.mockResolvedValue(null);
+    await advanceYoutubePublication("row", new Date("2026-09-19T12:05:00Z"));
+    expect(mocks.showToss).toHaveBeenCalledWith({ where: { date: "2026-09-19" }, select: { toss: true } });
+    expect(mocks.story).toHaveBeenCalledWith(expect.anything(),
+      { topic: "Topic", toss: "InFocus reporters Abby Lane and Otto Reyes have more.", writers: [] }, expect.any(Date));
+
+    mocks.showToss.mockClear();
+    mocks.row.mockResolvedValue({ id: "row", groupTopic: "Topic", finalCutToss: "Own toss", queuedForAirAt: new Date(), queuedForShowDate: "2026-09-19",
+      members: [], extraWriters: [], youtubePublication: pending });
+    await advanceYoutubePublication("row", new Date("2026-09-19T12:05:00Z"));
+    expect(mocks.showToss).not.toHaveBeenCalled();
+    expect(mocks.story).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ toss: "Own toss" }), expect.any(Date));
   });
 
   it("falls back to the embed-code email when posting fails", async () => {

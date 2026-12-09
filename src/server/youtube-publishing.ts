@@ -164,12 +164,22 @@ async function managerOutbox(publication: ReadyPublication, story?: StoryOutcome
   })) } };
 }
 
+/**
+ * The package's own toss, else the toss saved for its show in the Publishing Queue. A package uploaded straight to
+ * the queue has no toss of its own, and the show's toss is where its reporters are named.
+ */
+async function storyToss(row: PublicationRow) {
+  if (row.finalCutToss.trim() || !row.queuedForShowDate) return row.finalCutToss;
+  const show = await prisma.showToss.findUnique({ where: { date: row.queuedForShowDate }, select: { toss: true } });
+  return show?.toss ?? row.finalCutToss;
+}
+
 /** One infocusnews.tv attempt; a settled story and the manager outbox are committed together. */
 async function advanceStory(row: PublicationRow, publication: ReadyPublication, now: Date) {
   const members = row.members.flatMap(({ user }) => user.name?.trim() ? [user.name.trim()] : []);
   // Co-reporters producers added in the Publishing Queue, after the roster and without repeating anyone on it.
   const extra = row.extraWriters.filter((name) => !members.some((member) => samePerson(member, name)));
-  const story = await advanceWordpressStory(publication, { topic: row.groupTopic, toss: row.finalCutToss, writers: [...members, ...extra] }, now);
+  const story = await advanceWordpressStory(publication, { topic: row.groupTopic, toss: await storyToss(row), writers: [...members, ...extra] }, now);
   if (!story) return;
   await prisma.youtubePublication.update({ where: { id: publication.id }, data: story.status === "POSTED"
     ? { wordpressStatus: "POSTED", wordpressPostId: story.postId, wordpressUrl: story.url, wordpressError: null, emails: await managerOutbox(publication, story) }

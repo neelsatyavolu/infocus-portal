@@ -196,8 +196,8 @@ export function usePublishingQueue(initialData: QueueData | null) {
     }
   }
 
-  /** Saves a package's website co-reporters (typed names); true once saved. */
-  async function setExtraWriters(rowId: string, names: string) {
+  /** Saves a package's website co-reporters (picked full names); true once saved. */
+  async function setExtraWriters(rowId: string, names: string[]) {
     setBusyId(rowId);
     try {
       const response = await fetch(`${QUEUE_URL}/${rowId}/writers`, {

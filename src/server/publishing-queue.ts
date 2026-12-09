@@ -55,6 +55,12 @@ export async function setQueuedForAir(rowId: string, queued: boolean, showDate?:
   });
 }
 
+/** Full names of everyone registered, for the co-reporter picker (the byline needs a full name). */
+export async function listWriterCandidates() {
+  const users = await prisma.user.findMany({ where: { email: { not: null }, name: { not: null } }, select: { name: true }, orderBy: { name: "asc" } });
+  return [...new Set(users.flatMap(({ name }) => name?.trim() ? [name.trim()] : []))];
+}
+
 /** Producers' co-reporters for a queued package's infocusnews.tv byline. Returns the saved names. */
 export async function setExtraWriters(rowId: string, names: string[]) {
   const row = await prisma.packageProgressRow.findUnique({ where: { id: rowId }, select: { queuedForAirAt: true } });

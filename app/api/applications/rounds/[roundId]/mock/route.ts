@@ -8,7 +8,7 @@ type Context = { params: Promise<{ roundId: string }> };
 export async function POST(_request: Request, { params }: Context) {
   try {
     const { roundId } = await params;
-    return ok({ added: await addMockApplicants(await requireManager(), roundId) });
+    return ok({ added: await addMockApplicants(await requireManager({ roundId }), roundId) });
   } catch (error) {
     return handleRouteError(error);
   }
@@ -17,7 +17,7 @@ export async function POST(_request: Request, { params }: Context) {
 export async function DELETE(_request: Request, { params }: Context) {
   try {
     const { roundId } = await params;
-    return ok({ removed: await removeMockApplicants(await requireManager(), roundId) });
+    return ok({ removed: await removeMockApplicants(await requireManager({ roundId }), roundId) });
   } catch (error) {
     return handleRouteError(error);
   }

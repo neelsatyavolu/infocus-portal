@@ -9,7 +9,7 @@ type Context = { params: Promise<{ applicationId: string }> };
 export async function POST(_request: Request, { params }: Context) {
   try {
     const { applicationId } = await params;
-    return ok(await summarizeInterview(await requireManager(), applicationId));
+    return ok(await summarizeInterview(await requireManager({ applicationId }), applicationId));
   } catch (error) {
     return handleRouteError(error);
   }

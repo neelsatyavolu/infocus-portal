@@ -16,7 +16,7 @@ const schema = z.object({
 export async function PATCH(request: Request, { params }: Context) {
   try {
     const { applicationId } = await params;
-    await updateApplicationMeta(await requireManager(), applicationId, schema.parse(await request.json()));
+    await updateApplicationMeta(await requireManager({ applicationId }), applicationId, schema.parse(await request.json()));
     return ok({ saved: true });
   } catch (error) {
     return handleRouteError(error);

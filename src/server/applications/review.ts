@@ -10,7 +10,7 @@ import { detectableAnswers } from "@/src/lib/applications/ai-detection";
 import { prisma } from "@/src/lib/prisma";
 import { currentAiDetection } from "@/src/server/applications/ai-detection";
 import { applicationVideoUrl } from "@/src/server/applications/video";
-import { listVoters, type ApplicationsViewer } from "@/src/server/applications/access";
+import { listRoundVoters, type ApplicationsViewer } from "@/src/server/applications/access";
 import { audit, getRoundOrThrow, roughCutPlayback, roughCutSourceText } from "@/src/server/applications/rounds";
 
 /** Reviewer side: lists, one applicant, notes, rankings, votes and release. Callers check reviewer/manager access. */
@@ -40,7 +40,7 @@ export async function getRoundOverview(viewer: ApplicationsViewer, roundId: stri
   const config = parseApplicationConfig(round.config);
   const [applications, voters, rankings] = await Promise.all([
     loadPool(roundId),
-    listVoters(),
+    listRoundVoters(round.reviewerIds),
     prisma.applicationRanking.findMany({ where: { roundId }, include: { reviewer: { select: { name: true, email: true } } } })
   ]);
   const submitted = applications.filter((application) => application.status === "SUBMITTED");
@@ -143,7 +143,7 @@ export async function getApplicationDetail(viewer: ApplicationsViewer, roundId: 
   const config = parseApplicationConfig(round.config);
   const answers = parseAnswers(application.answers);
   const [voters, pool, playbackUrl, videoUrl] = await Promise.all([
-    listVoters(),
+    listRoundVoters(round.reviewerIds),
     prisma.application.findMany({ where: { roundId, status: "SUBMITTED" }, select: { id: true, aiRead: true } }),
     roughCutPlayback(round).catch(() => null),
     applicationVideoUrl(answers.video)
@@ -267,7 +267,7 @@ export async function saveRanking(
 
 export async function castVote(viewer: ApplicationsViewer, applicationId: string, optionKey: string | null) {
   const application = await applicationInRound(applicationId);
-  const voters = await listVoters();
+  const voters = await listRoundVoters(application.round.reviewerIds);
   if (!voters.some((voter) => voter.id === viewer.userId)) throw new Error("FORBIDDEN");
   if (application.round.releaseAt) throw new Error("Votes are locked while a release is set. Cancel the release to change them.");
   if (application.status !== "SUBMITTED") throw new Error("Only submitted applications get a decision.");
@@ -298,7 +298,7 @@ export async function setRelease(viewer: ApplicationsViewer, roundId: string, re
     await audit(roundId, null, viewer.userId, "release.cancel");
     return;
   }
-  const [applications, voters] = await Promise.all([loadPool(roundId), listVoters()]);
+  const [applications, voters] = await Promise.all([loadPool(roundId), listRoundVoters(round.reviewerIds)]);
   // A release freezes decisions and locks the form, so it can't be set while real applicants can
   // still submit (an open published round, or anyone with a running extension).
   const now = new Date();

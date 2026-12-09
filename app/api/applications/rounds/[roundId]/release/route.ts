@@ -12,7 +12,7 @@ const schema = z.object({ releaseAt: z.string().datetime({ offset: true }).nulla
 export async function PUT(request: Request, { params }: Context) {
   try {
     const { roundId } = await params;
-    const viewer = await requireManager();
+    const viewer = await requireManager({ roundId });
     const { releaseAt } = schema.parse(await request.json());
     await setRelease(viewer, roundId, releaseAt ? new Date(releaseAt) : null);
     return ok({ saved: true });

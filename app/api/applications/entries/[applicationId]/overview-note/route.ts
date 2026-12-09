@@ -14,7 +14,7 @@ export async function PUT(request: Request, { params }: Context) {
   try {
     const { applicationId } = await params;
     const { text } = schema.parse(await request.json());
-    await setOverviewNote(await requireReviewer(), applicationId, text);
+    await setOverviewNote(await requireReviewer({ applicationId }), applicationId, text);
     return ok({ saved: true });
   } catch (error) {
     return handleRouteError(error);

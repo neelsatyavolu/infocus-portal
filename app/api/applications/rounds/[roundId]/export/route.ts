@@ -8,7 +8,7 @@ type Context = { params: Promise<{ roundId: string }> };
 export async function GET(_request: Request, { params }: Context) {
   try {
     const { roundId } = await params;
-    const csv = await exportRoundCsv(await requireReviewer(), roundId);
+    const csv = await exportRoundCsv(await requireReviewer({ roundId }), roundId);
     return new Response(csv, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",

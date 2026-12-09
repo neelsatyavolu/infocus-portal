@@ -6,7 +6,7 @@ import { resolvePlaybackUrl } from "@/src/lib/media-playback";
 import { nasDeriveWebPlaybackUrl, nasMintDownloadUrl } from "@/src/lib/nas-storage";
 import { parseDriveSource, storedNasPath, toStoredNasUrl } from "@/src/lib/applications/rough-cut";
 import { prisma } from "@/src/lib/prisma";
-import type { ApplicationsViewer } from "@/src/server/applications/access";
+import { listVoters, type ApplicationsViewer } from "@/src/server/applications/access";
 
 /** Round settings form (managers). Dates arrive as ISO strings. */
 export const roundSettingsSchema = z.object({
@@ -29,8 +29,10 @@ export const roundSettingsSchema = z.object({
 
 export type RoundSettingsInput = z.infer<typeof roundSettingsSchema>;
 
-export async function listRounds() {
+/** The rounds this reviewer may open: their own (from when they were an exec), or all for the adviser. */
+export async function listRounds(viewer: ApplicationsViewer) {
   const rounds = await prisma.applicationRound.findMany({
+    where: viewer.role === "ADVISER" ? undefined : { reviewerIds: { has: viewer.userId } },
     orderBy: { createdAt: "desc" },
     include: { _count: { select: { applications: { where: { status: "SUBMITTED", isMock: false } } } } }
   });
@@ -55,6 +57,8 @@ export async function getRoundOrThrow(roundId: string) {
 /** The new round starts as a hidden draft from the chosen template, titled and dated for today (src/lib/applications/templates.ts). */
 export async function createRound(viewer: ApplicationsViewer, kind: ApplicationKind, title = "") {
   const template = roundTemplate(kind);
+  // Freeze who reviews this round: execs added later never see it (access.ts).
+  const reviewerIds = (await listVoters()).map((voter) => voter.id);
   const round = await prisma.applicationRound.create({
     data: {
       title: title.trim() || template.title,
@@ -62,7 +66,8 @@ export async function createRound(viewer: ApplicationsViewer, kind: ApplicationK
       intro: template.intro,
       dueAt: template.dueAt,
       config: template.config as unknown as Prisma.InputJsonValue,
-      createdById: viewer.userId
+      createdById: viewer.userId,
+      reviewerIds
     }
   });
   await audit(round.id, null, viewer.userId, "round.create", { kind });

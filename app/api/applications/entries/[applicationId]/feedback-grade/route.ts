@@ -13,7 +13,7 @@ export async function PUT(request: Request, { params }: Context) {
   try {
     const { applicationId } = await params;
     const { score } = schema.parse(await request.json());
-    await setFeedbackGrade(await requireManager(), applicationId, score);
+    await setFeedbackGrade(await requireManager({ applicationId }), applicationId, score);
     return ok({ score });
   } catch (error) {
     return handleRouteError(error);

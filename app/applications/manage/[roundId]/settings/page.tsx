@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { RoundHeader } from "@/components/applications/round-header";
 import { PangramSettings } from "@/components/applications/pangram-settings";
 import { RoundSettingsForm } from "@/components/applications/round-settings-form";
 import { Alert } from "@/components/kit/alert";
 import { parseApplicationConfig } from "@/src/lib/applications/config";
-import { getApplicationsViewer } from "@/src/server/applications/access";
 import { pangramStatus } from "@/src/server/applications/ai-detection";
+import { roundReviewerOrNotFound } from "@/src/server/applications/page-data";
 import { getRoundOrThrow, roughCutSourceText } from "@/src/server/applications/rounds";
 
 export const metadata: Metadata = { title: "Round settings" };
 
 export default async function RoundSettingsPage({ params }: { params: Promise<{ roundId: string }> }) {
   const { roundId } = await params;
-  const viewer = await getApplicationsViewer();
-  if (!viewer.isReviewer) redirect("/applications" as never);
+  const viewer = await roundReviewerOrNotFound(roundId);
   const round = await getRoundOrThrow(roundId).catch(() => notFound());
   const pangram = await pangramStatus().catch(() => ({ connected: false, email: null }));
   const header = {

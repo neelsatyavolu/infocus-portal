@@ -16,7 +16,7 @@ const schema = z.object({
 export async function PUT(request: Request, { params }: Context) {
   try {
     const { roundId } = await params;
-    const viewer = await requireManager();
+    const viewer = await requireManager({ roundId });
     await saveRanking(viewer, roundId, schema.parse(await request.json()));
     return ok({ saved: true });
   } catch (error) {

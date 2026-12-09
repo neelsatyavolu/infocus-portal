@@ -13,7 +13,7 @@ export async function PUT(request: Request, { params }: Context) {
   try {
     const { applicationId } = await params;
     const { slotId } = schema.parse(await request.json());
-    await setInterviewSlot(await requireManager(), applicationId, slotId);
+    await setInterviewSlot(await requireManager({ applicationId }), applicationId, slotId);
     return ok({ slotId });
   } catch (error) {
     return handleRouteError(error);

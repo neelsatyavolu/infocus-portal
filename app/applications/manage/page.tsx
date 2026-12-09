@@ -23,7 +23,7 @@ const STATUS = {
 export default async function ManageRoundsPage() {
   const viewer = await getApplicationsViewer();
   if (!viewer.isReviewer) redirect("/applications" as never);
-  const rounds = await listRounds();
+  const rounds = await listRounds(viewer);
 
   return (
     <div className="space-y-5">

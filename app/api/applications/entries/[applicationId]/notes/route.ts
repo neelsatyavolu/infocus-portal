@@ -16,7 +16,7 @@ export async function POST(request: Request, { params }: Context) {
   try {
     const { applicationId } = await params;
     const { kind, text } = schema.parse(await request.json());
-    const note = await addNote(await requireReviewer(), applicationId, kind, text);
+    const note = await addNote(await requireReviewer({ applicationId }), applicationId, kind, text);
     return ok({ id: note.id }, 201);
   } catch (error) {
     return handleRouteError(error);

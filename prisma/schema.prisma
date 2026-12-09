@@ -2588,6 +2588,9 @@ model ApplicationRound {
   roughCutMediaItemId String?
   roughCutUrl         String?
   createdById         String?
+  /// User ids of the EPs and super admin when the round was created. Only they review, vote and
+  /// manage it; execs added later never see it (the adviser always views).
+  reviewerIds         String[]               @default([])
   createdAt           DateTime               @default(now())
   updatedAt           DateTime               @updatedAt
   applications        Application[]

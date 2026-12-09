@@ -159,6 +159,15 @@ describe("advanceWordpressStory", () => {
     expect(mocks.update).toHaveBeenCalledWith({ where: { id: "pub" }, data: { wordpressMediaId: 55 } });
   });
 
+  it("uses the frame the group picked instead of YouTube's thumbnail, without waiting", async () => {
+    missingFullSize();
+    const frame = new ArrayBuffer(4);
+    await advanceWordpressStory(publication, { ...context, thumbnail: frame }, now);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mocks.upload).toHaveBeenCalledWith(expect.anything(), { bytes: frame, filename: `infocus-${VIDEO}.jpg`, title: "Downtown Game Shop" });
+    expect(mocks.update).toHaveBeenCalledWith({ where: { id: "pub" }, data: { wordpressMediaId: 55 } });
+  });
+
   it("waits for the full-size thumbnail instead of posting the small letterboxed one", async () => {
     missingFullSize();
     expect(await advanceWordpressStory(publication, context, now)).toBeNull();

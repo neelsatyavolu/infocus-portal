@@ -846,6 +846,9 @@ export async function loadCycleStageView(input: {
       groupTopic: row.groupTopic,
       headline: finalCutHeadline(row.finalCutMediaItem),
       toss: row.finalCutToss,
+      thumbnailChosen: Boolean(
+        row.finalCutThumbnailVersionId && row.finalCutThumbnailVersionId === row.finalCutMediaItem?.currentVersion?.id
+      ),
       packageOfCycleAt: showAward ? (row.packageOfCycleAt?.toISOString() ?? null) : null,
       proofOfContact: row.proofOfContact,
       aRollBRoll: row.aRollBRoll,

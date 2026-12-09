@@ -21,7 +21,7 @@ export const SHOW_RUN_BUDGET_MS = 9 * 60_000;
 const WAIT_SECONDS = 60;
 
 // Returns null when no poster was saved (capture failed); YouTube then keeps its own frame.
-async function readPoster(nasPath: string) {
+export async function readPoster(nasPath: string) {
   const url = await nasMintDownloadUrl(nasPosterPath(nasPath), DOWNLOAD_TTL_SECONDS);
   let response: Response;
   try {

@@ -5,8 +5,9 @@ import { finalCutHeadline } from "@/src/lib/package-headline";
 import { resolveOriginalDownloadUrl } from "@/src/lib/media-playback";
 import { isPublicationDue, publicationDateKey } from "@/src/lib/youtube-publication";
 import { samePerson } from "@/src/lib/wordpress-story";
-import { beginYoutubeUpload, checkYoutubeVideo, PublicationError, readUploadProgress, sourceVideoSize,
+import { beginYoutubeUpload, checkYoutubeVideo, PublicationError, readUploadProgress, setYoutubeThumbnail, sourceVideoSize,
   uploadYoutubeChunk, verifyYoutubeChannel, youtubeAccessToken, youtubePublishingConfig } from "@/src/server/youtube-client";
+import { readPoster } from "@/src/server/show-publishing-worker";
 import { advanceWordpressStory, type StoryOutcome } from "@/src/server/wordpress-story";
 import { wordpressConfig } from "@/src/server/wordpress-client";
 import { deliverPublicationEmails, publicationEmailPayload } from "@/src/server/youtube-publication-email";
@@ -100,6 +101,7 @@ export async function advanceYoutubePublication(rowId: string, now = new Date())
     if (publication.videoId) {
       if (!await checkYoutubeVideo(publication.videoId, token, publication.channelId)) return { more: false };
       const ready = { ...publication, videoId: publication.videoId };
+      if (!publication.thumbnailSetAt) await setChosenThumbnail(row, ready, token, now);
       if (wordpressConfig()) {
         // Managers hear about it once the infocusnews.tv story is scheduled (or could not be).
         await prisma.youtubePublication.update({ where: { id: publication.id }, data: {
@@ -155,6 +157,27 @@ export async function advanceYoutubePublication(rowId: string, now = new Date())
 
 type ReadyPublication = NonNullable<PublicationRow["youtubePublication"]> & { videoId: string };
 
+/** The frame the group picked for the published Final Cut version (its poster.jpg), or null when they picked none. */
+async function chosenThumbnail(row: PublicationRow, mediaVersionId: string) {
+  if (row.finalCutThumbnailVersionId !== mediaVersionId) return null;
+  const version = await prisma.mediaVersion.findUnique({ where: { id: mediaVersionId }, select: { nasPath: true } });
+  return version?.nasPath ? readPoster(version.nasPath) : null;
+}
+
+/**
+ * Sets the group's chosen frame as the YouTube thumbnail, once. A failure is logged and not retried: the video
+ * still publishes with YouTube's own frame rather than waiting on a thumbnail.
+ */
+async function setChosenThumbnail(row: PublicationRow, publication: ReadyPublication, token: string, now: Date) {
+  try {
+    const image = await chosenThumbnail(row, publication.mediaVersionId);
+    if (image) await setYoutubeThumbnail(token, publication.videoId, image);
+  } catch (error) {
+    console.error("youtube publication: setting the chosen thumbnail failed", { rowId: row.id, error });
+  }
+  await prisma.youtubePublication.update({ where: { id: publication.id }, data: { thumbnailSetAt: now } });
+}
+
 async function managerOutbox(publication: ReadyPublication, story?: StoryOutcome) {
   const managers = await prisma.publishingManager.findMany({ select: { userId: true, user: { select: { email: true } } } });
   const recipients = new Map(managers.flatMap(({ userId, user }) => user.email
@@ -179,7 +202,15 @@ async function advanceStory(row: PublicationRow, publication: ReadyPublication, 
   const members = row.members.flatMap(({ user }) => user.name?.trim() ? [user.name.trim()] : []);
   // Co-reporters producers added in the Publishing Queue, after the roster and without repeating anyone on it.
   const extra = row.extraWriters.filter((name) => !members.some((member) => samePerson(member, name)));
-  const story = await advanceWordpressStory(publication, { topic: row.groupTopic, toss: await storyToss(row), writers: [...members, ...extra] }, now);
+  // The featured image is uploaded once; only that pass needs the chosen frame.
+  const thumbnail = publication.wordpressMediaId === null
+    ? await chosenThumbnail(row, publication.mediaVersionId).catch((error: unknown) => {
+        console.error("infocusnews.tv story: reading the chosen thumbnail failed", { rowId: row.id, error });
+        return null;
+      })
+    : null;
+  const story = await advanceWordpressStory(publication,
+    { topic: row.groupTopic, toss: await storyToss(row), writers: [...members, ...extra], thumbnail }, now);
   if (!story) return;
   await prisma.youtubePublication.update({ where: { id: publication.id }, data: story.status === "POSTED"
     ? { wordpressStatus: "POSTED", wordpressPostId: story.postId, wordpressUrl: story.url, wordpressError: null, emails: await managerOutbox(publication, story) }

@@ -22,7 +22,8 @@ type InitResponse = {
  * Everything a stage upload needs: the Upload button's routing (A-roll asks A-roll or B-roll,
  * Final Cut asks for the headline and toss, Initial Cut opens the file picker), drag and drop,
  * the Final Cut "can't replace it" confirm, the sequential NAS upload with progress, speed and
- * ETA, the wake lock, and the quiet reload + STAGE_FEEDBACK_READ_EVENT afterwards.
+ * ETA, the wake lock, the quiet reload + STAGE_FEEDBACK_READ_EVENT afterwards, and the uploaded Final Cut file
+ * for the thumbnail picker.
  */
 export function useStageUpload({
   slug,
@@ -43,6 +44,8 @@ export function useStageUpload({
   const [finalCutConfirmFiles, setFinalCutConfirmFiles] = useState<File[] | null>(null);
   // The headline that confirm shows, as it was when the file arrived.
   const [finalCutConfirmHeadline, setFinalCutConfirmHeadline] = useState("");
+  // The Final Cut just uploaded, held for the thumbnail picker that opens next.
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
   const pendingRollKind = useRef<RollKind | null>(null);
   const pendingHeadline = useRef("");
@@ -126,7 +129,13 @@ export function useStageUpload({
       throw new Error(body.error?.message ?? "Could not finish upload.");
     }
     const { uploadNasPosterBestEffort } = await import("@/src/lib/video-thumbnail-client");
-    void uploadNasPosterBestEffort(file, initBody.data.mediaId, initBody.data.versionId);
+    if (slug === "final-cut") {
+      // Awaited so this default poster can never land after (and overwrite) the frame the group picks next.
+      await uploadNasPosterBestEffort(file, initBody.data.mediaId, initBody.data.versionId);
+      setThumbnailFile(file);
+    } else {
+      void uploadNasPosterBestEffort(file, initBody.data.mediaId, initBody.data.versionId);
+    }
     patchUploadItem(itemId, { status: "DONE", progress: 100, speedBytesPerSecond: 0, etaSeconds: null });
   }
 
@@ -287,6 +296,8 @@ export function useStageUpload({
         openPickerSoon();
       }
     },
+    thumbnailFile,
+    clearThumbnailFile: () => setThumbnailFile(null),
     finalCutConfirm: {
       open: finalCutConfirmFiles !== null,
       headline: finalCutConfirmHeadline,

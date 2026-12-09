@@ -15,6 +15,7 @@ import { StatusTag } from "@/components/kit/status-tag";
 import { FinalCutHeadlineDialog } from "@/components/package-cycle/final-cut-headline-dialog";
 import { finalCutPrimaryAction, FinalCutProducerView } from "@/components/package-cycle/final-cut-producer-view";
 import { FinalCutShowCard } from "@/components/package-cycle/final-cut-show-card";
+import { FinalCutThumbnailDialog } from "@/components/package-cycle/final-cut-thumbnail-dialog";
 import { PackageOfCycleBanner } from "@/components/package-cycle/package-of-cycle-card";
 import ProducerFeedbackDialog from "@/components/package-cycle/producer-feedback-dialog";
 import { A_ROLL_COMPOSER_HINT, A_ROLL_COMPOSER_LABEL, StageComments } from "@/components/package-cycle/stage-comments";
@@ -134,6 +135,8 @@ export function StageWorkspace({
   const upload = useStageUpload({ slug, view, reload: reloadAll });
   const saves = useFinalCutSaves({ rowId: view?.row?.id ?? null, reload: reloadAll });
   const [watching, setWatching] = useState<StageMediaCard | null>(null);
+  // Choose thumbnail on an uploaded Final Cut scrubs its playback URL; right after an upload, the file itself.
+  const [thumbnailUrlSource, setThumbnailUrlSource] = useState<string | null>(null);
 
   const media = view?.media ?? [];
   const row = view?.row;
@@ -301,8 +304,32 @@ export function StageWorkspace({
     );
   }
 
+  const finalCutMedia = slug === "final-cut" ? media[0] : undefined;
+  const thumbnailSource = upload.thumbnailFile ?? thumbnailUrlSource;
+  const thumbnail = finalCutMedia
+    ? {
+        url: finalCutMedia.thumbnailUrl,
+        chosen: Boolean(row.thumbnailChosen),
+        onChoose:
+          view.canEditToss && finalCutMedia.playbackUrl
+            ? () => setThumbnailUrlSource(finalCutMedia.playbackUrl)
+            : null
+      }
+    : undefined;
+
   const dialogs = (
     <>
+      <FinalCutThumbnailDialog
+        open={thumbnailSource !== null}
+        rowId={row.id}
+        source={thumbnailSource}
+        onOpenChange={(open) => {
+          if (open) return;
+          upload.clearThumbnailFile();
+          setThumbnailUrlSource(null);
+        }}
+        onSaved={() => void reloadAll()}
+      />
       {canUpload ? <input {...upload.fileInputProps} /> : null}
       <RollKindDialog {...upload.rollDialog} />
       <FinalCutHeadlineDialog
@@ -448,6 +475,7 @@ export function StageWorkspace({
             toss={row.toss ?? ""}
             canEditToss={Boolean(view.canEditToss)}
             onEditToss={() => saves.setTossOpen(true)}
+            thumbnail={thumbnail}
             packageOfCycle={view.packageOfCycle ?? null}
             members={row.members}
             onReload={() => void reloadAll()}
@@ -489,6 +517,7 @@ export function StageWorkspace({
       toss={row.toss ?? ""}
       canEdit={Boolean(view.canEditToss)}
       onEdit={() => saves.setTossOpen(true)}
+      thumbnail={thumbnail}
     />
   ) : null;
 

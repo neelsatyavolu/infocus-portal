@@ -123,3 +123,27 @@ export async function uploadNasPosterBestEffort(
     return null;
   }
 }
+
+/**
+ * JPEG of the frame a <video> element is showing now, scaled to at most maxWidth. A remote video must be loaded
+ * with crossOrigin="anonymous" from a host that allows this origin, or the browser refuses to encode it.
+ */
+export function captureVideoElementFrame(video: HTMLVideoElement, maxWidth = 1280): Promise<Blob> {
+  const sourceWidth = video.videoWidth;
+  const sourceHeight = video.videoHeight;
+  if (!sourceWidth || !sourceHeight) return Promise.reject(new Error("No video frame for thumbnail"));
+  const scale = Math.min(1, maxWidth / sourceWidth);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(sourceWidth * scale);
+  canvas.height = Math.round(sourceHeight * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return Promise.reject(new Error("Canvas not available"));
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (result) => (result ? resolve(result) : reject(new Error("Failed to encode thumbnail"))),
+      "image/jpeg",
+      0.88
+    );
+  });
+}

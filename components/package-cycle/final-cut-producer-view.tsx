@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Award } from "lucide-react";
 import { EmptyState } from "@/components/kit/empty-state";
 import { CycleGradeReleaseCard } from "@/components/package-cycle/cycle-grade-release-card";
@@ -49,6 +49,7 @@ export function FinalCutProducerView({
   toss,
   canEditToss,
   onEditToss,
+  thumbnail,
   packageOfCycle,
   members,
   onReload,
@@ -68,6 +69,7 @@ export function FinalCutProducerView({
   toss: string;
   canEditToss: boolean;
   onEditToss: () => void;
+  thumbnail?: ComponentProps<typeof FinalCutShowCard>["thumbnail"];
   packageOfCycle: PackageOfCyclePanelData | null;
   members: Array<{ userId: string; name: string | null; email: string | null }>;
   onReload: () => void;
@@ -85,7 +87,13 @@ export function FinalCutProducerView({
       <div className="min-w-0 space-y-5">
         {media}
         {hasFinalCut ? (
-          <FinalCutShowCard headline={headline} toss={toss} canEdit={canEditToss} onEdit={onEditToss} />
+          <FinalCutShowCard
+            headline={headline}
+            toss={toss}
+            canEdit={canEditToss}
+            onEdit={onEditToss}
+            thumbnail={thumbnail}
+          />
         ) : null}
       </div>
       <div className="min-w-0 space-y-5">

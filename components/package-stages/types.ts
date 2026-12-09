@@ -30,6 +30,8 @@ export type StageRow = {
   groupTopic: string;
   headline?: string | null;
   toss?: string;
+  /** The group picked a thumbnail frame for the current Final Cut version. */
+  thumbnailChosen?: boolean;
   packageOfCycleAt?: string | null;
   finalCut?: boolean;
   proofOfContact: boolean;

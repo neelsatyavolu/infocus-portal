@@ -1048,6 +1048,8 @@ model PackageProgressRow {
   queuedMediaVersionId            String?
   /// Anchor toss the group writes with its Final Cut. Feeds the show teleprompter.
   finalCutToss                    String                    @default("")
+  /// Final Cut version whose poster.jpg is the frame the group picked: the YouTube thumbnail and infocusnews.tv featured image.
+  finalCutThumbnailVersionId      String?
   /// Co-reporters a producer adds in the Publishing Queue: infocusnews.tv bylines only, not roster members.
   extraWriters                    String[]                  @default([])
   /// Set once every Final Cut grader votes for this package. At most 2 per cycle.
@@ -1901,6 +1903,8 @@ model YoutubePublication {
   wordpressUrl        String?
   wordpressAttempts   Int                       @default(0)
   wordpressError      String?
+  /// The group's chosen frame was sent to YouTube (or there was none to send).
+  thumbnailSetAt      DateTime?
   createdAt           DateTime                  @default(now())
   updatedAt           DateTime                  @updatedAt
   row                 PackageProgressRow        @relation(fields: [rowId], references: [id], onDelete: Cascade)

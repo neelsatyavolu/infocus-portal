@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   row: vi.fn(), update: vi.fn(), upsert: vi.fn(), token: vi.fn(), progress: vi.fn(), chunk: vi.fn(), check: vi.fn(),
   source: vi.fn(), emails: vi.fn(), emailUpdate: vi.fn(), send: vi.fn(), manager: vi.fn(), managers: vi.fn(), rows: vi.fn(),
-  push: vi.fn(), event: vi.fn(), story: vi.fn(), showToss: vi.fn()
+  push: vi.fn(), event: vi.fn(), story: vi.fn(), showToss: vi.fn(), version: vi.fn(), poster: vi.fn(), setThumbnail: vi.fn()
 }));
+vi.mock("@/src/server/show-publishing-worker", () => ({ readPoster: mocks.poster }));
 vi.mock("@/src/server/wordpress-story", () => ({ advanceWordpressStory: mocks.story }));
 vi.mock("@/src/lib/inngest", () => ({ inngest: { send: mocks.event } }));
 vi.mock("@/src/lib/native-push", () => ({ sendNativePushToUserIds: mocks.push }));
@@ -13,7 +14,8 @@ vi.mock("@/src/lib/prisma", () => ({ prisma: {
   publishingManager: { findUnique: mocks.manager, findMany: mocks.managers },
   youtubePublication: { update: mocks.update, upsert: mocks.upsert },
   youtubePublicationEmail: { findMany: mocks.emails, update: mocks.emailUpdate },
-  showToss: { findUnique: mocks.showToss }
+  showToss: { findUnique: mocks.showToss },
+  mediaVersion: { findUnique: mocks.version }
 } }));
 vi.mock("@/src/lib/media-playback", () => ({ resolveOriginalDownloadUrl: mocks.source }));
 vi.mock("@/src/lib/email", () => ({ sendPreparedEmail: mocks.send }));
@@ -21,7 +23,7 @@ vi.mock("@/src/server/youtube-client", async (original) => ({
   ...await original<typeof import("@/src/server/youtube-client")>(),
   youtubePublishingConfig: () => ({ channelId: "channel", startDate: "2026-09-19", hour: 0 }),
   youtubeAccessToken: mocks.token, readUploadProgress: mocks.progress, uploadYoutubeChunk: mocks.chunk,
-  checkYoutubeVideo: mocks.check
+  checkYoutubeVideo: mocks.check, setYoutubeThumbnail: mocks.setThumbnail
 }));
 import { advanceYoutubePublication, dueYoutubePackageIds, startYoutubePublication } from "@/src/server/youtube-publishing";
 import { deliverPublicationEmails, publicationEmailPayload } from "@/src/server/youtube-publication-email";
@@ -265,7 +267,7 @@ describe("infocusnews.tv story", () => {
     await advanceYoutubePublication("row", new Date("2026-09-19T12:00:00Z"));
     expect(mocks.update).toHaveBeenCalledWith({ where: { id: "pub" }, data: expect.objectContaining({ status: "PUBLISHED", wordpressStatus: "PENDING" }) });
     expect(mocks.update).not.toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ emails: expect.anything() }) }));
-    expect(mocks.story).toHaveBeenCalledWith(expect.objectContaining({ videoId: "abcdefgh_12" }), { topic: "Topic", toss: "Toss", writers: ["Abby Lane", "Otto Reyes"] }, expect.any(Date));
+    expect(mocks.story).toHaveBeenCalledWith(expect.objectContaining({ videoId: "abcdefgh_12" }), { topic: "Topic", toss: "Toss", writers: ["Abby Lane", "Otto Reyes"], thumbnail: null }, expect.any(Date));
 
     mocks.row.mockResolvedValue({ id: "row", groupTopic: "Topic", finalCutToss: "Toss", queuedForAirAt: new Date(), queuedForShowDate: "2026-09-19", members: [], extraWriters: [],
       youtubePublication: { ...ready, status: "PUBLISHED", wordpressStatus: "PENDING" } });
@@ -286,7 +288,7 @@ describe("infocusnews.tv story", () => {
     await advanceYoutubePublication("row", new Date("2026-09-19T12:05:00Z"));
     expect(mocks.showToss).toHaveBeenCalledWith({ where: { date: "2026-09-19" }, select: { toss: true } });
     expect(mocks.story).toHaveBeenCalledWith(expect.anything(),
-      { topic: "Topic", toss: "InFocus reporters Abby Lane and Otto Reyes have more.", writers: [] }, expect.any(Date));
+      { topic: "Topic", toss: "InFocus reporters Abby Lane and Otto Reyes have more.", writers: [], thumbnail: null }, expect.any(Date));
 
     mocks.showToss.mockClear();
     mocks.row.mockResolvedValue({ id: "row", groupTopic: "Topic", finalCutToss: "Own toss", queuedForAirAt: new Date(), queuedForShowDate: "2026-09-19",
@@ -315,5 +317,64 @@ describe("infocusnews.tv story", () => {
     expect(mocks.rows).toHaveBeenCalledWith(expect.objectContaining({ where: { OR: expect.arrayContaining([
       { youtubePublication: { status: "PUBLISHED", wordpressStatus: "PENDING" } }
     ]) } }));
+  });
+});
+
+describe("chosen thumbnail", () => {
+  const ready = { id: "pub", rowId: "row", title: "Story", status: "PROCESSING", showDate: "2026-09-19", mediaVersionId: "v1",
+    channelId: "channel", videoId: "abcdefgh_12", wordpressStatus: null, wordpressMediaId: null, thumbnailSetAt: null };
+  const frame = new ArrayBuffer(8);
+  const rowWith = (overrides: Record<string, unknown>) => ({ id: "row", groupTopic: "Topic", finalCutToss: "Toss", queuedForAirAt: new Date(),
+    queuedForShowDate: "2026-09-19", members: [], extraWriters: [], finalCutThumbnailVersionId: "v1", youtubePublication: ready, ...overrides });
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.token.mockResolvedValue("token");
+    mocks.update.mockResolvedValue({});
+    mocks.check.mockResolvedValue(true);
+    mocks.managers.mockResolvedValue([]);
+    mocks.emails.mockResolvedValue([]);
+    mocks.version.mockResolvedValue({ nasPath: "Package Storage/Final Cut/airport.mp4" });
+    mocks.poster.mockResolvedValue(frame);
+    mocks.setThumbnail.mockResolvedValue(undefined);
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("sets the group's frame on YouTube once the video is processed, then marks it set", async () => {
+    mocks.row.mockResolvedValue(rowWith({}));
+    await advanceYoutubePublication("row", new Date("2026-09-19T12:00:00Z"));
+    expect(mocks.poster).toHaveBeenCalledWith("Package Storage/Final Cut/airport.mp4");
+    expect(mocks.setThumbnail).toHaveBeenCalledWith("token", "abcdefgh_12", frame);
+    expect(mocks.update).toHaveBeenCalledWith({ where: { id: "pub" }, data: { thumbnailSetAt: expect.any(Date) } });
+  });
+
+  it("leaves YouTube's frame when the pick was for an older Final Cut version, or already sent", async () => {
+    mocks.row.mockResolvedValue(rowWith({ finalCutThumbnailVersionId: "v0" }));
+    await advanceYoutubePublication("row", new Date("2026-09-19T12:00:00Z"));
+    expect(mocks.setThumbnail).not.toHaveBeenCalled();
+    expect(mocks.update).toHaveBeenCalledWith({ where: { id: "pub" }, data: { thumbnailSetAt: expect.any(Date) } });
+
+    mocks.update.mockClear();
+    mocks.row.mockResolvedValue(rowWith({ youtubePublication: { ...ready, thumbnailSetAt: new Date() } }));
+    await advanceYoutubePublication("row", new Date("2026-09-19T12:00:00Z"));
+    expect(mocks.poster).not.toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalledWith(expect.objectContaining({ data: { thumbnailSetAt: expect.any(Date) } }));
+  });
+
+  it("still publishes when YouTube refuses the thumbnail", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.setThumbnail.mockRejectedValue(new Error("403"));
+    mocks.row.mockResolvedValue(rowWith({}));
+    await advanceYoutubePublication("row", new Date("2026-09-19T12:00:00Z"));
+    expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "PUBLISHED" }) }));
+  });
+
+  it("hands the frame to the infocusnews.tv story for its featured image", async () => {
+    vi.stubEnv("WORDPRESS_URL", "https://news.example.edu");
+    vi.stubEnv("WORDPRESS_USERNAME", "portal");
+    vi.stubEnv("WORDPRESS_APP_PASSWORD", "abcd efgh");
+    mocks.story.mockResolvedValue(null);
+    mocks.row.mockResolvedValue(rowWith({ youtubePublication: { ...ready, status: "PUBLISHED", wordpressStatus: "PENDING" } }));
+    await advanceYoutubePublication("row", new Date("2026-09-19T12:05:00Z"));
+    expect(mocks.story).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ thumbnail: frame }), expect.any(Date));
   });
 });

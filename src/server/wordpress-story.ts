@@ -14,8 +14,11 @@ type StoryPublication = {
   id: string; title: string; showDate: string; videoId: string; publishedAt: Date | null;
   wordpressPostId: number | null; wordpressMediaId: number | null; wordpressCategoryId: number | null; wordpressAttempts: number;
 };
-/** `writers`: the package members' names, for the story's bylines. */
-type StoryContext = { topic: string; toss: string; writers: string[] };
+/**
+ * `writers`: the package members' names, for the story's bylines. `thumbnail`: the frame the group picked (JPEG),
+ * used as the featured image instead of YouTube's thumbnail.
+ */
+type StoryContext = { topic: string; toss: string; writers: string[]; thumbnail?: ArrayBuffer | null };
 
 /** What the caller commits together with the manager emails once the story is settled. */
 export type StoryOutcome =
@@ -36,7 +39,9 @@ export async function advanceWordpressStory(publication: StoryPublication, conte
   try {
     const categoryId = publication.wordpressCategoryId ?? await chooseCategory(config, publication, context);
     if (categoryId !== null && publication.wordpressCategoryId === null) await save({ wordpressCategoryId: categoryId });
-    const mediaId = publication.wordpressMediaId ?? await uploadThumbnail(config, publication, now);
+    const mediaId = publication.wordpressMediaId ?? (context.thumbnail
+      ? await uploadWordpressImage(config, { bytes: context.thumbnail, filename: `infocus-${publication.videoId}.jpg`, title: publication.title })
+      : await uploadThumbnail(config, publication, now));
     // Still waiting on YouTube's full-size thumbnail: the next pass tries again, without using up an attempt.
     if (mediaId === null) return null;
     if (publication.wordpressMediaId === null) await save({ wordpressMediaId: mediaId });

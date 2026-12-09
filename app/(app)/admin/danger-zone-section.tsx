@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SettingsPanel, SettingsRow, SettingsSection } from "@/components/settings-layout";
+import { ResetAllDialog } from "./reset-all-dialog";
 
 type Term = 1 | 2;
 
@@ -64,6 +65,7 @@ export function DangerZoneSection({ onReset }: { onReset: () => Promise<void> })
   const [confirmInput, setConfirmInput] = useState("");
   const [resetting, setResetting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetAllOpen, setResetAllOpen] = useState(false);
   const preview = useResetPreview(term);
 
   function close() {
@@ -127,7 +129,18 @@ export function DangerZoneSection({ onReset }: { onReset: () => Promise<void> })
             </Button>
           </div>
         </SettingsRow>
+        <SettingsRow
+          title="Reset all"
+          description="The end of the year, after semester 2. Deletes every member account except executive producers, super admins and advisers, and the year's packages, grades, shows, announcements, meetings and history. Unaired packages on the Publishing Queue, open application rounds, equipment inventory and settings stay. You pick what goes before you confirm."
+        >
+          <Button variant="destructive-quiet" onClick={() => setResetAllOpen(true)}>
+            <Trash2 aria-hidden="true" />
+            Reset all…
+          </Button>
+        </SettingsRow>
       </SettingsPanel>
+
+      <ResetAllDialog open={resetAllOpen} onOpenChange={setResetAllOpen} onReset={onReset} />
 
       <Dialog
         open={term !== null}

@@ -25,7 +25,7 @@ export function fillPackageTosses(content: string, packages: ShowPackageToss[]) 
     const [first, ...rest] = packages;
     next = next.replace(PACKAGE_TOSS_PLACEHOLDER, () => tossLine(first));
     for (const pkg of rest) {
-      next = `${next}\n\nCAM 2\n{ANCHOR}\n${tossLine(pkg)}\n\n{ROLL PACKAGE}\n{HOLD}`;
+      next = `${next}\n\nCAM 2\n{ANCHOR}\n${tossLine(pkg)}`;
     }
   }
   for (const pkg of packages) {

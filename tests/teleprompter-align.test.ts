@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ScriptFollower, alignTail } from "@/src/lib/teleprompter-align";
 import { buildScriptWordMap } from "@/src/lib/teleprompter-script-words";
+import { fillThankYouNames } from "@/src/lib/teleprompter-thank-you";
 import { templateSections } from "./fixtures/teleprompter-template-sections";
 
 const map = buildScriptWordMap(templateSections());
@@ -106,6 +107,67 @@ describe("ScriptFollower", () => {
     follower.hear(rawWords(closingStart, closingStart + 5), true, now + 30000);
     expect(follower.cursor).toBe(closingStart + 5);
     expect(follower.mode(now + 30000)).toBe("follow");
+  });
+
+  it("reaches the closing after a thank-you whose names weren't recognized", () => {
+    const sections = templateSections().map((section) =>
+      section.label === "A4" ? { ...section, content: fillThankYouNames(section.content, ["Abby", "Otto", "Sage"]) } : section
+    );
+    const thanksMap = buildScriptWordMap(sections);
+    const indexOf = (raw: string, from = 0) => thanksMap.words.findIndex((word, at) => at >= from && word.raw === raw);
+    const toss = indexOf("The", indexOf("library."));
+    const recycling = indexOf("recycling.");
+    const closing = indexOf("That", recycling);
+    const follower = new ScriptFollower(thanksMap, toss, 0);
+    const words = thanksMap.words.slice(toss, recycling + 1).map((word) => word.raw);
+    let now = 0;
+    for (let at = 0; at < words.length; at += 3) {
+      follower.hear(words.slice(at, at + 3), true, now);
+      now += 1000;
+    }
+    expect(follower.mode(now)).toBe("package");
+    // Two minutes of package, then the thank-you with the names misheard, then the closing.
+    now += 120_000;
+    follower.hear(["thank", "you", "abbey", "auto", "and", "sage"], true, now);
+    follower.hear(["that", "does", "it", "for", "today's", "show"], true, now + 3000);
+    expect(follower.cursor).toBeGreaterThanOrEqual(closing + 3);
+    expect(follower.mode(now + 3000)).toBe("follow");
+  });
+
+  it("brings the story after the package up to the playhead while the package plays", () => {
+    const toss = wordIndexOf("The", wordIndexOf("library."));
+    const recycling = wordIndexOf("recycling.");
+    const follower = new ScriptFollower(map, toss, 0);
+    const { now } = read(follower, toss, recycling, 0);
+    expect(follower.tick(now + 1000)).toBe(false);
+    expect(follower.target).toBe(recycling);
+    expect(follower.tick(now + 6000)).toBe(true);
+    expect(follower.target).toBe(closingStart);
+    expect(follower.mode(now + 6000)).toBe("package");
+    expect(follower.tick(now + 7000)).toBe(false);
+  });
+
+  it("matches the closing in package mode when the thank-you before it was missed", () => {
+    const sections = templateSections().map((section) =>
+      section.label === "A4" ? { ...section, content: fillThankYouNames(section.content, ["Abby", "Otto", "Sage"]) } : section
+    );
+    const thanksMap = buildScriptWordMap(sections);
+    const indexOf = (raw: string, from = 0) => thanksMap.words.findIndex((word, at) => at >= from && word.raw === raw);
+    const toss = indexOf("The", indexOf("library."));
+    const recycling = indexOf("recycling.");
+    const closing = indexOf("That", recycling);
+    const follower = new ScriptFollower(thanksMap, toss, 0);
+    const words = thanksMap.words.slice(toss, recycling + 1).map((word) => word.raw);
+    let now = 0;
+    for (let at = 0; at < words.length; at += 3) {
+      follower.hear(words.slice(at, at + 3), true, now);
+      now += 1000;
+    }
+    // A short package: the closing must not need the stricter search proof.
+    follower.hear(["thank", "you", "everybody"], true, now + 8000);
+    follower.hear(["that", "does", "it", "for", "today"], true, now + 10_000);
+    expect(follower.cursor).toBeGreaterThanOrEqual(closing + 2);
+    expect(follower.mode(now + 10_000)).toBe("follow");
   });
 
   it("gets out of package mode when the next story was cut and a later one is read", () => {

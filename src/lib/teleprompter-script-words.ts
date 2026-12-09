@@ -59,6 +59,21 @@ const WAKE_WORDS = new Set(["teleprompter", "prompter"]);
 /** Cues that hand off to tape: a package, an intro or outro, a sound bite. */
 const ROLL_CUE = /^(ROLL|PKG|SOT|PLAY)\b/;
 
+/**
+ * A PACKAGE section with no roll cue of its own: each story in it is a toss to a package (the A3
+ * template leaves the `{ROLL PACKAGE}` cue out to save lines). Older scripts with cues use those.
+ */
+function isPackageSectionWithoutCues(content: string) {
+  const lines = content.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  if (lines[0]?.toUpperCase() !== "PACKAGE") {
+    return false;
+  }
+  return !lines.some((line) => {
+    const classified = classifyRunScriptLine(line);
+    return classified.kind === "cue" && !classified.spoken && ROLL_CUE.test(classified.text);
+  });
+}
+
 export function splitStyledSegments(text: string): StyledSegment[] {
   if (!text) {
     return [];
@@ -129,6 +144,7 @@ export function buildScriptWordMap(sections: Array<{ id: string; label: string; 
 
   sections.forEach((section, sectionIndex) => {
     const lines = getSectionDisplayParts(section).content.split(/\r?\n/);
+    const tossesRoll = isPackageSectionWithoutCues(section.content);
     let blockNumber = 0;
     let blockStartLine = 0;
     let block: ScriptBlock | null = null;
@@ -169,7 +185,7 @@ export function buildScriptWordMap(sections: Array<{ id: string; label: string; 
           startLineIndex: blockStartLine,
           firstWordIndex: firstIndex,
           lastWordIndex: firstIndex,
-          rollAfter: false
+          rollAfter: tossesRoll
         };
         blocks.push(block);
         lastBlock = block;

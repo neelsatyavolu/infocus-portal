@@ -24,7 +24,7 @@ A full-screen scroll with a playhead arrow near the top. The top bar has a show 
 
 - **Following**: it hears the script and is keeping up. When the anchor pauses at the end of a story, it moves on to the next one even if the last few words weren't recognized (a name, an `@` handle), and it also moves once it hears the first couple of words of the next story.
 - **Holding**: it hears talk that isn't the script (banter, an ad-lib) and stays still.
-- **Package**: the anchor finished a toss to `{ROLL PACKAGE}` (or another `ROLL`, `SOT`, `PKG` or `PLAY` cue). It waits there and moves when the anchor reads the start of the next story, so the package's own audio can't move it. After 15 seconds it also accepts a full sentence from later in the show, in case the next story was cut.
+- **Package**: the anchor finished a toss to a package: any story in the A3 package section (it has no roll cue, to save lines), or a story followed by a `ROLL`, `SOT`, `PKG` or `PLAY` cue. Five seconds in, it brings the next story (the thank-yous) up to the reading line so the anchors see it when the package ends. It moves on when the anchor reads the next story or the start of the one after it (a thank-you is mostly names the speech model misses), so the package's own audio can't move it. After 15 seconds it also accepts a full sentence from later in the show, in case the next story was cut.
 - **Searching**: it lost the place for a few seconds and looks across the whole show; reading a sentence of script picks it back up.
 - **Auto failed**: the microphone or the speech model stopped (hover for the reason; Settings shows it too). The script holds still: take over by hand, or press **F** twice to restart Auto.
 

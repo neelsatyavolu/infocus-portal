@@ -217,16 +217,17 @@ CAM 2
 {COANCHOR}
 [INSERT THANK YOU NAMES]`;
 
-/** The A3 package section, with `packageToss` (or the placeholder) read by the co-anchor. */
+/**
+ * The A3 package section, with `packageToss` (or the placeholder) read by the co-anchor. No roll
+ * cue: every toss in a PACKAGE section rolls one (teleprompter-script-words.ts), and the lines it
+ * took pushed the next story off the screen.
+ */
 export function renderA3Content(packageToss?: string | null) {
   return `PACKAGE
 
 CAM 2
 {COANCHOR}
-${packageToss?.trim() || "[INSERT PACKAGE TOSS]"}
-
-{ROLL PACKAGE}
-{HOLD}`;
+${packageToss?.trim() || "[INSERT PACKAGE TOSS]"}`;
 }
 
 export function buildDefaultTeleprompterSections(params: {

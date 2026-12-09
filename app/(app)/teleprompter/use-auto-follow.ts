@@ -182,8 +182,12 @@ export function useAutoFollow({
 
     let logged = "";
     const timer = window.setInterval(() => {
+      const now = performance.now();
+      if (!pausedRef.current && follower.tick(now)) {
+        targetRef.current = follower.target;
+      }
       const cursor = follower.cursor >= 0 ? follower.cursor : null;
-      const mode = pausedRef.current ? "paused" : follower.mode(performance.now());
+      const mode = pausedRef.current ? "paused" : follower.mode(now);
       setView((current) => (current.cursor === cursor && current.mode === mode ? current : { cursor, mode }));
       const state = `${follower.cursor} ${follower.target} ${mode}`;
       if (state !== logged) {

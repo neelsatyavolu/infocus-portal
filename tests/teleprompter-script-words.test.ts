@@ -139,6 +139,14 @@ describe("buildScriptWordMap", () => {
     expect(new Set(tossMap.blocks.map((block) => block.id)).size).toBe(2);
   });
 
+  it("treats every toss in a PACKAGE section as rolling a package, without a roll cue", () => {
+    const tossMap = buildScriptWordMap([
+      { id: "a", label: "A3", content: "PACKAGE\n\nCAM 2\nFirst toss here.\n\nCAM 2\nSecond toss here." },
+      { id: "b", label: "A4", content: "BULLETIN\n\nCAM 2\nThank you Abby!" }
+    ]);
+    expect(tossMap.blocks.map((block) => block.rollAfter)).toEqual([true, true, false]);
+  });
+
   it("marks the blocks a {ROLL …} cue follows", () => {
     const rolled = map.blocks.filter((block) => block.rollAfter).map((block) => map.words[block.lastWordIndex]?.raw);
     // The package toss (A3) and the last line of the closing (A5); the A1 intro rolls before any words.

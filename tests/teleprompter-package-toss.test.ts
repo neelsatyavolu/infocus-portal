@@ -6,10 +6,7 @@ const A3 = `PACKAGE
 
 CAM 2
 {COANCHOR}
-${PACKAGE_TOSS_PLACEHOLDER}
-
-{ROLL PACKAGE}
-{HOLD}`;
+${PACKAGE_TOSS_PLACEHOLDER}`;
 
 describe("fillPackageTosses", () => {
   it("leaves the section alone when no packages are queued", () => {
@@ -18,7 +15,7 @@ describe("fillPackageTosses", () => {
 
   it("puts the first package's toss in place of the placeholder", () => {
     const next = fillPackageTosses(A3, [{ title: "Airport Day", toss: "InFocus reporters Abby and Otto went there." }]);
-    expect(next).toContain("{COANCHOR}\nInFocus reporters Abby and Otto went there.\n\n{ROLL PACKAGE}");
+    expect(next.endsWith("{COANCHOR}\nInFocus reporters Abby and Otto went there.")).toBe(true);
     expect(next).not.toContain(PACKAGE_TOSS_PLACEHOLDER);
   });
 
@@ -27,7 +24,8 @@ describe("fillPackageTosses", () => {
       { title: "Airport Day", toss: "First toss." },
       { title: "Robotics", toss: "Second toss." }
     ]);
-    expect(next.endsWith("{HOLD}\n\nCAM 2\n{ANCHOR}\nSecond toss.\n\n{ROLL PACKAGE}\n{HOLD}")).toBe(true);
+    expect(next.endsWith("First toss.\n\nCAM 2\n{ANCHOR}\nSecond toss.")).toBe(true);
+    expect(next).not.toMatch(/ROLL|HOLD/);
   });
 
   it("names the package when its toss is missing, then fills it in later", () => {

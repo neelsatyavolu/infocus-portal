@@ -185,7 +185,7 @@ function escalationCopy(job: NoticeJob, notice: ShowEditEscalationNotice): Copy 
         subject: `The ${date} show still needs approval`,
         heading: "Still waiting for approval",
         lines: [
-          `The automatic edit of the ${date} show has been ready for over an hour, and the show manager hasn't responded.`,
+          `The automatic edit of the ${date} show has been ready for over an hour, and nobody has approved it yet.`,
           "If nobody approves it, it's scheduled automatically at 7:00 AM on show day. Watch it, then press Approve & schedule, or Send back if it needs changes."
         ]
       };
@@ -211,13 +211,14 @@ function escalationCopy(job: NoticeJob, notice: ShowEditEscalationNotice): Copy 
 }
 
 /**
- * The approval cron's notices: the repeating escalation goes to every producer; the auto-schedule notice to the
- * starter and show manager; a failed auto-schedule to all of them. Never throws.
+ * The approval cron's notices: the repeating escalation goes only to that date's show manager (every producer
+ * if no manager can be found); the auto-schedule notice to the starter and show manager; a failed auto-schedule
+ * to all of them. Never throws.
  */
 export async function notifyShowEditEscalation(job: NoticeJob, notice: ShowEditEscalationNotice) {
   try {
     const recipients = notice.kind === "escalate"
-      ? await producerRecipients()
+      ? await escalationRecipients(job.showDate)
       : notice.kind === "auto-scheduled"
         ? await recipientsFor(job.showDate, starterOf(job))
         : mergeRecipients(await recipientsFor(job.showDate, starterOf(job)), await producerRecipients());
@@ -227,6 +228,12 @@ export async function notifyShowEditEscalation(job: NoticeJob, notice: ShowEditE
   } catch (error) {
     console.error("show editor: escalation notice failed", job.id, notice.kind, error);
   }
+}
+
+/** The show manager alone; every producer only when the date has no show manager with a Portal email. */
+async function escalationRecipients(showDate: string): Promise<Recipients> {
+  const manager = await recipientsFor(showDate, null);
+  return manager.emails.length > 0 || manager.userIds.length > 0 ? manager : producerRecipients();
 }
 
 async function autoStartUserId(showDate: string) {

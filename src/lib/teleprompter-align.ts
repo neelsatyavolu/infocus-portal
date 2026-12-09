@@ -19,8 +19,6 @@ export const FOLLOW_HOLD_AFTER_MS = 2500;
 export const FOLLOW_SEARCH_AFTER_MS = 6000;
 /** A package that runs this long with no match may have been cut: start looking further ahead. */
 export const PACKAGE_SEARCH_AFTER_MS = 15_000;
-/** The toss is over by now: the story after the package comes up, ready for when it ends. */
-export const PACKAGE_SHOW_NEXT_AFTER_MS = 5000;
 /** Recognized text arrives about this late; the screen leads by the words read in that time. */
 const LATENCY_MS = 800;
 const MAX_LEAD_WORDS = 4;
@@ -33,7 +31,6 @@ const LOOK_BEHIND_TOKENS = 24;
 const LOOK_AHEAD_TOKENS = 60;
 /** The match must end in the last few heard words, or it's old news. */
 const FRESH_TOKENS = 3;
-/** How far past the package package mode looks, across stories: a thank-you is short and mostly names. */
 const PACKAGE_NEXT_WORDS = 30;
 /**
  * A pause this close to the end of a story (in script tokens) finishes it, if about as many words
@@ -244,23 +241,6 @@ export class ScriptFollower {
     return this.target !== before;
   }
 
-  /**
-   * Called on a timer. A few seconds into a package, the story after it moves to the playhead so
-   * the anchors can see it when the package ends, even if the first words they read (names in a
-   * thank-you) are never recognized. Returns true when the target word changed.
-   */
-  tick(now: number) {
-    if (this.packageBlock === null || now - this.lastMatchAt < PACKAGE_SHOW_NEXT_AFTER_MS) {
-      return false;
-    }
-    const next = this.map.blocks[this.packageBlock + 1];
-    if (!next || this.target >= next.firstWordIndex) {
-      return false;
-    }
-    this.target = next.firstWordIndex;
-    return true;
-  }
-
   mode(now: number): FollowMode {
     if (this.packageBlock !== null) {
       return "package";
@@ -302,7 +282,7 @@ export class ScriptFollower {
       if (!next) {
         return null;
       }
-      const lastWord = Math.min(this.map.words.length - 1, next.firstWordIndex + PACKAGE_NEXT_WORDS - 1);
+      const lastWord = Math.min(next.lastWordIndex, next.firstWordIndex + PACKAGE_NEXT_WORDS - 1);
       const lo = next.firstWordIndex === 0 ? 0 : this.wordEndToken[next.firstWordIndex - 1] + 1;
       return { lo, hi: this.wordEndToken[lastWord] + 1, minMatches: 4, minScore: 2.5, minRatio: 0.7 };
     }

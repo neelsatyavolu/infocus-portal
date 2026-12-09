@@ -123,14 +123,14 @@ describe("buildScriptWordMap", () => {
     const tossMap = buildScriptWordMap([
       { id: "a", label: "A1", content: "CAM 2\nHere's a story about the garden.\nCAM 3\n{SOT}" },
       { id: "b", label: "A2", content: "CAM 1\nAnd now the weather.\n{VO}" },
-      { id: "c", label: "A3", content: "{ROLL PACKAGE}\nCAM 2\nWelcome back." }
+      { id: "c", label: "A3", content: "{SOT}\nCAM 2\nWelcome back." }
     ]);
     expect(tossMap.blocks.map((block) => block.rollAfter)).toEqual([true, true, false]);
   });
 
   it("ends the story at a roll cue even without a camera line after it", () => {
     const tossMap = buildScriptWordMap([
-      { id: "a", label: "A3", content: "CAM 2\nHere's our package on robots.\n{ROLL PACKAGE}\nWelcome back everyone." }
+      { id: "a", label: "A3", content: "CAM 2\nHere's our package on robots.\n{SOT}\nWelcome back everyone." }
     ]);
     expect(tossMap.blocks.map((block) => [map.words.length > 0, block.rollAfter, tossMap.words[block.firstWordIndex]?.raw])).toEqual([
       [true, true, "Here's"],
@@ -139,18 +139,18 @@ describe("buildScriptWordMap", () => {
     expect(new Set(tossMap.blocks.map((block) => block.id)).size).toBe(2);
   });
 
-  it("treats every toss in a PACKAGE section as rolling a package, without a roll cue", () => {
-    const tossMap = buildScriptWordMap([
-      { id: "a", label: "A3", content: "PACKAGE\n\nCAM 2\nFirst toss here.\n\nCAM 2\nSecond toss here." },
-      { id: "b", label: "A4", content: "BULLETIN\n\nCAM 2\nThank you Abby!" }
-    ]);
-    expect(tossMap.blocks.map((block) => block.rollAfter)).toEqual([true, true, false]);
-  });
-
   it("marks the blocks a {ROLL …} cue follows", () => {
     const rolled = map.blocks.filter((block) => block.rollAfter).map((block) => map.words[block.lastWordIndex]?.raw);
-    // The package toss (A3) and the last line of the closing (A5); the A1 intro rolls before any words.
-    expect(rolled).toEqual(["recycling.", "Vikings!"]);
+    // The last line of the closing (A5); the A1 intro rolls before any words.
+    expect(rolled).toEqual(["Vikings!"]);
+  });
+
+  it("doesn't wait after {ROLL PACKAGE}: packages aren't played while filming", () => {
+    const tossMap = buildScriptWordMap([
+      { id: "a", label: "A3", content: "PACKAGE\n\nCAM 2\nHere's our package on robots.\n\n{ROLL PACKAGE}\n{HOLD}" },
+      { id: "b", label: "A4", content: "BULLETIN\n\nCAM 2\nThank you Abby!" }
+    ]);
+    expect(tossMap.blocks.map((block) => block.rollAfter)).toEqual([false, false]);
   });
 
   it("flags lines that say a wake word, so reading them can never be a command", () => {

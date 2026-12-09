@@ -56,23 +56,11 @@ const INLINE_PLACEHOLDER = /(\{[^}]*\}|\[[^\]]*\])/;
 const WHOLE_PLACEHOLDER = /^(\{[^}]*\}|\[[^\]]*\])$/;
 /** The voice-command wake words (teleprompter-voice-commands.ts). */
 const WAKE_WORDS = new Set(["teleprompter", "prompter"]);
-/** Cues that hand off to tape: a package, an intro or outro, a sound bite. */
-const ROLL_CUE = /^(ROLL|PKG|SOT|PLAY)\b/;
-
 /**
- * A PACKAGE section with no roll cue of its own: each story in it is a toss to a package (the A3
- * template leaves the `{ROLL PACKAGE}` cue out to save lines). Older scripts with cues use those.
+ * Cues that hand off to tape: an intro or outro, a sound bite. Not `{ROLL PACKAGE}`: packages
+ * aren't played while filming, so the anchors go straight from the toss to the thank-yous.
  */
-function isPackageSectionWithoutCues(content: string) {
-  const lines = content.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  if (lines[0]?.toUpperCase() !== "PACKAGE") {
-    return false;
-  }
-  return !lines.some((line) => {
-    const classified = classifyRunScriptLine(line);
-    return classified.kind === "cue" && !classified.spoken && ROLL_CUE.test(classified.text);
-  });
-}
+const ROLL_CUE = /^(ROLL(?!\s+PACKAGE\b)|PKG|SOT|PLAY)\b/;
 
 export function splitStyledSegments(text: string): StyledSegment[] {
   if (!text) {
@@ -144,7 +132,6 @@ export function buildScriptWordMap(sections: Array<{ id: string; label: string; 
 
   sections.forEach((section, sectionIndex) => {
     const lines = getSectionDisplayParts(section).content.split(/\r?\n/);
-    const tossesRoll = isPackageSectionWithoutCues(section.content);
     let blockNumber = 0;
     let blockStartLine = 0;
     let block: ScriptBlock | null = null;
@@ -185,7 +172,7 @@ export function buildScriptWordMap(sections: Array<{ id: string; label: string; 
           startLineIndex: blockStartLine,
           firstWordIndex: firstIndex,
           lastWordIndex: firstIndex,
-          rollAfter: tossesRoll
+          rollAfter: false
         };
         blocks.push(block);
         lastBlock = block;

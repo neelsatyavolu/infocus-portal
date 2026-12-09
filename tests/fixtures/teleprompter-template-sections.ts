@@ -6,8 +6,11 @@ function announcement(text: string) {
   return { announcement: text } as SubmittedAnnouncement;
 }
 
-/** The real A1–A5 template with three announcements and a package toss, as run mode shows it. */
-export function templateSections() {
+/**
+ * The real A1–A5 template with three announcements and a package toss, as run mode shows it.
+ * `rollAfterToss` puts a `{SOT}` after the toss, for tests of waiting out tape.
+ */
+export function templateSections({ rollAfterToss = false } = {}) {
   const sections = buildDefaultTeleprompterSections({
     showDate: new Date("2026-10-23T12:00:00.000Z"),
     a2BulletinContent: renderA2BulletinContent([
@@ -25,7 +28,7 @@ export function templateSections() {
     content:
       section.label === "A3"
         ? fillPackageTosses(section.content, [
-            { title: "Robotics", toss: "The robotics team built a robot that sorts recycling." },
+            { title: "Robotics", toss: `The robotics team built a robot that sorts recycling.${rollAfterToss ? "\n{SOT}" : ""}` },
             { title: "Garden", toss: "" }
           ])
         : section.content

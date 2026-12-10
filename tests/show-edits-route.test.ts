@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   user: vi.fn(), profile: vi.fn(), access: vi.fn(),
   state: vi.fn(), start: vi.fn(), cancel: vi.fn(), redo: vi.fn(), fix: vi.fn(), approve: vi.fn(), pair: vi.fn(),
-  unlink: vi.fn(), preview: vi.fn(), setup: vi.fn(), activate: vi.fn(), decide: vi.fn(), describe: vi.fn(), command: vi.fn(), settings: vi.fn(), summary: vi.fn()
+  unlink: vi.fn(), preview: vi.fn(), setup: vi.fn(), activate: vi.fn(), decide: vi.fn(), describe: vi.fn(), command: vi.fn(), settings: vi.fn(), summary: vi.fn(),
+  manualView: vi.fn(), manualSet: vi.fn()
 }));
 
 vi.mock("@/src/lib/auth", () => ({ requireUserId: mocks.user, syncUserProfile: mocks.profile }));
@@ -23,6 +24,7 @@ vi.mock("@/src/server/show-editor-link", () => ({
 vi.mock("@/src/server/show-editor-commands", () => ({ queueEditorCommand: mocks.command }));
 vi.mock("@/src/server/show-editor-settings", () => ({ saveEditorSettings: mocks.settings }));
 vi.mock("@/src/server/show-editor-summary", () => ({ showEditSummary: mocks.summary }));
+vi.mock("@/src/server/show-manual-edit", () => ({ manualEditView: mocks.manualView, setManualEdit: mocks.manualSet }));
 
 vi.mock("@/src/server/show-editor-pairing", () => ({ createPairing: mocks.pair }));
 vi.mock("@/src/server/show-editor-drive", () => ({ recordingPreviewUrl: mocks.preview, setupAppDownloadUrl: mocks.setup }));
@@ -54,9 +56,20 @@ describe("show edits route", () => {
   it("GET needs a valid date and returns the state", async () => {
     expect((await GET(new Request("https://portal.example.edu/api/show-roles/edits?date=tomorrow"))).status).toBe(400);
     mocks.state.mockResolvedValue({ job: null });
+    const manualEdit = { on: false, setByName: null, setAt: null, canSet: false };
+    mocks.manualView.mockResolvedValue(manualEdit);
     const response = await GET(new Request("https://portal.example.edu/api/show-roles/edits?date=2026-10-21"));
-    expect(await response.json()).toEqual({ data: { job: null } });
+    expect(await response.json()).toEqual({ data: { job: null, manualEdit } });
+    expect(mocks.manualView).toHaveBeenCalledWith("2026-10-21", "producer@example.edu");
     expect(response.headers.get("cache-control")).toContain("no-store");
+  });
+
+  it("POST manual turns editing by hand on or off for that date as the signed-in producer", async () => {
+    mocks.manualSet.mockResolvedValue({ on: true });
+    const response = await POST(post({ action: "manual", date: "2026-10-21", on: true }));
+    expect(response.status).toBe(200);
+    expect(mocks.manualSet).toHaveBeenCalledWith({ userId: "u1", email: "producer@example.edu", showDate: "2026-10-21", on: true });
+    expect((await POST(post({ action: "manual", date: "soon", on: true }))).status).toBe(400);
   });
 
   it("GET with summary=1 answers The Show's one line without the full state", async () => {

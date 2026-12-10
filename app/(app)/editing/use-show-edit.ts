@@ -23,6 +23,7 @@ export type EditAction =
   | { action: "activate"; deviceId: string }
   | { action: "unlink"; deviceId: string }
   | { action: "command"; deviceId: string; kind: ShowEditorCommandKind }
+  | { action: "manual"; date: string; on: boolean }
   | ({ action: "settings" } & SettingsPatch);
 
 export function isActiveJob(job: ShowEditView | null) {

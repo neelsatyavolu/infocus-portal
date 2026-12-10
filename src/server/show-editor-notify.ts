@@ -14,6 +14,7 @@ import { showCopyOnYoutube } from "@/src/server/show-youtube-copy";
 import { findShowManagerEmail, resolveShowManagers } from "@/src/server/show-manager";
 import { loadScheduleOverrides } from "@/src/server/show-schedule";
 import { sendPushToUserIds } from "@/src/server/push-notify";
+import { manualEditDates } from "@/src/server/show-manual-edit";
 
 export type ShowEditNotice = "review" | "needs-review" | "failed" | "published";
 
@@ -254,7 +255,7 @@ export function showEditAutoStartGroups(recordings: ShowRecording[], now = new D
  * SHOW_EDITOR_AUTO_START=1): once every recording named after an upcoming show has settled on Drive, start
  * that show's edit from them. With it off, only the fallback: from 3:00 to 7:00 AM on show day, a show nobody
  * has started editing is started the same way. Either way never when the show already has an edit, was sent
- * to YouTube from the Portal, or is on the channel some other way.
+ * to YouTube from the Portal, is on the channel some other way, or its show manager is editing it by hand.
  */
 export async function runShowEditAutoStart(now: Date, autoStart = true) {
   // Several machines heartbeat; the settings row makes sure only one of them looks at Drive per 5 minutes.
@@ -265,8 +266,11 @@ export async function runShowEditAutoStart(now: Date, autoStart = true) {
   });
   if (due.count === 0) return;
 
-  for (const group of showEditAutoStartGroups(await listShowRecordings(now), now)) {
-    if (!group.ready || (!autoStart && !autoStartFallbackDue(group.showDate, now))) continue;
+  const groups = showEditAutoStartGroups(await listShowRecordings(now), now);
+  // The show manager said they're editing these by hand: never start (or complain about) them.
+  const byHand = await manualEditDates(groups.map((group) => group.showDate));
+  for (const group of groups) {
+    if (!group.ready || byHand.has(group.showDate) || (!autoStart && !autoStartFallbackDue(group.showDate, now))) continue;
     const [existing, publication] = await Promise.all([
       prisma.showEditJob.findMany({ where: { showDate: group.showDate }, select: { id: true, status: true } }),
       prisma.showPublication.findUnique({ where: { showDate: group.showDate } })

@@ -22,6 +22,7 @@ import { activateEditorDevice, decideEditorLink, describeEditorLink } from "@/sr
 import { createPairing } from "@/src/server/show-editor-pairing";
 import { saveEditorSettings } from "@/src/server/show-editor-settings";
 import { showEditSummary } from "@/src/server/show-editor-summary";
+import { manualEditView, setManualEdit } from "@/src/server/show-manual-edit";
 
 const dateKey = z.string().regex(DATE_KEY_PATTERN);
 const jobId = z.string().min(1).max(64);
@@ -79,7 +80,9 @@ const actionSchema = z.discriminatedUnion("action", [
     // The whole map: the intro file picked for each look; a look left out uses its usual intro.
     intros: z.record(z.string().regex(SHOW_EDITOR_THEME_PATTERN), z.string().regex(SHOW_EDITOR_INTRO_FILE_PATTERN, "Pick an intro video.")).optional()
   }),
-  z.object({ action: z.literal("command"), deviceId, kind: z.enum(SHOW_EDITOR_COMMANDS) })
+  z.object({ action: z.literal("command"), deviceId, kind: z.enum(SHOW_EDITOR_COMMANDS) }),
+  // The show manager is editing this show by hand: no automatic edit starts for it.
+  z.object({ action: z.literal("manual"), date: dateKey, on: z.boolean() })
 ]);
 
 /** Same gate as Upload show (app/api/show-roles/publication): any producer can start, cancel, redo, fix and approve. */
@@ -90,7 +93,7 @@ async function requireProducer() {
   if (!hasPlatformRole(access.role, "ASSOCIATE_PRODUCER")) {
     throw new Error("FORBIDDEN");
   }
-  return userId;
+  return { userId, email: user.email ?? "" };
 }
 
 function routeError(error: unknown) {
@@ -101,7 +104,7 @@ function routeError(error: unknown) {
 // Responses can carry signed Drive preview links: never cached.
 export async function GET(request: Request) {
   try {
-    await requireProducer();
+    const { email } = await requireProducer();
     const params = new URL(request.url).searchParams;
     const linkCode = params.get("link");
     // The confirm screen for /editing?link=CODE: which Mac is asking to be linked.
@@ -117,7 +120,8 @@ export async function GET(request: Request) {
     if (!date || !DATE_KEY_PATTERN.test(date)) return fail("A valid date is required.", 400);
     // The Show's one-line summary: no Drive listing, no preview links.
     if (params.get("summary") === "1") return okNoStore(await showEditSummary(date));
-    return okNoStore(await showEditState(date));
+    const [state, manualEdit] = await Promise.all([showEditState(date), manualEditView(date, email)]);
+    return okNoStore({ ...state, manualEdit });
   } catch (error) {
     return routeError(error);
   }
@@ -125,7 +129,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const userId = await requireProducer();
+    const { userId, email } = await requireProducer();
     const parsed = actionSchema.safeParse(await request.json().catch(() => ({})));
     if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid request", 400);
     const body = parsed.data;
@@ -163,6 +167,8 @@ export async function POST(request: Request) {
       }
       case "command":
         return okNoStore(await queueEditorCommand({ userId, deviceId: body.deviceId, kind: body.kind }));
+      case "manual":
+        return okNoStore(await setManualEdit({ userId, email, showDate: body.date, on: body.on }));
     }
   } catch (error) {
     return routeError(error);

@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   recordings: vi.fn(),
   managers: vi.fn(), managerEmail: vi.fn(),
   email: vi.fn(), push: vi.fn(), roles: vi.fn(),
-  youtubeCopy: vi.fn()
+  youtubeCopy: vi.fn(), manualEdits: vi.fn()
 }));
 
 vi.mock("@/src/lib/prisma", () => ({ prisma: {
@@ -16,7 +16,8 @@ vi.mock("@/src/lib/prisma", () => ({ prisma: {
   showEditJob: { findMany: mocks.jobs, create: mocks.create, findFirst: mocks.latestJob },
   showPublication: { findUnique: mocks.publication },
   user: { findUnique: mocks.user, findMany: mocks.users },
-  platformRoleAssignment: { findMany: mocks.roles }
+  platformRoleAssignment: { findMany: mocks.roles },
+  showManualEdit: { findMany: mocks.manualEdits }
 } }));
 vi.mock("@/src/server/show-editor-drive", () => ({ listShowRecordings: mocks.recordings }));
 vi.mock("@/src/server/show-schedule", () => ({ loadScheduleOverrides: async () => new Map() }));
@@ -67,6 +68,7 @@ describe("show editor notifications and auto-start", () => {
     mocks.push.mockResolvedValue({ sent: 1, failed: 0 });
     mocks.roles.mockResolvedValue([]);
     mocks.youtubeCopy.mockResolvedValue(false);
+    mocks.manualEdits.mockResolvedValue([]);
   });
 
   it("auto-start creates one job from every settled file named after the show, all on Auto", async () => {
@@ -156,6 +158,15 @@ describe("show editor notifications and auto-start", () => {
     mocks.youtubeCopy.mockResolvedValue(true);
     await runShowEditAutoStart(early, false);
     expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it("a show its manager is editing by hand is never started, nor complained about at 3 AM", async () => {
+    mocks.manualEdits.mockResolvedValue([{ showDate: NEXT_SHOW }]);
+    await runShowEditAutoStart(NOW);
+    await runShowEditAutoStart(showPublishAt(NEXT_SHOW, "03:05"), false);
+    expect(mocks.manualEdits).toHaveBeenCalledWith({ where: { showDate: { in: [NEXT_SHOW] } }, select: { showDate: true } });
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.email).not.toHaveBeenCalled();
   });
 
   it("auto-start looks at Drive at most every 5 minutes", async () => {

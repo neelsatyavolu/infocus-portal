@@ -12,7 +12,7 @@ Who can use it: associate producers and up. Everything happens on the **Editing*
 4. About 15 minutes later you get an email that it's ready. Watch it.
 5. Tick that the publish date and time are right, then press **Approve & schedule**, or **Send back** with what to change.
 
-If nobody starts an edit, the Portal starts one by itself at 3:00 AM on show day from the ticked recordings, unless the show is already on YouTube. If nobody approves the edit, it's scheduled on YouTube by itself at 7:00 AM on show day.
+If nobody starts an edit, the Portal starts one by itself at 3:00 AM on show day from the ticked recordings, unless the show is already on YouTube or its show manager turned on **I'm editing this show by hand**. If nobody approves the edit, it's scheduled on YouTube by itself at 7:00 AM on show day.
 
 ## 1. Before you record
 
@@ -53,6 +53,8 @@ It waits until a file has finished copying before renaming it. A file still name
 If **Start editing by itself** is on (Settings), you don't need to press anything: the edit starts once the show's files have sat unchanged in Drive for 10 minutes.
 
 Even with it off, a show nobody has started editing by 3:00 AM on show day is started by itself, from the same recordings that would be ticked. It's skipped when the show already has an edit (of any kind) or is already on the InFocus YouTube channel, whether it was uploaded from the Portal or straight in YouTube Studio (a video whose title names the show's date). The Portal keeps checking until 7:00 AM, as long as an editing Mac is on. When it starts one this way, every producer and adviser gets an email and notification saying nobody started the show, so it's being edited and uploaded automatically.
+
+**Editing a show by hand.** When the show manager edits a show themselves, they turn on **I'm editing this show by hand** in This show's edit (only that date's show manager, a super admin or the adviser can change it; everyone else sees who turned it on). Then neither auto-start nor the 3:00 AM fallback starts an edit for that show, and nobody gets the "Nobody edited the show" email. Start automatic editing is hidden until it's turned off again.
 
 ## 4. While it edits
 

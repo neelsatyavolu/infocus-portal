@@ -286,7 +286,12 @@ export type ShowEditState = {
   /** Same condition: what Approve & schedule would schedule. */
   approve: ShowEditApprovePreview | null;
   autoStart: AutoStartPreview | null;
+  /** The show manager is editing this show by hand; filled in by the route for the viewer. */
+  manualEdit?: ShowManualEditView;
 };
+
+/** "Editing this show by hand": no automatic edit starts for it. `canSet` is for the viewer (show manager or admin). */
+export type ShowManualEditView = { on: boolean; setByName: string | null; setAt: string | null; canSet: boolean };
 
 export type QueuedPackageView = { title: string; ready: boolean };
 

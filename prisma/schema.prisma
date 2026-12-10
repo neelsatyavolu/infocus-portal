@@ -2083,6 +2083,14 @@ model ShowEditorDevice {
 }
 
 /// Editor settings producers change on The Show (one row). Null falls back to the SHOW_EDITOR_* env vars.
+/// The show manager is editing this show by hand: no automatic edit starts for it (auto-start or the 3 AM fallback).
+model ShowManualEdit {
+  id        String   @id @default(cuid())
+  showDate  String   @unique
+  setById   String
+  setAt     DateTime @default(now())
+}
+
 model ShowEditorSettings {
   id                   String    @id @default("editor")
   autoStart            Boolean?

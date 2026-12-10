@@ -9,9 +9,11 @@ import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  announcementNote, packageNote, SHOW_EDIT_NOTE_MAX, SHOW_EDIT_STAGE_LABELS, type QueuedPackageView, type ShowEditState, type ShowEditView
+  announcementNote, packageNote, SHOW_EDIT_NOTE_MAX, SHOW_EDIT_STAGE_LABELS, type QueuedPackageView, type ShowEditState, type ShowEditView,
+  type ShowManualEditView
 } from "@/src/lib/show-editor";
 import { SHOW_PUBLISH_TIME } from "@/src/lib/show-publication";
 import {
@@ -107,6 +109,39 @@ function StatusBody({ state, sentToYouTube, busy, send }: { state: ShowEditState
   if (job?.status === "CANCELLED") return <p className="text-sm text-muted-foreground">The last automatic edit was cancelled. You can start it again.</p>;
   if (job?.status === "REVIEW") return <p className="text-sm text-muted-foreground">The edit is done. Watch it below, then approve it or send it back.</p>;
   return <p className="text-sm text-muted-foreground">No automatic edit for this show yet.</p>;
+}
+
+/**
+ * "Editing this show by hand": the show manager (or an admin) turns it on so no automatic edit starts for the
+ * show, on Drive arrival or at the 3 AM fallback. Others only see that it's on.
+ */
+function ManualEditToggle({ showDate, manual, busy, send }: { showDate: string; manual: ShowManualEditView; busy: boolean; send: Send }) {
+  const id = `manual-edit-${showDate}`;
+  const who = manual.setByName ? `${manual.setByName} is` : "The show manager is";
+  if (!manual.canSet) {
+    return manual.on ? <InlineNote>{who} editing this show by hand, so it won&rsquo;t be edited automatically.</InlineNote> : null;
+  }
+  return (
+    <div className="flex items-start gap-3">
+      <Switch
+        id={id}
+        checked={manual.on}
+        disabled={busy}
+        onCheckedChange={(on) => void send(
+          { action: "manual", date: showDate, on },
+          on ? "Got it. This show won't be edited automatically." : "Automatic editing is back on for this show."
+        )}
+      />
+      <label htmlFor={id} className="space-y-0.5">
+        <span className="block text-sm font-medium">I&rsquo;m editing this show by hand</span>
+        <span className="block text-[13px] text-muted-foreground">
+          {manual.on
+            ? `${who} editing it by hand. Auto-start and the 3 AM fallback skip this show, and nobody is told it wasn't edited.`
+            : "Turn this on if you're editing the show yourself: no automatic edit starts for it, and nobody is told it wasn't edited."}
+        </span>
+      </label>
+    </div>
+  );
 }
 
 function fileNameOf(path: string) {
@@ -350,14 +385,19 @@ export function EditingShowView({ showDate, state, busyAction, send, onReview }:
   const busy = busyAction !== null;
   const sentToYouTube = state.publicationStatus !== null && state.publicationStatus !== "DRAFT";
   const canStart = !sentToYouTube && (!job || ["FAILED", "CANCELLED"].includes(job.status));
-  const summary = editSummaryStatus({ status: job?.status ?? null, stage: job?.stage ?? null, publicationStatus: state.publicationStatus });
+  const manual = state.manualEdit ?? null;
+  const byHand = canStart && manual?.on === true;
+  const summary = byHand && !job
+    ? { tone: "neutral" as const, label: "By hand" }
+    : editSummaryStatus({ status: job?.status ?? null, stage: job?.stage ?? null, publicationStatus: state.publicationStatus });
   // The recordings picked for this date (cleared when the date changes); Start sits at the top.
   const [picked, setPicked] = useState<{ date: string; sources: ShowEditSource[] } | null>(null);
   const selected = picked?.date === showDate ? picked.sources : defaultSourceSelection(state.recordings, showDate);
   return (
     <div className="space-y-5">
       <Panel title="This show's edit" status={<StatusTag tone={summary.tone}>{summary.label}</StatusTag>} bodyClassName="space-y-3">
-        <StatusBody state={state} sentToYouTube={sentToYouTube} busy={busy} send={send} />
+        {byHand && !job ? null : <StatusBody state={state} sentToYouTube={sentToYouTube} busy={busy} send={send} />}
+        {canStart && manual ? <ManualEditToggle showDate={showDate} manual={manual} busy={busy} send={send} /> : null}
         {job?.note && !canStart ? (
           <p className="text-[13px] text-muted-foreground">Instructions: &ldquo;{job.note}&rdquo;</p>
         ) : null}
@@ -366,7 +406,7 @@ export function EditingShowView({ showDate, state, busyAction, send, onReview }:
           <p className="text-[13px] text-muted-foreground">Goes public: {pacificTime.format(new Date(job.publishAt))} (picked with the instructions)</p>
         ) : null}
         {job && !isActiveJob(job) ? <DebugLogLinks logs={job.debugLogs} /> : null}
-        {canStart ? (
+        {canStart && !byHand ? (
           <StartRow
             key={showDate}
             showDate={showDate}
@@ -398,7 +438,7 @@ export function EditingShowView({ showDate, state, busyAction, send, onReview }:
       {job && (job.status === "REVIEW" || (job.status === "PUBLISHED" && sentToYouTube)) ? (
         <ReviewCards state={state} job={job} sentToYouTube={sentToYouTube} busyAction={busyAction} send={send} onReview={onReview} />
       ) : null}
-      {canStart ? (
+      {canStart && !byHand ? (
         <RecordingsCard state={state} selected={selected} busy={busy} onChange={(sources) => setPicked({ date: showDate, sources })} />
       ) : null}
     </div>

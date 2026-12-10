@@ -2,7 +2,7 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto
 import { PackageCategory } from "@prisma/client";
 import { z } from "zod";
 import { parseAccountInviteInput } from "@/src/lib/account-invite";
-import { revokeNasUsers } from "@/src/lib/drive-user-sync";
+import { revokeNasUsers, syncNasRoleFolders } from "@/src/lib/drive-user-sync";
 import { sendAccessRequestDecisionEmail, sendAccountInviteEmail } from "@/src/lib/email";
 import { exclusiveProducerAssignment } from "@/src/lib/package-producer-assignment";
 import { hardcodedPlatformRole, normalizeEmail } from "@/src/lib/platform-admin";
@@ -1245,6 +1245,7 @@ export async function executeAssistantAction(params: {
       update: { role: payload.role, category: null },
       create: { email: payload.email, role: payload.role, category: null }
     });
+    await syncNasRoleFolders();
     return { message: `${payload.email} is now ${roleLabel(payload.role).toLowerCase()}.` };
   }
 
@@ -1254,6 +1255,7 @@ export async function executeAssistantAction(params: {
       throw new Error("That account’s role is fixed.");
     }
     await prisma.platformRoleAssignment.deleteMany({ where: { email: payload.email } });
+    await syncNasRoleFolders();
     return { message: `Removed the producer role from ${payload.email}.` };
   }
 

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { hardcodedPlatformRole } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -32,11 +33,15 @@ export async function GET(request: Request) {
     return unauthorized();
   }
 
-  const users = await prisma.user.findMany({
-    where: { email: { not: null } },
-    orderBy: [{ email: "asc" }],
-    select: { email: true, name: true }
-  });
+  const [users, assignments] = await Promise.all([
+    prisma.user.findMany({
+      where: { email: { not: null } },
+      orderBy: [{ email: "asc" }],
+      select: { email: true, name: true }
+    }),
+    prisma.platformRoleAssignment.findMany({ select: { email: true, role: true } })
+  ]);
+  const roleByEmail = new Map(assignments.map((row) => [row.email.trim().toLowerCase(), row.role]));
 
   const seen = new Set<string>();
   const roster = [];
@@ -46,7 +51,9 @@ export async function GET(request: Request) {
       continue;
     }
     seen.add(email);
-    roster.push({ email, name: row.name || "" });
+    // The Drive gives the Executive Producers / All Producers folders to these roles.
+    const role = hardcodedPlatformRole(email) ?? roleByEmail.get(email) ?? null;
+    roster.push({ email, name: row.name || "", role });
   }
 
   return NextResponse.json({ users: roster });

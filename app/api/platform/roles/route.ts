@@ -2,6 +2,7 @@ import { PlatformRole } from "@prisma/client";
 import { z } from "zod";
 import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
+import { syncNasRoleFolders } from "@/src/lib/drive-user-sync";
 import { ok } from "@/src/lib/http";
 import {
   getPlatformAccess,
@@ -74,6 +75,8 @@ export async function POST(request: Request) {
       }
     });
 
+    await syncNasRoleFolders();
+
     return ok(assignment, 201);
   } catch (error) {
     return handleRouteError(error);
@@ -105,6 +108,8 @@ export async function DELETE(request: Request) {
     await prisma.platformRoleAssignment.delete({
       where: { email }
     });
+
+    await syncNasRoleFolders();
 
     return ok({ deleted: true });
   } catch (error) {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { provisionNasUsers, revokeNasUsers } from "@/src/lib/drive-user-sync";
+import { provisionNasUsers, revokeNasUsers, syncNasRoleFolders } from "@/src/lib/drive-user-sync";
 
 describe("provisionNasUsers", () => {
   afterEach(() => {
@@ -49,5 +49,18 @@ describe("provisionNasUsers", () => {
     expect(JSON.parse(String(init.body))).toEqual({
       users: [{ email: "gonekid@pausd.us" }]
     });
+  });
+
+  it("asks Drive to update the role folders", async () => {
+    process.env.DRIVE_SERVICE_TOKEN = "secret-token";
+    process.env.DRIVE_BASE_URL = "https://drive.infocusportal.com";
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: async () => "" });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await syncNasRoleFolders();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://drive.infocusportal.com/api/service/sync-role-groups");
   });
 });

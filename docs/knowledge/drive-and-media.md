@@ -10,6 +10,8 @@ Package-cycle student files live at:
 
 The group name is the topic, or the members' last names. Stage folders are `A-roll B-roll`, `Initial Cut`, and `Final Cut`. Custom packages added from the Publishing Queue go under `Package Storage / Publishing Queue`. The producer Packages library (projects on `/dashboard`) lives under `Package Cycles`.
 
+**Role folders:** at the top of InFocus Drive, **Executive Producers** opens only for executive producers, the super admin and the adviser, and **All Producers** opens for them plus associate producers. Access follows Portal roles: the Drive checks every 5 minutes and right after a role changes in Portal. Everyone else doesn't see these folders. In Finder, reconnect the drive after a role change to pick it up.
+
 On campus, Finder can mount `smb://<drive-lan-ip>`. Off campus: Cloudflare WARP.
 
 **InFocus for Mac** is one app for Portal and Drive. It replaces the InFocus Drive Mac app, and existing installs update into it. Opening it shows Portal in a native window (tabs, Cmd+N for a new window). It keeps Drive mounted in Finder from the menu bar, and Mac notifications arrive for Portal emails (see `notifications.md`). **Sign in with Google** in the app opens your browser twice: once to approve Portal (`/app-sign-in`), then once to approve Drive. Sign out from the app menu signs out of both and stops notifications on that Mac.

@@ -87,3 +87,8 @@ export async function revokeNasUsers(emails: string[]): Promise<void> {
   }
   await drivePost("/api/service/revoke-user", { users });
 }
+
+/** Ask the Drive to update who can open the Executive Producers / All Producers folders now. */
+export async function syncNasRoleFolders(): Promise<void> {
+  await drivePost("/api/service/sync-role-groups", {});
+}

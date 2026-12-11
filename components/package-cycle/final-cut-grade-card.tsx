@@ -20,6 +20,7 @@ import {
 } from "@/components/package-stages/grade-helpers";
 import { MemberGradeCards, MemberGradeCompact, MemberGradeTable } from "@/components/package-stages/grade-members";
 import { useClassPolicy } from "@/components/class-policy-provider";
+import { RubricScorer } from "@/components/package-cycle/grade-rubrics/rubric-scorer";
 import { finalCutPartMax } from "@/src/lib/package-final-cut-scores";
 import { cn } from "@/src/lib/utils";
 
@@ -299,6 +300,19 @@ export function FinalCutGradeCard({
       ) : (
         <MemberGradeCards {...rows} />
       )}
+
+      {canSave ? (
+        <RubricScorer
+          members={grade.members.filter((member) => !member.locked)}
+          partMax={partMax}
+          onApply={(memberUserId, quality) =>
+            setDraft((current) => ({
+              ...current,
+              [memberUserId]: { quality: String(quality), effort: current[memberUserId]?.effort ?? "" }
+            }))
+          }
+        />
+      ) : null}
 
       {error ? (
         <div ref={errorRef}>

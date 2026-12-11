@@ -1,12 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { MessageSquare, Play } from "lucide-react";
 import { MediaBadge, MediaThumb } from "@/components/kit/media";
 import { VideoPlayer } from "@/components/kit/video-player";
 import { buttonVariants } from "@/components/ui/button";
 import { CutDownloadButton } from "@/components/package-stages/cut-download-button";
+import { LocalTranscriptPanel } from "@/components/package-stages/local-transcript-panel";
 import type { StageMediaCard } from "@/components/package-stages/types";
 import { cn } from "@/src/lib/utils";
 
@@ -50,6 +51,14 @@ export function StageVideo({
   /** The package row, to offer a Download of this version beside Open review. */
   downloadRowId?: string | null;
 }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  function seek(seconds: number) {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = seconds;
+    void video.play().catch(() => undefined);
+  }
+  // The local transcript decodes a progressive file; legacy Bunny HLS (.m3u8) can't be read that way.
   return (
     <div className="min-w-0 space-y-3">
       <div className="overflow-hidden rounded-md border border-border bg-black">
@@ -57,6 +66,7 @@ export function StageVideo({
           {item.playbackUrl ? (
             <VideoPlayer
               key={item.versionId ?? item.id}
+              ref={videoRef}
               src={item.playbackUrl}
               poster={item.thumbnailUrl}
               preload="none"
@@ -91,6 +101,9 @@ export function StageVideo({
           </div>
         ) : null}
       </div>
+      {item.playbackUrl && item.status === "READY" && !item.playbackUrl.includes(".m3u8") ? (
+        <LocalTranscriptPanel versionKey={item.versionId ?? item.id} url={item.playbackUrl} onSeek={seek} />
+      ) : null}
     </div>
   );
 }

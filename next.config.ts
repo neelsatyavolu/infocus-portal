@@ -53,6 +53,14 @@ const nextConfig: NextConfig = {
           path.join(__dirname, "src/lib/prisma-workers.browser.ts")
         )
       );
+      // The local transcriber (Transformers.js) loads ONNX Runtime's wasm from jsDelivr at run
+      // time, but onnxruntime-web names it with `new URL(…)`, so webpack would copy the 26 MB file
+      // into the static assets: over Cloudflare's 25 MiB per-asset limit. Keep the URL, skip the copy.
+      config.module.rules.push({
+        test: /[\\/]onnxruntime-web[\\/].*\.wasm$/,
+        type: "asset/resource",
+        generator: { emit: false }
+      });
     }
     return config;
   },

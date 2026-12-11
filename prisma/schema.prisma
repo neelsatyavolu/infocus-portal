@@ -2091,6 +2091,20 @@ model ShowManualEdit {
   setAt     DateTime @default(now())
 }
 
+/// A quality rubric an executive producer built for Final Cut grading (presets live in src/lib/grading-rubrics.ts).
+/// Only its owner sees it. Rubric tallies are not saved: the grade is still PackageFinalCutScore.qualityPoints.
+model GradingRubric {
+  id          String   @id @default(cuid())
+  ownerUserId String
+  name        String
+  /// [{ id, label, description, maxPoints }], validated by rubricInputSchema.
+  criteria    Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ownerUserId])
+}
+
 model ShowEditorSettings {
   id                   String    @id @default("editor")
   autoStart            Boolean?

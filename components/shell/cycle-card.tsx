@@ -114,14 +114,18 @@ function CycleSwitch({ choices, current }: { choices: number[]; current: number 
 /**
  * "This cycle" at the foot of the sidebar, for anyone on a package roster: each stage with its
  * result or due date (extension days counted), the one being worked on highlighted, every
- * unlocked stage a link. A student who may switch cycles gets the switch in its header. Short screens keep only the current stage; very short ones and the icon
- * rail hide it.
+ * unlocked stage a link. A student who may switch cycles gets the switch in its header. Short screens keep only the current stage; very short ones
+ * keep only the header with the switch (or hide the card when there is no switch), and the icon rail hides it.
  */
 export function SidebarCycleCard({ card, rail }: { card: CycleCard; rail: boolean }) {
   return (
     <section
       aria-label={card.cycleNumber ? `Cycle ${card.cycleNumber}` : "This cycle"}
-      className={cn("shrink-0 px-3 pb-3 [@media(max-height:700px)]:hidden", rail && "lg:hidden")}
+      className={cn(
+        "shrink-0 px-3 pb-3",
+        !card.cycleChoices && "[@media(max-height:700px)]:hidden",
+        rail && "lg:hidden"
+      )}
     >
       <div className="rounded-md border border-border bg-[var(--ink-2)] p-2">
         <div className="flex items-baseline justify-between gap-2 px-2 pb-1.5 pt-1">
@@ -137,7 +141,7 @@ export function SidebarCycleCard({ card, rail }: { card: CycleCard; rail: boolea
             {`${card.doneCount}/${card.segments.length}`}
           </span>
         </div>
-        <ol className="space-y-0.5">
+        <ol className="space-y-0.5 [@media(max-height:700px)]:hidden">
           {card.stages.map((stage) => (
             <StageRow key={stage.slug} stage={stage} />
           ))}

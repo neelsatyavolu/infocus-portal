@@ -698,7 +698,8 @@ export async function loadCycleStageView(input: {
               versionsForReviewStage(
                 row.initialCutMediaItem.versions ?? [],
                 row.approval?.signoffs ?? [],
-                input.reviewStage
+                input.reviewStage,
+                row.approval?.stage
               ).map((version) => version.id)
             );
             return item.versionId ? kept.has(item.versionId) : false;

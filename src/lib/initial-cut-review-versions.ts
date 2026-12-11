@@ -43,12 +43,15 @@ function latestVersionAtOrBefore(versions: CutVersionRef[], at: Date | string) {
 /**
  * Stage 1: versions through the cut the AP approved.
  * Stage 2: that approved cut plus anything uploaded after.
- * Stage 3: the Stage 2 approved cut plus anything uploaded after.
+ * Stage 3: the Stage 2 approved cut plus anything uploaded after. A package that skipped Stage 2
+ * (Admin → Skip Stage 2) has no Stage 2 approval, so once it is past Stage 2 (`approvalStage`),
+ * Stage 3 starts from the Stage 1 approved cut.
  */
 export function versionsForReviewStage<T extends CutVersionRef>(
   versions: T[],
   signoffs: CutSignoffRef[],
-  reviewStage: 1 | 2 | 3
+  reviewStage: 1 | 2 | 3,
+  approvalStage?: string
 ): T[] {
   const sorted = [...versions].sort((left, right) => left.versionNumber - right.versionNumber);
   const newestFirst = () => [...sorted].reverse();
@@ -61,8 +64,13 @@ export function versionsForReviewStage<T extends CutVersionRef>(
     return sorted.filter((version) => version.versionNumber <= last.versionNumber).reverse();
   }
 
-  const floorStage = reviewStage === 2 ? "ASSOCIATE_REVIEW" : "ADVISER_REVIEW";
-  const signoff = latestApprove(signoffs, floorStage);
+  const signoff =
+    reviewStage === 2
+      ? latestApprove(signoffs, "ASSOCIATE_REVIEW")
+      : latestApprove(signoffs, "ADVISER_REVIEW") ??
+        (approvalStage === "EXECUTIVE_REVIEW" || approvalStage === "APPROVED"
+          ? latestApprove(signoffs, "ASSOCIATE_REVIEW")
+          : null);
   if (!signoff) return [];
   const floor = latestVersionAtOrBefore(sorted, signoff.createdAt);
   if (!floor) return [];

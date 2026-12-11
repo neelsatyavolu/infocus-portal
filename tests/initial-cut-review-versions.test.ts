@@ -37,6 +37,12 @@ describe("versionsForReviewStage", () => {
     expect(versionsForReviewStage(versions, signoffs, 3)).toEqual([]);
   });
 
+  it("a package that skipped Stage 2 shows Stage 3 from the Stage 1 approved cut", () => {
+    const signoffs = [{ stage: "ASSOCIATE_REVIEW", approved: true, createdAt: "2026-08-10T12:00:00.000Z" }];
+    expect(versionsForReviewStage(versions, signoffs, 3, "EXECUTIVE_REVIEW").map((item) => item.id)).toEqual(["v3", "v2"]);
+    expect(versionsForReviewStage(versions, signoffs, 3, "ADVISER_REVIEW")).toEqual([]);
+  });
+
   it("Stage 3 starts at the Stage 2 approved cut", () => {
     const signoffs = [
       { stage: "ASSOCIATE_REVIEW", approved: true, createdAt: "2026-08-10T12:00:00.000Z" },

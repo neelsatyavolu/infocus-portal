@@ -122,6 +122,15 @@ describe("groupTileStatus", () => {
         })
       )
     ).toEqual({ label: "1 exec left", tone: "review" });
+    const stage3 = { initialCutHasMedia: true, approvalStage: "EXECUTIVE_REVIEW", remainingExecutiveSignoffs: 1 };
+    expect(groupTileStatus(base({ ...stage3, viewerStage3: "approved" }))).toEqual({
+      label: "You approved · 1 exec left",
+      tone: "review"
+    });
+    expect(groupTileStatus(base({ ...stage3, viewerStage3: "pending" }))).toEqual({
+      label: "Needs your approval · 1 exec left",
+      tone: "warn"
+    });
     expect(
       groupTileStatus(base({ approvalStage: "APPROVED", finalCutHasMedia: true }))
     ).toEqual({ label: "Final Cut Submitted", tone: "warn" });
@@ -136,6 +145,7 @@ describe("groupTileStatus", () => {
     expect(groupViewerAttention("EXECUTIVE_PRODUCER", "EXECUTIVE_REVIEW")).toBe("needed");
     expect(groupViewerAttention("EXECUTIVE_PRODUCER", "ADVISER_REVIEW")).toBe("waiting");
     expect(groupViewerAttention("SUPER_ADMIN", "EXECUTIVE_REVIEW")).toBe("needed");
+    expect(groupViewerAttention("SUPER_ADMIN", "EXECUTIVE_REVIEW", { viewerApprovedStage3: true })).toBe("waiting");
     expect(groupViewerAttention("ASSOCIATE_PRODUCER", "ASSOCIATE_REVIEW")).toBeNull();
     expect(
       groupViewerAttention("EXECUTIVE_PRODUCER", "ASSOCIATE_REVIEW", {

@@ -1,6 +1,6 @@
 import type { PlatformRole, Prisma } from "@prisma/client";
 import { z } from "zod";
-import { viewerAttention, visibleGroupRows, type AttentionRow } from "@/components/groups/group-attention";
+import { countsInSidebar, visibleGroupRows, type AttentionRow } from "@/components/groups/group-attention";
 import { isAppReviewEmail } from "@/src/lib/app-review";
 import { deadlineClosesAt, finalCutClosesAt } from "@/src/lib/deadlines";
 import { approvedExtensionDaysFor, effectiveDeadline } from "@/src/lib/package-extensions";
@@ -139,7 +139,9 @@ export const GROUP_ATTENTION_SELECT = {
   brainstormDocUrl: true,
   finalCutMediaItemId: true,
   queuedForAirAt: true,
-  approval: { select: { stage: true } },
+  approval: {
+    select: { stage: true, signoffs: { where: { stage: "EXECUTIVE_REVIEW", approved: true }, select: { userId: true } } }
+  },
   initialCutMediaItem: { select: { currentVersion: { select: { approvalStatus: true } } } },
   members: { select: { userId: true } },
   stageMedia: { where: { stage: "a-roll" }, select: { id: true }, take: 1 },
@@ -169,6 +171,7 @@ function toAttentionRow(
     groupMembers: row.groupMembers,
     category: row.category,
     approvalStage: row.approval?.stage ?? "DRAFT",
+    executiveApproverIds: (row.approval?.signoffs ?? []).map((entry) => entry.userId),
     assignedProducerUserId: row.assignedProducerUserId,
     assignedExecutiveProducerUserId: row.assignedExecutiveProducerUserId,
     members: row.members,
@@ -195,7 +198,8 @@ function toAttentionRow(
 
 /**
  * Groups that need this viewer: the Groups page's "Needs you" count, through the page's own
- * helpers (visibleGroupRows, then viewerAttention).
+ * helpers (visibleGroupRows, then viewerAttention), narrowed by countsInSidebar: executives
+ * count only Stage 3 cuts they have not approved.
  */
 export function countGroupsNeedingViewer(
   rows: GroupAttentionRow[],
@@ -210,7 +214,7 @@ export function countGroupsNeedingViewer(
     rows.map((row) => toAttentionRow(row, finalCutGrades, officiallyGraded, policy)),
     { platformRole: viewer.role, currentUserId: viewer.userId, producerCategory: null }
   );
-  return visible.filter((row) => viewerAttention(viewer.role, viewer.userId, row) === "needed").length;
+  return visible.filter((row) => countsInSidebar(viewer.role, viewer.userId, row)).length;
 }
 
 /** The Groups page shows "Needs you" to the adviser, executives and super admin only. */

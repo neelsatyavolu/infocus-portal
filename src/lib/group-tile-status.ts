@@ -29,6 +29,8 @@ export type GroupTileStatusInput = {
   awaitingRevisedInitialCut: boolean;
   approvalStage: string | null;
   remainingExecutiveSignoffs?: number | null;
+  /** An executive viewer's own Stage 3 sign-off: "approved" or "pending"; null for everyone else. */
+  viewerStage3?: "approved" | "pending" | null;
   finalCutHasMedia: boolean;
   queuedForAir: boolean;
   /** Every member has an official Final Cut grade. */
@@ -100,13 +102,13 @@ export function groupTileStatus(input: GroupTileStatusInput, now = Date.now()): 
       return { label: approvalProgressLabel("ADVISER_REVIEW") ?? "Waiting for the adviser (Stage 2)", tone: "review" };
     }
     if (input.approvalStage === "EXECUTIVE_REVIEW") {
-      return {
-        label:
-          executiveWaitPill(input.remainingExecutiveSignoffs ?? 2) ??
-          approvalProgressLabel("EXECUTIVE_REVIEW", input.remainingExecutiveSignoffs) ??
-          "Waiting for exec approvals",
-        tone: "review"
-      };
+      const left =
+        executiveWaitPill(input.remainingExecutiveSignoffs ?? 2) ??
+        approvalProgressLabel("EXECUTIVE_REVIEW", input.remainingExecutiveSignoffs) ??
+        "Waiting for exec approvals";
+      if (input.viewerStage3 === "approved") return { label: `You approved · ${left}`, tone: "review" };
+      if (input.viewerStage3 === "pending") return { label: `Needs your approval · ${left}`, tone: "warn" };
+      return { label: left, tone: "review" };
     }
     return pendingReview("initial-cut", version.replace(" Version ", " V"));
   }
@@ -139,6 +141,8 @@ export type GroupViewerAttentionInput = {
   aRollHasMedia?: boolean;
   /** The reviewing stage asked for revisions; the group owes a new upload. */
   initialCutNeedsRevisions?: boolean;
+  /** The viewer already approved this cut in Stage 3. */
+  viewerApprovedStage3?: boolean;
 };
 
 export function approvalStageToReviewStage(stage?: string | null): 1 | 2 | 3 | null {
@@ -201,7 +205,7 @@ export function groupViewerAttention(
     }
     if (extra.initialCutNeedsRevisions && approvalStage !== "APPROVED") return "waiting";
     if (approvalStage === "ASSOCIATE_REVIEW" && assignedToViewer) return "needed";
-    if (approvalStage === "EXECUTIVE_REVIEW") return "needed";
+    if (approvalStage === "EXECUTIVE_REVIEW") return extra.viewerApprovedStage3 ? "waiting" : "needed";
     if (approvalStage === "APPROVED" && finalCutGradePendingFromViewer(role, extra)) return "needed";
     return "waiting";
   }

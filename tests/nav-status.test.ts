@@ -54,7 +54,7 @@ vi.mock("@/src/server/program-settings", async (importOriginal) => ({
 }));
 
 import { GET } from "@/app/api/nav/status/route";
-import { viewerAttention, visibleGroupRows } from "@/components/groups/group-attention";
+import { countsInSidebar, visibleGroupRows } from "@/components/groups/group-attention";
 import { nextGradesSeen } from "@/components/shell/nav-seen";
 import { accessRequestsFromEvent, mergeNavStatus } from "@/components/shell/use-nav-status";
 import { deadlineClosesAt, finalCutClosesAt } from "@/src/lib/deadlines";
@@ -269,7 +269,7 @@ describe("GET /api/nav/status", () => {
 
   it("gives executives the groups that need them and pending access requests, but no grades dot", async () => {
     mocks.getPlatformAccess.mockResolvedValue({ role: "EXECUTIVE_PRODUCER" });
-    mocks.prisma.packageProgressRow.findMany.mockResolvedValue([groupRow({ approval: { stage: "EXECUTIVE_REVIEW" } })]);
+    mocks.prisma.packageProgressRow.findMany.mockResolvedValue([groupRow({ approval: { stage: "EXECUTIVE_REVIEW", signoffs: [] } })]);
     const { body } = await call();
     expect(body.data).toMatchObject({ groupsNeedYou: 1, accessRequests: 4, participationApprovals: 2, latestGradePublishedAt: null });
     expect(mocks.prisma.participationGradeRequest.count).toHaveBeenCalledWith({
@@ -347,7 +347,7 @@ function groupRow(overrides: Partial<GroupAttentionRow> = {}): GroupAttentionRow
     aRollBRoll: true,
     finalCutMediaItemId: null,
     queuedForAirAt: null,
-    approval: { stage: "DRAFT" },
+    approval: { stage: "DRAFT", signoffs: [] },
     initialCutMediaItem: null,
     members: [{ userId: "m-otto" }, { userId: "m-sage" }],
     stageMedia: [],
@@ -360,10 +360,10 @@ function groupRow(overrides: Partial<GroupAttentionRow> = {}): GroupAttentionRow
 describe("countGroupsNeedingViewer (the Groups page's Needs you rule)", () => {
   const executive = { userId: "u-exec", role: "EXECUTIVE_PRODUCER" as const };
 
-  it("counts executive review, the viewer's own brainstorm queue and unscored Final Cuts", () => {
+  it("counts only Stage 3 cuts the executive has not approved", () => {
     const rows = [
-      groupRow({ id: "a", approval: { stage: "EXECUTIVE_REVIEW" } }),
-      groupRow({ id: "b", approval: { stage: "ADVISER_REVIEW" } }),
+      groupRow({ id: "a", approval: { stage: "EXECUTIVE_REVIEW", signoffs: [] } }),
+      groupRow({ id: "b", approval: { stage: "ADVISER_REVIEW", signoffs: [] } }),
       groupRow({
         id: "c",
         assignedExecutiveProducerUserId: "u-exec",
@@ -371,10 +371,10 @@ describe("countGroupsNeedingViewer (the Groups page's Needs you rule)", () => {
         brainstormDocUrl: "https://docs.google.com/document/d/example",
         _count: { proofOfContacts: 3 }
       }),
-      groupRow({ id: "d", approval: { stage: "APPROVED" }, finalCutMediaItemId: "media-1" }),
+      groupRow({ id: "d", approval: { stage: "APPROVED", signoffs: [] }, finalCutMediaItemId: "media-1" }),
       groupRow({
         id: "e",
-        approval: { stage: "APPROVED" },
+        approval: { stage: "APPROVED", signoffs: [] },
         finalCutMediaItemId: "media-2",
         finalCutScores: [
           { graderUserId: "u-exec", memberUserId: null, points: 40, qualityPoints: null, effortPoints: null }
@@ -382,34 +382,27 @@ describe("countGroupsNeedingViewer (the Groups page's Needs you rule)", () => {
       }),
       groupRow({
         id: "f",
-        approval: { stage: "EXECUTIVE_REVIEW" },
+        approval: { stage: "EXECUTIVE_REVIEW", signoffs: [] },
         initialCutMediaItem: { currentVersion: { approvalStatus: "NEEDS_CHANGES" } }
-      })
+      }),
+      groupRow({ id: "g", approval: { stage: "EXECUTIVE_REVIEW", signoffs: [{ userId: "u-exec" }] } }),
+      groupRow({ id: "h", approval: { stage: "EXECUTIVE_REVIEW", signoffs: [{ userId: "u-other-exec" }] } })
     ];
-    expect(countGroupsNeedingViewer(rows, [], executive)).toBe(3);
-  });
-
-  it("drops Final Cuts that are officially graded", () => {
-    const rows = [groupRow({ approval: { stage: "APPROVED" }, finalCutMediaItemId: "media-1" })];
-    const grades = [
-      { userId: "m-otto", awardedFinalCutPoints: 45, revisionCount: 0 },
-      { userId: "m-sage", awardedFinalCutPoints: 44, revisionCount: 0 }
-    ];
-    expect(countGroupsNeedingViewer(rows, grades, executive)).toBe(0);
+    expect(countGroupsNeedingViewer(rows, [], executive)).toBe(2);
   });
 
   it("counts Stage 2 for the adviser unless revisions were asked for", () => {
     const adviser = { userId: "u-adviser", role: "ADVISER" as const };
     const rows = [
-      groupRow({ approval: { stage: "ADVISER_REVIEW" } }),
-      groupRow({ approval: { stage: "ADVISER_REVIEW" }, initialCutMediaItem: { currentVersion: { approvalStatus: "NEEDS_CHANGES" } } }),
-      groupRow({ approval: { stage: "EXECUTIVE_REVIEW" } })
+      groupRow({ approval: { stage: "ADVISER_REVIEW", signoffs: [] } }),
+      groupRow({ approval: { stage: "ADVISER_REVIEW", signoffs: [] }, initialCutMediaItem: { currentVersion: { approvalStatus: "NEEDS_CHANGES" } } }),
+      groupRow({ approval: { stage: "EXECUTIVE_REVIEW", signoffs: [] } })
     ];
     expect(countGroupsNeedingViewer(rows, [], adviser)).toBe(1);
   });
 
   it("has no Needs you count for associate producers or students", () => {
-    const rows = [groupRow({ approval: { stage: "ASSOCIATE_REVIEW" }, assignedProducerUserId: "u-ap" })];
+    const rows = [groupRow({ approval: { stage: "ASSOCIATE_REVIEW", signoffs: [] }, assignedProducerUserId: "u-ap" })];
     expect(countGroupsNeedingViewer(rows, [], { userId: "u-ap", role: "ASSOCIATE_PRODUCER" })).toBe(0);
     expect(countGroupsNeedingViewer(rows, [], { userId: "u-ap", role: null })).toBe(0);
   });
@@ -480,6 +473,13 @@ describe("Groups count parity (the sidebar and the Groups page read one roster t
 
   const roster = [
     rosterRow("exec-review", { approval: { stage: "EXECUTIVE_REVIEW", controversial: false, signoffs: [] } }),
+    rosterRow("exec-approved", {
+      approval: {
+        stage: "EXECUTIVE_REVIEW",
+        controversial: false,
+        signoffs: [{ userId: "u-exec", stage: "EXECUTIVE_REVIEW", approved: true, mediaItemId: null, createdAt: at }]
+      }
+    }),
     rosterRow("adviser-review", { approval: { stage: "ADVISER_REVIEW", controversial: false, signoffs: [] } }),
     rosterRow("my-brainstorm", {
       assignedExecutiveProducerUserId: "u-exec",
@@ -557,7 +557,7 @@ describe("Groups count parity (the sidebar and the Groups page read one roster t
         platformRole: viewer.role,
         currentUserId: viewer.userId,
         producerCategory: null
-      }).filter((row) => viewerAttention(viewer.role, viewer.userId, row) === "needed").length;
+      }).filter((row) => countsInSidebar(viewer.role, viewer.userId, row)).length;
       const nav = await loadNavStatus(viewer, ["groups"]);
       expect(pageCount).toBeGreaterThan(0);
       expect(nav.groupsNeedYou, viewer.role ?? "no role").toBe(pageCount);

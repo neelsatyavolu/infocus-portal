@@ -2,7 +2,7 @@ import { type PackageCategory, PlatformRole } from "@prisma/client";
 import { cache } from "react";
 import { ASSOCIATE_REVIEW_AUDIT } from "@/src/server/associate-review-history";
 import { prisma } from "@/src/lib/prisma";
-import { remainingFromApproval } from "@/src/lib/package-approval";
+import { executiveApproverIds, remainingFromApproval } from "@/src/lib/package-approval";
 import { approvedExtensionDaysFor, groupWideExtension } from "@/src/lib/package-extensions";
 import { finalCutDeadlinePassed } from "@/src/lib/deadlines";
 import { gradersDoneWithGroup } from "@/src/lib/package-final-cut-scores";
@@ -472,6 +472,7 @@ export async function loadPackageProgressData(requestedCycleNumber?: number | nu
       proofs: serializeProofs(row.proofOfContacts),
       approvalStage: row.approval?.stage ?? "DRAFT",
       remainingExecutiveSignoffs: remainingFromApproval(row.approval, classPolicy.grading.packages),
+      executiveApproverIds: executiveApproverIds(row.approval?.signoffs ?? []),
       awaitingRevisedInitialCut: row.awaitingRevisedInitialCut,
       initialCutVersionNumber: row.initialCutMediaItem?.currentVersion?.versionNumber ?? null,
       initialCutNeedsRevisions: row.initialCutMediaItem?.currentVersion?.approvalStatus === "NEEDS_CHANGES",

@@ -62,7 +62,7 @@ Tabs with no note are shown to everyone signed in.
 **Sidebar statuses.** A small mark on the right of a sidebar item says something needs you or changed (screen readers hear it in words). Counts line up in one column:
 
 - **My package**: unread feedback on this cycle's package. A second line names the stage with one tag when there is something to act on: **Revisions**, **Extension** (a student has an extension request to answer), or **Due today** / **Due tomorrow** / **Due Thu** when the stage closes within 72 hours and is still open.
-- **Groups** (executive producers, the adviser, and super admin): groups that need you, the same rule as the Groups page's Needs you.
+- **Groups** (executive producers, the adviser, and super admin): for executives and super admin, Initial Cuts at Stage 3 that you have not approved yet; for the adviser, groups that need you (Stage 2).
 - **Extension Requests**: requests waiting on you.
 - **Meetings** (producers): a red **Live** tag while a meeting you can see is live.
 - **Grade Editor** (executive producers, the adviser, and super admin): participation changes waiting for approval (not your own).

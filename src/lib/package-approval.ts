@@ -182,6 +182,11 @@ export function remainingFromApproval(
   }, signoffs);
 }
 
+/** Executives who approved the current cut in Stage 3 (a send-back clears these). */
+export function executiveApproverIds(signoffs: Array<{ userId: string; stage: string; approved: boolean }>): string[] {
+  return [...new Set(signoffs.filter((entry) => entry.stage === "EXECUTIVE_REVIEW" && entry.approved).map((entry) => entry.userId))];
+}
+
 /** Sentence for titles and helper text. */
 export function executiveWaitLabel(remaining: number): string | null {
   if (remaining <= 0) return null;

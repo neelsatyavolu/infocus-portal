@@ -77,6 +77,8 @@ export type GroupRow = {
   proofs?: BrainstormProofView[];
   approvalStage?: string | null;
   remainingExecutiveSignoffs?: number | null;
+  /** Executives who approved the current cut in Stage 3. */
+  executiveApproverIds?: string[];
   awaitingRevisedInitialCut?: boolean;
   initialCutVersionNumber?: number | null;
   initialCutNeedsRevisions?: boolean;
@@ -197,7 +199,12 @@ function scheduleInputFor(row: GroupRow, approvalStage: string, dates: CycleDate
   };
 }
 
-function tileStatusFor(row: GroupRow) {
+function viewerStage3For(row: GroupRow, ctx: RowViewContext) {
+  if (ctx.platformRole !== "EXECUTIVE_PRODUCER" && ctx.platformRole !== "SUPER_ADMIN") return null;
+  return row.executiveApproverIds?.includes(ctx.currentUserId) ? "approved" : "pending";
+}
+
+function tileStatusFor(row: GroupRow, ctx: RowViewContext) {
   return groupTileStatus({
     reviewReadyAt: row.reviewReadyAt,
     pitching: row.pitching,
@@ -214,6 +221,7 @@ function tileStatusFor(row: GroupRow) {
     awaitingRevisedInitialCut: Boolean(row.awaitingRevisedInitialCut),
     approvalStage: row.approvalStage ?? null,
     remainingExecutiveSignoffs: row.remainingExecutiveSignoffs,
+    viewerStage3: viewerStage3For(row, ctx),
     finalCutHasMedia: Boolean(row.finalCutMediaItemId),
     queuedForAir: Boolean(row.queuedForAir),
     finalCutGraded: Boolean(row.finalCutGraded)
@@ -276,7 +284,7 @@ export function buildGroupRowView(row: GroupRow, index: number, ctx: RowViewCont
     pendingLabel: GROUP_NAV_TAB_LABELS[pendingSlug],
     segments,
     attention: viewerAttention(ctx.platformRole, ctx.currentUserId, row),
-    tileStatus: tileStatusFor(row),
+    tileStatus: tileStatusFor(row, ctx),
     gradesPill: gradesPillFor(row, ctx),
     schedule: scheduleInput ? groupScheduleStatus(scheduleInput) : null,
     extensionLabel: extensionLabelFor(row),

@@ -27,6 +27,8 @@ export type AttentionRow = {
   queuedForAir?: boolean;
   finalCutGraded?: boolean;
   finalCutScoredByUserIds?: string[];
+  /** Executives who approved the current cut in Stage 3. */
+  executiveApproverIds?: string[];
 };
 
 type GroupsViewer = {
@@ -77,8 +79,21 @@ export function viewerAttention(
     brainstormDocUrl: row.brainstormDocUrl ?? "",
     aRollBRoll: row.aRollBRoll,
     aRollHasMedia: Boolean(row.aRollHasMedia),
-    initialCutNeedsRevisions: Boolean(row.initialCutNeedsRevisions)
+    initialCutNeedsRevisions: Boolean(row.initialCutNeedsRevisions),
+    viewerApprovedStage3: Boolean(row.executiveApproverIds?.includes(currentUserId))
   });
+}
+
+/**
+ * The sidebar's Groups count. Executives and super admin count only Stage 3 cuts they have not
+ * approved yet; the adviser counts what needs them (Stage 2).
+ */
+export function countsInSidebar(platformRole: PlatformRole | null, currentUserId: string, row: AttentionRow) {
+  if (viewerAttention(platformRole, currentUserId, row) !== "needed") return false;
+  if (platformRole === "EXECUTIVE_PRODUCER" || platformRole === "SUPER_ADMIN") {
+    return row.approvalStage === "EXECUTIVE_REVIEW";
+  }
+  return true;
 }
 
 /** The groups a viewer sees on /groups (content only, then the role's visibility rules). */

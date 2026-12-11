@@ -204,6 +204,7 @@ export default function AdminClient({ initialData }: { initialData: AdminInitial
             onCyclesPerSemesterChange={data.setCyclesPerSemester}
             configuration={configuration}
             calendarHealth={health.calendarSync}
+            scrollTarget={navigation.scrollTarget}
           />
         </ViewTabPanel>
 

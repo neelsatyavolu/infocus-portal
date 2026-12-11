@@ -185,6 +185,8 @@ export function useAdminNavigation({ enabled, canSystem }: { enabled: boolean; c
     view: view === "system" && !canSystem ? ("overview" as const) : view,
     selectView,
     goTo,
+    /** The section a link asked for (School year's guided setup opens the step that holds it). */
+    scrollTarget,
     oauth,
     dismissOauth
   };

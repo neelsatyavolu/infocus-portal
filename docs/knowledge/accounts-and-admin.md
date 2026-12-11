@@ -57,6 +57,8 @@ Admin has tabs across the top: **Overview**, **People**, **School year**, and, f
 
 **School year**
 
+The tab opens in **Step by step**: the settings below come in ten short steps grouped as Cycles, Calendar, Grading, and Meetings and events. Each step shows one to three boxes with a short explanation, **Back** and **Next** move one step, and the step list (on the left, or across the top on a phone) opens any step directly. The browser remembers the step you were on, so setup can be done over several visits. **All settings** (top right) shows everything on one page as before, and the browser remembers that choice too. A link to `/admin#configuration` or `/admin#class-rules` opens the step that holds it. Every box saves the same way in both layouts.
+
 - **Package Cycles → Cycles per semester**: how many cycles exist, 1 to 8 (also editable on `/package-cycles`). It sets the progress sheet, cycle tabs, and the most points in the packages grade category. Executive producers and up can save it.
 - **Package Cycles → Skip Stage 2**: a switch only the super admin (or the adviser) can flip. While it is on, a package approved at Stage 1 (including **Approve anyway** and a revised upload) goes straight to Stage 3 and the executives are notified instead of the adviser. Turning it on also moves every package waiting at Stage 2 to Stage 3. Turning it off moves nothing back; new Stage 1 approvals go to the adviser again.
 - **Package Cycles → Class Board cycle**: which cycle `/class-board` shows. **Current cycle (automatic)** is the default; executive producers and above can pin any cycle. It saves as soon as you pick one (**Saved** shows beside it).

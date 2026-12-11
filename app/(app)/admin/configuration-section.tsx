@@ -26,7 +26,7 @@ function syncSummary(status: CalendarSyncStatus | null) {
 }
 
 /** Spans only: it sits inside the section description's paragraph. */
-function SyncDetail({ status }: { status: CalendarSyncStatus | null }) {
+export function SyncDetail({ status }: { status: CalendarSyncStatus | null }) {
   return (
     <span className="mt-1.5 block space-y-1 text-[13px] leading-snug">
       <span className="block">{syncSummary(status)}</span>

@@ -108,7 +108,7 @@ export function SchoolYearGuide({ scrollTarget, ...props }: SchoolYearStepProps 
         ref={sectionRef}
         id={step.anchors[0]}
         aria-labelledby={TITLE_ID}
-        className="min-w-0 scroll-mt-24 space-y-4"
+        className="@container min-w-0 scroll-mt-24 space-y-4"
       >
         <header>
           <p className="font-mono text-[11px] uppercase leading-tight tracking-[0.11em] text-muted-foreground">

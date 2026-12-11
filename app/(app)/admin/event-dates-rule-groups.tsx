@@ -265,7 +265,7 @@ export function ContestsRuleGroup({ config, onSaved }: { config: ProgramConfig; 
                   value={draft[row.key] ?? ""}
                   onChange={(event) => update({ ...draft, [row.key]: event.target.value })}
                   aria-invalid={Boolean(error) || undefined}
-                  className="w-[13.5rem] font-mono tabular-nums aria-[invalid=true]:border-danger"
+                  className="w-[16rem] max-w-full font-mono tabular-nums aria-[invalid=true]:border-danger"
                 />
               ) : (
                 <NumberInput

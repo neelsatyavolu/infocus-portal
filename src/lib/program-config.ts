@@ -119,6 +119,8 @@ export const programConfigSchema = z.object({
   showRoles: z.unknown().transform(normalizeShowRolesConfig),
   /** Execs paused the story-ideas lookup on /ideas: the job skips new sets until resumed. */
   ideasPaused: z.boolean().default(false),
+  /** Admin → Skip Stage 2 (super admin): packages go from Stage 1 straight to the executives. */
+  skipAdviserReview: z.boolean().default(false),
   /** InFocus's period on Paly's bell schedule. Class times, no-class days and breaks are read for it. */
   classPeriod: z.number().int().min(MIN_CLASS_PERIOD).max(MAX_CLASS_PERIOD).default(DEFAULT_CLASS_PERIOD),
   /** Each final of `classPeriod` and the first class after it, written by the daily calendar sync. */

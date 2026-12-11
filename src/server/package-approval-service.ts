@@ -10,6 +10,7 @@ import {
   nextStage,
   remainingExecutiveSignoffs,
   requiredExecutiveSignoffs,
+  skipAdviserStage,
   type ApprovalDecision,
   type ApprovalState
 } from "@/src/lib/package-approval";
@@ -26,6 +27,7 @@ import { wrapReviewNotice } from "@/src/lib/package-review-notice";
 import { createStageComment } from "@/src/server/package-stage-comments";
 import { afterResponse } from "@/src/lib/after-response";
 import { getClassPolicy } from "@/src/server/class-policy";
+import { getSkipAdviserReview } from "@/src/server/skip-adviser-review";
 
 /**
  * Approval hangs off the package (PackageProgressRow), not off any single cut:
@@ -258,9 +260,10 @@ export async function recordDecision(
   const approval = await getOrCreateApproval(progressRowId);
   const state = toApprovalState(approval);
   const signoffs = (await getClassPolicy()).grading.packages;
-  const [ownsCategory, packageMember] = await Promise.all([
+  const [ownsCategory, packageMember, skipAdviserReview] = await Promise.all([
     actorOwnsPackage(actor.email, progressRowId, actor.userId, actor.role),
-    actorIsPackageMember(progressRowId, actor.userId)
+    actorIsPackageMember(progressRowId, actor.userId),
+    getSkipAdviserReview()
   ]);
 
   const row = await prisma.packageProgressRow.findUnique({
@@ -351,7 +354,7 @@ export async function recordDecision(
     if (approval.stage !== "EXECUTIVE_REVIEW") {
       await tx.packageApproval.update({
         where: { id: approval.id },
-        data: { stage: nextStage(approval.stage) }
+        data: { stage: skipAdviserStage(nextStage(approval.stage), skipAdviserReview) }
       });
 
       return;
@@ -395,7 +398,7 @@ export async function recordDecision(
   // Emails and push go out after the response so the decision returns at once.
   const reviewMediaVersionId = row?.initialCutMediaItem?.currentVersion?.id;
   afterResponse("recordDecision notify", () =>
-    notifyAfterDecision({ progressRowId, actor, approval, decision, note, mediaVersionId: reviewMediaVersionId })
+    notifyAfterDecision({ progressRowId, actor, approval, decision, note, mediaVersionId: reviewMediaVersionId, skipAdviserReview })
   );
 
   return decision;
@@ -408,6 +411,7 @@ async function notifyAfterDecision(input: {
   decision: ApprovalDecision;
   note: string;
   mediaVersionId?: string;
+  skipAdviserReview: boolean;
 }) {
   const { progressRowId, actor, approval, decision, note } = input;
   const { notifyPackageReview, notifyPackageMembersOfDecision } = await import("@/src/server/package-review-notify");
@@ -416,7 +420,7 @@ async function notifyAfterDecision(input: {
     try {
       await notifyPackageReview({
         progressRowId,
-        kind: "adviser",
+        kind: input.skipAdviserReview ? "execs" : "adviser",
         mediaVersionId: input.mediaVersionId
       });
     } catch (error) {
@@ -466,9 +470,10 @@ async function notifyAfterDecision(input: {
  */
 export async function approveAnyway(progressRowId: string, actor: ApprovalActorContext) {
   const approval = await getOrCreateApproval(progressRowId);
-  const [ownsCategory, packageMember] = await Promise.all([
+  const [ownsCategory, packageMember, skipAdviserReview] = await Promise.all([
     actorOwnsPackage(actor.email, progressRowId, actor.userId, actor.role),
-    actorIsPackageMember(progressRowId, actor.userId)
+    actorIsPackageMember(progressRowId, actor.userId),
+    getSkipAdviserReview()
   ]);
   const row = await prisma.packageProgressRow.findUnique({
     where: { id: progressRowId },
@@ -487,13 +492,13 @@ export async function approveAnyway(progressRowId: string, actor: ApprovalActorC
     throw new Error("FORBIDDEN");
   }
   const versionId = row.initialCutMediaItem?.currentVersionId ?? null;
-  const note = "Approved anyway — sent to Stage 2 without a new upload";
+  const note = `Approved anyway — sent to Stage ${skipAdviserReview ? 3 : 2} without a new upload`;
 
   await prisma.$transaction(async (tx) => {
     // Guard against a new upload that already moved the package on.
     const moved = await tx.packageApproval.updateMany({
       where: { id: approval.id, stage: approval.stage },
-      data: { stage: "ADVISER_REVIEW" }
+      data: { stage: skipAdviserStage("ADVISER_REVIEW", skipAdviserReview) }
     });
     if (moved.count === 0) throw new Error("FORBIDDEN");
     await tx.packageProgressRow.update({
@@ -523,7 +528,7 @@ export async function approveAnyway(progressRowId: string, actor: ApprovalActorC
       select: { name: true, nickname: true, email: true }
     });
     try {
-      await notifyPackageReview({ progressRowId, kind: "adviser", mediaVersionId: versionId });
+      await notifyPackageReview({ progressRowId, kind: skipAdviserReview ? "execs" : "adviser", mediaVersionId: versionId });
     } catch (error) {
       console.error("notifyPackageReview failed", error);
     }
@@ -638,9 +643,10 @@ export async function setControversial(progressRowId: string, controversial: boo
 }
 
 export async function unapproveCut(progressRowId: string, actor: ApprovalActorContext) {
-  const [ownsCategory, packageMember] = await Promise.all([
+  const [ownsCategory, packageMember, skipAdviserReview] = await Promise.all([
     actorOwnsPackage(actor.email, progressRowId, actor.userId, actor.role),
-    actorIsPackageMember(progressRowId, actor.userId)
+    actorIsPackageMember(progressRowId, actor.userId),
+    getSkipAdviserReview()
   ]);
   await prisma.$transaction(async (tx) => {
     const approval = await tx.packageApproval.findUnique({
@@ -677,7 +683,7 @@ export async function unapproveCut(progressRowId: string, actor: ApprovalActorCo
           : { stage: { in: APPROVAL_STAGE_ORDER.slice(APPROVAL_STAGE_ORDER.indexOf(stage)) } })
       }
     });
-    await tx.packageApproval.update({ where: { id: approval.id }, data: { stage } });
+    await tx.packageApproval.update({ where: { id: approval.id }, data: { stage: skipAdviserStage(stage, skipAdviserReview) } });
     await tx.packageProgressRow.update({
       where: { id: progressRowId }, data: { awaitingRevisedInitialCut: false }
     });

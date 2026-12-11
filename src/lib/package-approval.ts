@@ -10,6 +10,9 @@ import { DEFAULT_GRADING_POLICY, type GradingPolicy } from "@/src/lib/policy/gra
  *   Stage 3  two executive producers sign off; all three if the package is
  *            flagged controversial
  *
+ * Exception: while Admin → Skip Stage 2 is on (super admin), Stage 1 approval
+ * sends the package straight to Stage 3 (`skipAdviserStage`).
+ *
  * Nothing may publish under the InFocus name until the chain completes. Social
  * media is the one exception and is approved directly by the Head of Creative &
  * Content.
@@ -98,6 +101,11 @@ export function requiredExecutiveSignoffs(
   signoffs: SignoffPolicy = DEFAULT_GRADING_POLICY.packages
 ) {
   return controversial ? signoffs.controversialSignoffs : signoffs.execSignoffs;
+}
+
+/** Admin → Skip Stage 2 is on: a package headed to the adviser goes straight to the executives. */
+export function skipAdviserStage(stage: PackageApprovalStage, skipAdviserReview: boolean): PackageApprovalStage {
+  return skipAdviserReview && stage === "ADVISER_REVIEW" ? "EXECUTIVE_REVIEW" : stage;
 }
 
 export function nextStage(stage: PackageApprovalStage): PackageApprovalStage {

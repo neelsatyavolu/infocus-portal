@@ -27,6 +27,7 @@ import {
 import { associateReviewClosed, remainingFromApproval } from "@/src/lib/package-approval";
 import { producerMayActOnPackage } from "@/src/lib/package-producer-assignment";
 import { applyInitialCutUpload, groupFolderName, initialCutVersionTitle } from "@/src/lib/package-cut-transitions";
+import { getSkipAdviserReview } from "@/src/server/skip-adviser-review";
 import { versionApprovedInStage, versionsForReviewStage } from "@/src/lib/initial-cut-review-versions";
 import { officialFinalCutPoints } from "@/src/lib/package-review-mail";
 import {
@@ -1181,11 +1182,12 @@ export async function completeCycleStageUpload(input: {
     return;
   }
 
-  const approval = await getOrCreateApproval(row.id);
+  const [approval, skipAdviserReview] = await Promise.all([getOrCreateApproval(row.id), getSkipAdviserReview()]);
   const transition = applyInitialCutUpload({
     currentStage: approval.stage,
     awaitingRevisedInitialCut: row.awaitingRevisedInitialCut,
-    nextVersionNumber: version.versionNumber
+    nextVersionNumber: version.versionNumber,
+    skipAdviserReview
   });
   if (!transition.ok) {
     throw new Error("CONFLICT");

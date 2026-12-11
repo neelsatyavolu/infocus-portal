@@ -4,6 +4,8 @@ export type CutUploadEvent = {
   currentStage: PackageApprovalStage;
   awaitingRevisedInitialCut: boolean;
   nextVersionNumber: number;
+  /** Admin → Skip Stage 2 is on: an upload headed to the adviser goes to the executives. */
+  skipAdviserReview?: boolean;
 };
 
 export function initialCutVersionTitle(versionNumber: number) {
@@ -18,6 +20,12 @@ export type CutUploadResult =
  * Initial Cut upload transition table from the spec.
  */
 export function applyInitialCutUpload(event: CutUploadEvent): CutUploadResult {
+  const result = initialCutUploadTransition(event);
+  if (!event.skipAdviserReview || !result.ok || result.nextStage !== "ADVISER_REVIEW") return result;
+  return { ...result, nextStage: "EXECUTIVE_REVIEW", email: "execs" };
+}
+
+function initialCutUploadTransition(event: CutUploadEvent): CutUploadResult {
   const { currentStage, awaitingRevisedInitialCut, nextVersionNumber } = event;
 
   if (currentStage === "APPROVED") {

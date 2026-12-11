@@ -14,6 +14,8 @@ vi.mock("@/src/server/class-policy", async () => {
   return { getClassPolicy: async () => DEFAULT_CLASS_POLICY };
 });
 vi.mock("@/src/lib/prisma", () => ({ prisma: db }));
+const skip = vi.hoisted(() => ({ on: false }));
+vi.mock("@/src/server/skip-adviser-review", () => ({ getSkipAdviserReview: async () => skip.on }));
 vi.mock("@/src/server/associate-review-history", () => ({ recordAssociateReviewHistory: vi.fn() }));
 vi.mock("@/src/server/package-stage-comments", () => ({ createStageComment: vi.fn() }));
 const notify = vi.hoisted(() => ({ notifyPackageMembersOfDecision: vi.fn(), notifyPackageReview: vi.fn() }));
@@ -62,6 +64,7 @@ function row(queuedForAirAt: Date | null = null) {
 beforeEach(() => {
   vi.resetAllMocks();
   deferred.length = 0;
+  skip.on = false;
   db.$transaction.mockImplementation(async (fn) => fn(db));
   db.packageApproval.findUnique.mockResolvedValue({ id: "approval", stage: "APPROVED", controversial: false, signoffs });
   db.packageProgressRow.findUnique.mockResolvedValue(row());
@@ -182,6 +185,16 @@ describe("recordDecision", () => {
       expect.objectContaining({ kind: "stage-1", reviewerName: "Abby", excludeUserId: "ap" })
     );
   });
+  it("with Skip Stage 2 on, Stage 1 approval goes straight to Stage 3 and tells the execs", async () => {
+    skip.on = true;
+    db.packageApproval.findUnique.mockResolvedValue({ id: "approval", stage: "ASSOCIATE_REVIEW", controversial: false, signoffs: [] });
+    db.mediaItem.findUnique.mockResolvedValue({ currentVersionId: "v2" });
+    db.user.findUnique.mockResolvedValue({ name: "Abby", nickname: null, email: "ap@example.com" });
+    await recordDecision("row", actor, true, "", "v2");
+    expect(db.packageApproval.update).toHaveBeenCalledWith({ where: { id: "approval" }, data: { stage: "EXECUTIVE_REVIEW" } });
+    await runAfterResponse();
+    expect(notify.notifyPackageReview).toHaveBeenCalledWith({ progressRowId: "row", kind: "execs", mediaVersionId: "v2" });
+  });
 });
 describe("approveAnyway", () => {
   const reviewed = [
@@ -210,6 +223,15 @@ describe("approveAnyway", () => {
     await runAfterResponse();
     expect(notify.notifyPackageReview).toHaveBeenCalledWith({ progressRowId: "row", kind: "adviser", mediaVersionId: "v2" });
     expect(notify.notifyPackageMembersOfDecision).toHaveBeenCalledWith(expect.objectContaining({ kind: "stage-1" }));
+  });
+  it("with Skip Stage 2 on, sends the cut to Stage 3 and tells the execs", async () => {
+    skip.on = true;
+    await approveAnyway("row", actor);
+    expect(db.packageApproval.updateMany).toHaveBeenCalledWith({
+      where: { id: "approval", stage: "DRAFT" }, data: { stage: "EXECUTIVE_REVIEW" }
+    });
+    await runAfterResponse();
+    expect(notify.notifyPackageReview).toHaveBeenCalledWith({ progressRowId: "row", kind: "execs", mediaVersionId: "v2" });
   });
   it("refuses a package another stage sent back", async () => {
     db.packageApproval.findUnique.mockResolvedValue({

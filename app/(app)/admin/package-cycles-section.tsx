@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingsCell, SettingsGrid, SettingsPanel, SettingsSection } from "@/components/settings-layout";
 import { ClassBoardCycleSetting } from "./class-board-cycle-setting";
+import { SkipStage2Setting } from "./skip-stage-2-setting";
 
-/** Admin → Package Cycles: cycles per semester and the Class Board's cycle, side by side. */
+/** Admin → Package Cycles: cycles per semester, the Class Board's cycle and Skip Stage 2. */
 export function PackageCyclesSection({
   cyclesPerSemester,
   onCyclesPerSemesterChange
@@ -44,7 +45,7 @@ export function PackageCyclesSection({
   return (
     <SettingsSection id="package-cycles" title="Package Cycles">
       <SettingsPanel>
-        <SettingsGrid>
+        <SettingsGrid columns={3}>
           <SettingsCell
             title="Cycles per semester"
             description="Drives the progress sheet, cycle tabs, and the maximum points in the packages grade category."
@@ -66,6 +67,7 @@ export function PackageCyclesSection({
             </form>
           </SettingsCell>
           <ClassBoardCycleSetting />
+          <SkipStage2Setting />
         </SettingsGrid>
       </SettingsPanel>
     </SettingsSection>

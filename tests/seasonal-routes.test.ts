@@ -20,6 +20,9 @@ vi.mock("@/src/server/native-push-devices", () => ({ requireRealUserId: async ()
 vi.mock("@/src/server/extension-requests", () => ({
   mayGrantExtensions: (role: string | null) => role === "SUPER_ADMIN" || role === "EXECUTIVE_PRODUCER"
 }));
+vi.mock("@/src/server/holiday-contests", async () => ({
+  getHolidayContests: async () => (await import("@/src/lib/holiday-contests")).holidayContests()
+}));
 vi.mock("@/src/server/christmas", () => ({
   settleChristmasContest: mocks.settle,
   loadChristmasContest: mocks.contest,

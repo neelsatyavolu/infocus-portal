@@ -22,6 +22,9 @@ vi.mock("@/src/server/slack-announcements", () => ({ loadSlackAnnouncements: moc
 vi.mock("@/src/server/ideas", () => ({ getIdeaBatch: mocks.ideaBatch, listIdeaRunDates: mocks.ideaDates }));
 vi.mock("@/src/server/slack-sync", () => ({ syncSlackOnStart: mocks.slackSync }));
 vi.mock("@/src/lib/platform-admin", () => ({ getPlatformRoleForEmail: mocks.role }));
+vi.mock("@/src/server/holiday-contests", async () => ({
+  getHolidayContests: async () => (await import("@/src/lib/holiday-contests")).holidayContests()
+}));
 vi.mock("@/src/server/class-board", () => ({ loadClassBoard: mocks.board }));
 vi.mock("@/src/server/class-board-pin", () => ({ classBoardPinAllowsAccess: mocks.pin }));
 

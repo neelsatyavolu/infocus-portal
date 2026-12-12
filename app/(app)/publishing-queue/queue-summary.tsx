@@ -5,6 +5,7 @@ import { AlertTriangle } from "lucide-react";
 import { StatTile } from "@/components/kit/stat-tile";
 import { StatusTag } from "@/components/kit/status-tag";
 import { MAX_PACKAGES_PER_SHOW } from "@/src/lib/publishing-queue";
+import { cycleNumberInSemester, cycleSemesterTerm } from "@/src/lib/package-grades";
 import { SHOWS_WITHOUT_PACKAGE_PER_SEMESTER, type OverflowProjection } from "@/src/lib/publishing-queue-projection";
 import { cn } from "@/src/lib/utils";
 import type { QueueSummary as Summary, ShowView } from "./queue-view-model";
@@ -192,7 +193,9 @@ function shortDay(dateKey: string) {
 
 /** Producers: packages the year will make with no show day left to air them. */
 function OverflowTile({ projection }: { projection: OverflowProjection }) {
-  const { overflow, projectedPackages, packagesLeftToAir, slotsLeft, averagePerCycle, cyclesInYear, lastDay } = projection;
+  const { overflow, projectedPackages, packagesLeftToAir, slotsLeft, estimatePerCycle, basisCycleNumber, cyclesInYear, lastDay } =
+    projection;
+  const basis = `${cycleSemesterTerm(basisCycleNumber) === 2 ? "S2 " : ""}Cycle ${cycleNumberInSemester(basisCycleNumber)}`;
   return (
     <StatTile
       className={cn(TILE, "max-sm:col-span-2")}
@@ -201,7 +204,7 @@ function OverflowTile({ projection }: { projection: OverflowProjection }) {
       tone={overflow > 0 ? "warning" : "success"}
       hint={
         <span
-          title={`About ${averagePerCycle} packages a cycle × ${cyclesInYear} cycles ≈ ${projectedPackages} this year. One package a show; named or held shows and ${SHOWS_WITHOUT_PACKAGE_PER_SEMESTER} lost shows a semester air none.`}
+          title={`Cycles still to come count as ${estimatePerCycle} packages each (${basis}'s count) · ${cyclesInYear} cycles ≈ ${projectedPackages} this year. One package a show; named or held shows and ${SHOWS_WITHOUT_PACKAGE_PER_SEMESTER} lost shows a semester air none.`}
         >
           {joined([
             overflow > 0 ? `won't air by ${shortDay(lastDay)}` : `every package airs by ${shortDay(lastDay)}`,

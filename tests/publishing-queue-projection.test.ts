@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  averagePackagesPerCycle,
+  latestCycleEstimate,
   packageSlotsLeft,
   projectOverflow,
   projectYearPackages
@@ -9,29 +9,26 @@ import {
 const days = (dates: string[], special: string[] = []) => dates.map((date) => ({ date, special: special.includes(date) }));
 
 describe("projected overflow", () => {
-  it("averages finished cycles, ignoring one still under way", () => {
+  it("estimates from the newest cycle with packages, even one still under way", () => {
     expect(
-      averagePackagesPerCycle([
+      latestCycleEstimate([
         { cycleNumber: 1, packages: 12, finished: true },
+        { cycleNumber: 3, packages: 25, finished: false },
         { cycleNumber: 2, packages: 17, finished: true },
-        { cycleNumber: 3, packages: 3, finished: false }
+        { cycleNumber: 4, packages: 0, finished: false }
       ])
-    ).toBe(14.5);
+    ).toEqual({ cycleNumber: 3, packages: 25 });
+    expect(latestCycleEstimate([])).toBeNull();
   });
 
-  it("falls back to cycles with packages before any cycle has finished", () => {
-    expect(averagePackagesPerCycle([{ cycleNumber: 1, packages: 10, finished: false }])).toBe(10);
-    expect(averagePackagesPerCycle([])).toBeNull();
-  });
-
-  it("counts finished cycles as made and the rest as at least average", () => {
+  it("counts finished cycles as made and the rest as at least the estimate", () => {
     const cycles = [
       { cycleNumber: 1, packages: 12, finished: true },
       { cycleNumber: 2, packages: 17, finished: true },
       { cycleNumber: 3, packages: 20, finished: false }
     ];
-    // 12 + 17 + 20 (above average) + 14.5 × 3
-    expect(projectYearPackages(cycles, 6, 14.5)).toBe(93);
+    // 12 + 17 + 20 (cycle 3 under way, at the estimate) + 20 × 3
+    expect(projectYearPackages(cycles, 6, 20)).toBe(109);
   });
 
   it("takes lost shows off each semester, counting named or held shows toward them", () => {
@@ -57,8 +54,15 @@ describe("projected overflow", () => {
       secondSemesterStart: "2027-01-08",
       lastDay: "2027-06-03"
     });
-    // 87 projected − 20 aired + 1 custom = 68 to air; 4 shows − 2 lost = 2 slots.
-    expect(projection).toMatchObject({ projectedPackages: 87, packagesLeftToAir: 68, slotsLeft: 2, overflow: 66 });
+    // 12 + 17 + cycle 2's 17 × 4 = 97 projected − 20 aired + 1 custom = 78 to air; 4 shows − 2 lost = 2 slots.
+    expect(projection).toMatchObject({
+      projectedPackages: 97,
+      packagesLeftToAir: 78,
+      slotsLeft: 2,
+      overflow: 76,
+      estimatePerCycle: 17,
+      basisCycleNumber: 2
+    });
   });
 
   it("never goes below zero, and is null with no packages yet", () => {

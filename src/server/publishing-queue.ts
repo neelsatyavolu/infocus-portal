@@ -32,7 +32,7 @@ export async function setQueuedForAir(rowId: string, queued: boolean, showDate?:
   // and YouTube skip it until the upload lands (they read the final cut at run time).
 
   const [upcoming, occupiedRows] = await Promise.all([
-    listUpcomingShowDays(16),
+    listUpcomingShowDays(QUEUE_UPCOMING_SHOW_COUNT),
     prisma.packageProgressRow.findMany({
       where: {
         queuedForAirAt: { not: null },

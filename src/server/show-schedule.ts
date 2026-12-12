@@ -34,7 +34,8 @@ export async function listUpcomingShows(count = 8, from = new Date()) {
 /** Upcoming show days with their calendar labels (special shows have one). */
 export async function listUpcomingShowDays(count = 8, from = new Date()) {
   const fromKey = todayDateKey(from);
-  const endKey = addDaysToDateKey(fromKey, 90);
+  // Long enough for the queue's 30 show days across winter and spring break.
+  const endKey = addDaysToDateKey(fromKey, 200);
   const overrides = await loadScheduleOverrides(fromKey, endKey);
   return listUpcomingShowDates(fromKey, count, overrides).map((date) => resolveScheduleDay(date, overrides));
 }

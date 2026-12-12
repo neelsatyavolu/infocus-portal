@@ -1,5 +1,5 @@
 import { prisma } from "@/src/lib/prisma";
-import { resolveThumbnailUrl } from "@/src/lib/media-playback";
+import { resolveChosenPosterUrl, resolveThumbnailUrl } from "@/src/lib/media-playback";
 import { finalCutHeadline } from "@/src/lib/package-headline";
 import { QUEUE_UPCOMING_SHOW_COUNT, isCustomQueuePackage } from "@/src/lib/publishing-queue";
 import { labeledUser, userDisplayName } from "@/src/lib/user-display";
@@ -10,6 +10,15 @@ import { loadShowTosses } from "@/src/server/show-toss";
 import { anchorModeForDate } from "@/src/show-roles/lib/anchors";
 import { youtubePublishingConfig } from "@/src/server/youtube-client";
 
+/** The frame the group picked, when it belongs to the current Final Cut; otherwise Drive's own frame. */
+async function queueThumbnailUrl(
+  version: Parameters<typeof resolveThumbnailUrl>[0] & { id: string },
+  chosenVersionId: string | null
+) {
+  const chosen = chosenVersionId === version.id ? await resolveChosenPosterUrl(version.nasPath) : null;
+  return chosen ?? resolveThumbnailUrl(version);
+}
+
 async function mapQueueRow(row: {
   id: string;
   cycleNumber: number;
@@ -18,6 +27,7 @@ async function mapQueueRow(row: {
   queuedForAirAt: Date | null;
   queuedForShowDate: string | null;
   finalCutMediaItemId: string | null;
+  finalCutThumbnailVersionId: string | null;
   extraWriters: string[];
   finalCutToss: string;
   youtubePublication: { status: string; videoId: string | null; publishedAt: Date | null; lastError: string | null } | null;
@@ -27,6 +37,7 @@ async function mapQueueRow(row: {
     title: string;
     projectId: string;
     currentVersion: {
+      id: string;
       bunnyVideoId: string;
       storageProvider: string;
       nasPath: string | null;
@@ -59,7 +70,7 @@ async function mapQueueRow(row: {
     members: row.members.map((member) => userDisplayName(member.user) || member.user.email),
     extraWriters: row.extraWriters,
     toss: row.finalCutToss,
-    thumbnailUrl: version ? await resolveThumbnailUrl(version) : null
+    thumbnailUrl: version ? await queueThumbnailUrl(version, row.finalCutThumbnailVersionId) : null
   };
 }
 
@@ -90,6 +101,7 @@ export async function loadPublishingQueue({
             projectId: true,
             currentVersion: {
               select: {
+                id: true,
                 bunnyVideoId: true,
                 storageProvider: true,
                 nasPath: true,

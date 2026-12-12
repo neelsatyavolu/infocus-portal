@@ -25,6 +25,7 @@ vi.mock("@/src/lib/bunny-utils", () => ({
 }));
 
 import {
+  resolveChosenPosterUrl,
   resolveOriginalDownloadUrl,
   resolvePlaybackUrl,
   resolveThumbnailUrl,
@@ -111,5 +112,24 @@ describe("bounded poster minting", () => {
     expect(stats.peak).toBeLessThanOrEqual(5);
     expect(json[0].currentVersion?.thumbnailUrl).toContain("/api/service/thumbnail");
     expect(json[0].versions[0].storageSizeBytes).toBe(1);
+  });
+});
+
+describe("resolveChosenPosterUrl", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("mints the poster.jpg beside the video, not Drive's ffmpeg frame", async () => {
+    mocks.nasMintDownloadUrl.mockResolvedValue("https://drive.example/api/service/file?path=poster&token=t");
+    const url = await resolveChosenPosterUrl("Package Cycles/Cycle 1/Final Cut/cut.mp4");
+    expect(mocks.nasMintDownloadUrl).toHaveBeenCalledWith("Package Cycles/Cycle 1/Final Cut/cut.poster.jpg", 60 * 60 * 6);
+    expect(url).toBe("https://drive.example/api/service/file?path=poster&token=t");
+  });
+
+  it("is null without a NAS path or when the mint fails", async () => {
+    expect(await resolveChosenPosterUrl(null)).toBeNull();
+    mocks.nasMintDownloadUrl.mockRejectedValue(new Error("offline"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await resolveChosenPosterUrl("Final Cut/cut.mp4")).toBeNull();
+    error.mockRestore();
   });
 });

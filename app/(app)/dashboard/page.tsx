@@ -3,6 +3,7 @@ import { type PlatformRole } from "@prisma/client";
 import { ProducerPackages } from "@/components/home/producer-packages";
 import { ExecutiveHome } from "@/components/home/executive-home";
 import { StudentHome } from "@/components/home/student-home";
+import { getSemesterFinalGrade } from "@/src/server/semester-grades";
 import { normalizeSort, normalizeView, packagePeopleLine, plural, type SortValue } from "@/components/home/home-format";
 import { isAppReviewEmail } from "@/src/lib/app-review";
 import { getCurrentAppUser } from "@/src/lib/current-app-user";
@@ -154,7 +155,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   // Students see the snapshot instead of projects.
   const selectedProjectsPromise = isStudent ? Promise.resolve(null) : loadSelectedWorkspaceProjects(viewer, workspaceId);
   const viewerName = userDisplayName(user) || user.name;
-  const [workspaces, dashboardPanels, snapshot, selectedProjects] = await Promise.all([
+  const [workspaces, dashboardPanels, snapshot, selectedProjects, finalGrade] = await Promise.all([
     workspacesPromise,
     fetchDashboardPanels({
       userId,
@@ -163,14 +164,22 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       workspaceIds: workspacesPromise.then((loaded) => loaded.map((workspace) => workspace.id))
     }),
     isStudent ? loadSnapshotOrNull(userId, platformRole) : Promise.resolve(null),
-    selectedProjectsPromise
+    selectedProjectsPromise,
+    isStudent ? getSemesterFinalGrade(userId).catch(() => null) : Promise.resolve(null)
   ]);
   const { upNext, activity } = dashboardPanels;
   const peopleLine = upNext ? packagePeopleLine({ memberNames: upNext.memberNames, producerName: upNext.producerName }) : null;
   const firstName = (viewerName || "").trim().split(/\s+/)[0] || null;
 
   if (isStudent) {
-    return <StudentHome firstName={firstName} upNext={upNext} activity={activity} snapshot={snapshot} peopleLine={peopleLine} />;
+    return <StudentHome
+        firstName={firstName}
+        upNext={upNext}
+        activity={activity}
+        snapshot={snapshot}
+        peopleLine={peopleLine}
+        finalGrade={finalGrade}
+      />;
   }
 
   const selectedWorkspace = workspaces.find((workspace) => workspace.id === workspaceId) ?? workspaces[0] ?? null;

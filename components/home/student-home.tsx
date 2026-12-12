@@ -4,11 +4,14 @@ import { StatusTag } from "@/components/kit/status-tag";
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { ActivityPanel } from "@/components/home/activity-panel";
+import { FinalGradePanel } from "@/components/home/final-grade-panel";
 import { GradePanel } from "@/components/home/grade-panel";
 import { formatDueTagLabel, shortStageLabel, stageDueDays, stageDueTone } from "@/components/home/home-format";
 import { MyPackagePanel } from "@/components/home/my-package-panel";
 import { ThisWeekPanel } from "@/components/home/this-week-panel";
 import { homeStageSteps } from "@/src/lib/home-stages";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
+import type { SemesterFinalGrade } from "@/src/lib/semester-grades";
 import type { DashboardActivityEntry, DashboardUpNext, StudentDashboardSnapshot } from "@/src/server/dashboard-data";
 
 /**
@@ -26,13 +29,16 @@ export function StudentHome({
   upNext,
   activity,
   snapshot,
-  peopleLine
+  peopleLine,
+  finalGrade = null
 }: {
   firstName: string | null;
   upNext: DashboardUpNext | null;
   activity: DashboardActivityEntry[];
   snapshot: StudentDashboardSnapshot | null;
   peopleLine: string | null;
+  /** The semester's finalized grade (Grade Editor), while it is shown. */
+  finalGrade?: SemesterFinalGrade | null;
 }) {
   const steps = upNext ? homeStageSteps(upNext.stages) : [];
   const current = steps.find((step) => step.tone === "current") ?? null;
@@ -69,7 +75,7 @@ export function StudentHome({
   return (
     <div className="space-y-4 sm:space-y-5">
       <PageHeader
-        eyebrow={upNext ? `Cycle ${upNext.cycleNumber}` : snapshot?.semesterLabel}
+        eyebrow={upNext ? `Cycle ${cycleNumberInSemester(upNext.cycleNumber)}` : snapshot?.semesterLabel}
         status={tags.length > 0 ? tags : null}
         title={firstName ? `Hi, ${firstName}` : "Dashboard"}
         description={description}
@@ -81,6 +87,8 @@ export function StudentHome({
           ) : null
         }
       />
+
+      {finalGrade ? <FinalGradePanel grade={finalGrade} /> : null}
 
       {upNext ? (
         <div className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">

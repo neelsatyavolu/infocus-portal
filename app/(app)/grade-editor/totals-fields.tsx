@@ -8,6 +8,7 @@ import { cn } from "@/src/lib/utils";
 import type { TotalsCycleEntry, TotalsRow } from "./grade-editor-types";
 import { clampNonNegative, nextCycleOverrides } from "./grade-editor-utils";
 import { MONO_FIELD, ScoreInput } from "./grade-editor-table";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /**
  * Total-view inputs shared by the desktop table and the phone sheet. Every edit here is
@@ -47,7 +48,7 @@ export function CycleTotalField({
   if (entry.missing && entry.totalPoints !== null) {
     return (
       <ScoreInput
-        label={`${studentLabel(row)} Cycle ${entry.cycleNumber} what-if score`}
+        label={`${studentLabel(row)} Cycle ${cycleNumberInSemester(entry.cycleNumber)} what-if score`}
         value={override ?? ""}
         max={null}
         dashed
@@ -74,7 +75,7 @@ export function CycleTotalField({
   }
   return (
     <ScoreInput
-      label={`${studentLabel(row)} Cycle ${entry.cycleNumber} score`}
+      label={`${studentLabel(row)} Cycle ${cycleNumberInSemester(entry.cycleNumber)} score`}
       value={override ?? gradeScoreInput(entry.finalCutState ?? null)}
       max={null}
       dashed

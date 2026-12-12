@@ -23,7 +23,7 @@ export type PackageCyclesResponse = {
   canEdit: boolean;
   canEditCycleCount: boolean;
   cycleCounts: CycleCounts;
-  /** Semester 2's cycles are turned on across the Portal (semester 1's last turn-in day has passed). */
+  /** Semester 2's cycles are turned on across the Portal (semester 1 has been reset). */
   semesterTwoStarted: boolean;
   cycles: PackageCycle[];
 };

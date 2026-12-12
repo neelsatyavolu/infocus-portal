@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { handleRouteError } from "@/src/lib/api-errors";
+import { assertGradesUnlocked } from "@/src/server/semester-grades";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { parseDateInput } from "@/src/lib/extensions";
 import { participationPointsForDate } from "@/src/lib/grading";
@@ -105,6 +106,7 @@ export async function POST(request: Request) {
     if (!hasPlatformRole(access.role, "EXECUTIVE_PRODUCER")) {
       throw new Error("FORBIDDEN");
     }
+    await assertGradesUnlocked();
 
     const rate = limitByKey(getRequestKey(request, "participation:write"), {
       max: 60,

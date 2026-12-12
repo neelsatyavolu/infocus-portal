@@ -29,6 +29,7 @@ import { mayGrantExtensions } from "@/src/server/extension-requests";
 import { getHolidayContests } from "@/src/server/holiday-contests";
 import { seasonViewerFlag } from "@/src/server/seasonal-review";
 import { loadSeasonBoard, loadSeasonPastRanks } from "@/src/server/seasonal-scores";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 export const metadata: Metadata = { title: "Leaderboard" };
 
@@ -72,7 +73,7 @@ export default async function ChristmasLeaderboardPage() {
       <PageHeader
         eyebrow={`Christmas ${board.year}`}
         title="Leaderboard"
-        description={`Catch falling presents, chase the gingerbread man, sip the cocoa and catch a shooting star. Everything counts one point, a shooting star counts five. First at ${contest.closesLabel} wins a pre-approved extension day for their Cycle ${cycle} group.`}
+        description={`Catch falling presents, chase the gingerbread man, sip the cocoa and catch a shooting star. Everything counts one point, a shooting star counts five. First at ${contest.closesLabel} wins a pre-approved extension day for their Cycle ${cycleNumberInSemester(cycle)} group.`}
       />
       <PrizePanel
         choosers={choosers}

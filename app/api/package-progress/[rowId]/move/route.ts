@@ -5,6 +5,7 @@ import { fail, ok } from "@/src/lib/http";
 import { canEditPackageCycle, getPlatformAccess } from "@/src/lib/platform-admin";
 import { movePackageRow } from "@/src/server/package-row-move";
 import { MAX_CYCLES_PER_SEMESTER } from "@/src/server/program-settings";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 const payloadSchema = z
   .object({ cycleNumber: z.number().int().min(1).max(MAX_CYCLES_PER_SEMESTER) })
@@ -27,7 +28,7 @@ export async function POST(request: Request, context: Context) {
 
     if (!result.moved) {
       return fail(
-        `Already in a Cycle ${payload.cycleNumber} group: ${result.conflictNames.join(", ")}.`,
+        `Already in a Cycle ${cycleNumberInSemester(payload.cycleNumber)} group: ${result.conflictNames.join(", ")}.`,
         409
       );
     }

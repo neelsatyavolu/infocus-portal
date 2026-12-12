@@ -22,6 +22,7 @@ import {
   type GroupStageFacts
 } from "./stage-bar-model";
 import { cellSignatures } from "./stage-changes";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 type GroupStageShellProps = {
   rowId: string;
@@ -90,7 +91,7 @@ export function GroupStageShell({
         <div className="flex min-w-0 flex-col gap-5">
           <PageHeader
             size="compact"
-            eyebrow={`Cycle ${cycleNumber}`}
+            eyebrow={`Cycle ${cycleNumberInSemester(cycleNumber)}`}
             title={groupTopic || "Untitled group"}
             description={peopleLine(members, assignedProducer, assignedExecutive)}
             actions={showStepper ? <GroupStepper order={order} /> : undefined}

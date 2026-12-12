@@ -1,3 +1,4 @@
+import { purgeExpiredSemesterGrades } from "@/src/server/semester-grades";
 import { refreshAssociateFeedbackDaily } from "@/src/server/associate-feedback-schedule";
 import { MediaStatus } from "@prisma/client";
 import { deleteBunnyVideo } from "@/src/lib/bunny";
@@ -163,6 +164,8 @@ export const purgeExpiredTrash = inngest.createFunction(
     cron: "0 4 * * *"
   },
   async () => {
+    // A reset semester's saved grades go 14 days after the reset (src/server/semester-grades.ts).
+    await purgeExpiredSemesterGrades().catch((error: unknown) => console.error("purge-expired-trash: semester grades", error));
     const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
     const staleMedia = await prisma.mediaItem.findMany({

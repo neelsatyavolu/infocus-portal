@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   checkoutFindMany: vi.fn()
 }));
 
+vi.mock("@/src/server/semester-grades", () => ({ assertGradesUnlocked: vi.fn(async () => undefined) }));
 vi.mock("@/src/lib/auth", () => ({
   requireUserId: mocks.requireUserId,
   syncUserProfile: mocks.syncUserProfile

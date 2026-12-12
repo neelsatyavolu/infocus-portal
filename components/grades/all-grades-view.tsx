@@ -33,7 +33,7 @@ import type { GradeScore } from "@/src/lib/grade-score";
 import { gradeWeights } from "@/src/lib/grading";
 import { livestreamMaxPoints } from "@/src/lib/livestream";
 import { useClassPolicy } from "@/components/class-policy-provider";
-import { cycleSemesterTerm, parseSemesterTerm } from "@/src/lib/package-grades";
+import { cycleSemesterTerm, parseSemesterTerm, cycleNumberInSemester } from "@/src/lib/package-grades";
 import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
 import type { GradebookWeek } from "@/src/lib/student-gradebook";
 import { cn } from "@/src/lib/utils";
@@ -151,7 +151,7 @@ export function AllGradesView({
     return [
       {
         id: `fc-${cycle.cycleNumber}`,
-        name: `Cycle ${cycle.cycleNumber} Final Cut`,
+        name: `Cycle ${cycleNumberInSemester(cycle.cycleNumber)} Final Cut`,
         official: officialFinal,
         max: grading.packages.finalCutPoints,
         value: cycle.cycleNumber in overrides.finalCuts ? overrides.finalCuts[cycle.cycleNumber] : officialFinal,
@@ -165,7 +165,7 @@ export function AllGradesView({
       },
       {
         id: `ci-${cycle.cycleNumber}`,
-        name: `Cycle ${cycle.cycleNumber} Check-ins`,
+        name: `Cycle ${cycleNumberInSemester(cycle.cycleNumber)} Check-ins`,
         official: officialCheck,
         max: officialCheckPossible ?? maxCheckInPointsPerCycle(grading),
         value: cycle.cycleNumber in overrides.checkIns ? overrides.checkIns[cycle.cycleNumber] : officialCheck,

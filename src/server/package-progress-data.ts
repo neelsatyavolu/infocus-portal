@@ -221,12 +221,15 @@ async function ensureDefaultProgressRows(cycleNumbers: number[], existing: Set<n
 }
 
 /**
- * Turned-on cycles show, and so does any cycle with rows (a count that was lowered) or in
- * semester 1. A semester 2 cycle with no rows is dates planned ahead on Cycle Dates, hidden until
- * semester 2 begins.
+ * Turned-on cycles show, and so does a cycle of the same semester that still has rows (a count
+ * that was lowered) or, in semester 1, any semester 1 cycle. The other semester's cycles stay hidden: semester 2's until semester 1 is
+ * reset, even with leftover rows.
  */
 export function isShownCycle(cycleNumber: number, activeCycleNumbers: readonly number[], hasRows: boolean) {
-  return activeCycleNumbers.includes(cycleNumber) || hasRows || cycleSemesterTerm(cycleNumber) === 1;
+  if (activeCycleNumbers.includes(cycleNumber)) return true;
+  const term = activeCycleNumbers.length > 0 ? cycleSemesterTerm(activeCycleNumbers[0]!) : 1;
+  // Semester 1's cycles always show in semester 1 (a lowered count keeps its tabs).
+  return cycleSemesterTerm(cycleNumber) === term && (hasRows || term === 1);
 }
 
 type CycleRow = Awaited<ReturnType<typeof loadCycles>>[number];
@@ -251,13 +254,13 @@ function loadCycleCheck() {
 
 /**
  * The cycles when nothing needs seeding: the settings row exists and every turned-on cycle
- * (getCycleNumbers: each semester's count, semester 2 once it begins) has a PackageCycle and
- * rows. Otherwise null, and the caller seeds.
+ * (getCycleNumbers: semester 1's, or semester 2's once semester 1 is reset) has a PackageCycle
+ * and rows. Otherwise null, and the caller seeds.
  */
-export function cyclesIfComplete(rows: CycleCheckRow[], now = new Date()): CycleRow[] | null {
+export function cyclesIfComplete(rows: CycleCheckRow[]): CycleRow[] | null {
   const perSemester = rows[0]?.cyclesPerSemester;
   if (perSemester == null) return null;
-  const active = activeCycleNumbersOf({ cyclesPerSemester: perSemester, config: rows[0]?.programConfig }, now);
+  const active = activeCycleNumbersOf({ cyclesPerSemester: perSemester, config: rows[0]?.programConfig });
   const seeded = new Set(rows.filter((row) => row.hasRows).map((row) => row.cycleNumber));
   if (active.some((cycleNumber) => !seeded.has(cycleNumber))) return null;
   return rows.filter((row) => isShownCycle(row.cycleNumber, active, row.hasRows)).map((row) => ({

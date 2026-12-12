@@ -4,6 +4,7 @@ import { MEMBER_GENERAL_CYCLE_NUMBER } from "@/src/lib/member-notes";
 import { hasPlatformRole } from "@/src/lib/platform-admin";
 import { listProducerMembers } from "@/src/server/member-notes";
 import { loadExportViewer } from "@/src/server/export-viewer";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /** People on /members with their general and per-cycle producer notes. Same access as the page (AP+). */
 export async function GET() {
@@ -19,7 +20,7 @@ export async function GET() {
       .filter((cycleNumber) => cycleNumber !== MEMBER_GENERAL_CYCLE_NUMBER);
 
     const csv = buildCsv(
-      ["Name", "Email", "General notes", ...cycleNumbers.map((cycleNumber) => `Cycle ${cycleNumber} notes`)],
+      ["Name", "Email", "General notes", ...cycleNumbers.map((cycleNumber) => `Cycle ${cycleNumberInSemester(cycleNumber)} notes`)],
       members.map((member) => [
         member.name,
         member.email,

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { ArrowRightLeft, ArrowUpRight, Trash2 } from "lucide-react";
 import { ActionMenu, type MenuEntry } from "@/components/kit/menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /** The row a menu acts on, captured when it opens. */
 export type RowMenuTarget = {
@@ -101,7 +102,7 @@ export function rowMenuEntries({
           { type: "label", label: "Move to" },
           ...moveTargets.map<MenuEntry>((cycleNumber) => ({
             key: `move-${cycleNumber}`,
-            label: `Cycle ${cycleNumber}`,
+            label: `Cycle ${cycleNumberInSemester(cycleNumber)}`,
             icon: ArrowRightLeft,
             onSelect: () => onMove(cycleNumber)
           })),
@@ -178,7 +179,7 @@ export function DeleteGroupConfirm({
       open={open}
       onOpenChange={onOpenChange}
       title="Delete this group?"
-      description={`${topic ? `“${topic}”` : "This untitled group"} is removed from Cycle ${cycleNumber} with its members, group chat, feedback, approvals, proof of contact, scores and extension requests. Uploaded files stay in Drive. This can't be undone. To keep its work, use Move to another cycle.`}
+      description={`${topic ? `“${topic}”` : "This untitled group"} is removed from Cycle ${cycleNumberInSemester(cycleNumber)} with its members, group chat, feedback, approvals, proof of contact, scores and extension requests. Uploaded files stay in Drive. This can't be undone. To keep its work, use Move to another cycle.`}
       confirmLabel="Delete group"
       cancelLabel="Keep it"
       onConfirm={onConfirm}

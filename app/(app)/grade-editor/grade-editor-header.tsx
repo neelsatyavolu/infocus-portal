@@ -9,6 +9,7 @@ import { useClassPolicy } from "@/components/class-policy-provider";
 import type { CycleTab, ViewMode } from "./grade-editor-types";
 import { formatLongDate, formatPercent } from "./grade-editor-utils";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
+import { SemesterGradesButton } from "./semester-grades-dialog";
 
 /** The cycle's numbers for the context line. Null while another cycle is still loading. */
 export type CycleStats = {
@@ -141,6 +142,7 @@ export function GradeEditorHeader({
       description={description}
       actions={
         <>
+          <SemesterGradesButton />
           <Button type="button" variant="outline" onClick={onOpenMissing}>
             <ClipboardList aria-hidden />
             {/* Phones, in a cycle: the short label (still read out in full), so both actions share one row. */}

@@ -1,8 +1,10 @@
 import { Prisma } from "@prisma/client";
-import { cycleSemesterTerm, semesterCycleNumberFilter } from "@/src/lib/package-grades";
+import { semesterCycleNumberFilter } from "@/src/lib/package-grades";
+import { parseProgramConfig, type ProgramConfig } from "@/src/lib/program-config";
 import { prisma } from "@/src/lib/prisma";
 import { CUSTOM_QUEUE_CYCLE_NUMBER } from "@/src/lib/publishing-queue";
-import { resolveActiveCycleNumber } from "@/src/server/package-cycle-stage";
+import { todayDateKey } from "@/src/lib/show-assignment";
+import { semesterGradesForReset } from "@/src/server/semester-grades";
 
 export type SemesterTerm = 1 | 2;
 
@@ -58,12 +60,34 @@ export type SemesterResetSummary = {
   blockedReason?: string | null;
 };
 
-/** Why `term` can't be reset: it holds the active cycle. Only a finished semester is cleared. */
+async function loadConfig() {
+  const row = await prisma.programSetting.findUnique({ where: { id: "singleton" }, select: { config: true } });
+  return parseProgramConfig(row?.config);
+}
+
+/**
+ * Why `term` can't be reset yet, else null. Semester 1 resets once its last turn-in day has
+ * passed (or, with no turn-in day, from the S2 first show), and the reset is what turns on
+ * semester 2. Semester 2 resets after semester 1 has been, once its own last turn-in day has passed.
+ */
+export function semesterResetBlockedReason(term: SemesterTerm, config: Pick<ProgramConfig, "schoolYears" | "semesterOneResetAt">, today: string) {
+  const year = config.schoolYears.find((entry) => entry.firstDay <= today && today <= entry.lastDay);
+  if (term === 1) {
+    if (config.semesterOneResetAt) return "Semester 1 has already been reset. Semester 2 is on.";
+    const lastDay = year?.firstSemesterLastWorkDay;
+    if (lastDay && today <= lastDay) return `Semester 1 can be reset after its last turn-in day (${lastDay}).`;
+    const s2Show = year?.secondSemesterFirstShowDate;
+    if (!lastDay && s2Show && today < s2Show) return `Semester 1 can be reset from the semester 2 first show (${s2Show}).`;
+    return null;
+  }
+  if (!config.semesterOneResetAt) return "Reset semester 1 first. Semester 2 hasn't started.";
+  const lastDay = year?.secondSemesterLastWorkDay;
+  if (lastDay && today <= lastDay) return `Semester 2 can be reset after its last turn-in day (${lastDay}).`;
+  return null;
+}
+
 async function currentSemesterReason(term: SemesterTerm) {
-  const active = await resolveActiveCycleNumber();
-  return cycleSemesterTerm(active) === term
-    ? `Semester ${term} is the current semester (Cycle ${active} is active). Reset it once the next semester's cycles have started.`
-    : null;
+  return semesterResetBlockedReason(term, await loadConfig(), todayDateKey());
 }
 
 /** What a reset of `term` would remove, for the confirm dialog. */
@@ -100,6 +124,9 @@ export async function previewSemesterReset(term: SemesterTerm): Promise<Semester
  * - Every other package of the semester is deleted, with its roster.
  * - Grades, grade history, extension requests and per-cycle producer notes are deleted, and the
  *   cycles' focus and dates are cleared.
+ * - Every student's final grade is saved first (or the finalized ones kept) for 14 days
+ *   (src/server/semester-grades.ts), so the Grade Editor and students can still see them.
+ * - Resetting semester 1 turns on semester 2's cycles; resetting semester 2 goes back to semester 1.
  * Members, general producer notes, the publishing queue and everything outside package cycles stay.
  */
 export async function resetSemester(input: { term: SemesterTerm; actorUserId: string }): Promise<SemesterResetSummary> {
@@ -114,6 +141,13 @@ export async function resetSemester(input: { term: SemesterTerm; actorUserId: st
   });
   const keptIds = kept.map((row) => row.id);
   const keptRows = { rowId: { in: keptIds } };
+  const resetAt = new Date();
+  const savedGrades = await semesterGradesForReset(input.term, resetAt);
+  const nextConfig: ProgramConfig = {
+    ...(await loadConfig()),
+    semesterOneResetAt: input.term === 1 ? resetAt.toISOString() : null,
+    semesterGrades: savedGrades
+  };
 
   const [media, , , , , , , , , , , deletedRows, extensionRequests, grades, producerNotes] = await prisma.$transaction([
     // First, while the rows still link the media.
@@ -155,6 +189,10 @@ export async function resetSemester(input: { term: SemesterTerm; actorUserId: st
     prisma.programSetting.updateMany({
       where: { classBoardCycleNumber: cycleNumber },
       data: { classBoardCycleNumber: null }
+    }),
+    prisma.programSetting.update({
+      where: { id: "singleton" },
+      data: { config: nextConfig as unknown as Prisma.InputJsonValue }
     })
   ]);
 

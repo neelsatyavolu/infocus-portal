@@ -31,7 +31,7 @@ Regular reporters complete **3 packages in semester 1** and **4 in semester 2**.
 
 When an associate is a **member** of a package group, they get the student package pages (the stage bar: Brainstorming, A-roll/B-roll, Initial Cut, Final Cut) and work that package as a student. Producer review stays on Groups.
 
-Cycles **1–3** are semester 1. **Cycle 4+ is semester 2 only** — S1 gradebooks (the student Gradebook view and the Grade Editor Student tab) do not list Cycle 4.
+Cycles **1–3** are semester 1. **Stored cycle 4+ is semester 2 only**, shown as Cycle 1–3. Semester 2's cycles appear only after an admin resets semester 1 (Admin → Danger zone), which is allowed after S1's last turn-in day. Executives can finalize a semester's grades in the Grade Editor (saves each student's final grade with the portfolio counted as 100% and locks all grade edits); the reset keeps the saved grades 14 days for the Grade Editor and students' Home, then deletes them.
 
 Seeded dates (`prisma/seed-cycles-2026-27.ts`): Cycle 1 and Cycle 3 only. **Cycle 2 is deliberately unseeded** — the master document lists its A-roll (Sep 16) and initial cut (Sep 21) before its own pitching date (Oct 2), which appears to be a typo for October. Enter those by hand.
 

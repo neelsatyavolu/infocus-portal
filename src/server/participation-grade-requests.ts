@@ -1,5 +1,6 @@
 import { PlatformRole, type Prisma } from "@prisma/client";
 import { toDateKey } from "@/src/lib/extensions";
+import { assertGradesUnlocked } from "@/src/server/semester-grades";
 import { sendParticipationGradeRequestEmails } from "@/src/lib/email";
 import { participationPointsForDate } from "@/src/lib/grading";
 import { getClassPolicy } from "@/src/server/class-policy";
@@ -211,6 +212,7 @@ export async function pendingParticipationOverlay(range: { start: Date; end: Dat
 
 export async function submitParticipationGradeRequest(actor: Actor, cells: ProposedCell[]) {
   await requireGradeManager(actor);
+  await assertGradesUnlocked();
 
   const proposed = cells.map(toProposed).filter((entry) => entry.dateKey);
   if (proposed.length === 0) {
@@ -329,6 +331,7 @@ export async function decideParticipationGradeRequest(
   input: { requestId: string; approved: boolean }
 ) {
   const access = await requireGradeManager(actor);
+  if (input.approved) await assertGradesUnlocked();
 
   await prisma.$transaction(async (tx) => {
     const request = await tx.participationGradeRequest.findUnique({

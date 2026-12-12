@@ -1,4 +1,5 @@
 import { recordAssociateReviewHistory } from "@/src/server/associate-review-history";
+import { assertGradesUnlocked } from "@/src/server/semester-grades";
 import { MediaStatus, type PlatformRole, type Prisma } from "@prisma/client";
 import { cookies } from "next/headers";
 import { hasPlatformRole, isExecutiveProducer } from "@/src/lib/platform-admin";
@@ -1246,6 +1247,7 @@ export async function saveFinalCutGrade(input: {
   if (!isExecutiveProducer(input.role)) {
     throw new Error("FORBIDDEN");
   }
+  await assertGradesUnlocked();
 
   const row = await prisma.packageProgressRow.findUniqueOrThrow({
     where: { id: input.rowId },
@@ -1448,6 +1450,7 @@ export async function savePackageCycleGradeFeedback(input: {
   feedback: string;
 }) {
   requireProducer(input.role);
+  await assertGradesUnlocked();
   const feedback = normalizeCycleGradeFeedback(input.feedback);
   const row = await loadProgressMembers(input.rowId, input);
 
@@ -1480,6 +1483,7 @@ export async function publishPackageCycleGrades(input: {
   feedback?: string;
 }) {
   requireProducer(input.role);
+  await assertGradesUnlocked();
   const row = await loadProgressMembers(input.rowId, input);
   const memberIds = row.members.map((member) => member.userId);
   const existing = await prisma.packageGrade.findMany({

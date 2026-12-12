@@ -15,6 +15,7 @@ const db = vi.hoisted(() => ({
   $transaction: vi.fn()
 }));
 const actor = vi.hoisted(() => ({ role: "EXECUTIVE_PRODUCER" as string | null }));
+vi.mock("@/src/server/semester-grades", () => ({ assertGradesUnlocked: vi.fn(async () => undefined) }));
 vi.mock("@/src/lib/auth", () => ({ requireUserId: vi.fn(async () => "editor"), syncUserProfile: vi.fn(async () => ({ email: "editor@example.com" })) }));
 vi.mock("@/src/lib/email", () => ({ sendGradeEmails: vi.fn() }));
 vi.mock("@/src/lib/web-push", () => ({ isWebPushConfigured: vi.fn(() => false), sendWebPush: vi.fn() }));
@@ -26,7 +27,7 @@ vi.mock("@/src/server/livestream-credit", () => ({
   resolveLivestreamPointsByUserIds: vi.fn(async () => new Map()),
   resolveLivestreamPointsForUser: vi.fn(async () => null)
 }));
-vi.mock("@/src/server/program-settings", () => ({ getCycleNumbers: vi.fn(async () => [1]) }));
+vi.mock("@/src/server/program-settings", () => ({ getCycleNumbers: vi.fn(async () => [1]), getCycleTerm: vi.fn(async () => 1) }));
 vi.mock("@/src/lib/platform-admin", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/src/lib/platform-admin")>(),
   getPlatformRoleForEmail: vi.fn(async () => null),

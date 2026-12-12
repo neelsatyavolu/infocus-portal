@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cycleCountsSchema, type CycleCounts } from "@/src/lib/cycle-counts";
+import { semesterGradesSchema, type SemesterGrades } from "@/src/lib/semester-grades";
 import { FIRST_SHOW_DATE } from "@/src/lib/school-schedule";
 import { DEFAULT_EVENTS_POLICY, eventsPolicySchema } from "@/src/lib/policy/events-policy";
 import { DEFAULT_GRADING_POLICY, gradingPolicySchema } from "@/src/lib/policy/grading-policy";
@@ -136,7 +137,14 @@ export const programConfigSchema = z.object({
    * Package cycles in each semester (Admin → Package Cycles). Null until first saved: then the
    * counts come from the old single number (src/server/program-settings.ts).
    */
-  cycleCounts: lenient<CycleCounts | null>(cycleCountsSchema.nullable(), null)
+  cycleCounts: lenient<CycleCounts | null>(cycleCountsSchema.nullable(), null),
+  /**
+   * ISO time semester 1 was reset (Admin → Danger zone). Semester 2's cycles are on from then;
+   * resetting semester 2 clears it, so the next year starts on semester 1 again.
+   */
+  semesterOneResetAt: lenient<string | null>(z.string().nullable(), null),
+  /** A semester's finalized or reset grades (src/lib/semester-grades.ts). */
+  semesterGrades: lenient<SemesterGrades | null>(semesterGradesSchema.nullable(), null)
 });
 
 export type ProgramConfig = z.infer<typeof programConfigSchema>;

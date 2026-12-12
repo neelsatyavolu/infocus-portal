@@ -96,7 +96,7 @@ export function SemesterStrip({
           id="cycles-per-semester-hint"
           className="min-w-0 text-[13px] leading-snug text-muted-foreground @min-[36rem]/strip:order-last"
         >
-          Sets how many cycles each semester shows across the Portal. Semester 2&apos;s turn on after semester 1&apos;s last turn-in day; its dates can be set here before then. Lowering a count hides cycles but keeps their dates.
+          Sets how many cycles each semester shows across the Portal. Semester 2&apos;s turn on when semester 1 is reset (Admin → Danger zone); its dates can be set here before then. Lowering a count hides cycles but keeps their dates.
         </p>
         <ActionBar size="touch" className="shrink-0 flex-nowrap @max-[36rem]/strip:w-full">
           {SEMESTER_KEYS.map((key, index) => (

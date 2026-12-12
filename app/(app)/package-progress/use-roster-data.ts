@@ -17,6 +17,7 @@ import {
   type ProgressRow,
   type RosterUser
 } from "./roster-model";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 type QueuedSave = {
   cycleNumber: number;
@@ -285,7 +286,7 @@ export function useRosterData(initialData?: PackageProgressPayload) {
         } else {
           // The person already switched cycles ("Switch anyway"); retrying here would post this
           // cycle's rows, so only say what was lost.
-          toast.error(`Changes to Cycle ${saveJob.cycleNumber} didn't save.`);
+          toast.error(`Changes to Cycle ${cycleNumberInSemester(saveJob.cycleNumber)} didn't save.`);
         }
       }
     }
@@ -392,7 +393,7 @@ export function useRosterData(initialData?: PackageProgressPayload) {
       }
       setSavedRows(rowsRef.current.filter((row) => row.id !== rowId));
       setLocalDraftRows(draftRowsRef.current.filter((row) => row.id !== rowId));
-      toast.success(`Moved to Cycle ${toCycleNumber}.`);
+      toast.success(`Moved to Cycle ${cycleNumberInSemester(toCycleNumber)}.`);
     } catch (error) {
       setNotice({ title: "Couldn't move this group", text: errorText(error, "Failed to move package.") });
     }

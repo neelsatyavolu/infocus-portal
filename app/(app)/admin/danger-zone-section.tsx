@@ -23,7 +23,8 @@ type Summary = {
 };
 
 const CONFIRM_TEXT: Record<Term, string> = { 1: "RESET S1", 2: "RESET S2" };
-const CYCLES: Record<Term, string> = { 1: "cycles 1–3", 2: "cycles 4–6" };
+const CYCLES: Record<Term, string> = { 1: "semester 1's cycles", 2: "semester 2's cycles" };
+const NEXT: Record<Term, string> = { 1: "Semester 2's cycles turn on, numbered 1–3.", 2: "Semester 1's cycles turn on for the new year." };
 
 function plural(count: number, one: string, many = `${one}s`) {
   return `${count} ${count === 1 ? one : many}`;
@@ -116,7 +117,7 @@ export function DangerZoneSection({ onReset }: { onReset: () => Promise<void> })
       <SettingsPanel tone="danger">
         <SettingsRow
           title="Reset a semester"
-          description="Start the next semester clean. Clears a finished semester's rosters, A-roll/B-roll, Initial Cuts, grades, extensions and cycle dates. Packages with a Final Cut stay on the publishing queue. Members and general producer notes stay. The current semester can't be reset."
+          description="Ends a semester and starts the next one: semester 2's cycles appear only after semester 1 is reset. Clears the semester's rosters, A-roll/B-roll, Initial Cuts, grades, extensions and cycle dates. Each student's final grade is saved first and kept 14 days (Grade Editor → S1 grades; students see theirs on Home). Packages with a Final Cut stay on the publishing queue. Members and general producer notes stay. Semester 1 resets after its last turn-in day."
         >
           <div className="flex flex-wrap gap-2">
             <Button variant="destructive-quiet" onClick={() => openFor(1)}>
@@ -153,7 +154,7 @@ export function DangerZoneSection({ onReset }: { onReset: () => Promise<void> })
             <DialogTitle>{term ? `Reset semester ${term}` : "Reset semester"}</DialogTitle>
             <DialogDescription>
               {term
-                ? `Clears ${CYCLES[term]} so they start fresh. Videos go to Recently deleted and are removed from InFocus Drive after 7 days; everything else is deleted now and can't be undone.`
+                ? `Clears ${CYCLES[term]}. ${NEXT[term]} Final grades are saved for 14 days first. Videos go to Recently deleted and are removed from InFocus Drive after 7 days; everything else is deleted now and can't be undone.`
                 : null}
             </DialogDescription>
           </DialogHeader>

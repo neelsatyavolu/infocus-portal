@@ -15,6 +15,7 @@ import { useClassPolicy } from "@/components/class-policy-provider";
 import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
 import type { GradebookCheckIn } from "@/src/lib/student-gradebook";
 import { cn } from "@/src/lib/utils";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /**
  * Packages: one aligned row per cycle of this semester (a list, so 1–4 cycles never leave an
@@ -103,7 +104,7 @@ function PackageRow({
             {cycleLabel(cycle.cycleNumber)}
           </span>
           <h3 title={topic} className="line-clamp-2 min-w-0 text-sm font-semibold leading-snug text-foreground">
-            <span className="sr-only">{`Cycle ${cycle.cycleNumber}: `}</span>
+            <span className="sr-only">{`Cycle ${cycleNumberInSemester(cycle.cycleNumber)}: `}</span>
             {topic}
           </h3>
         </div>

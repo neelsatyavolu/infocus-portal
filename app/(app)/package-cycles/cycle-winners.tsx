@@ -10,6 +10,7 @@ import { certificateHref } from "@/components/package-cycle/package-of-cycle-car
 import { cachedValue, rememberValue } from "@/src/lib/client-cache";
 import type { PackageOfCycleWinner } from "@/src/server/package-of-cycle";
 import { cycleFullLabel } from "./cycle-dates-utils";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 export type WinnersResponse = {
   viewerUserId: string;
@@ -82,8 +83,8 @@ export function useCycleWinners() {
       });
       toast.success(
         released
-          ? `Cycle ${cycleNumber}'s Package of the Cycle is now public.`
-          : `Cycle ${cycleNumber}'s Package of the Cycle is hidden again. Only executives can see it.`
+          ? `Cycle ${cycleNumberInSemester(cycleNumber)}'s Package of the Cycle is now public.`
+          : `Cycle ${cycleNumberInSemester(cycleNumber)}'s Package of the Cycle is hidden again. Only executives can see it.`
       );
     } catch {
       toast.error("Couldn't change who sees the winners. Check your connection and try again.");

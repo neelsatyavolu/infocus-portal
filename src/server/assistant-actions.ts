@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { PackageCategory } from "@prisma/client";
+import { assertGradesUnlocked } from "@/src/server/semester-grades";
 import { z } from "zod";
 import { parseAccountInviteInput } from "@/src/lib/account-invite";
 import { revokeNasUsers, syncNasRoleFolders } from "@/src/lib/drive-user-sync";
@@ -36,6 +37,7 @@ import {
 import { officialFinalCutPoints } from "@/src/lib/package-review-mail";
 import { capAwardedForRevision } from "@/src/lib/package-revisions";
 import { getClassPolicy } from "@/src/server/class-policy";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 const PROPOSAL_TTL_MS = 10 * 60 * 1000;
 const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -675,7 +677,7 @@ export async function proposeAssistantAction(
         producerUserId: producer?.userId ?? null
       });
       return {
-        preview: createAssistantActionPreview(actorUserId, "add_package", parsed, `Add package to Cycle ${cycleNumber}`, [
+        preview: createAssistantActionPreview(actorUserId, "add_package", parsed, `Add package to Cycle ${cycleNumberInSemester(cycleNumber)}`, [
           { label: "Topic", value: parsed.topic },
           { label: "Category", value: categoryLabel(parsed.category) },
           { label: "Members", value: members.length ? members.map((member) => member.name).join(", ") : "None yet" },
@@ -758,7 +760,7 @@ export async function proposeAssistantAction(
           actorUserId,
           "set_cycle_dates",
           parsed,
-          `Update Cycle ${parsed.cycleNumber} dates`,
+          `Update Cycle ${cycleNumberInSemester(parsed.cycleNumber)} dates`,
           details
         ),
         result: { ok: true, waitingForApproval: true }
@@ -1152,7 +1154,7 @@ export async function executeAssistantAction(params: {
         skipDuplicates: true
       });
     }
-    return { message: `Added “${payload.topic}” to Cycle ${payload.cycleNumber}.` };
+    return { message: `Added “${payload.topic}” to Cycle ${cycleNumberInSemester(payload.cycleNumber)}.` };
   }
 
   if (verified.kind === "update_package") {
@@ -1228,7 +1230,7 @@ export async function executeAssistantAction(params: {
         ...(payload.finalCutDate !== undefined ? { finalCutDate: toDate(payload.finalCutDate) ?? null } : {})
       }
     });
-    return { message: `Cycle ${payload.cycleNumber} dates saved.` };
+    return { message: `Cycle ${cycleNumberInSemester(payload.cycleNumber)} dates saved.` };
   }
 
   if (verified.kind === "remove_package") {
@@ -1241,7 +1243,7 @@ export async function executeAssistantAction(params: {
       throw new Error("NOT_FOUND");
     }
     await prisma.packageProgressRow.delete({ where: { id: payload.rowId } });
-    return { message: `Removed “${row.groupTopic || "Untitled"}” from Cycle ${row.cycleNumber}.` };
+    return { message: `Removed “${row.groupTopic || "Untitled"}” from Cycle ${cycleNumberInSemester(row.cycleNumber)}.` };
   }
 
   if (verified.kind === "assign_role") {
@@ -1377,6 +1379,7 @@ export async function executeAssistantAction(params: {
 
   if (verified.kind === "set_grade") {
     const payload = setGradePayload.parse(verified.payload);
+    await assertGradesUnlocked();
     const target = await prisma.user.findUnique({
       where: { id: payload.userId },
       select: { id: true, name: true, nickname: true, email: true }
@@ -1394,7 +1397,7 @@ export async function executeAssistantAction(params: {
         where: { cycleNumber: payload.cycleNumber, userId: payload.userId }
       });
       return {
-        message: `Cleared ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ungraded.`
+        message: `Cleared ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)} to ungraded.`
       };
     }
     const existing = await prisma.packageGrade.findUnique({
@@ -1471,13 +1474,14 @@ export async function executeAssistantAction(params: {
     });
     return {
       message: payload.publish
-        ? `Set ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ${cappedAwarded}/${grading.packages.finalCutPoints} and published it.`
-        : `Set ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ${cappedAwarded}/${grading.packages.finalCutPoints}.`
+        ? `Set ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)} to ${cappedAwarded}/${grading.packages.finalCutPoints} and published it.`
+        : `Set ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)} to ${cappedAwarded}/${grading.packages.finalCutPoints}.`
     };
   }
 
   if (verified.kind === "set_portfolio") {
     const payload = setPortfolioPayload.parse(verified.payload);
+    await assertGradesUnlocked();
     const target = await prisma.user.findUnique({
       where: { id: payload.userId },
       select: { id: true, name: true, nickname: true, email: true }
@@ -1504,6 +1508,7 @@ export async function executeAssistantAction(params: {
 
   if (verified.kind === "publish_grade") {
     const payload = publishGradePayload.parse(verified.payload);
+    await assertGradesUnlocked();
     const target = await prisma.user.findUnique({
       where: { id: payload.userId },
       select: { id: true, name: true, nickname: true, email: true }
@@ -1524,8 +1529,8 @@ export async function executeAssistantAction(params: {
     });
     return {
       message: payload.published
-        ? `Published ${userDisplayName(target)} Cycle ${payload.cycleNumber}.`
-        : `Unpublished ${userDisplayName(target)} Cycle ${payload.cycleNumber}.`
+        ? `Published ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)}.`
+        : `Unpublished ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)}.`
     };
   }
 

@@ -58,42 +58,41 @@ const checkRow = (
   hasRows
 });
 
-// Semester 1 of the default 2026–27 school year: only semester 1's cycles are turned on.
-const FALL = new Date("2026-10-01T12:00:00");
-const SPRING = new Date("2027-03-01T12:00:00");
 
 describe("cyclesIfComplete", () => {
   it("returns the cycles, without the check columns, when every configured cycle has rows", () => {
-    expect(cyclesIfComplete([checkRow(1, 2), checkRow(2, 2)], FALL)).toEqual([cycle(1), cycle(2)]);
+    expect(cyclesIfComplete([checkRow(1, 2), checkRow(2, 2)])).toEqual([cycle(1), cycle(2)]);
   });
 
   it("keeps cycles beyond the configured count (cycles per semester was lowered)", () => {
-    expect(cyclesIfComplete([checkRow(1, 1), checkRow(2, 1, false)], FALL)).toEqual([cycle(1), cycle(2)]);
+    expect(cyclesIfComplete([checkRow(1, 1), checkRow(2, 1, false)])).toEqual([cycle(1), cycle(2)]);
   });
 
   it("hides a cycle above the count that has no rows (semester 2 dates planned ahead)", () => {
-    expect(cyclesIfComplete([checkRow(1, 1), checkRow(4, 1, false)], FALL)).toEqual([cycle(1)]);
+    expect(cyclesIfComplete([checkRow(1, 1), checkRow(4, 1, false)])).toEqual([cycle(1)]);
   });
 
   it("is null when a configured cycle is missing or has no rows", () => {
-    expect(cyclesIfComplete([checkRow(1, 3), checkRow(2, 3)], FALL)).toBeNull();
-    expect(cyclesIfComplete([checkRow(1, 2), checkRow(2, 2, false)], FALL)).toBeNull();
+    expect(cyclesIfComplete([checkRow(1, 3), checkRow(2, 3)])).toBeNull();
+    expect(cyclesIfComplete([checkRow(1, 2), checkRow(2, 2, false)])).toBeNull();
   });
 
-  it("turns semester 2's cycles on in spring, from the saved per-semester counts", () => {
+  it("hides semester 2 until semester 1 is reset, even with leftover rows, then shows only semester 2", () => {
     const config = { cycleCounts: { semester1: 3, semester2: 2 } };
     const rows = [1, 2, 3].map((n) => checkRow(n, 3, true, config));
-    expect(cyclesIfComplete([...rows, checkRow(4, 3, false, config)], FALL)).toEqual([cycle(1), cycle(2), cycle(3)]);
-    // Spring: cycle 4 is turned on but has no rows yet, so the caller seeds.
-    expect(cyclesIfComplete([...rows, checkRow(4, 3, false, config)], SPRING)).toBeNull();
+    expect(cyclesIfComplete([...rows, checkRow(4, 3, true, config)])).toEqual([cycle(1), cycle(2), cycle(3)]);
+    const reset = { ...config, semesterOneResetAt: "2026-12-14T18:00:00.000Z" };
+    const resetRows = [1, 2, 3].map((n) => checkRow(n, 3, false, reset));
+    // Cycle 4 is turned on but has no rows yet, so the caller seeds.
+    expect(cyclesIfComplete([...resetRows, checkRow(4, 3, false, reset)])).toBeNull();
     expect(
-      cyclesIfComplete([...rows, checkRow(4, 3, true, config), checkRow(5, 3, true, config)], SPRING)
-    ).toEqual([1, 2, 3, 4, 5].map(cycle));
+      cyclesIfComplete([...resetRows, checkRow(4, 3, true, reset), checkRow(5, 3, true, reset)])
+    ).toEqual([cycle(4), cycle(5)]);
   });
 
   it("is null with no cycles or no settings row", () => {
-    expect(cyclesIfComplete([], FALL)).toBeNull();
-    expect(cyclesIfComplete([checkRow(1, null)], FALL)).toBeNull();
+    expect(cyclesIfComplete([])).toBeNull();
+    expect(cyclesIfComplete([checkRow(1, null)])).toBeNull();
   });
 });
 
@@ -101,7 +100,7 @@ describe("ensurePackageProgressDefaults", () => {
   // The read path checks the cycles turned on today; pin today to semester 1.
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(FALL);
+    vi.setSystemTime(new Date("2026-10-01T12:00:00"));
   });
   afterEach(() => {
     vi.useRealTimers();

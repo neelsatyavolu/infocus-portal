@@ -10,6 +10,7 @@ import { ExecutiveShowsPanel } from "@/components/home/executive-shows-panel";
 import { ExecutiveLivestreamsPanel } from "@/components/home/executive-livestreams-panel";
 import { ExecutiveActivityPanel } from "@/components/home/executive-activity-panel";
 import type { ExecutiveDashboard, WeekDeadline } from "@/src/server/executive-dashboard";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 function nextDeadlineLine(deadlines: WeekDeadline[] | null) {
   const next = deadlines?.[0];
@@ -55,7 +56,7 @@ export function ExecutiveHome({
   return (
     <div className="space-y-4 sm:space-y-5">
       <PageHeader
-        eyebrow={dashboard.cycleNumber !== null ? `Cycle ${dashboard.cycleNumber}` : "Dashboard"}
+        eyebrow={dashboard.cycleNumber !== null ? `Cycle ${cycleNumberInSemester(dashboard.cycleNumber)}` : "Dashboard"}
         status={tags.length > 0 ? tags : null}
         title={firstName ? `Hi, ${firstName}` : "Dashboard"}
         description={nextDeadlineLine(dashboard.deadlines)}

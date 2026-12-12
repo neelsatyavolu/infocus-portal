@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => {
   const op = (count = 0) => vi.fn((args: unknown) => ({ args, count }));
   return {
-    resolveActiveCycleNumber: vi.fn(),
+    today: vi.fn(() => "2026-12-14"),
+    config: vi.fn((): Record<string, unknown> => ({})),
+    savedGrades: vi.fn(async (term: number) => ({ term, saved: true })),
+    settingUpdate: op(),
     rowFindMany: vi.fn(),
     rowCount: vi.fn(),
     mediaCount: vi.fn(),
@@ -31,9 +34,8 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("@/src/server/package-cycle-stage", () => ({
-  resolveActiveCycleNumber: mocks.resolveActiveCycleNumber
-}));
+vi.mock("@/src/lib/show-assignment", () => ({ todayDateKey: mocks.today }));
+vi.mock("@/src/server/semester-grades", () => ({ semesterGradesForReset: mocks.savedGrades }));
 
 vi.mock("@/src/lib/prisma", () => ({
   prisma: {
@@ -58,7 +60,11 @@ vi.mock("@/src/lib/prisma", () => ({
     packageApproval: { deleteMany: mocks.approvalDeleteMany },
     hubChat: { deleteMany: mocks.chatDeleteMany },
     packageCycle: { updateMany: mocks.cycleUpdateMany },
-    programSetting: { updateMany: mocks.settingUpdateMany }
+    programSetting: {
+      updateMany: mocks.settingUpdateMany,
+      update: mocks.settingUpdate,
+      findUnique: vi.fn(async () => ({ config: mocks.config() }))
+    }
   }
 }));
 
@@ -70,14 +76,31 @@ const S2 = { gt: 3 };
 describe("semester reset", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.resolveActiveCycleNumber.mockResolvedValue(4);
+    mocks.today.mockReturnValue("2026-12-14");
+    mocks.config.mockReturnValue({});
     mocks.rowFindMany.mockResolvedValue([{ id: "kept_1" }, { id: "kept_2" }]);
   });
 
-  it("refuses the semester the active cycle is in, before touching anything", async () => {
-    mocks.resolveActiveCycleNumber.mockResolvedValue(2);
+  it("refuses semester 1 until its last turn-in day has passed, before touching anything", async () => {
+    mocks.today.mockReturnValue("2026-12-13");
     await expect(resetSemester({ term: 1, actorUserId: "admin" })).rejects.toBeInstanceOf(SemesterResetError);
     expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("refuses semester 1 twice, and semester 2 before semester 1", async () => {
+    mocks.config.mockReturnValue({ semesterOneResetAt: "2026-12-14T00:00:00.000Z" });
+    await expect(resetSemester({ term: 1, actorUserId: "admin" })).rejects.toBeInstanceOf(SemesterResetError);
+    mocks.config.mockReturnValue({});
+    await expect(resetSemester({ term: 2, actorUserId: "admin" })).rejects.toBeInstanceOf(SemesterResetError);
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("saves the semester's grades and turns on semester 2 in the same transaction", async () => {
+    await resetSemester({ term: 1, actorUserId: "admin" });
+    expect(mocks.savedGrades).toHaveBeenCalledWith(1, expect.any(Date));
+    const { data } = mocks.settingUpdate.mock.calls[0][0] as { data: { config: Record<string, unknown> } };
+    expect(data.config.semesterOneResetAt).toEqual(expect.any(String));
+    expect(data.config.semesterGrades).toEqual({ term: 1, saved: true });
   });
 
   it("clears only S1's cycles at the start of S2", async () => {
@@ -97,9 +120,12 @@ describe("semester reset", () => {
     });
   });
 
-  it("clears S2's cycles at a new school year", async () => {
-    mocks.resolveActiveCycleNumber.mockResolvedValue(1);
+  it("clears S2's cycles at a new school year and goes back to semester 1", async () => {
+    mocks.config.mockReturnValue({ semesterOneResetAt: "2026-12-14T00:00:00.000Z" });
+    mocks.today.mockReturnValue("2027-06-01");
     await resetSemester({ term: 2, actorUserId: "admin" });
+    const { data } = mocks.settingUpdate.mock.calls[0][0] as { data: { config: Record<string, unknown> } };
+    expect(data.config.semesterOneResetAt).toBeNull();
     expect(mocks.rowDeleteMany).toHaveBeenCalledWith({ where: { cycleNumber: S2 } });
     expect(mocks.cycleUpdateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { cycleNumber: S2 } }));
   });
@@ -162,8 +188,7 @@ describe("semester reset", () => {
     expect(mocks.chatDeleteMany).toHaveBeenCalledWith({ where: { packageRowId: { in: ["kept_1", "kept_2"] } } });
   });
 
-  it("previews the counts and says when the semester is the current one", async () => {
-    mocks.resolveActiveCycleNumber.mockResolvedValue(5);
+  it("previews the counts and says when the semester can't be reset yet", async () => {
     mocks.rowCount.mockImplementation(({ where }: { where: Record<string, unknown> }) => ("OR" in where ? 2 : 9));
     mocks.mediaCount.mockResolvedValue(30);
     mocks.gradeCount.mockResolvedValue(20);
@@ -171,8 +196,8 @@ describe("semester reset", () => {
     mocks.noteCount.mockResolvedValue(0);
     const summary = await previewSemesterReset(2);
     expect(summary).toMatchObject({ packagesKept: 2, packagesDeleted: 7, mediaRemoved: 30, grades: 20 });
-    expect(summary.blockedReason).toMatch(/current semester/);
-    mocks.resolveActiveCycleNumber.mockResolvedValue(1);
+    expect(summary.blockedReason).toMatch(/Reset semester 1 first/);
+    mocks.config.mockReturnValue({ semesterOneResetAt: "2026-12-14T00:00:00.000Z" });
     expect((await previewSemesterReset(2)).blockedReason).toBeNull();
   });
 });

@@ -26,13 +26,14 @@ import {
 } from "./request-view";
 import { useExtensionRequests } from "./use-extension-requests";
 import { useRequestQueue } from "./use-request-queue";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 function viewsOf(payload: Payload) {
   return sortViews(payload.requests.map((entry) => buildRequestView(entry, payload.currentUserId)));
 }
 
 function contextOf(view: RequestView) {
-  return `${view.title} · Cycle ${view.entry.cycleNumber}`;
+  return `${view.title} · Cycle ${cycleNumberInSemester(view.entry.cycleNumber)}`;
 }
 
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five"];
@@ -227,7 +228,7 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
         submitting={submitting}
         pendingWarning={
           hasLiveRequestFor(views ?? [], requestCycle, ["PENDING"])
-            ? `Your group already has a pending request for Cycle ${requestCycle}.`
+            ? `Your group already has a pending request for Cycle ${requestCycle === null ? "" : cycleNumberInSemester(requestCycle)}.`
             : null
         }
         onSubmit={() => void submitRequest()}

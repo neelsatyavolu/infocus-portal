@@ -1,8 +1,6 @@
 import type { PlatformRole } from "@prisma/client";
 import { hasPlatformRole } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
-import { semesterTwoStarted } from "@/src/lib/cycle-counts";
-import { todayDateKey } from "@/src/lib/show-assignment";
 import { cycleCountsOf, cycleDatesNumbers, getCycleNumbers, getProgramConfig, getProgramSettings } from "@/src/server/program-settings";
 
 export function toDateKey(value: Date | null) {
@@ -52,7 +50,7 @@ export async function loadPackageCycles(role: PlatformRole | null) {
     canEdit,
     canEditCycleCount,
     cycleCounts,
-    semesterTwoStarted: semesterTwoStarted(config.schoolYears, todayDateKey()),
+    semesterTwoStarted: Boolean(config.semesterOneResetAt),
     cycles: cycleNumbers.map((cycleNumber) => {
       const cycle = byNumber.get(cycleNumber);
       return {

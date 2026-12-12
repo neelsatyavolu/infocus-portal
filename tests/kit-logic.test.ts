@@ -167,7 +167,7 @@ describe("small formatters", () => {
 
   it("names cycles with two digits and an optional focus", () => {
     expect(cycleLabel(3)).toBe("Cycle 03");
-    expect(cycleLabel(12, " Sports ")).toBe("Cycle 12 · Sports");
+    expect(cycleLabel(5, " Sports ")).toBe("Cycle 02 · Sports");
     expect(cycleLabel(1, "")).toBe("Cycle 01");
   });
 

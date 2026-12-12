@@ -5,12 +5,10 @@ import {
   cycleCountsFromLegacy,
   cycleCountsSchema,
   plannedCycleNumbers,
-  semesterTwoStarted,
   type CycleCounts
 } from "@/src/lib/cycle-counts";
 import { parseProgramConfig, type ProgramConfig } from "@/src/lib/program-config";
 import { prisma } from "@/src/lib/prisma";
-import { todayDateKey } from "@/src/lib/show-assignment";
 import { workTurnInClosedAfter, workTurnInClosedMessage } from "@/src/lib/work-turn-in";
 
 export const DEFAULT_CYCLES_PER_SEMESTER = 3;
@@ -42,13 +40,22 @@ export function cycleCountsOf(settings: { cyclesPerSemester: number; config: unk
 }
 
 /**
- * The cycles turned on today (src/lib/cycle-counts.ts activeCycleNumbers): semester 1's, plus
- * semester 2's once it has begun. For a settings row read directly (the one-query read path).
+ * The cycles turned on now (src/lib/cycle-counts.ts activeCycleNumbers): semester 1's until it is
+ * reset, then semester 2's. For a settings row read directly (the one-query read path).
  */
-export function activeCycleNumbersOf(settings: { cyclesPerSemester: number; config: unknown }, now = new Date()) {
+export function activeCycleNumbersOf(settings: { cyclesPerSemester: number; config: unknown }) {
   const config = parseProgramConfig(settings.config);
   const counts = config.cycleCounts ?? cycleCountsFromLegacy(settings.cyclesPerSemester);
-  return activeCycleNumbers(counts, semesterTwoStarted(config.schoolYears, todayDateKey(now)));
+  return activeCycleNumbers(counts, Boolean(config.semesterOneResetAt));
+}
+
+/** The semester whose cycles are on: 2 once semester 1 has been reset, else 1. */
+export function cycleTermOf(config: Pick<ProgramConfig, "semesterOneResetAt">): 1 | 2 {
+  return config.semesterOneResetAt ? 2 : 1;
+}
+
+export async function getCycleTerm() {
+  return cycleTermOf(parseProgramConfig((await getProgramSettings()).config));
 }
 
 export async function getCycleCounts() {
@@ -63,8 +70,8 @@ export async function setCycleCounts(value: CycleCounts) {
 }
 
 /** The cycles turned on today, in order. */
-export async function getCycleNumbers(now = new Date()) {
-  return activeCycleNumbersOf(await getProgramSettings(), now);
+export async function getCycleNumbers() {
+  return activeCycleNumbersOf(await getProgramSettings());
 }
 
 /**

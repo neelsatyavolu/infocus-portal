@@ -341,7 +341,7 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
                       ? stripShown
                         ? CLOSE_NOTE
                         : `${pluralCycles(cycleCounts.semester2)} · ${CLOSE_NOTE}`
-                      : `Planned ahead. The rest of the Portal shows these cycles after semester 1's last turn-in day.`
+                      : `Planned ahead. The rest of the Portal shows these cycles once semester 1 is reset.`
                   }
                 />
                 {termBody(schedule, 2)}

@@ -12,6 +12,7 @@ import { CAPACITY_TONE, CREW_OPEN, dayKindTag, splitRoleLine } from "./board-for
 import { BOARD_TEXT } from "./board-scale";
 import { BoardRowCount } from "./board-row-count";
 import { BoardTag } from "./board-tag";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 const STREAM_LIST_ID = "class-board-livestream-list";
 const CALENDAR_LIST_ID = "class-board-calendar-list";
@@ -158,7 +159,7 @@ function DueNext({ deadlines }: { deadlines: ClassBoardDeadline[] }) {
                 <time dateTime={deadline.dateKey} className="font-mono-broadcast tabular-nums">
                   {formatGateDate(deadline.dateKey)}
                 </time>
-                {` · Cycle ${deadline.cycleNumber}`}
+                {` · Cycle ${cycleNumberInSemester(deadline.cycleNumber)}`}
               </p>
             </li>
           ))}

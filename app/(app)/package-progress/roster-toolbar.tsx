@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ROSTER_FILTER_LABELS, ROSTER_FILTERS, type AssignedUser, type CycleTab, type RosterFilter } from "./roster-model";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 export type RosterMode = "view" | "edit";
 
@@ -241,8 +242,8 @@ export function CycleSwitchConfirm({
       title="Switch cycles?"
       description={
         saveFailed
-          ? `Some changes haven't saved. Switch to Cycle ${target} and drop them?`
-          : `Changes are still saving. Switch to Cycle ${target} anyway?`
+          ? `Some changes haven't saved. Switch to Cycle ${target === "" ? "" : cycleNumberInSemester(target)} and drop them?`
+          : `Changes are still saving. Switch to Cycle ${target === "" ? "" : cycleNumberInSemester(target)} anyway?`
       }
       confirmLabel="Switch anyway"
       cancelLabel="Stay"

@@ -52,28 +52,10 @@ export function plannedCycleNumbers(counts: CycleCounts) {
   return [...semesterOneCycleNumbers(counts), ...semesterTwoCycleNumbers(counts)];
 }
 
-type SemesterYear = {
-  firstDay: string;
-  lastDay: string;
-  secondSemesterFirstShowDate?: string;
-  firstSemesterLastWorkDay?: string | null;
-};
-
 /**
- * Semester 2 has begun for the Portal: the day after semester 1's last turn-in day, or (when that
- * day isn't set) its first show. Outside every school year, it hasn't.
+ * The cycles the Portal turns on (tabs, rosters, grades): semester 1's until it is reset, then
+ * semester 2's. Cycle Dates still lists both so semester 2 can be planned ahead.
  */
-export function semesterTwoStarted(schoolYears: readonly SemesterYear[], today: string) {
-  const year = schoolYears.find((entry) => entry.firstDay <= today && today <= entry.lastDay);
-  if (!year) return false;
-  if (year.firstSemesterLastWorkDay) return today > year.firstSemesterLastWorkDay;
-  return Boolean(year.secondSemesterFirstShowDate && today >= year.secondSemesterFirstShowDate);
-}
-
-/**
- * The cycles the Portal turns on (tabs, rosters, grades): semester 1's, plus semester 2's once
- * it has begun. Semester 2's dates can still be planned ahead on Cycle Dates.
- */
-export function activeCycleNumbers(counts: CycleCounts, semesterTwoHasStarted: boolean) {
-  return semesterTwoHasStarted ? plannedCycleNumbers(counts) : semesterOneCycleNumbers(counts);
+export function activeCycleNumbers(counts: CycleCounts, semesterOneReset: boolean) {
+  return semesterOneReset ? semesterTwoCycleNumbers(counts) : semesterOneCycleNumbers(counts);
 }

@@ -3,7 +3,8 @@ import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { getPlatformAccess } from "@/src/lib/platform-admin";
 import { asApiJson } from "@/src/server/as-api-json";
 import { listAccessRequests, listPlatformUsers, listRoleAssignments } from "@/src/server/platform-admin-lists";
-import { getProgramSettings } from "@/src/server/program-settings";
+import { DEFAULT_CYCLE_COUNTS } from "@/src/lib/cycle-counts";
+import { cycleCountsOf, getProgramSettings } from "@/src/server/program-settings";
 import AdminClient from "./admin-client";
 import type { AdminInitialData } from "./use-admin-data";
 
@@ -28,7 +29,7 @@ async function loadInitialAdmin(): Promise<AdminInitialData | null> {
       }
     };
     if (!access.canManageAllowedEmails) {
-      return asApiJson({ me, roles: [], users: [], requests: [], cyclesPerSemester: 3 });
+      return asApiJson({ me, roles: [], users: [], requests: [], cycleCounts: DEFAULT_CYCLE_COUNTS });
     }
 
     const [roles, users, requests, settings] = await Promise.all([
@@ -39,7 +40,7 @@ async function loadInitialAdmin(): Promise<AdminInitialData | null> {
     ]);
     // GET /api/platform/users sends names as stored (okUnmapped); the rest go through ok().
     const plainUsers = JSON.parse(JSON.stringify(users)) as AdminInitialData["users"];
-    const mapped = asApiJson({ me, roles, requests, cyclesPerSemester: settings.cyclesPerSemester });
+    const mapped = asApiJson({ me, roles, requests, cycleCounts: cycleCountsOf(settings) });
     // Prisma's role enum and Date fields arrive as the client's string types after the round trip.
     return { ...mapped, users: plainUsers } as unknown as AdminInitialData;
   } catch (error) {

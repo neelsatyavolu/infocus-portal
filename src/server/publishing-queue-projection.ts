@@ -1,12 +1,13 @@
 import type { Prisma } from "@prisma/client";
 import { finalCutDeadlinePassed } from "@/src/lib/deadlines";
+import { plannedCycleNumbers } from "@/src/lib/cycle-counts";
 import { parseProgramConfig } from "@/src/lib/program-config";
 import { prisma } from "@/src/lib/prisma";
 import { CUSTOM_QUEUE_CYCLE_NUMBER, CUSTOM_QUEUE_GROUP_TYPE } from "@/src/lib/publishing-queue";
 import { projectOverflow, type ProjectionShowDay } from "@/src/lib/publishing-queue-projection";
 import { firstShowDateFor, isSpecialShowDay, resolveScheduleDay, type SchedulePolicy } from "@/src/lib/school-schedule";
 import { addDaysToDateKey, todayDateKey } from "@/src/lib/show-assignment";
-import { getProgramSettings } from "@/src/server/program-settings";
+import { cycleCountsOf, getProgramSettings } from "@/src/server/program-settings";
 import { loadScheduleOverrides } from "@/src/server/show-schedule";
 
 const ROSTER_PACKAGE = {
@@ -61,7 +62,7 @@ export async function loadOverflowProjection(now = new Date()) {
       packages: row._count._all,
       finished: finalCutDeadlinePassed(finalCutDates.get(row.cycleNumber), now)
     })),
-    cyclesInYear: settings.cyclesPerSemester * 2,
+    cycleNumbersInYear: plannedCycleNumbers(cycleCountsOf(settings)),
     airedPackages,
     upcomingCustomPackages,
     showDays,

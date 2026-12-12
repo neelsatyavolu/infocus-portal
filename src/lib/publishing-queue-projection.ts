@@ -19,7 +19,7 @@ export type ProjectionShowDay = { date: string; special: boolean };
 
 export type OverflowProjection = {
   overflow: number;
-  /** Packages the whole year is expected to make (cycles 1…N, rounded). */
+  /** Packages the whole year is expected to make (every planned cycle, rounded). */
   projectedPackages: number;
   /** Projected packages not aired yet, plus custom packages queued from today on. */
   packagesLeftToAir: number;
@@ -29,6 +29,7 @@ export type OverflowProjection = {
   estimatePerCycle: number;
   /** The cycle that estimate comes from (stored number). */
   basisCycleNumber: number;
+  /** Cycles the year plans (Admin → Package Cycles, both semesters). */
   cyclesInYear: number;
   lastDay: string;
 };
@@ -45,9 +46,13 @@ export function latestCycleEstimate(cycles: readonly ProjectionCycle[]) {
 }
 
 /** Finished cycles count as made; a cycle still under way or not started counts as at least the estimate. */
-export function projectYearPackages(cycles: readonly ProjectionCycle[], cyclesInYear: number, estimate: number) {
+export function projectYearPackages(
+  cycles: readonly ProjectionCycle[],
+  cycleNumbersInYear: readonly number[],
+  estimate: number
+) {
   let total = 0;
-  for (let cycleNumber = 1; cycleNumber <= cyclesInYear; cycleNumber += 1) {
+  for (const cycleNumber of cycleNumbersInYear) {
     const cycle = cycles.find((entry) => entry.cycleNumber === cycleNumber);
     if (cycle?.finished) total += cycle.packages;
     else total += Math.max(cycle?.packages ?? 0, estimate);
@@ -74,7 +79,8 @@ export function packageSlotsLeft(days: readonly ProjectionShowDay[], secondSemes
 
 export function projectOverflow(input: {
   cycles: readonly ProjectionCycle[];
-  cyclesInYear: number;
+  /** Stored numbers of every cycle the year plans (semester 2 starts at 4). */
+  cycleNumbersInYear: readonly number[];
   /** Roster packages (cycle 1+) queued for a show before today. */
   airedPackages: number;
   /** Custom packages queued for today or later, or with no show yet: they take slots too. */
@@ -86,7 +92,7 @@ export function projectOverflow(input: {
 }): OverflowProjection | null {
   const estimate = latestCycleEstimate(input.cycles);
   if (estimate === null) return null;
-  const projectedPackages = projectYearPackages(input.cycles, input.cyclesInYear, estimate.packages);
+  const projectedPackages = projectYearPackages(input.cycles, input.cycleNumbersInYear, estimate.packages);
   const packagesLeftToAir = Math.max(0, projectedPackages - input.airedPackages) + input.upcomingCustomPackages;
   const slotsLeft = packageSlotsLeft(input.showDays, input.secondSemesterStart);
   return {
@@ -96,7 +102,7 @@ export function projectOverflow(input: {
     slotsLeft,
     estimatePerCycle: estimate.packages,
     basisCycleNumber: estimate.cycleNumber,
-    cyclesInYear: input.cyclesInYear,
+    cyclesInYear: input.cycleNumbersInYear.length,
     lastDay: input.lastDay
   };
 }

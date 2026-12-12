@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DEFAULT_CYCLE_COUNTS, type CycleCounts } from "@/src/lib/cycle-counts";
 import { cachedValue, rememberValue } from "@/src/lib/client-cache";
 import { announceAccessRequests } from "./admin-events";
 import {
@@ -23,7 +24,7 @@ export type AdminInitialData = {
   roles: RoleAssignment[];
   users: PlatformUser[];
   requests: PlatformAccessRequest[];
-  cyclesPerSemester: number;
+  cycleCounts: CycleCounts;
 };
 
 type Snapshot = AdminInitialData & {
@@ -54,7 +55,7 @@ export function useAdminData(initialData: AdminInitialData | null) {
   const [roles, setRoles] = useState<RoleAssignment[]>(initial?.roles ?? []);
   const [users, setUsers] = useState<PlatformUser[]>(initial?.users ?? []);
   const [requests, setRequests] = useState<PlatformAccessRequest[]>(initial?.requests ?? []);
-  const [cyclesPerSemester, setCyclesPerSemester] = useState(initial?.cyclesPerSemester ?? 3);
+  const [cycleCounts, setCycleCounts] = useState<CycleCounts>(initial?.cycleCounts ?? DEFAULT_CYCLE_COUNTS);
   const [stats, setStats] = useState<PlatformStats | null>(initial?.stats ?? null);
   const [statsError, setStatsError] = useState<string | null>(null);
   const [backups, setBackups] = useState<BackupStatus | null>(initial?.backups ?? null);
@@ -110,10 +111,10 @@ export function useAdminData(initialData: AdminInitialData | null) {
               getData<RoleAssignment[]>("/api/platform/roles"),
               getData<PlatformUser[]>("/api/platform/users"),
               getData<PlatformAccessRequest[]>("/api/platform/access-requests"),
-              getData<{ cyclesPerSemester: number }>("/api/platform/program-settings")
+              getData<{ cycleCounts: CycleCounts }>("/api/platform/program-settings")
             ]);
 
-            setCyclesPerSemester(program.cyclesPerSemester);
+            setCycleCounts(program.cycleCounts);
             setRoles(nextRoles);
             setUsers(nextUsers);
             setRequests(nextRequests);
@@ -179,8 +180,8 @@ export function useAdminData(initialData: AdminInitialData | null) {
 
   useEffect(() => {
     if (!me || !listsLoaded) return;
-    rememberValue<Snapshot>(CACHE_KEY, { me, roles, users, requests, cyclesPerSemester, stats, backups });
-  }, [me, roles, users, requests, cyclesPerSemester, stats, backups, listsLoaded]);
+    rememberValue<Snapshot>(CACHE_KEY, { me, roles, users, requests, cycleCounts, stats, backups });
+  }, [me, roles, users, requests, cycleCounts, stats, backups, listsLoaded]);
 
   const updateUser = useCallback((updated: PlatformUser) => {
     setUsers((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)));
@@ -199,8 +200,8 @@ export function useAdminData(initialData: AdminInitialData | null) {
     users,
     requests,
     pendingRequests: pendingCount(requests),
-    cyclesPerSemester,
-    setCyclesPerSemester,
+    cycleCounts,
+    setCycleCounts,
     stats,
     statsError,
     backups,

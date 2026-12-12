@@ -3,16 +3,10 @@ import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { ok } from "@/src/lib/http";
 import { getPlatformAccess, hasPlatformRole } from "@/src/lib/platform-admin";
-import {
-  MAX_CYCLES_PER_SEMESTER,
-  MIN_CYCLES_PER_SEMESTER,
-  getProgramSettings,
-  setCyclesPerSemester
-} from "@/src/server/program-settings";
+import { cycleCountsSchema } from "@/src/lib/cycle-counts";
+import { getCycleCounts, setCycleCounts } from "@/src/server/program-settings";
 
-const payloadSchema = z.object({
-  cyclesPerSemester: z.number().int().min(MIN_CYCLES_PER_SEMESTER).max(MAX_CYCLES_PER_SEMESTER)
-});
+const payloadSchema = z.object({ cycleCounts: cycleCountsSchema });
 
 export async function GET() {
   try {
@@ -24,10 +18,8 @@ export async function GET() {
       throw new Error("FORBIDDEN");
     }
 
-    const settings = await getProgramSettings();
-
     return ok({
-      cyclesPerSemester: settings.cyclesPerSemester,
+      cycleCounts: await getCycleCounts(),
       canEdit: hasPlatformRole(access.role, "EXECUTIVE_PRODUCER")
     });
   } catch (error) {
@@ -47,9 +39,7 @@ export async function POST(request: Request) {
     }
 
     const payload = payloadSchema.parse(await request.json());
-    const settings = await setCyclesPerSemester(payload.cyclesPerSemester);
-
-    return ok({ cyclesPerSemester: settings.cyclesPerSemester });
+    return ok({ cycleCounts: await setCycleCounts(payload.cycleCounts) });
   } catch (error) {
     return handleRouteError(error);
   }

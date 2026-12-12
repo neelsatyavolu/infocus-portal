@@ -19,7 +19,8 @@ import {
   listAssistantGroups,
   listAssistantProducedGroups
 } from "@/src/server/assistant-lookups";
-import { assertValidCycleNumber, setCyclesPerSemester } from "@/src/server/program-settings";
+import { assertValidCycleNumber, getCycleCounts, setCycleCounts } from "@/src/server/program-settings";
+import { MAX_CYCLES_IN_SEMESTER, MIN_CYCLES_IN_SEMESTER } from "@/src/lib/cycle-counts";
 import { setQueuedForAir } from "@/src/server/publishing-queue";
 import { listUpcomingShows } from "@/src/server/show-schedule";
 import { FINAL_CUT_POINTS_LIMIT } from "@/src/lib/policy/grading-policy";
@@ -122,7 +123,9 @@ const queuePackagePayload = z.object({
 });
 
 const setCyclesCountPayload = z.object({
-  cyclesPerSemester: z.number().int().min(1).max(8)
+  /** Which semester; both when missing. */
+  semester: z.union([z.literal(1), z.literal(2)]).optional(),
+  count: z.number().int().min(MIN_CYCLES_IN_SEMESTER).max(MAX_CYCLES_IN_SEMESTER)
 });
 
 const decideAccessPayload = z.object({
@@ -846,14 +849,20 @@ export async function proposeAssistantAction(
     }
 
     if (name === "propose_set_cycles_per_semester") {
-      const parsed = setCyclesCountPayload.parse({ cyclesPerSemester: Number(args.count ?? args.cyclesPerSemester) });
+      const parsed = setCyclesCountPayload.parse({
+        semester: args.semester === undefined || args.semester === null ? undefined : Number(args.semester),
+        count: Number(args.count)
+      });
       return {
         preview: createAssistantActionPreview(
           actorUserId,
           "set_cycles_per_semester",
           parsed,
           "Set cycles per semester",
-          [{ label: "Cycles", value: String(parsed.cyclesPerSemester) }]
+          [
+            { label: "Semester", value: parsed.semester ? `Semester ${parsed.semester}` : "Both semesters" },
+            { label: "Cycles", value: String(parsed.count) }
+          ]
         ),
         result: { ok: true, waitingForApproval: true }
       };
@@ -1271,8 +1280,12 @@ export async function executeAssistantAction(params: {
 
   if (verified.kind === "set_cycles_per_semester") {
     const payload = setCyclesCountPayload.parse(verified.payload);
-    const settings = await setCyclesPerSemester(payload.cyclesPerSemester);
-    return { message: `Each semester now has ${settings.cyclesPerSemester} package cycles.` };
+    const current = await getCycleCounts();
+    const counts = await setCycleCounts({
+      semester1: payload.semester === 2 ? current.semester1 : payload.count,
+      semester2: payload.semester === 1 ? current.semester2 : payload.count
+    });
+    return { message: `Semester 1 now has ${counts.semester1} package cycles and semester 2 has ${counts.semester2}.` };
   }
 
   if (verified.kind === "decide_access") {
@@ -1788,10 +1801,11 @@ export const ASSISTANT_ADMIN_TOOLS = [
     type: "function" as const,
     function: {
       name: "propose_set_cycles_per_semester",
-      description: "Propose how many package cycles run each semester.",
+      description:
+        "Propose how many package cycles (1–3) a semester runs. Give semester 1 or 2, or leave it out to set both.",
       parameters: {
         type: "object",
-        properties: { count: { type: "integer" } },
+        properties: { semester: { type: "integer", enum: [1, 2] }, count: { type: "integer", minimum: 1, maximum: 3 } },
         required: ["count"],
         additionalProperties: false
       }

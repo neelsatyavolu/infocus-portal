@@ -1,7 +1,9 @@
 import type { PlatformRole } from "@prisma/client";
 import { hasPlatformRole } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
-import { cycleDatesNumbers, getCyclesPerSemester, getCycleNumbers } from "@/src/server/program-settings";
+import { semesterTwoStarted } from "@/src/lib/cycle-counts";
+import { todayDateKey } from "@/src/lib/show-assignment";
+import { cycleCountsOf, cycleDatesNumbers, getCycleNumbers, getProgramConfig, getProgramSettings } from "@/src/server/program-settings";
 
 export function toDateKey(value: Date | null) {
   if (!value) return null;
@@ -32,13 +34,14 @@ export async function ensureDefaultCycles() {
 export async function loadPackageCycles(role: PlatformRole | null) {
   const canEdit = hasPlatformRole(role, "ASSOCIATE_PRODUCER");
   const canEditCycleCount = hasPlatformRole(role, "EXECUTIVE_PRODUCER");
-  const cyclesPerSemester = await getCyclesPerSemester();
+  const [settings, config] = await Promise.all([getProgramSettings(), getProgramConfig()]);
+  const cycleCounts = cycleCountsOf(settings);
 
   await ensureDefaultCycles();
 
-  // Semester 2's cycles show here even before the count reaches them; a cycle without a row yet
-  // shows with no dates, and its first save creates the row.
-  const cycleNumbers = cycleDatesNumbers(cyclesPerSemester);
+  // Semester 2's cycles show here before semester 2 begins; a cycle without a row yet shows with
+  // no dates, and its first save creates the row.
+  const cycleNumbers = cycleDatesNumbers(cycleCounts);
   const cycles = await prisma.packageCycle.findMany({
     where: { cycleNumber: { in: cycleNumbers } },
     orderBy: { cycleNumber: "asc" }
@@ -48,7 +51,8 @@ export async function loadPackageCycles(role: PlatformRole | null) {
   return {
     canEdit,
     canEditCycleCount,
-    cyclesPerSemester,
+    cycleCounts,
+    semesterTwoStarted: semesterTwoStarted(config.schoolYears, todayDateKey()),
     cycles: cycleNumbers.map((cycleNumber) => {
       const cycle = byNumber.get(cycleNumber);
       return {

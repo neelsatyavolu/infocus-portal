@@ -36,7 +36,11 @@ vi.mock("@/src/server/platform-admin-lists", () => ({
   listPlatformUsers: mocks.users,
   listAccessRequests: mocks.requests
 }));
-vi.mock("@/src/server/program-settings", () => ({ getProgramSettings: mocks.settings }));
+vi.mock("@/src/server/program-settings", async () => ({
+  cycleCountsOf: (await vi.importActual<typeof import("@/src/server/program-settings")>("@/src/server/program-settings"))
+    .cycleCountsOf,
+  getProgramSettings: mocks.settings
+}));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
     throw new Error(`REDIRECT:${path}`);
@@ -131,7 +135,13 @@ describe("server first paint", () => {
   });
 
   it("Cycle Dates: loads the cycles for this role", async () => {
-    mocks.cycles.mockResolvedValue({ canEdit: true, canEditCycleCount: false, cyclesPerSemester: 3, cycles: [] });
+    mocks.cycles.mockResolvedValue({
+      canEdit: true,
+      canEditCycleCount: false,
+      cycleCounts: { semester1: 3, semester2: 3 },
+      semesterTwoStarted: false,
+      cycles: []
+    });
     expect(initialOf(await PackageCyclesPage())).toMatchObject({ canEdit: true, cycles: [] });
     expect(mocks.cycles).toHaveBeenCalledWith("ASSOCIATE_PRODUCER");
   });
@@ -148,19 +158,19 @@ describe("server first paint", () => {
     mocks.roles.mockResolvedValue([{ id: "r1", email: "otto@example.edu", role: "EXECUTIVE_PRODUCER", createdAt }]);
     mocks.users.mockResolvedValue([{ id: "u1", email: "sage@example.edu", name: "Sage", nickname: "S", createdAt }]);
     mocks.requests.mockResolvedValue([]);
-    mocks.settings.mockResolvedValue({ cyclesPerSemester: 4 });
+    mocks.settings.mockResolvedValue({ cyclesPerSemester: 3, config: { cycleCounts: { semester1: 3, semester2: 2 } } });
 
     const data = initialOf(await AdminPage()) as {
       me: { permissions: { canManageAllowedEmails: boolean } };
       roles: Array<{ createdAt: string }>;
       users: Array<{ name: string }>;
-      cyclesPerSemester: number;
+      cycleCounts: { semester1: number; semester2: number };
     };
     expect(data.me.permissions.canManageAllowedEmails).toBe(true);
     expect(data.roles[0].createdAt).toBe("2026-09-01T00:00:00.000Z");
     // GET /api/platform/users sends names as stored.
     expect(data.users[0].name).toBe("Sage");
-    expect(data.cyclesPerSemester).toBe(4);
+    expect(data.cycleCounts).toEqual({ semester1: 3, semester2: 2 });
   });
 
   it("Admin: no lists for anyone below executive producer", async () => {

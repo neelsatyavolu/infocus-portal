@@ -28,7 +28,9 @@ describe("projected overflow", () => {
       { cycleNumber: 3, packages: 20, finished: false }
     ];
     // 12 + 17 + 20 (cycle 3 under way, at the estimate) + 20 × 3
-    expect(projectYearPackages(cycles, 6, 20)).toBe(109);
+    expect(projectYearPackages(cycles, [1, 2, 3, 4, 5, 6], 20)).toBe(109);
+    // Two cycles planned in semester 2 (stored 4 and 5).
+    expect(projectYearPackages(cycles, [1, 2, 3, 4, 5], 20)).toBe(89);
   });
 
   it("takes lost shows off each semester, counting named or held shows toward them", () => {
@@ -47,7 +49,7 @@ describe("projected overflow", () => {
         { cycleNumber: 1, packages: 12, finished: true },
         { cycleNumber: 2, packages: 17, finished: true }
       ],
-      cyclesInYear: 6,
+      cycleNumbersInYear: [1, 2, 3, 4, 5, 6],
       airedPackages: 20,
       upcomingCustomPackages: 1,
       showDays: days(["2027-01-08", "2027-01-13", "2027-01-15", "2027-01-20"]),
@@ -66,7 +68,7 @@ describe("projected overflow", () => {
   });
 
   it("never goes below zero, and is null with no packages yet", () => {
-    const base = { cyclesInYear: 2, airedPackages: 0, upcomingCustomPackages: 0, secondSemesterStart: null, lastDay: "2027-06-03" };
+    const base = { cycleNumbersInYear: [1, 2], airedPackages: 0, upcomingCustomPackages: 0, secondSemesterStart: null, lastDay: "2027-06-03" };
     const many = days(Array.from({ length: 30 }, (_, index) => `2027-02-${String(index + 1).padStart(2, "0")}`));
     expect(projectOverflow({ ...base, cycles: [{ cycleNumber: 1, packages: 2, finished: true }], showDays: many })?.overflow).toBe(0);
     expect(projectOverflow({ ...base, cycles: [], showDays: many })).toBeNull();

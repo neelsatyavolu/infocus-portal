@@ -205,8 +205,8 @@ describe("edit layout", () => {
 });
 
 describe("cycle count", () => {
-  it("clamps to whole numbers from 1 to 8", () => {
-    expect(clampCycleCount(9)).toBe(8);
+  it("clamps to whole numbers from 1 to 3 (a semester's cycles)", () => {
+    expect(clampCycleCount(9)).toBe(3);
     expect(clampCycleCount(0)).toBe(1);
     expect(clampCycleCount(-3)).toBe(1);
     expect(clampCycleCount(2.5)).toBe(2);
@@ -216,8 +216,8 @@ describe("cycle count", () => {
   it("reads an empty field as no value", () => {
     expect(parseCycleCount("")).toBeNull();
     expect(parseCycleCount("  ")).toBeNull();
-    expect(parseCycleCount("4")).toBe(4);
-    expect(parseCycleCount("12")).toBe(8);
+    expect(parseCycleCount("2")).toBe(2);
+    expect(parseCycleCount("12")).toBe(3);
   });
 });
 

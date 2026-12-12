@@ -13,7 +13,8 @@ import { relativeDaysLabel } from "@/components/kit/tone";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cachedValue, rememberValue } from "@/src/lib/client-cache";
-import { SEMESTER_TWO_CYCLE_NUMBERS, cycleSemesterTerm } from "@/src/lib/package-grades";
+import { DEFAULT_CYCLE_COUNTS, type CycleCounts } from "@/src/lib/cycle-counts";
+import { cycleSemesterTerm } from "@/src/lib/package-grades";
 import {
   cycleFullLabel,
   dirtyCycleNumbers,
@@ -70,7 +71,6 @@ function cycleList(numbers: number[]) {
 }
 
 /** The last semester 2 cycle; until the count reaches it, semester 2 shows only on this page. */
-const LAST_S2_CYCLE_NUMBER = SEMESTER_TWO_CYCLE_NUMBERS[SEMESTER_TWO_CYCLE_NUMBERS.length - 1];
 
 function inTerm<T>(items: readonly T[], cycleNumberOf: (item: T) => number, term: 1 | 2) {
   return items.filter((item) => cycleSemesterTerm(cycleNumberOf(item)) === term);
@@ -99,7 +99,8 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
   const [schedule, setSchedule] = useState<Schedule | null>(() => (initial ? withServerCycles(null, initial.cycles) : null));
   const [canEdit, setCanEdit] = useState(initial?.canEdit ?? false);
   const [canEditCycleCount, setCanEditCycleCount] = useState(initial?.canEditCycleCount ?? false);
-  const [cyclesPerSemester, setCyclesPerSemester] = useState(initial?.cyclesPerSemester ?? 3);
+  const [cycleCounts, setCycleCounts] = useState<CycleCounts>(initial?.cycleCounts ?? DEFAULT_CYCLE_COUNTS);
+  const [semesterTwoStarted, setSemesterTwoStarted] = useState(initial?.semesterTwoStarted ?? false);
   const [loading, setLoading] = useState(!initial);
   const [refreshing, setRefreshing] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
@@ -117,7 +118,8 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
     setSchedule((previous) => withServerCycles(previous, data.cycles));
     setCanEdit(data.canEdit);
     setCanEditCycleCount(data.canEditCycleCount);
-    setCyclesPerSemester(data.cyclesPerSemester);
+    setCycleCounts(data.cycleCounts);
+    setSemesterTwoStarted(data.semesterTwoStarted);
   }, []);
 
   useEffect(() => {
@@ -154,8 +156,8 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
     }
   }
 
-  async function handleCountSaved(count: number) {
-    setCyclesPerSemester(count);
+  async function handleCountSaved(counts: CycleCounts) {
+    setCycleCounts(counts);
     await refresh();
   }
 
@@ -247,7 +249,7 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
   } else {
     body = termBody(schedule, 1);
   }
-  const semesterTwoHidden = cyclesPerSemester < LAST_S2_CYCLE_NUMBER;
+
 
   return (
     <div className="route-enter space-y-5">
@@ -315,7 +317,7 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
       ) : null}
 
       <CycleDatesColumns
-        strip={stripShown ? <SemesterStrip savedCount={cyclesPerSemester} onSaved={handleCountSaved} /> : null}
+        strip={stripShown ? <SemesterStrip savedCounts={cycleCounts} onSaved={handleCountSaved} /> : null}
         dates={
           <div className="space-y-8">
             <section aria-labelledby="stage-dates-title" className="space-y-3">
@@ -323,8 +325,8 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
                 as="h2"
                 id="stage-dates-title"
                 title="Semester 1"
-                // While the semester strip shows the count, the line doesn't repeat it.
-                description={schedule && !stripShown ? `${pluralCycles(cyclesPerSemester)} this semester · ${CLOSE_NOTE}` : CLOSE_NOTE}
+                // While the semester strip shows the counts, the line doesn't repeat them.
+                description={schedule && !stripShown ? `${pluralCycles(cycleCounts.semester1)} · ${CLOSE_NOTE}` : CLOSE_NOTE}
               />
               {body}
             </section>
@@ -335,9 +337,11 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
                   id="semester-two-title"
                   title="Semester 2"
                   description={
-                    semesterTwoHidden
-                      ? `Planned ahead. The rest of the Portal shows these cycles once the cycle count is ${LAST_S2_CYCLE_NUMBER}.`
-                      : CLOSE_NOTE
+                    semesterTwoStarted
+                      ? stripShown
+                        ? CLOSE_NOTE
+                        : `${pluralCycles(cycleCounts.semester2)} · ${CLOSE_NOTE}`
+                      : `Planned ahead. The rest of the Portal shows these cycles after semester 1's last turn-in day.`
                   }
                 />
                 {termBody(schedule, 2)}

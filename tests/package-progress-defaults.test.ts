@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   queryRaw: vi.fn(),
@@ -16,7 +16,11 @@ vi.mock("@/src/lib/prisma", () => ({
     packageProgressRow: { groupBy: mocks.rowGroupBy, createMany: mocks.rowCreateMany }
   }
 }));
-vi.mock("@/src/server/program-settings", () => ({ getCycleNumbers: mocks.getCycleNumbers }));
+vi.mock("@/src/server/program-settings", async () => ({
+  activeCycleNumbersOf: (await vi.importActual<typeof import("@/src/server/program-settings")>("@/src/server/program-settings"))
+    .activeCycleNumbersOf,
+  getCycleNumbers: mocks.getCycleNumbers
+}));
 
 import {
   cyclesIfComplete,
@@ -42,37 +46,67 @@ describe("missingCycleNumbers", () => {
   });
 });
 
-const checkRow = (cycleNumber: number, cyclesPerSemester: number | null, hasRows = true): CycleCheckRow => ({
+const checkRow = (
+  cycleNumber: number,
+  cyclesPerSemester: number | null,
+  hasRows = true,
+  programConfig: unknown = {}
+): CycleCheckRow => ({
   ...cycle(cycleNumber),
   cyclesPerSemester,
+  programConfig,
   hasRows
 });
 
+// Semester 1 of the default 2026–27 school year: only semester 1's cycles are turned on.
+const FALL = new Date("2026-10-01T12:00:00");
+const SPRING = new Date("2027-03-01T12:00:00");
+
 describe("cyclesIfComplete", () => {
   it("returns the cycles, without the check columns, when every configured cycle has rows", () => {
-    expect(cyclesIfComplete([checkRow(1, 2), checkRow(2, 2)])).toEqual([cycle(1), cycle(2)]);
+    expect(cyclesIfComplete([checkRow(1, 2), checkRow(2, 2)], FALL)).toEqual([cycle(1), cycle(2)]);
   });
 
   it("keeps cycles beyond the configured count (cycles per semester was lowered)", () => {
-    expect(cyclesIfComplete([checkRow(1, 1), checkRow(2, 1, false)])).toEqual([cycle(1), cycle(2)]);
+    expect(cyclesIfComplete([checkRow(1, 1), checkRow(2, 1, false)], FALL)).toEqual([cycle(1), cycle(2)]);
   });
 
   it("hides a cycle above the count that has no rows (semester 2 dates planned ahead)", () => {
-    expect(cyclesIfComplete([checkRow(1, 1), checkRow(4, 1, false)])).toEqual([cycle(1)]);
+    expect(cyclesIfComplete([checkRow(1, 1), checkRow(4, 1, false)], FALL)).toEqual([cycle(1)]);
   });
 
   it("is null when a configured cycle is missing or has no rows", () => {
-    expect(cyclesIfComplete([checkRow(1, 3), checkRow(2, 3)])).toBeNull();
-    expect(cyclesIfComplete([checkRow(1, 2), checkRow(2, 2, false)])).toBeNull();
+    expect(cyclesIfComplete([checkRow(1, 3), checkRow(2, 3)], FALL)).toBeNull();
+    expect(cyclesIfComplete([checkRow(1, 2), checkRow(2, 2, false)], FALL)).toBeNull();
+  });
+
+  it("turns semester 2's cycles on in spring, from the saved per-semester counts", () => {
+    const config = { cycleCounts: { semester1: 3, semester2: 2 } };
+    const rows = [1, 2, 3].map((n) => checkRow(n, 3, true, config));
+    expect(cyclesIfComplete([...rows, checkRow(4, 3, false, config)], FALL)).toEqual([cycle(1), cycle(2), cycle(3)]);
+    // Spring: cycle 4 is turned on but has no rows yet, so the caller seeds.
+    expect(cyclesIfComplete([...rows, checkRow(4, 3, false, config)], SPRING)).toBeNull();
+    expect(
+      cyclesIfComplete([...rows, checkRow(4, 3, true, config), checkRow(5, 3, true, config)], SPRING)
+    ).toEqual([1, 2, 3, 4, 5].map(cycle));
   });
 
   it("is null with no cycles or no settings row", () => {
-    expect(cyclesIfComplete([])).toBeNull();
-    expect(cyclesIfComplete([checkRow(1, null)])).toBeNull();
+    expect(cyclesIfComplete([], FALL)).toBeNull();
+    expect(cyclesIfComplete([checkRow(1, null)], FALL)).toBeNull();
   });
 });
 
 describe("ensurePackageProgressDefaults", () => {
+  // The read path checks the cycles turned on today; pin today to semester 1.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(FALL);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     // Default: the one-query check finds something missing, so the full path runs.

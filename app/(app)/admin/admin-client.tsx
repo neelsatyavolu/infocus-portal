@@ -200,8 +200,8 @@ export default function AdminClient({ initialData }: { initialData: AdminInitial
 
         <ViewTabPanel idPrefix={TABS_ID} value="school-year" active={view === "school-year"}>
           <SchoolYearView
-            cyclesPerSemester={data.cyclesPerSemester}
-            onCyclesPerSemesterChange={data.setCyclesPerSemester}
+            cycleCounts={data.cycleCounts}
+            onCycleCountsChange={data.setCycleCounts}
             configuration={configuration}
             calendarHealth={health.calendarSync}
             scrollTarget={navigation.scrollTarget}

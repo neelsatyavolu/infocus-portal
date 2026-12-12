@@ -7,7 +7,7 @@ Two different pages:
 | Cycle Dates (formerly Package Cycles) | `/package-cycles` | **Calendar** in the sidebar, then the **Cycle Dates** tab | Stage dates for each cycle, plus Package of the Cycle winners |
 | Package Cycle | `/package-progress` | **Producing → Package Cycle** in the sidebar | Roster: topic, members, assigned producer |
 
-Cycle count is set in Admin or under **Edit cycles** on `/package-cycles` (default 3, max 8).
+Each semester's cycle count is set in Admin or under **Edit cycles** on `/package-cycles` (default 3 each, max 3, since semester 1's cycles are stored as 1–3 and semester 2's as 4–6). Semester 2's cycles turn on across the Portal (tabs, rosters, grades) the day after semester 1's last turn-in day (Admin → School year), or from semester 2's first show when that day isn't set.
 
 ## Cycle Dates page (`/package-cycles`)
 
@@ -17,7 +17,7 @@ Under the title, one line names the soonest deadline across all open cycles (for
 
 Any producer (associate and up) can click **Edit cycles**. On wide screens each cycle's dates turn into date fields in the same table. On tablets, most laptops and phones, each cycle becomes a card with its five date fields, and closed cycles fold under **Closed cycles**, as in the schedule. Change dates, then click **Save** on that row (**Save cycle** on a card) or press Enter in any of its date fields. A changed cycle shows an **Unsaved** tag (the header counts them), then **Saved** after it saves; a failed save shows the error under that cycle. A date earlier than the stage before it shows a warning (**Earlier than** that stage on a card, **Before** that stage in the table), but still saves. **Refresh** keeps unsaved dates. **Done editing** leaves edit mode; with unsaved dates it first asks **Discard unsaved changes?** (**Keep editing** or **Discard changes**).
 
-Only executive producers, the adviser, and super admin can change **Cycles this semester** (1–8), in the box above the stage dates while editing (beside them on very wide screens): type the number, then **Save count**. Lowering the count hides the extra cycles but keeps their data. Semester 2 always shows on Cycle Dates, whatever the count.
+Only executive producers, the adviser, and super admin can change **Cycles per semester** (1–3 each, **S1** and **S2** fields), in the box above the stage dates while editing (beside them on very wide screens): type the numbers, then **Save counts**. Lowering a count hides the extra cycles but keeps their data. Semester 2's planned cycles always show on Cycle Dates, so their dates can be set before semester 2 begins.
 
 ## Package of the Cycle
 

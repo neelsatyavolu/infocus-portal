@@ -1,8 +1,16 @@
 import { cache } from "react";
 import type { Prisma } from "@prisma/client";
+import {
+  activeCycleNumbers,
+  cycleCountsFromLegacy,
+  cycleCountsSchema,
+  plannedCycleNumbers,
+  semesterTwoStarted,
+  type CycleCounts
+} from "@/src/lib/cycle-counts";
 import { parseProgramConfig, type ProgramConfig } from "@/src/lib/program-config";
-import { SEMESTER_TWO_CYCLE_NUMBERS } from "@/src/lib/package-grades";
 import { prisma } from "@/src/lib/prisma";
+import { todayDateKey } from "@/src/lib/show-assignment";
 import { workTurnInClosedAfter, workTurnInClosedMessage } from "@/src/lib/work-turn-in";
 
 export const DEFAULT_CYCLES_PER_SEMESTER = 3;
@@ -28,59 +36,55 @@ export const getProgramSettings = cache(async function getProgramSettings() {
   });
 });
 
-export async function getCyclesPerSemester() {
-  const settings = await getProgramSettings();
-  return settings.cyclesPerSemester;
-}
-
-export function sanitizeCyclesPerSemester(value: number) {
-  if (!Number.isInteger(value)) {
-    throw new Error("BAD_REQUEST");
-  }
-
-  if (value < MIN_CYCLES_PER_SEMESTER || value > MAX_CYCLES_PER_SEMESTER) {
-    throw new Error("BAD_REQUEST");
-  }
-
-  return value;
-}
-
-export async function setCyclesPerSemester(value: number) {
-  const cyclesPerSemester = sanitizeCyclesPerSemester(value);
-
-  return prisma.programSetting.upsert({
-    where: { id: SETTING_ID },
-    update: { cyclesPerSemester },
-    create: { id: SETTING_ID, cyclesPerSemester }
-  });
-}
-
-export async function getCycleNumbers() {
-  const count = await getCyclesPerSemester();
-  return Array.from({ length: count }, (_, index) => index + 1);
+/** Each semester's cycle count: the saved counts, or the old single number until they are saved. */
+export function cycleCountsOf(settings: { cyclesPerSemester: number; config: unknown }): CycleCounts {
+  return parseProgramConfig(settings.config).cycleCounts ?? cycleCountsFromLegacy(settings.cyclesPerSemester);
 }
 
 /**
- * Cycle Dates' cycles: the configured ones plus semester 2's, even while the count still hides
- * semester 2 (see SEMESTER_TWO_CYCLE_NUMBERS).
+ * The cycles turned on today (src/lib/cycle-counts.ts activeCycleNumbers): semester 1's, plus
+ * semester 2's once it has begun. For a settings row read directly (the one-query read path).
  */
-export function cycleDatesNumbers(cyclesPerSemester: number) {
-  const configured = Array.from({ length: cyclesPerSemester }, (_, index) => index + 1);
-  return [...new Set([...configured, ...SEMESTER_TWO_CYCLE_NUMBERS])].sort((a, b) => a - b);
+export function activeCycleNumbersOf(settings: { cyclesPerSemester: number; config: unknown }, now = new Date()) {
+  const config = parseProgramConfig(settings.config);
+  const counts = config.cycleCounts ?? cycleCountsFromLegacy(settings.cyclesPerSemester);
+  return activeCycleNumbers(counts, semesterTwoStarted(config.schoolYears, todayDateKey(now)));
 }
 
-/** Cycle Dates can save any of its cycles, including semester 2's before the count reaches them. */
+export async function getCycleCounts() {
+  return cycleCountsOf(await getProgramSettings());
+}
+
+export async function setCycleCounts(value: CycleCounts) {
+  const parsed = cycleCountsSchema.safeParse(value);
+  if (!parsed.success) throw new Error("BAD_REQUEST");
+  const config = await updateProgramConfig({ cycleCounts: parsed.data });
+  return config.cycleCounts ?? parsed.data;
+}
+
+/** The cycles turned on today, in order. */
+export async function getCycleNumbers(now = new Date()) {
+  return activeCycleNumbersOf(await getProgramSettings(), now);
+}
+
+/**
+ * Cycle Dates' cycles: every cycle the year plans, including semester 2's before it begins, so
+ * their dates can be set early.
+ */
+export function cycleDatesNumbers(counts: CycleCounts) {
+  return plannedCycleNumbers(counts);
+}
+
+/** Cycle Dates can save any planned cycle, including semester 2's before it begins. */
 export async function assertCycleDatesNumber(value: number) {
-  if (!cycleDatesNumbers(await getCyclesPerSemester()).includes(value)) {
+  if (!cycleDatesNumbers(await getCycleCounts()).includes(value)) {
     throw new Error("BAD_REQUEST");
   }
   return value;
 }
 
 export async function assertValidCycleNumber(value: number) {
-  const count = await getCyclesPerSemester();
-
-  if (!Number.isInteger(value) || value < 1 || value > count) {
+  if (!Number.isInteger(value) || !(await getCycleNumbers()).includes(value)) {
     throw new Error("BAD_REQUEST");
   }
 

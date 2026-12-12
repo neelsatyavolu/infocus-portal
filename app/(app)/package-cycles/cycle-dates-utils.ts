@@ -5,6 +5,7 @@
  */
 
 import { relativeDaysLabel } from "@/components/kit/tone";
+import { MAX_CYCLES_IN_SEMESTER, MIN_CYCLES_IN_SEMESTER, type CycleCounts } from "@/src/lib/cycle-counts";
 import { cycleNumberInSemester, cycleSemesterTerm } from "@/src/lib/package-grades";
 
 export type PackageCycle = {
@@ -21,7 +22,9 @@ export type PackageCycle = {
 export type PackageCyclesResponse = {
   canEdit: boolean;
   canEditCycleCount: boolean;
-  cyclesPerSemester: number;
+  cycleCounts: CycleCounts;
+  /** Semester 2's cycles are turned on across the Portal (semester 1's last turn-in day has passed). */
+  semesterTwoStarted: boolean;
   cycles: PackageCycle[];
 };
 
@@ -36,8 +39,8 @@ export const STAGE_FIELDS = [
 export type StageField = (typeof STAGE_FIELDS)[number];
 export type StageKey = StageField["key"];
 
-export const MIN_CYCLES = 1;
-export const MAX_CYCLES = 8;
+export const MIN_CYCLES = MIN_CYCLES_IN_SEMESTER;
+export const MAX_CYCLES = MAX_CYCLES_IN_SEMESTER;
 
 const DAY_MS = 86_400_000;
 const NBSP = " ";

@@ -7,53 +7,75 @@ import { InlineError } from "@/components/kit/alert";
 import { fieldLabelClass } from "@/components/kit/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_CYCLES, MIN_CYCLES, clampCycleCount, errorMessage, parseCycleCount } from "./cycle-dates-utils";
+import type { CycleCounts } from "@/src/lib/cycle-counts";
+import { MAX_CYCLES, MIN_CYCLES, clampCycleCount, errorMessage, parseCycleCount, pluralCycles } from "./cycle-dates-utils";
 import { postData } from "./post-data";
 
+const SEMESTER_KEYS = ["semester1", "semester2"] as const;
+type CountsText = Record<(typeof SEMESTER_KEYS)[number], string>;
+
+function countsText(counts: CycleCounts): CountsText {
+  return { semester1: String(counts.semester1), semester2: String(counts.semester2) };
+}
+
+/** Both counts typed in the fields, or null while either is empty. */
+function draftCounts(text: CountsText): CycleCounts | null {
+  const semester1 = parseCycleCount(text.semester1);
+  const semester2 = parseCycleCount(text.semester2);
+  return semester1 === null || semester2 === null ? null : { semester1, semester2 };
+}
+
 /**
- * Edit mode, executive producers and up: how many cycles the semester has (1–8). The field
- * clamps as you type (as before), and the form skips browser validation so Enter always saves
- * the clamped value. The reload after a save is the page's job (`onSaved`); its errors show there.
- * It lays out by its own width (`@container/strip`): one row across the page, stacked in the
- * wide-screen side rail and on phones.
+ * Edit mode, executive producers and up: how many cycles each semester has (1–3). The fields
+ * clamp as you type, and the form skips browser validation so Enter always saves the clamped
+ * values. The reload after a save is the page's job (`onSaved`); its errors show there. It lays
+ * out by its own width (`@container/strip`): one row across the page, stacked in the wide-screen
+ * side rail and on phones.
  */
-export function SemesterStrip({ savedCount, onSaved }: { savedCount: number; onSaved: (count: number) => Promise<void> }) {
-  const [text, setText] = useState(String(savedCount));
-  const [syncedCount, setSyncedCount] = useState(savedCount);
+export function SemesterStrip({
+  savedCounts,
+  onSaved
+}: {
+  savedCounts: CycleCounts;
+  onSaved: (counts: CycleCounts) => Promise<void>;
+}) {
+  const [text, setText] = useState(() => countsText(savedCounts));
+  const [synced, setSynced] = useState(savedCounts);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
-  // A new saved count (after a save or a refresh) resets the field.
-  if (syncedCount !== savedCount) {
-    setSyncedCount(savedCount);
-    setText(String(savedCount));
+  // New saved counts (after a save or a refresh) reset the fields.
+  if (synced.semester1 !== savedCounts.semester1 || synced.semester2 !== savedCounts.semester2) {
+    setSynced(savedCounts);
+    setText(countsText(savedCounts));
   }
 
-  const draft = parseCycleCount(text);
-  const dirty = draft !== null && draft !== savedCount;
+  const draft = draftCounts(text);
+  const dirty =
+    draft !== null && (draft.semester1 !== savedCounts.semester1 || draft.semester2 !== savedCounts.semester2);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (draft === null || draft === savedCount) {
-      setText(String(draft ?? savedCount));
+    if (draft === null || !dirty) {
+      setText(countsText(draft ?? savedCounts));
       return;
     }
     setSaving(true);
     setError(null);
     setSavedMessage(null);
     try {
-      const result = await postData<{ cyclesPerSemester: number }>(
+      const result = await postData<{ cycleCounts: CycleCounts }>(
         "/api/platform/program-settings",
-        { cyclesPerSemester: draft },
-        "Failed to update cycle count."
+        { cycleCounts: draft },
+        "Failed to update the cycle counts."
       );
-      const count = result.cyclesPerSemester;
-      setSavedMessage(`Semester now has ${count} package cycle${count === 1 ? "" : "s"}.`);
-      await onSaved(count);
+      const counts = result.cycleCounts;
+      setSavedMessage(`Semester 1 now has ${pluralCycles(counts.semester1)}, semester 2 ${pluralCycles(counts.semester2)}.`);
+      await onSaved(counts);
     } catch (saveError) {
-      setError(errorMessage(saveError, "Failed to update cycle count."));
-      setText(String(savedCount));
+      setError(errorMessage(saveError, "Failed to update the cycle counts."));
+      setText(countsText(savedCounts));
     } finally {
       setSaving(false);
     }
@@ -66,42 +88,48 @@ export function SemesterStrip({ savedCount, onSaved }: { savedCount: number; onS
       onSubmit={(event) => void submit(event)}
       className="@container/strip space-y-2 rounded-md border border-border bg-card p-4"
     >
-      <label id="cycles-per-semester-label" htmlFor="cycles-per-semester" className={fieldLabelClass}>
-        Cycles this semester
-      </label>
+      <p id="cycles-per-semester-label" className={fieldLabelClass}>
+        Cycles per semester
+      </p>
       <div className="flex flex-col gap-3 @min-[36rem]/strip:flex-row @min-[36rem]/strip:items-center @min-[36rem]/strip:gap-5">
         <p
           id="cycles-per-semester-hint"
           className="min-w-0 text-[13px] leading-snug text-muted-foreground @min-[36rem]/strip:order-last"
         >
-          Sets how many cycles the rest of the Portal shows. Semester 2&apos;s dates can be set here before it reaches them; lowering it hides cycles but keeps their dates.
+          Sets how many cycles each semester shows across the Portal. Semester 2&apos;s turn on after semester 1&apos;s last turn-in day; its dates can be set here before then. Lowering a count hides cycles but keeps their dates.
         </p>
         <ActionBar size="touch" className="shrink-0 flex-nowrap @max-[36rem]/strip:w-full">
-          <Input
-            id="cycles-per-semester"
-            type="number"
-            inputMode="numeric"
-            min={MIN_CYCLES}
-            max={MAX_CYCLES}
-            value={text}
-            onChange={(event) => {
-              const value = event.target.value;
-              // Same rule as before: whole numbers from 1 to 8, clamped on every change.
-              setText(value.trim() === "" ? "" : String(clampCycleCount(Number(value))));
-              setSavedMessage(null);
-            }}
-            onBlur={() => setText(String(draft ?? savedCount))}
-            aria-describedby="cycles-per-semester-hint"
-            className="w-20 font-mono-broadcast tabular-nums"
-          />
-          <span className="inline-flex items-center text-sm text-muted-foreground">cycles</span>
+          {SEMESTER_KEYS.map((key, index) => (
+            <label key={key} className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <span>S{index + 1}</span>
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={MIN_CYCLES}
+                max={MAX_CYCLES}
+                value={text[key]}
+                aria-label={`Semester ${index + 1} cycles`}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setText((current) => ({
+                    ...current,
+                    [key]: value.trim() === "" ? "" : String(clampCycleCount(Number(value)))
+                  }));
+                  setSavedMessage(null);
+                }}
+                onBlur={() => setText(countsText(draft ?? savedCounts))}
+                aria-describedby="cycles-per-semester-hint"
+                className="w-16 font-mono-broadcast tabular-nums"
+              />
+            </label>
+          ))}
           <Button type="submit" variant="outline" disabled={!dirty || saving} className="@max-[36rem]/strip:ml-auto">
             <Save aria-hidden />
-            {saving ? "Saving…" : "Save count"}
+            {saving ? "Saving…" : "Save counts"}
           </Button>
         </ActionBar>
       </div>
-      {error ? <InlineError>Couldn&apos;t update the cycle count. {error}</InlineError> : null}
+      {error ? <InlineError>Couldn&apos;t update the cycle counts. {error}</InlineError> : null}
       {!error && savedMessage && !dirty ? (
         <p role="status" className="flex items-center gap-1.5 text-[13px] leading-snug text-muted-foreground">
           <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" />

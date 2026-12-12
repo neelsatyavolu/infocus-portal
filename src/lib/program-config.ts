@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cycleCountsSchema, type CycleCounts } from "@/src/lib/cycle-counts";
 import { FIRST_SHOW_DATE } from "@/src/lib/school-schedule";
 import { DEFAULT_EVENTS_POLICY, eventsPolicySchema } from "@/src/lib/policy/events-policy";
 import { DEFAULT_GRADING_POLICY, gradingPolicySchema } from "@/src/lib/policy/grading-policy";
@@ -130,7 +131,12 @@ export const programConfigSchema = z.object({
   /** The repeating Producer Meeting's days and time. */
   meetings: lenient(meetingPolicySchema, DEFAULT_MEETING_POLICY),
   /** Spirit Week, holiday contests and interview days. */
-  events: lenient(eventsPolicySchema, DEFAULT_EVENTS_POLICY)
+  events: lenient(eventsPolicySchema, DEFAULT_EVENTS_POLICY),
+  /**
+   * Package cycles in each semester (Admin → Package Cycles). Null until first saved: then the
+   * counts come from the old single number (src/server/program-settings.ts).
+   */
+  cycleCounts: lenient<CycleCounts | null>(cycleCountsSchema.nullable(), null)
 });
 
 export type ProgramConfig = z.infer<typeof programConfigSchema>;

@@ -8,6 +8,7 @@ import { ConfigurationSection } from "./configuration-section";
 import { PackageCyclesSection } from "./package-cycles-section";
 import { SchoolYearGuide, type ScrollTarget } from "./school-year-guide";
 import type { AdminConfiguration } from "./use-admin-configuration";
+import type { CycleCounts } from "@/src/lib/cycle-counts";
 
 type Layout = "guided" | "all";
 
@@ -27,20 +28,20 @@ function isLayout(value: unknown): value is Layout {
  * shows a few boxes at a time with an explanation; All settings shows the whole page at once.
  */
 export function SchoolYearView({
-  cyclesPerSemester,
-  onCyclesPerSemesterChange,
+  cycleCounts,
+  onCycleCountsChange,
   configuration,
   calendarHealth,
   scrollTarget
 }: {
-  cyclesPerSemester: number;
-  onCyclesPerSemesterChange: (value: number) => void;
+  cycleCounts: CycleCounts;
+  onCycleCountsChange: (value: CycleCounts) => void;
   configuration: AdminConfiguration;
   calendarHealth: Health;
   scrollTarget: ScrollTarget | null;
 }) {
   const [layout, setLayout] = useRememberedState<Layout>(LAYOUT_STORAGE_KEY, "guided", isLayout);
-  const stepProps = { cyclesPerSemester, onCyclesPerSemesterChange, configuration, calendarHealth };
+  const stepProps = { cycleCounts, onCycleCountsChange, configuration, calendarHealth };
 
   return (
     <div id="school-year" className="scroll-mt-24 space-y-6">
@@ -57,7 +58,7 @@ export function SchoolYearView({
         <SchoolYearGuide scrollTarget={scrollTarget} {...stepProps} />
       ) : (
         <>
-          <PackageCyclesSection cyclesPerSemester={cyclesPerSemester} onCyclesPerSemesterChange={onCyclesPerSemesterChange} />
+          <PackageCyclesSection cycleCounts={cycleCounts} onCycleCountsChange={onCycleCountsChange} />
           <ConfigurationSection configuration={configuration} calendarHealth={calendarHealth} />
           <ClassRulesSection configuration={configuration} />
         </>

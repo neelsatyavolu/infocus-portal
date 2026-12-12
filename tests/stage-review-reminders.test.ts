@@ -9,8 +9,7 @@ const mocks = vi.hoisted(() => ({
   claimReviewNotice: vi.fn(),
   deliverProducerMail: vi.fn(),
   loadProgressRow: vi.fn(),
-  resolveProducerRecipients: vi.fn(),
-  loadRequiredFinalCutGraders: vi.fn()
+  resolveProducerRecipients: vi.fn()
 }));
 
 vi.mock("@/src/lib/prisma", () => ({
@@ -23,7 +22,6 @@ vi.mock("@/src/lib/prisma", () => ({
 }));
 vi.mock("@/src/lib/email", () => ({ sendBrandedEmails: mocks.sendBrandedEmails }));
 vi.mock("@/src/server/package-cycle-stage", () => ({ resolveActiveCycleNumber: vi.fn().mockResolvedValue(2) }));
-vi.mock("@/src/server/package-progress-data", () => ({ loadRequiredFinalCutGraders: mocks.loadRequiredFinalCutGraders }));
 vi.mock("@/src/server/package-review-notify", () => ({
   claimReviewNotice: mocks.claimReviewNotice,
   deliverProducerMail: mocks.deliverProducerMail,
@@ -35,22 +33,12 @@ vi.mock("@/src/server/package-review-notify", () => ({
 import {
   aRollReminderKey,
   aRollWaitingSince,
-  finalCutGradersOwing,
-  finalCutReminderKey,
   reminderDueThisHour,
   runARollReviewReminders,
-  runFinalCutGradingReminders,
   runParticipationDockReminders
 } from "@/src/server/stage-review-reminders";
 
 const at = (iso: string) => new Date(iso);
-const score = (graderUserId: string, memberUserId: string | null) => ({
-  graderUserId,
-  memberUserId,
-  points: 40,
-  qualityPoints: 20,
-  effortPoints: 20
-});
 
 describe("review reminder selection", () => {
   it("waits on the producer from the latest A-roll upload, unless feedback came after it", () => {
@@ -64,13 +52,6 @@ describe("review reminder selection", () => {
     expect(aRollWaitingSince({ approved: false, uploads: [], feedback: [] })).toBeNull();
   });
 
-  it("lists graders who haven't scored every member, never members themselves", () => {
-    const scores = [score("ep1", "abby"), score("ep1", "otto"), score("ep2", "abby"), score("ep3", null)];
-    expect(
-      finalCutGradersOwing({ graderIds: ["ep1", "ep2", "ep3", "ep4", "otto"], memberIds: ["abby", "otto"], scores })
-    ).toEqual(["ep2", "ep4"]);
-  });
-
   it("fires a receipt-less reminder only in the first hour of each 12-hour window", () => {
     const since = at("2026-11-01T08:00:00Z");
     expect(reminderDueThisHour(since, at("2026-11-01T19:59:00Z"))).toBeNull();
@@ -82,7 +63,6 @@ describe("review reminder selection", () => {
 
   it("keys each reminder by upload and window", () => {
     expect(aRollReminderKey("link-1", 2)).toBe("a-roll-reminder:link-1:2");
-    expect(finalCutReminderKey("v1", 1)).toBe("final-cut-reminder:v1:1");
   });
 });
 
@@ -130,35 +110,6 @@ describe("review reminder runs", () => {
     mocks.claimReviewNotice.mockResolvedValue(false);
     expect(await runARollReviewReminders(at("2026-11-01T21:00:00Z"))).toEqual({ checked: 1, sent: 0 });
     expect(mocks.deliverProducerMail).not.toHaveBeenCalled();
-  });
-
-  it("reminds only the graders who still owe Final Cut scores", async () => {
-    mocks.loadRequiredFinalCutGraders.mockResolvedValue([
-      { userId: "ep1", email: "ep1@example.edu" },
-      { userId: "ep2", email: "ep2@example.edu" }
-    ]);
-    mocks.rowFindMany.mockResolvedValue([
-      {
-        id: "row-1",
-        cycleNumber: 1,
-        groupTopic: "Robotics",
-        finalCutMediaItem: { currentVersion: { id: "v1", createdAt: at("2026-11-01T08:00:00Z") } },
-        finalCutScores: [score("ep1", "abby")],
-        members: [{ userId: "abby", user: { name: "Abby", nickname: null, email: "abby@example.edu" } }]
-      }
-    ]);
-
-    const result = await runFinalCutGradingReminders(at("2026-11-02T09:00:00Z"));
-    expect(result).toEqual({ checked: 1, sent: 1 });
-    expect(mocks.rowFindMany.mock.calls[0][0].where.cycleNumber).toEqual({ gte: 1 });
-    expect(mocks.claimReviewNotice).toHaveBeenCalledWith({
-      progressRowId: "row-1",
-      stage: "EXECUTIVE_REVIEW",
-      mediaVersionId: "final-cut-reminder:v1:2"
-    });
-    const delivery = mocks.deliverProducerMail.mock.calls[0][0];
-    expect(delivery).toMatchObject({ emails: ["ep2@example.edu"], userIds: ["ep2"], path: "/groups/row-1/final-cut" });
-    expect(delivery.content.paragraphs[0]).toMatch(/Final Cut grading for 24 hours/);
   });
 
   it("reminds reviewers of a pending participation dock, minus the requester", async () => {

@@ -29,7 +29,6 @@ import { runAnchorReminders, runPaAnnouncerReminders } from "@/src/server/anchor
 import { runStageDeadlineReminders } from "@/src/server/stage-deadline-reminders";
 import {
   runARollReviewReminders,
-  runFinalCutGradingReminders,
   runParticipationDockReminders
 } from "@/src/server/stage-review-reminders";
 import { selectLivestreamHoursReminders, sendLivestreamHoursReminders } from "@/src/server/livestream-hours-reminders";
@@ -412,7 +411,6 @@ export const packageReviewRemindersHourly = inngest.createFunction(
     return {
       initialCut: await step.run("initial-cut", () => runPackageReviewReminders()),
       aRoll: await step.run("a-roll", () => runARollReviewReminders()),
-      finalCut: await step.run("final-cut-grading", () => runFinalCutGradingReminders()),
       participation: await step.run("participation-docks", () => runParticipationDockReminders())
     };
   }

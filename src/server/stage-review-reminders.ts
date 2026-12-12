@@ -1,7 +1,6 @@
 import { PlatformRole } from "@prisma/client";
 import { sendBrandedEmails } from "@/src/lib/email";
 import { mainAppOrigin } from "@/src/lib/hosts";
-import { gradersDoneWithGroup, type FinalCutMemberScore } from "@/src/lib/package-final-cut-scores";
 import { REVIEW_REMINDER_INTERVAL_MS, reviewReminderNumber } from "@/src/lib/package-review-reminders";
 import { APPROVAL_COMMENT_PREFIX } from "@/src/lib/package-stage-comments";
 import { producerStagePath, reviewReminderMail } from "@/src/lib/package-stage-events";
@@ -9,7 +8,6 @@ import { participationApprovalMailRecipients } from "@/src/lib/participation-gra
 import { normalizeEmail } from "@/src/lib/platform-admin";
 import { prisma } from "@/src/lib/prisma";
 import { resolveActiveCycleNumber } from "@/src/server/package-cycle-stage";
-import { loadRequiredFinalCutGraders } from "@/src/server/package-progress-data";
 import {
   claimReviewNotice,
   deliverProducerMail,
@@ -40,17 +38,6 @@ export function aRollWaitingSince(input: {
   return latestFeedback !== null && latestFeedback >= latestUpload.getTime() ? null : latestUpload;
 }
 
-/** Final Cut graders who haven't scored every member yet (members of the group never grade it). */
-export function finalCutGradersOwing(input: {
-  graderIds: string[];
-  memberIds: string[];
-  scores: FinalCutMemberScore[];
-}) {
-  const done = new Set(gradersDoneWithGroup(input.scores, input.memberIds));
-  const members = new Set(input.memberIds);
-  return input.graderIds.filter((id) => !done.has(id) && !members.has(id));
-}
-
 /**
  * Reminder number due on this hourly run: only the run in the first hour of each 12-hour
  * window sends, for reminders with no receipt table to dedupe against.
@@ -65,10 +52,6 @@ export function reminderDueThisHour(waitingSince: Date, now: Date) {
 /** Dedupe keys stored in PackageReviewNotice.mediaVersionId. */
 export function aRollReminderKey(mediaLinkId: string, reminderNumber: number) {
   return `a-roll-reminder:${mediaLinkId}:${reminderNumber}`;
-}
-
-export function finalCutReminderKey(versionId: string, reminderNumber: number) {
-  return `final-cut-reminder:${versionId}:${reminderNumber}`;
 }
 
 /**
@@ -128,70 +111,6 @@ export async function runARollReviewReminders(now = new Date()) {
       sent += 1;
     } catch (error) {
       console.error("a-roll review reminder failed", row.id, error);
-    }
-  }
-  return { checked: rows.length, sent };
-}
-
-/**
- * Hourly: a Final Cut not scored by every grader 12 hours after its upload reminds the graders
- * who still owe scores, then every 12 hours. Covers the active cycle and the one before it.
- */
-export async function runFinalCutGradingReminders(now = new Date()) {
-  const activeCycle = await resolveActiveCycleNumber(null);
-  const [rows, graders] = await Promise.all([
-    prisma.packageProgressRow.findMany({
-      where: { cycleNumber: { gte: activeCycle - 1 }, finalCutMediaItem: { currentVersionId: { not: null } } },
-      select: {
-        id: true,
-        cycleNumber: true,
-        groupTopic: true,
-        finalCutMediaItem: { select: { currentVersion: { select: { id: true, createdAt: true } } } },
-        finalCutScores: {
-          select: { graderUserId: true, memberUserId: true, points: true, qualityPoints: true, effortPoints: true }
-        },
-        members: { select: { userId: true, user: { select: { name: true, nickname: true, email: true } } } }
-      }
-    }),
-    loadRequiredFinalCutGraders()
-  ]);
-  const graderById = new Map(graders.map((grader) => [grader.userId, grader]));
-
-  let sent = 0;
-  for (const row of rows) {
-    const version = row.finalCutMediaItem?.currentVersion;
-    if (!version) continue;
-    const reminderNumber = reviewReminderNumber(version.createdAt, now);
-    if (!reminderNumber) continue;
-    const owing = finalCutGradersOwing({
-      graderIds: [...graderById.keys()],
-      memberIds: row.members.map((member) => member.userId),
-      scores: row.finalCutScores
-    });
-    if (owing.length === 0) continue;
-
-    try {
-      const claimed = await claimReviewNotice({
-        progressRowId: row.id,
-        stage: "EXECUTIVE_REVIEW",
-        mediaVersionId: finalCutReminderKey(version.id, reminderNumber)
-      });
-      if (!claimed) continue;
-      await deliverProducerMail({
-        emails: owing.map((id) => graderById.get(id)?.email ?? "").filter(Boolean),
-        userIds: owing,
-        path: producerStagePath(row.id, "final-cut"),
-        content: reviewReminderMail({
-          cycleNumber: row.cycleNumber,
-          topic: row.groupTopic,
-          members: memberNames(row.members),
-          stageLabel: "Final Cut grading",
-          hoursWaiting: hoursFor(reminderNumber)
-        })
-      });
-      sent += 1;
-    } catch (error) {
-      console.error("final cut grading reminder failed", row.id, error);
     }
   }
   return { checked: rows.length, sent };

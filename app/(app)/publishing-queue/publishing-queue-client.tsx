@@ -100,7 +100,14 @@ export default function PublishingQueueClient({
   const view = useMemo(() => buildQueueView(rows, upcoming, today), [rows, upcoming, today]);
   const occupiedOn = useCallback<OccupiedOn>((date, exclude) => countOnShow(rows, date, exclude), [rows]);
   const move = (rowId: string, showDate: string) => void queue.updateQueue(rowId, true, showDate);
-  const drag = useQueueDrag({ rows, occupiedOn, onMove: move });
+  const upcomingDates = useMemo(() => new Set(upcoming.map((show) => show.date)), [upcoming]);
+  const drag = useQueueDrag({
+    rows,
+    occupiedOn,
+    upcomingDates,
+    onMove: move,
+    onDropOnPackage: (rowId, targetRowId) => void queue.dropOnPackage(rowId, targetRowId)
+  });
   const canPublish = canEdit && publishingConfigured === true;
   const { summary } = view;
   const hasPast = view.past.length > 0;
@@ -159,6 +166,8 @@ export default function PublishingQueueClient({
         dragging={drag.draggingId === row.id}
         highlighted={flash === row.id}
         dragProps={canEdit && place === "live" ? drag.rowDragProps(row, busy) : undefined}
+        dropProps={canEdit && place === "live" ? drag.packageDropProps(row) : undefined}
+        dropTarget={drag.overRowId === row.id}
         onMove={(target) =>
           setMoveDialog({
             open: true,
@@ -188,7 +197,7 @@ export default function PublishingQueueClient({
         title="Publishing Queue"
         description={
           canEdit
-            ? `New packages land on the next empty show; drag to stack up to ${MAX_PACKAGES_PER_SHOW} per show.`
+            ? `New packages land on the next empty show; drag to stack up to ${MAX_PACKAGES_PER_SHOW} per show, or onto a package to take its place.`
             : "Packages lined up for each show. Open one for its video and embed code."
         }
         actions={

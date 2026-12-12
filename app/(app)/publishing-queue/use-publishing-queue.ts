@@ -181,6 +181,27 @@ export function usePublishingQueue(initialData: QueueData | null) {
     }
   }
 
+  /** Drop a package onto another: it takes that one's place and the ones between shift a show. */
+  async function dropOnPackage(rowId: string, targetRowId: string) {
+    setBusyId(rowId);
+    try {
+      const response = await fetch(`${QUEUE_URL}/reorder`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rowId, targetRowId })
+      });
+      const payload = await readBody<{ moved?: number }>(response);
+      if (!response.ok) throw new Error(payload.error?.message ?? "Could not move the package.");
+      await reloadQuietly();
+      const shifted = Math.max(0, (payload.data?.moved ?? 1) - 1);
+      toast.success(shifted > 0 ? `Moved. ${shifted} ${shifted === 1 ? "package" : "packages"} shifted.` : "Moved.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not move the package.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function publishNow(row: QueueRow) {
     setBusyId(row.id);
     try {
@@ -328,6 +349,7 @@ export function usePublishingQueue(initialData: QueueData | null) {
     loadCandidates,
     stopCandidates,
     updateQueue,
+    dropOnPackage,
     publishNow,
     setExtraWriters,
     setToss,

@@ -1,5 +1,11 @@
 import { normalizeToss } from "@/src/lib/package-toss";
-import { buildShowOccupancy, isCustomQueuePackage, resolveQueuedShowDate } from "@/src/lib/publishing-queue";
+import {
+  QUEUE_UPCOMING_SHOW_COUNT,
+  buildShowOccupancy,
+  isCustomQueuePackage,
+  resolveQueuedShowDate
+} from "@/src/lib/publishing-queue";
+import { planDropOnPackage } from "@/src/lib/publishing-queue-reorder";
 import { prisma } from "@/src/lib/prisma";
 import { isSpecialShowDay } from "@/src/lib/school-schedule";
 import { listUpcomingShowDays } from "@/src/server/show-schedule";
@@ -53,6 +59,38 @@ export async function setQueuedForAir(rowId: string, queued: boolean, showDate?:
       queuedMediaVersionId
     }
   });
+}
+
+/**
+ * A package dropped onto another one: it takes that package's place and the ones between shift a
+ * slot (src/lib/publishing-queue-reorder.ts). The plan is worked out from the database, not the
+ * page, and saved in one transaction. Returns how many packages moved.
+ */
+export async function dropQueuedPackageOnPackage(draggedId: string, targetId: string) {
+  const [upcoming, rows] = await Promise.all([
+    listUpcomingShowDays(QUEUE_UPCOMING_SHOW_COUNT),
+    prisma.packageProgressRow.findMany({
+      where: { queuedForAirAt: { not: null } },
+      select: { id: true, queuedForShowDate: true, queuedForAirAt: true }
+    })
+  ]);
+  const plan = planDropOnPackage({
+    rows: rows.map((row) => ({
+      id: row.id,
+      queuedForShowDate: row.queuedForShowDate,
+      queuedForAirAt: row.queuedForAirAt?.toISOString() ?? null
+    })),
+    shows: upcoming.map((day) => ({ date: day.date, special: isSpecialShowDay(day) })),
+    draggedId,
+    targetId
+  });
+  if (!plan.ok) throw new Error(plan.error);
+  await prisma.$transaction(
+    plan.moves.map((move) =>
+      prisma.packageProgressRow.update({ where: { id: move.rowId }, data: { queuedForShowDate: move.showDate } })
+    )
+  );
+  return plan.moves.length;
 }
 
 /** Full names of everyone registered, for the co-reporter picker (the byline needs a full name). */

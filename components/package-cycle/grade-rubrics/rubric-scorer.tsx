@@ -32,8 +32,8 @@ function toScores(draft: ScoreDraft): Record<string, number | null> {
 }
 
 /**
- * Score a member's quality against a rubric (a preset or one of the viewer's own), then put the
- * result in that member's Quality box. Tallies stay on this page; only the quality number is saved.
+ * Score a package's quality against a rubric (a preset or one of the viewer's own), then put the
+ * result in every member's Quality box. Tallies stay on this page; only the quality number is saved.
  */
 export function RubricScorer({
   members,
@@ -47,18 +47,15 @@ export function RubricScorer({
 }) {
   const rubrics = useRubrics(true);
   const [rubricId, setRubricId] = useRememberedState("package-stages:rubric:v1", BALANCED_PRESET.id, isString);
-  const [memberId, setMemberId] = useState(members[0]?.userId ?? "");
   const [drafts, setDrafts] = useState<Record<string, ScoreDraft>>({});
   const [editing, setEditing] = useState<{ source: Rubric | null } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const rubric = rubrics.all.find((candidate) => candidate.id === rubricId) ?? BALANCED_PRESET;
-  const member = members.find((candidate) => candidate.userId === memberId) ?? members[0];
-  if (!member) return null;
-  const target = member;
+  if (members.length === 0) return null;
 
-  const draftKey = `${rubric.id}:${member.userId}`;
+  const draftKey = rubric.id;
   const draft = drafts[draftKey] ?? {};
   const quality = rubricQuality(rubric.criteria, toScores(draft), partMax);
   const invalid = rubric.criteria.find((criterion) => {
@@ -68,14 +65,16 @@ export function RubricScorer({
     return !Number.isFinite(score) || score < 0 || score > criterion.maxPoints;
   });
 
+  const applyLabel = members.length === 1 ? memberLabel(members[0]) : `all ${members.length} members`;
+
   function setScore(criterionId: string, value: string) {
     setDrafts((current) => ({ ...current, [draftKey]: { ...(current[draftKey] ?? {}), [criterionId]: value } }));
   }
 
   function apply() {
     if (quality == null || invalid) return;
-    onApply(target.userId, quality);
-    toast.success(`Quality ${quality} for ${memberLabel(target)}. Save my scores to keep it.`);
+    for (const member of members) onApply(member.userId, quality);
+    toast.success(`Quality ${quality} for ${applyLabel}. Save my scores to keep it.`);
   }
 
   async function confirmDelete() {
@@ -115,16 +114,6 @@ export function RubricScorer({
                   ))}
                 </optgroup>
               ) : null}
-            </NativeSelect>
-          </label>
-          <label className="min-w-40 flex-1 space-y-1.5">
-            <span className="text-[13px] text-muted-foreground">Member</span>
-            <NativeSelect value={member.userId} onChange={(event) => setMemberId(event.target.value)}>
-              {members.map((option) => (
-                <option key={option.userId} value={option.userId}>
-                  {memberLabel(option)}
-                </option>
-              ))}
             </NativeSelect>
           </label>
           <div className="flex gap-1">
@@ -193,7 +182,7 @@ export function RubricScorer({
             {rubricTotal(rubric.criteria) !== partMax ? ` (scaled from ${rubricTotal(rubric.criteria)} points)` : null}
           </p>
           <Button type="button" variant="outline" disabled={quality == null || Boolean(invalid)} onClick={apply}>
-            Use for {memberLabel(member)}
+            Use for {applyLabel}
           </Button>
         </div>
       </div>

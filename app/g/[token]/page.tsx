@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { GuestPermission } from "@prisma/client";
 import { Alert } from "@/components/kit/alert";
+import { BrandWordmark } from "@/components/brand-wordmark";
+import { EntryHeading, PublicFrame } from "@/components/public-entry/public-frame";
 import { ReviewShell } from "@/components/review-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -205,7 +207,7 @@ export const metadata: Metadata = { title: "Guest review" };
 function GuestBrandRow() {
   return (
     <div className="mb-4 flex h-10 items-center gap-3">
-      <span className="wordmark text-foreground">InFocus Portal</span>
+      <BrandWordmark className="h-9 w-[128px] object-cover" />
       <span aria-hidden className="h-4 w-px bg-border" />
       <span className="text-sm text-muted-foreground">Guest review</span>
     </div>
@@ -219,13 +221,14 @@ function GuestBrandRow() {
  */
 function GuestGate({ token, error }: { token: string; error: "passcode" | "limit" | null }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center p-4 md:p-6">
-      <div className="w-full max-w-sm space-y-5 rounded-md border border-border bg-card p-6">
-        <div className="space-y-1.5">
-          <p className="eyebrow">Guest review</p>
-          <h1 className="display-sm text-foreground">Protected review link</h1>
-          <p className="text-sm text-[var(--ink-text)]">This link may be revoked or expired, or it needs a valid passcode.</p>
-        </div>
+    <PublicFrame width="narrow" intro={
+      <EntryHeading
+        eyebrow="Guest review"
+        title="Protected review link"
+        description="This link may be revoked or expired, or it needs a valid passcode."
+      />
+    }>
+      <div className="space-y-5 rounded-md border border-border bg-card p-6">
         {error === "passcode" ? (
           <Alert tone="danger" compact>
             That passcode didn&apos;t work, or this link has expired or been revoked.
@@ -237,7 +240,7 @@ function GuestGate({ token, error }: { token: string; error: "passcode" | "limit
           </Alert>
         ) : null}
         <form method="POST" action={`/g/${encodeURIComponent(token)}/unlock`} className="space-y-3">
-          <label htmlFor="guest-passcode" className="sr-only">
+          <label htmlFor="guest-passcode" className="block text-sm font-medium">
             Passcode
           </label>
           <Input
@@ -254,7 +257,7 @@ function GuestGate({ token, error }: { token: string; error: "passcode" | "limit
           </Button>
         </form>
       </div>
-    </main>
+    </PublicFrame>
   );
 }
 

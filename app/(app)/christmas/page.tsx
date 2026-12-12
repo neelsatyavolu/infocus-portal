@@ -68,12 +68,19 @@ export default async function ChristmasLeaderboardPage() {
   const gapLine = flagged || hidden ? null : viewerGapLine(board.rows, userId, "shooting stars");
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter mx-auto max-w-[68rem] space-y-6">
       <PageHeader
         eyebrow={`Christmas ${board.year}`}
         title="Leaderboard"
-        description={`Catch falling presents, chase the gingerbread man, sip the cocoa and catch a shooting star. Everything counts one point, a shooting star counts five. First at ${contest.closesLabel} wins a pre-approved extension day for their Cycle ${cycle} group.`}
+        size="display"
+        description={gapLine ?? undefined}
       />
+      <details className="border border-border bg-card px-5">
+        <summary className="cursor-pointer py-4 text-sm font-medium">How to earn points</summary>
+        <p className="max-w-[70ch] pb-5 text-sm leading-relaxed text-[var(--ink-text)]">
+          {`Catch falling presents, chase the gingerbread man, sip the cocoa and catch a shooting star. Everything counts one point, a shooting star counts five. First at ${contest.closesLabel} wins a pre-approved extension day for their Cycle ${cycle} group.`}
+        </p>
+      </details>
       <PrizePanel
         choosers={choosers}
         options={options}
@@ -103,7 +110,6 @@ export default async function ChristmasLeaderboardPage() {
         </section>
       ) : board.rows.length > 0 || board.disqualified.length > 0 ? (
         <section aria-label="Leaderboard">
-          {gapLine ? <p className="mb-3 text-sm font-medium text-foreground">{gapLine}</p> : null}
           <ChristmasBoard rows={board.rows} disqualified={board.disqualified} viewerId={userId} moves={moves} />
         </section>
       ) : (
@@ -128,7 +134,7 @@ async function PrizeOnlyPage({ userId, reviewer, now, contest }: { userId: strin
   if (choosers.length === 0) redirect("/dashboard");
   const [options, cycle] = await Promise.all([loadChristmasPrizeOptions(), christmasPrizeCycle(contest)]);
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter mx-auto max-w-[68rem] space-y-6">
       <PageHeader eyebrow={`Christmas ${contest.year}`} title="Leaderboard prize" />
       <PrizePanel
         choosers={choosers}

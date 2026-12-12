@@ -15,7 +15,7 @@ import { cn } from "@/src/lib/utils";
  * status tags, title + picker, then the approval strip (or, without one, the line of context),
  * and the actions on the right (tools, a hairline, then the decisions with the one primary last;
  * the instruction is a short line under them). Below the split it keeps only the eyebrow,
- * tags, a two-line title and the line; the rest moves under the player.
+ * tags, a wrapping title and the line; the rest moves under the player.
  */
 export function ReviewHeader({
   eyebrow,
@@ -51,13 +51,13 @@ export function ReviewHeader({
   const showDescription = Boolean(description) && (descriptionOnPhone || !approval);
   return (
     <section className="brand-hero-panel flex flex-wrap items-end gap-x-6 gap-y-4 px-4 py-4 md:px-6">
-      <div className="min-w-0 flex-[1_1_420px]">
+      <div className="min-w-0 flex-[1_1_22rem]">
         <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
-          <div className="eyebrow min-w-0 truncate">{eyebrow}</div>
+          <div className="eyebrow min-w-0 break-words">{eyebrow}</div>
           {status ? <div className="flex flex-wrap items-center gap-1.5">{status}</div> : null}
         </div>
         <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="display-sm min-w-0 break-words text-foreground max-lg:line-clamp-2">{title}</h1>
+          <h1 className="min-w-0 break-words text-xl font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">{title}</h1>
           {versionControls ? <div className="hidden flex-wrap items-center gap-2 lg:flex">{versionControls}</div> : null}
         </div>
         {showDescription ? (
@@ -74,12 +74,12 @@ export function ReviewHeader({
         {approval ? <div className="mt-3 hidden max-w-3xl lg:block">{approval}</div> : null}
       </div>
       {hasTools || hasDecisions ? (
-        <div className="ml-auto hidden min-w-0 flex-col items-end gap-1.5 lg:flex">
+        <div className="ml-auto hidden min-w-0 max-w-full flex-col items-end gap-1.5 lg:flex">
           <ActionBar align="end" aria-label="Review actions">
             {tools}
             {hasTools && hasDecisions ? <ActionBarDivider /> : null}
             {hasDecisions ? (
-              <div role="group" aria-label="Decision" aria-describedby={hint ? hintId : undefined} className="flex items-center gap-2">
+              <div role="group" aria-label="Decision" aria-describedby={hint ? hintId : undefined} className="flex flex-wrap items-center justify-end gap-2">
                 {decisions}
               </div>
             ) : null}

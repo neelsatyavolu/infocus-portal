@@ -1,10 +1,10 @@
 # Accounts and Admin
 
-Route: `/admin` (**Admin Dashboard**, pinned at the bottom of the sidebar). Visible to executive producers, the adviser, and super admin.
+Route: `/admin` (**Admin Dashboard**, at the bottom of **More**). Visible to executive producers, the adviser, and super admin.
 
 ## How someone gets in
 
-On `/sign-in`, choose **Continue with Google** to use your registered Google account. You can also choose **Sign in with email**, enter your registered email address, and enter the six-digit code sent to your inbox. Use the same browser where you requested the code. Codes expire after 10 minutes and work once. Check spam if the email is missing. You can resend after one minute (the button counts down, for example **Resend in 0:42**, then reads **Resend code**), up to five codes per hour. After five incorrect attempts, request a new code. While you wait for a code, **Continue with Google** stays below the code box, and **Use a different email** goes back to the email box with your address still typed.
+On `/sign-in`, the sign-in options sit beside the campus illustration on wide screens. Choose **Continue with Google** to use your registered Google account. You can also choose **Sign in with email**, enter your registered email address, and enter the six-digit code sent to your inbox. Use the same browser where you requested the code. Codes expire after 10 minutes and work once. Check spam if the email is missing. You can resend after one minute (the button counts down, for example **Resend in 0:42**, then reads **Resend code**), up to five codes per hour. After five incorrect attempts, request a new code. While you wait for a code, **Continue with Google** stays below the code box, and **Use a different email** goes back to the email box with your address still typed.
 
 Email sign-in uses your existing Portal account and permissions. If your email does not have access, ask a producer to add you in Admin → People.
 
@@ -18,7 +18,7 @@ Google and email sign-in keep you signed in on that browser for 30 days. One sig
 
 **Add many at once:** in the Add person dialog, choose **Paste a list** and paste one person per line: a name, an email, or both (`Name <email>`, `Name, email`, or two columns copied from a spreadsheet). Press **Check list**. With the school directory connected, names are matched to school accounts: one match fills in, several ask you to pick, none asks for an email. Fix or remove rows, then press **Add N people** (invites optional). Up to 200 at a time.
 
-**Access request:** The Google sign-in flow directs unregistered users to Access restricted (`/access-denied`) to request access. That page shows the email (and name) the request will use; press **Request access**, and a **Requested** tag confirms it was sent. Users signing in with email who do not have an account should ask a producer to add them. Admins (executive producers and up) review **Access requests** on `/admin` (the **Overview** tab). The Overview tab and the **Admin Dashboard** sidebar link show how many are waiting. Pending requests are listed open, with **Approve** / **Deny** on each, and **Approve all** when more than one is waiting; past decisions sit under **Show N reviewed**. Approve creates their account and emails them a sign-in link. Deny also emails them. A request from an email that already has access is approved automatically.
+**Access request:** The Google sign-in flow directs unregistered users to Access restricted (`/access-denied`) to request access. That page shows the email (and name) the request will use; press **Request access**, and a **Requested** tag confirms it was sent. Users signing in with email who do not have an account should ask a producer to add them. Admins (executive producers and up) review **Access requests** on `/admin` (the **Overview** tab). The Overview tab and the **Admin Dashboard** link in More show how many are waiting. Pending requests are listed open, with **Approve** / **Deny** on each, and **Approve all** when more than one is waiting; past decisions sit under **Show N reviewed**. Approve creates their account and emails them a sign-in link. Deny also emails them. A request from an email that already has access is approved automatically.
 
 Nicknames are the name shown around Portal (rosters, Groups, calendar, emails). Google's full name stays on the account separately. Edit the nickname on the same People list (Admin's **People** tab): type it in the person's row and press **Save** (it appears inside the field once you change something) or Enter; Esc undoes the change.
 
@@ -45,19 +45,19 @@ Producer Team sits on Admin's **People** tab, beside the People list (below it o
 
 ## Other Admin controls
 
-Admin has tabs across the top: **Overview**, **People**, **School year**, and, for super admin and the adviser, **System**. It reopens the tab you used last on that browser. Old links to a section (for example `/admin#backups`, `/admin#configuration` or `/admin#class-rules`) still open the right tab and scroll to it. The Overview tab shows how many access requests are waiting, and a tab with something broken shows a warning icon. On every tab but Overview, the line under the title lists what needs attention (access requests waiting, YouTube uploads paused, Google Calendar not connected or its sync failed, the last backup failed, Paly's calendar check failed), each a link to where it is fixed; past two items, **+N more** opens Overview.
+In Admin, choose **Overview**, **People**, **School year**, or, for super admin and the adviser, **System**. The menu sits on the left on wide screens and above the page on smaller screens. It reopens the tab you used last on that browser. Old links to a section (for example `/admin#backups`, `/admin#configuration` or `/admin#class-rules`) still open the right tab and scroll to it. The Overview tab shows how many access requests are waiting, and a tab with something broken shows a warning icon. On every tab but Overview, the line under the title lists what needs attention (access requests waiting, YouTube uploads paused, Google Calendar not connected or its sync failed, the last backup failed, Paly's calendar check failed), each a link to where it is fixed; past two items, **+N more** opens Overview.
 
 **Overview**
 
 - **Status**: one tile each for the YouTube channel, Google Calendar, Backups, and Paly's calendar: a tag saying whether it works, and (except on phones) a short detail. Press a tile to open the section where it is fixed. Executive producers see only Paly's calendar.
-- **Access requests**: the queue described above.
+- **Access requests** moves to the top when requests are waiting.
 - **Platform totals** (users, workspaces, media, storage, comments, active share links) load in the background; the rest of Admin shows first.
 
 **People**: the People list and the Producer Team (above).
 
 **School year**
 
-The tab opens in **Step by step**: the settings below come in ten short steps grouped as Cycles, Calendar, Grading, and Meetings and events. Each step shows one to three boxes with a short explanation, **Back** and **Next** move one step, and the step list (on the left, or across the top on a phone) opens any step directly. The browser remembers the step you were on, so setup can be done over several visits. **All settings** (top right) shows everything on one page as before, and the browser remembers that choice too. A link to `/admin#configuration` or `/admin#class-rules` opens the step that holds it. Every box saves the same way in both layouts.
+The tab opens in **Step by step**: the settings below come in ten short steps grouped as Cycles, Calendar, Grading, and Meetings and events. Each step shows one to three boxes with a short explanation, **Back** and **Next** move one step, and the step picker above the settings opens any step directly by chapter. The browser remembers the step you were on, so setup can be done over several visits. **All settings** (top right) shows everything on one page as before, and the browser remembers that choice too. A link to `/admin#configuration` or `/admin#class-rules` opens the step that holds it. Every box saves the same way in both layouts.
 
 - **Package Cycles → Cycles per semester**: how many cycles exist, 1 to 8 (also editable on `/package-cycles`). It sets the progress sheet, cycle tabs, and the most points in the packages grade category. Executive producers and up can save it.
 - **Package Cycles → Skip Stage 2**: a switch only the super admin (or the adviser) can flip. While it is on, a package approved at Stage 1 (including **Approve anyway** and a revised upload) goes straight to Stage 3 and the executives are notified instead of the adviser. Turning it on also moves every package waiting at Stage 2 to Stage 3. Turning it off moves nothing back; new Stage 1 approvals go to the adviser again.

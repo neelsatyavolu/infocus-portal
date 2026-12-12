@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { StatusTag } from "@/components/kit/status-tag";
-import { PageHeader } from "@/components/page-header";
+import { HomeHero, ShowLinks } from "@/components/home/home-hero";
+import { pacificDateKey } from "@/src/lib/deadlines";
 import { ExecutiveNeedsPanel } from "@/components/home/executive-needs-panel";
 import { ExecutiveOverviewPanel } from "@/components/home/executive-overview-panel";
 import { ExecutiveWeekPanel } from "@/components/home/executive-week-panel";
@@ -16,16 +16,9 @@ function nextDeadlineLine(deadlines: WeekDeadline[] | null) {
   if (!deadlines) return null;
   if (!next) return "No stage deadlines in the next two weeks.";
   const when = next.daysUntil <= 0 ? "today" : next.daysUntil === 1 ? "tomorrow" : next.dateLabel;
-  return `Next deadline: ${next.label}, ${when}`;
+  return `${next.label} is due ${when}`;
 }
 
-/**
- * Home for executives, the adviser and super admin (/dashboard). The header says the cycle, how
- * many things wait on the viewer and how many groups are behind. Below: Needs you beside This
- * week (the list first on phones), Class overview across the page, the class Review queue beside
- * the Grading queue, Upcoming shows across the page, Upcoming livestreams beside Recent class
- * activity, then the producer Projects view (`projects`). Paired panels share a row height.
- */
 export function ExecutiveHome({
   firstName,
   dashboard,
@@ -37,40 +30,28 @@ export function ExecutiveHome({
   now: Date;
   projects: ReactNode;
 }) {
-  const needCount = dashboard.needs.length;
-  const behind = dashboard.overview?.behind ?? 0;
-  const tags = [
-    needCount > 0 ? (
-      <StatusTag key="needs" tone="warning">
-        {needCount === 1 ? "1 needs you" : `${needCount} need you`}
-      </StatusTag>
-    ) : null,
-    behind > 0 ? (
-      <StatusTag key="behind" tone="danger">
-        {`${behind} behind`}
-      </StatusTag>
-    ) : null
-  ].filter(Boolean);
-
+  const today = pacificDateKey(now);
+  const show = dashboard.showDays?.find((day) => day.kind === "SHOW");
+  const broadcast = show && (show.dateKey === today ? "Today’s show" : `Next show on ${show.dateLabel}`);
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <PageHeader
-        eyebrow={dashboard.cycleNumber !== null ? `Cycle ${dashboard.cycleNumber}` : "Dashboard"}
-        status={tags.length > 0 ? tags : null}
-        title={firstName ? `Hi, ${firstName}` : "Dashboard"}
-        description={nextDeadlineLine(dashboard.deadlines)}
-      />
-
-      {/* Two short lists side by side (the list first on phones), then the class across the page. */}
-      <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <ExecutiveNeedsPanel needs={dashboard.needs} failed={dashboard.failed} now={now} />
-        <ExecutiveWeekPanel deadlines={dashboard.deadlines} events={dashboard.events} />
-      </div>
-      <ExecutiveOverviewPanel overview={dashboard.overview} />
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+    <div className="space-y-8">
+      <HomeHero firstName={firstName} now={now} actions={<ShowLinks />}>
+        {show ? [broadcast, show.anchors.join(" and ") || "Anchors needed"].join(" · ") : nextDeadlineLine(dashboard.deadlines)}
+        <p className="mt-1 text-sm">
+          {dashboard.cycleNumber !== null && `Cycle ${dashboard.cycleNumber} · `}
+          <a className="hover:underline" href="#home-needs">{dashboard.needs.length} awaiting your attention</a>
+          {dashboard.overview?.behind ? ` · ${dashboard.overview.behind} behind schedule` : null}
+        </p>
+      </HomeHero>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.86fr)_minmax(22rem,1fr)]">
         <ExecutiveReviewPanel rows={dashboard.reviewQueue} now={now} />
+        <ExecutiveWeekPanel deadlines={dashboard.deadlines} events={dashboard.events} today={today} />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ExecutiveNeedsPanel className="scroll-mt-24" needs={dashboard.needs} failed={dashboard.failed} now={now} />
         <ExecutiveGradingPanel rows={dashboard.gradingQueue} gradersLoaded={dashboard.gradersLoaded} />
       </div>
+      <ExecutiveOverviewPanel overview={dashboard.overview} />
       <ExecutiveShowsPanel rows={dashboard.showDays} />
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
         <ExecutiveLivestreamsPanel rows={dashboard.livestreams} />

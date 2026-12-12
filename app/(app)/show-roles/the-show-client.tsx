@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CalendarX2, Mic2, RotateCw, ScrollText, Upload } from "lucide-react";
+import { CalendarX2, MonitorPlay, Radio, RotateCw, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Alert } from "@/components/kit/alert";
 import { BackLink } from "@/components/kit/button-group";
@@ -48,7 +48,7 @@ const LOAD_FALLBACK = "Could not load the show.";
 
 const EYEBROW = (
   <>
-    <Mic2 className="h-3 w-3" aria-hidden />
+    <Radio className="size-4" aria-hidden />
     The Show
   </>
 );
@@ -240,43 +240,54 @@ function OverviewBody({ initial }: { initial: View | null }) {
   const showDay = isShowDay(overview, daysOut);
   const confirmDue = needsRolesConfirmation(overview, daysOut);
   const generatorLink = generatorHref(requestedDate);
+  const anchors = overview.anchors.filter(Boolean).join(" and ");
   const strip = stripItems(overview, requestedDate ?? overview.date, new Date());
   // While another show loads, the old one dims and can't be edited.
   const dimmed = cn("transition-opacity", switching && "opacity-60");
 
   return (
-    <div className="@container route-enter space-y-5">
-      <div className={dimmed} inert={switching} aria-busy={switching || undefined}>
-        <PageHeader
-          eyebrow={EYEBROW}
-          status={showDay ? undefined : <StatusTag tone="warning">No show this day</StatusTag>}
-          title={overview.label}
-          description={whenLabel(daysOut, showDay)}
-          actions={
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setUploadOpen(true)}
-              >
-                <Upload aria-hidden />
-                Upload show
-              </Button>
-              {/* The one filled button, unless the roles check below is due. */}
-              <Link
-                href={overview.teleprompterHref as never}
-                className={buttonVariants({ variant: confirmDue ? "outline" : "default" })}
-              >
-                <ScrollText aria-hidden />
-                {overview.teleprompterDocId ? "Open script" : "Create script"}
-              </Link>
-            </>
-          }
-        />
-      </div>
+    <div className="@container route-enter space-y-6">
+      <div>
+        <div className={dimmed} inert={switching} aria-busy={switching || undefined}>
+          <PageHeader
+            eyebrow={EYEBROW}
+            status={showDay ? undefined : <StatusTag tone="warning">No show this day</StatusTag>}
+            title={overview.label}
+            className="items-center py-6 md:px-8"
+            size="display"
+            description={
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span>{whenLabel(daysOut, showDay)}</span>
+                {showDay && anchors ? <span className="border-l border-border pl-4">Anchors · {anchors}</span> : null}
+              </span>
+            }
+            actions={
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-10! max-sm:px-3"
+                  onClick={() => setUploadOpen(true)}
+                >
+                  <Upload aria-hidden />
+                  Upload show
+                </Button>
+                {/* The one filled button, unless the roles check below is due. */}
+                <Link
+                  href={overview.teleprompterHref as never}
+                  className={buttonVariants({ variant: confirmDue ? "outline" : "default", className: "h-10! max-sm:px-3" })}
+                >
+                  <MonitorPlay aria-hidden />
+                  {overview.teleprompterDocId ? "Open script" : "Create script"}
+                </Link>
+              </>
+            }
+          />
+        </div>
 
-      {/* Locked while a save runs: the saving state and its reload belong to the show on screen. */}
-      {strip.length > 1 ? <ShowDateStrip items={strip} disabled={saving !== null} /> : null}
+        {/* Locked while a save runs: the saving state and its reload belong to the show on screen. */}
+        {strip.length > 1 ? <ShowDateStrip items={strip} disabled={saving !== null} /> : null}
+      </div>
 
       {switchError ? (
         <Alert
@@ -293,7 +304,7 @@ function OverviewBody({ initial }: { initial: View | null }) {
         </Alert>
       ) : null}
 
-      <div className={cn("space-y-5", dimmed)} inert={switching} aria-busy={switching || undefined}>
+      <div className={cn("space-y-6", dimmed)} inert={switching} aria-busy={switching || undefined}>
         {confirmDue ? (
           <ShowConfirmBanner
             busy={saving !== null}
@@ -308,34 +319,36 @@ function OverviewBody({ initial }: { initial: View | null }) {
           />
         ) : null}
 
-        {/* Two columns from a 768px column; Packages spans both, its rows side by side. */}
-        <div className="grid gap-5 @3xl:grid-cols-2">
-          <CastPanel
-            overview={overview}
-            saving={saving}
-            onShowManagerChange={(name) =>
-              void runSave(
-                "manager",
-                (date) => postJson("/api/show-roles/show-manager", { date, name }, "Could not save show manager."),
-                "Could not save show manager."
-              )
-            }
-            onAnchorsChange={(names) =>
-              void runSave(
-                "anchors",
-                (date) => postJson("/api/show-roles/anchors", { date, names, source: "manual" }, "Could not save anchors."),
-                "Could not save anchors."
-              )
-            }
-            onRandomize={() => void runSave("anchors", randomizeAnchorsFor, "Could not randomize anchors.")}
-          />
-          <ShowRolesPanel overview={overview} daysOut={daysOut} generatorLink={generatorLink} />
-          <PackagesPanel
-            packages={overview.packages}
-            showSlots={daysOut >= 0 && showDay}
-            className="@3xl:col-span-2"
-          />
-          <ShowEditSummaryCard showDate={overview.date} refreshKey={editRefresh} className="@3xl:col-span-2" />
+        <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)] @5xl:gap-8">
+          <div className="min-w-0 space-y-6">
+            <ShowRolesPanel overview={overview} daysOut={daysOut} generatorLink={generatorLink} />
+            <PackagesPanel
+              packages={overview.packages}
+              showSlots={daysOut >= 0 && showDay}
+            />
+          </div>
+          <div className="min-w-0 space-y-6">
+            <CastPanel
+              overview={overview}
+              saving={saving}
+              onShowManagerChange={(name) =>
+                void runSave(
+                  "manager",
+                  (date) => postJson("/api/show-roles/show-manager", { date, name }, "Could not save show manager."),
+                  "Could not save show manager."
+                )
+              }
+              onAnchorsChange={(names) =>
+                void runSave(
+                  "anchors",
+                  (date) => postJson("/api/show-roles/anchors", { date, names, source: "manual" }, "Could not save anchors."),
+                  "Could not save anchors."
+                )
+              }
+              onRandomize={() => void runSave("anchors", randomizeAnchorsFor, "Could not randomize anchors.")}
+            />
+            <ShowEditSummaryCard showDate={overview.date} refreshKey={editRefresh} />
+          </div>
         </div>
       </div>
 

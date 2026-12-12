@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Bell, CalendarDays, Info, KeyRound, LayoutGrid, Monitor, Palette, PenLine, UserRound } from "lucide-react";
 import { SettingsHeader, SettingsLayout, type SettingsNavItem } from "@/components/settings-layout";
 import { cn } from "@/src/lib/utils";
 import { PinsSection, useAccessPin } from "./access-pins";
@@ -19,16 +19,8 @@ import { useNotifications } from "./use-notifications";
 
 const SAVE_NOTE = "Most changes save as soon as you make them.";
 
-/**
- * Where a section's title lands after a rail, strip or #hash jump. SettingsSection (shared with
- * Admin) has a fixed scroll-mt-24, which is wrong both ways here: on phones the section strip is
- * sticky under the top bar, and the top bar grows with the safe-area inset (notched iPhones, the
- * iPhone app), so titles slid under the strip; on wide screens the scroller's own 64px scroll
- * padding already clears the top bar, so titles landed 160px down, below the rail's 120px
- * active line. Phones: top bar + strip + a little air. Wide: 24px under the top bar.
- */
 const SECTION_LANDING =
-  "[&_section]:scroll-mt-[calc(var(--app-header-h,0px)+3.5rem)] lg:[&_section]:scroll-mt-6";
+  "[&_section]:scroll-mt-[calc(var(--app-header-h,0px)+5.5rem)] lg:[&_section]:scroll-mt-22 xl:[&_section]:scroll-mt-8";
 
 /**
  * The header's one line: how saving works. On phones, where the section strip can hide a flagged
@@ -40,8 +32,8 @@ function HeaderContext({ items }: { items: AttentionItem[] }) {
   const danger = items.some((item) => item.tone === "danger");
   return (
     <>
-      <span className="hidden lg:inline">{SAVE_NOTE}</span>
-      <span className="flex flex-wrap items-center gap-x-2 lg:hidden">
+      <span className="hidden xl:inline">{SAVE_NOTE}</span>
+      <span className="flex flex-wrap items-center gap-x-2 xl:hidden">
         <AlertTriangle
           aria-hidden="true"
           className={cn("h-4 w-4 shrink-0", danger ? "text-danger" : "text-[var(--brand-amber)]")}
@@ -109,15 +101,15 @@ export default function SettingsPage() {
   // visit, from client-cache), so on a first visit they can push Mac and Apps down; a #pins or
   // #signature link still lands (useGatedHashScroll).
   const nav: SettingsNavItem[] = [
-    { id: "notifications", label: "Notifications", status: statuses.notifications },
-    { id: "appearance", label: "Appearance & playback" },
-    { id: "profile", label: "Profile", status: statuses.profile },
-    ...(showPins ? [{ id: "pins", label: "PINs", status: statuses.pins }] : []),
-    ...(signature.visible ? [{ id: "signature", label: "Signature", status: statuses.signature }] : []),
-    { id: "mac-app", label: "InFocus for Mac" },
-    { id: "apps", label: "Apps & links" },
-    { id: "calendar", label: "Calendar feed" },
-    { id: "about", label: "About" }
+    { id: "notifications", icon: Bell, label: "Notifications", status: statuses.notifications },
+    { id: "appearance", icon: Palette, label: "Appearance & playback" },
+    { id: "profile", icon: UserRound, label: "Profile", status: statuses.profile },
+    ...(showPins ? [{ id: "pins", icon: KeyRound, label: "PINs", status: statuses.pins }] : []),
+    ...(signature.visible ? [{ id: "signature", icon: PenLine, label: "Signature", status: statuses.signature }] : []),
+    { id: "mac-app", icon: Monitor, label: "InFocus for Mac" },
+    { id: "apps", icon: LayoutGrid, label: "Apps & links" },
+    { id: "calendar", icon: CalendarDays, label: "Calendar feed" },
+    { id: "about", icon: Info, label: "About" }
   ];
 
   return (

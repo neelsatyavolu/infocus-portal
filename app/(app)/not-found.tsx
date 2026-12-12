@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 /** notFound() inside the Portal renders here, inside the shell, so the sidebar stays. */
 export default function PortalNotFound() {
   return (
-    <Panel padding="none">
+    <Panel padding="none" className="mx-auto mt-6 h-auto max-w-2xl sm:mt-12">
       <EmptyState
         size="page"
         align="start"
@@ -22,7 +22,7 @@ export default function PortalNotFound() {
         className="md:px-5"
         action={
           <Link href="/dashboard" className={buttonVariants()}>
-            Back to dashboard
+            Back to Home
           </Link>
         }
       />

@@ -1,21 +1,30 @@
 import { cn } from "@/src/lib/utils";
 
 /**
- * The underline tab look shared by HubTabs (route tabs from the shell) and ViewTabs (in-page
- * views): a hairline under the row, 40px tabs, a 2px green underline on the active one.
+ * Inline views use a 2px underline. Page sections use a left rail that becomes a strip on smaller screens.
  */
 export const TAB_LIST_CLASS =
   "flex min-w-0 gap-6 overflow-x-auto overscroll-x-contain border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
-/** Tabs in the 56px top bar (hub tabs, or a page's own views): no hairline of their own. */
-export const TOP_BAR_TAB_LIST_CLASS = cn(TAB_LIST_CLASS, "h-14 flex-1 gap-5 border-b-0 md:gap-6");
+export const SECTION_RAIL = cn(
+  "flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain rounded-md border border-border bg-card p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+  "xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-6rem)] xl:flex-col xl:self-start xl:overflow-y-auto"
+);
 
-export type TabSize = "md" | "lg" | "bar";
+export type TabSize = "md" | "lg" | "rail";
 
 export function tabItemClass(active: boolean, size: TabSize = "md") {
+  if (size === "rail") {
+    return cn(
+      "inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md px-2 py-2 text-[13px] font-medium leading-snug transition-colors sm:text-sm",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-50",
+      "max-sm:grow xl:w-full xl:justify-start xl:text-left xl:whitespace-normal",
+      active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+    );
+  }
   return cn(
     "-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-0.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-    size === "bar" ? "mb-0 h-14" : size === "lg" ? "h-12" : "h-10",
+    size === "lg" ? "h-12" : "h-10",
     active
       ? "border-[var(--brand-green)] font-medium text-foreground"
       : "border-transparent text-muted-foreground hover:text-foreground"

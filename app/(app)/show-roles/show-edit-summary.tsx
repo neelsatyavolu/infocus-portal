@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Panel, PanelLink } from "@/components/kit/panel";
+import { PanelLink } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
 import { editingHref, editSummaryStatus, type ShowEditSummary } from "@/src/lib/show-editor-views";
-
-/** Same small hit-area fix as the other panels' header links (show-panels.tsx). */
-const PANEL_ACTION_HIT = "relative max-sm:after:absolute max-sm:after:-inset-1";
+import { ShowSection } from "./show-panels";
 
 /**
  * One line on The Show for this date's automatic edit: where it stands, and a link to the Editing tab,
  * where it's started, reviewed and scheduled. Hidden when the route answers 401 or 403.
  */
-export function ShowEditSummaryCard({ showDate, refreshKey, className }: { showDate: string; refreshKey: number; className?: string }) {
+export function ShowEditSummaryCard({ showDate, refreshKey }: { showDate: string; refreshKey: number }) {
   const [summary, setSummary] = useState<{ date: string; value: ShowEditSummary } | null>(null);
   const [hidden, setHidden] = useState(false);
 
@@ -37,18 +35,13 @@ export function ShowEditSummaryCard({ showDate, refreshKey, className }: { showD
   const value = summary?.date === showDate ? summary.value : null;
   const status = value ? editSummaryStatus(value) : null;
   return (
-    <Panel
-      title="Automatic editing"
-      titleAs="h2"
-      status={status ? <StatusTag tone={status.tone}>{status.label}</StatusTag> : undefined}
-      actions={
-        <PanelLink href={editingHref({ date: showDate })} className={PANEL_ACTION_HIT}>
+    <ShowSection id="show-editing" title="Automatic editing">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-5">
+        {status ? <StatusTag wrap tone={status.tone}>{status.label}</StatusTag> : null}
+        <PanelLink href={editingHref({ date: showDate })} className="h-10">
           Open Editing
         </PanelLink>
-      }
-      className={className}
-      // Header only: no empty body (and no gap for it) under the one line.
-      bodyClassName="hidden"
-    />
+      </div>
+    </ShowSection>
   );
 }

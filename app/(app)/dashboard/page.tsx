@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { type PlatformRole } from "@prisma/client";
+import { HomeHero, ShowLinks } from "@/components/home/home-hero";
 import { ProducerPackages } from "@/components/home/producer-packages";
 import { ExecutiveHome } from "@/components/home/executive-home";
 import { StudentHome } from "@/components/home/student-home";
@@ -14,6 +15,7 @@ import {
   loadStudentDashboardSnapshot,
   type StudentDashboardSnapshot
 } from "@/src/server/dashboard-data";
+import { loadHomePackage } from "@/src/server/nav-status";
 import { loadExecutiveDashboard } from "@/src/server/executive-dashboard";
 import { buildWorkspaceAccessWhere } from "@/src/server/workspace-access";
 
@@ -124,16 +126,7 @@ async function loadSnapshotOrNull(
   }
 }
 
-/** The tab says what the sidebar says: "Home" for executives, "Packages" for associates, "Dashboard" for students. */
-export async function generateMetadata(): Promise<Metadata> {
-  const { platformRole } = await getCurrentAppUser();
-  const title = hasPlatformRole(platformRole, "EXECUTIVE_PRODUCER")
-    ? "Home"
-    : buildPlatformAccess(platformRole).canManageWorkspaces
-      ? "Packages"
-      : "Dashboard";
-  return { title };
-}
+export const metadata: Metadata = { title: "Home" };
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const [{ workspaceId, sort, view }, currentAppUser] = await Promise.all([searchParams, getCurrentAppUser()]);
@@ -159,6 +152,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     fetchDashboardPanels({
       userId,
       userName: viewerName,
+      packageStatus: isAppReviewEmail(user.email) ? undefined : loadHomePackage(userId).catch(() => null),
       userEmail: user.email,
       workspaceIds: workspacesPromise.then((loaded) => loaded.map((workspace) => workspace.id))
     }),
@@ -170,7 +164,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const firstName = (viewerName || "").trim().split(/\s+/)[0] || null;
 
   if (isStudent) {
-    return <StudentHome firstName={firstName} upNext={upNext} activity={activity} snapshot={snapshot} peopleLine={peopleLine} />;
+    return <StudentHome now={now} firstName={firstName} upNext={upNext} activity={activity} snapshot={snapshot} peopleLine={peopleLine} />;
   }
 
   const selectedWorkspace = workspaces.find((workspace) => workspace.id === workspaceId) ?? workspaces[0] ?? null;
@@ -203,13 +197,18 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       upNext={upNext}
       peopleLine={peopleLine}
       activity={activity}
-      embedded={Boolean(executive)}
+      embedded={access.canManageWorkspaces}
     />
   );
 
   return executive ? (
     <ExecutiveHome firstName={firstName} dashboard={executive} now={now} projects={producerPackages} />
-  ) : (
-    producerPackages
-  );
+  ) : access.canManageWorkspaces ? (
+    <div className="space-y-8">
+      <HomeHero now={now} firstName={firstName} actions={<ShowLinks />}>
+        {upNext ? `Your package this cycle is ${upNext.groupTopic?.trim() || "untitled"}.` : description}
+      </HomeHero>
+      {producerPackages}
+    </div>
+  ) : producerPackages;
 }

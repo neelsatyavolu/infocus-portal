@@ -14,20 +14,22 @@ export default function GroupStageLoading() {
   const pathname = usePathname();
   const initial = /\/initial-stage-[123]$/.test(pathname ?? "");
   return (
-    <div className="flex min-w-0 flex-col gap-5">
-      <PageHeaderSkeleton actions={1} className="py-4" />
-      <div aria-hidden className="space-y-3">
-        <div className="grid grid-cols-5 gap-1 sm:gap-2">
+    <div className="mx-auto grid w-full max-w-[92.5rem] min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+      <div aria-hidden className="min-w-0">
+        <div className="grid grid-cols-5 divide-x divide-border border border-border bg-card xl:grid-cols-1">
           {Array.from({ length: 5 }, (_, index) => (
             <div
               key={index}
-              className="flex h-14 min-w-0 flex-col justify-center gap-1.5 border-t-4 border-t-[var(--ink-4)] px-1.5 sm:h-16 sm:px-3"
+              className="flex h-16 min-w-0 flex-col justify-center gap-1.5 border-t-4 border-t-[var(--ink-4)] px-1 sm:h-[72px] sm:px-3 lg:px-4"
             >
               <Skeleton className="h-2.5 w-full max-w-20" />
               <Skeleton className="h-3.5 w-2/3 max-w-24" />
             </div>
           ))}
         </div>
+      </div>
+      <div className="min-w-0 space-y-5">
+        <PageHeaderSkeleton actions={1} className="py-4" />
         {initial ? (
           <div className="flex h-10 w-fit max-w-full items-center gap-0.5 rounded-md border border-input p-0.5 max-sm:w-full md:h-9">
             {Array.from({ length: 3 }, (_, index) => (
@@ -37,8 +39,8 @@ export default function GroupStageLoading() {
             ))}
           </div>
         ) : null}
+        <StageWorkspaceSkeleton embedded />
       </div>
-      <StageWorkspaceSkeleton embedded />
     </div>
   );
 }

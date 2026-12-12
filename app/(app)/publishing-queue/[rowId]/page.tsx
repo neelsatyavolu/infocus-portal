@@ -57,8 +57,9 @@ export default async function PublicationPage({ params }: { params: Promise<{ ro
   const airs = showDate ? `${showDate < todayDateKey() ? "Aired" : "Airs"} ${formatShowDateLabel(showDate)}` : null;
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="@container route-enter space-y-6">
       <PageHeader
+        className="items-center py-6 md:px-8"
         eyebrow={
           <>
             <Radio className="h-3 w-3" aria-hidden />
@@ -77,7 +78,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ ro
         }
       />
       {videoId ? (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="grid items-start gap-6 @min-[52rem]:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="overflow-hidden rounded-md border border-border bg-[var(--ink-2)]">
             <iframe
               src={`https://www.youtube.com/embed/${videoId}`}

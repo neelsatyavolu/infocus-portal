@@ -29,7 +29,7 @@ export default function PortalError({ error, reset }: { error: Error & { digest?
   }
 
   return (
-    <Panel padding="none">
+    <Panel padding="none" className="mx-auto mt-6 h-auto max-w-2xl sm:mt-12">
       <EmptyState
         size="page"
         align="start"
@@ -52,7 +52,7 @@ export default function PortalError({ error, reset }: { error: Error & { digest?
               {retrying ? "Retrying…" : "Try again"}
             </Button>
             <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
-              Back to dashboard
+              Back to Home
             </Link>
           </>
         }

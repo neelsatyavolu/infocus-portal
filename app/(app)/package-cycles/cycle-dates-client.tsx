@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarClock, Check, Pencil, RefreshCcw } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarClock, Check, Pencil, RefreshCcw } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Alert } from "@/components/kit/alert";
 import { ErrorState } from "@/components/kit/empty-state";
@@ -250,12 +250,13 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
   const semesterTwoHidden = cyclesPerSemester < LAST_S2_CYCLE_NUMBER;
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter min-w-0 space-y-6">
       <PageHeader
+        className="items-center py-6 md:px-8"
         eyebrow={
           <>
-            <CalendarClock className="h-3 w-3" aria-hidden />
-            Run of show
+            <CalendarClock className="size-4" aria-hidden />
+            Package deadlines
           </>
         }
         status={
@@ -318,22 +319,24 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
         strip={stripShown ? <SemesterStrip savedCount={cyclesPerSemester} onSaved={handleCountSaved} /> : null}
         dates={
           <div className="space-y-8">
-            <section aria-labelledby="stage-dates-title" className="space-y-3">
+            <section id="semester-one" aria-labelledby="stage-dates-title" className="scroll-mt-28 space-y-3">
               <SectionHeader
                 as="h2"
                 id="stage-dates-title"
                 title="Semester 1"
+                actions={schedule ? <a className="inline-flex min-h-10 items-center gap-2 text-sm text-brand-green hover:underline" href="#semester-two">Semester 2 <ArrowDown className="size-4" aria-hidden /></a> : null}
                 // While the semester strip shows the count, the line doesn't repeat it.
                 description={schedule && !stripShown ? `${pluralCycles(cyclesPerSemester)} this semester · ${CLOSE_NOTE}` : CLOSE_NOTE}
               />
               {body}
             </section>
             {schedule ? (
-              <section aria-labelledby="semester-two-title" className="space-y-3">
+              <section id="semester-two" aria-labelledby="semester-two-title" className="scroll-mt-28 space-y-3">
                 <SectionHeader
                   as="h2"
                   id="semester-two-title"
                   title="Semester 2"
+                  actions={<a className="inline-flex min-h-10 items-center gap-2 text-sm text-brand-green hover:underline" href="#semester-one">Semester 1 <ArrowUp className="size-4" aria-hidden /></a>}
                   description={
                     semesterTwoHidden
                       ? `Planned ahead. The rest of the Portal shows these cycles once the cycle count is ${LAST_S2_CYCLE_NUMBER}.`

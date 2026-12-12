@@ -12,9 +12,9 @@ export default function RootError({ error, reset }: { error: Error & { digest?: 
 
   return (
     <main className="grid min-h-dvh place-items-center bg-background px-6">
-      <section role="alert" className="w-full max-w-md space-y-3 border border-[var(--ink-4)] bg-[var(--ink-2)] p-6">
+      <section role="alert" className="brand-hero-panel w-full max-w-xl space-y-4 p-6 md:p-8">
         <div className="eyebrow">Something went wrong</div>
-        <h1 className="display-sm text-foreground">This page didn&rsquo;t load</h1>
+        <h1 className="display-md text-foreground">This page didn&rsquo;t load</h1>
         {error.digest ? (
           <p className="break-words font-mono-broadcast text-xs text-[var(--ink-text)]">Ref {error.digest}</p>
         ) : null}

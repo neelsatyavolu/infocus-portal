@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useLayoutEffect, type ReactNode } from "react";
 import { DecisionLeadProvider, useDecisionLeadHost } from "@/components/package-stages/decision-lead";
 import { PageHeader } from "@/components/page-header";
@@ -46,9 +48,9 @@ function peopleLine(members: string, assignedProducer: string | null, assignedEx
 }
 
 /**
- * A group's stage pages: the compact header plate (cycle, topic, people, Previous/Next with the
+ * A group's stage pages: the group header plate (cycle, topic, people, Previous/Next with the
  * queue position), the five-stage bar with statuses, Initial Cut's approval stages on its
- * routes, then the stage itself. A wide route: the app shell gives it the full width.
+ * routes, then the stage itself. The stage workspace uses the full width.
  */
 export function GroupStageShell({
   rowId,
@@ -87,25 +89,31 @@ export function GroupStageShell({
     <GroupStageStateContext.Provider value={stageState}>
       <DecisionLeadProvider value={lead.value}>
         {/* No entrance transform here: it would pin the phone decision dock to this div (template.tsx fades the page). */}
-        <div className="flex min-w-0 flex-col gap-5">
-          <PageHeader
-            size="compact"
-            eyebrow={`Cycle ${cycleNumber}`}
-            title={groupTopic || "Untitled group"}
-            description={peopleLine(members, assignedProducer, assignedExecutive)}
-            actions={showStepper ? <GroupStepper order={order} /> : undefined}
-          />
-          {/* Initial Cut's approval steps sit close under the bar: its sub-steps, not more stages. */}
-          <div className="space-y-3">
-            <GroupStageBar cells={cells} changed={changed} />
+        <div className="mx-auto grid w-full max-w-[92.5rem] min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+          <GroupStageBar cells={cells} changed={changed} />
+          <div className="min-w-0 space-y-5">
+            <PageHeader
+              className="items-center py-4"
+              eyebrow={
+                <>
+                  <Link href="/groups" className="inline-flex min-h-10 items-center gap-2 hover:text-foreground">
+                    <ArrowLeft aria-hidden className="size-4" /> Groups
+                  </Link>
+                  <span className="text-muted-foreground">/ Cycle {cycleNumber}</span>
+                </>
+              }
+              title={groupTopic || "Untitled group"}
+              description={peopleLine(members, assignedProducer, assignedExecutive)}
+              actions={showStepper ? <GroupStepper order={order} /> : undefined}
+            />
             {steps && !lead.claimed ? <ApprovalPath steps={steps} /> : null}
+            {/*
+              The hosted StageWorkspace also draws a read-only approval path under the newest cut.
+              The linked one above replaces it on these routes, so hide that copy (two paths built
+              from different data could disagree). Cross-screen request: skip it when `embedded`.
+            */}
+            <div className="min-w-0 [&_ol[aria-label^=Approval]]:hidden">{children}</div>
           </div>
-          {/*
-            The hosted StageWorkspace also draws a read-only approval path under the newest cut.
-            The linked one above replaces it on these routes, so hide that copy (two paths built
-            from different data could disagree). Cross-screen request: skip it when `embedded`.
-          */}
-          <div className="min-w-0 [&_ol[aria-label^=Approval]]:hidden">{children}</div>
         </div>
       </DecisionLeadProvider>
     </GroupStageStateContext.Provider>

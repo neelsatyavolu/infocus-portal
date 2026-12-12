@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Eye } from "lucide-react";
+import { ArrowUpRight, Eye, ListChecks } from "lucide-react";
 import { cycleLabel } from "@/components/kit/format";
 import { SaveState, StatusTag, type SaveStateValue } from "@/components/kit/status-tag";
 import { PageHeader } from "@/components/page-header";
@@ -47,7 +47,8 @@ export function RosterHeader({
   const about = cycle?.focus?.trim() || DEFAULT_DESCRIPTION;
   return (
     <PageHeader
-      eyebrow={`Roster · ${cycle ? cycleLabel(cycle.cycleNumber) : "Cycle —"}`}
+      className="items-center py-6 md:px-8"
+      eyebrow={<><ListChecks className="size-4" aria-hidden />{cycle ? cycleLabel(cycle.cycleNumber) : "Roster"}</>}
       status={
         <>
           {status ? (
@@ -72,7 +73,7 @@ export function RosterHeader({
       }
       title="Package Cycle"
       description={
-        <span className="block max-sm:line-clamp-1">
+        <span className="block break-words">
           {about}
           {span ? <span className="tabular-nums"> · {span}</span> : null}
         </span>

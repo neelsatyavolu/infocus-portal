@@ -72,7 +72,7 @@ function HoldButton({ show, hold }: { show: ShowView; hold: ShowHoldControls }) 
       type="button"
       size="sm"
       variant="ghost"
-      className="h-6 px-2 text-xs text-muted-foreground"
+      className="h-10 px-2 text-xs text-muted-foreground"
       disabled={busy}
       title={held ? "Release: auto-assign can fill this show again" : "Hold this show for one without a file yet"}
       onClick={() => (held ? hold.onRelease(show.date) : hold.onHold(show))}
@@ -93,7 +93,7 @@ function ShowTossButton({ show, busy, onToss }: { show: ShowView; busy: boolean;
       size="sm"
       variant="ghost"
       // Icon only: the date column has no room for another label beside Next, the count and Hold.
-      className={cn("h-6 w-6 px-0", hasToss ? "text-foreground" : "text-muted-foreground")}
+      className={cn("h-10 w-10 px-0", hasToss ? "text-foreground" : "text-muted-foreground")}
       disabled={busy}
       title={hasToss ? `Toss: ${show.toss}` : "Add a toss for this show's teleprompter"}
       onClick={() => onToss(show)}
@@ -140,16 +140,16 @@ function ShowRow({
       tabIndex={-1}
       {...dropProps}
       className={cn(
-        "grid scroll-mt-24 grid-cols-1 gap-x-3 gap-y-2 px-4 py-3 outline-none transition-[background-color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-2 xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)] xl:items-stretch",
+        "grid scroll-mt-24 grid-cols-1 gap-x-4 gap-y-3 p-4 outline-none transition-[background-color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-2 @min-[59rem]:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)] @min-[59rem]:items-stretch",
         dropHere && "bg-primary/5 ring-2 ring-inset ring-[var(--brand-green)]/60",
         dragActive && !accepting && "opacity-60",
         highlighted && !dropHere && "ring-2 ring-inset ring-[var(--brand-green)]"
       )}
     >
-      {/* Date column only from xl: below that (the full sidebar takes 240px from lg) it sits above the two slots, so they keep room for text. */}
-      <div className="flex min-h-8 min-w-0 items-center justify-between gap-3 md:col-span-2 xl:col-span-1 xl:flex-col xl:items-start xl:justify-center xl:gap-1.5">
+      {/* Stack the date above the two slots until the queue itself has room for three columns. */}
+      <div className="flex min-h-8 min-w-0 items-center justify-between gap-3 md:col-span-2 @min-[59rem]:col-span-1 @min-[59rem]:flex-col @min-[59rem]:items-start @min-[59rem]:justify-center @min-[59rem]:gap-1.5">
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold leading-snug text-foreground" title={show.dateLabel}>
+          <h3 className="break-words text-base font-semibold leading-snug text-foreground" title={show.dateLabel}>
             {show.dateLabel}
           </h3>
           {subline ? (
@@ -163,11 +163,11 @@ function ShowRow({
             >
               {show.specialName ? <Star className="h-3 w-3 shrink-0" aria-hidden /> : null}
               {show.specialName ? <span className="sr-only">Special show: </span> : null}
-              <span className="truncate">{subline}</span>
+              <span className="break-words">{subline}</span>
             </p>
           ) : null}
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5 xl:max-w-full xl:shrink">
+        <div className="flex flex-wrap items-center gap-1.5">
           {nextTag ? (
             <StatusTag size="sm" tone="success">
               {nextTag}
@@ -194,7 +194,7 @@ function ShowRow({
       ))}
 
       {count === 0 ? (
-        <EmptySlot className="hidden md:col-span-2 md:flex xl:min-h-14">
+        <EmptySlot className="hidden md:col-span-2 md:flex @min-[59rem]:min-h-14">
           {canEdit ? (dropHere ? "Drop here" : "Drop a package here") : "No package yet"}
         </EmptySlot>
       ) : null}
@@ -238,7 +238,7 @@ export function ShowRundown({
   renderRow: (row: QueueRow) => ReactNode;
 }) {
   return (
-    <ol aria-label="Upcoming shows" className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+    <ol aria-label="Upcoming shows" className="divide-y divide-border overflow-hidden border border-border bg-card">
       {shows.map((show) => (
         <ShowRow
           key={show.date}

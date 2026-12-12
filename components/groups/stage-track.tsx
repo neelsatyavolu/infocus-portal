@@ -7,12 +7,11 @@ type StageTrackSegment = {
   state: "done" | "current" | "todo";
 };
 
-// Green marks for done, a 40% tint for the pending stage, Ink 4 for later: the three read apart
-// in both themes (in Light mode --brand-fill and --brand-green are the same green).
+// Half a strip marks work in progress even without color, matching the stage page.
 const SEGMENT_FILL: Record<StageTrackSegment["state"], string> = {
-  done: "bg-[var(--brand-green)]",
-  current: "bg-[var(--brand-green)]/40",
-  todo: "bg-[var(--ink-4)]"
+  done: "w-full bg-[var(--brand-green)]",
+  current: "w-1/2 bg-[var(--brand-green)]",
+  todo: "w-0"
 };
 
 /** Read-only stage bar with each segment named on hover and a spoken summary. */
@@ -21,13 +20,21 @@ export function StageTrack({ segments, className }: { segments: StageTrackSegmen
   const current = segments.find((segment) => segment.state === "current");
   const summary = `${done} of ${segments.length} stages done${current ? `, ${current.label} pending` : ""}`;
   return (
-    <div role="img" aria-label={summary} className={cn("flex min-w-0 gap-1", className)}>
+    <div role="img" aria-label={summary} className={cn("@container flex min-w-0 gap-1", className)}>
       {segments.map((segment) => (
-        <span
-          key={segment.key}
-          title={segment.label}
-          className={cn("h-1.5 min-w-0 flex-1 rounded-full", SEGMENT_FILL[segment.state])}
-        />
+        <span key={segment.key} title={segment.label} className="min-w-0 flex-1">
+          <span className="block h-1 bg-[var(--ink-4)]">
+            <span className={cn("block h-full", SEGMENT_FILL[segment.state])} />
+          </span>
+          <span
+            className={cn(
+              "mt-1 hidden text-center text-[11px] @min-[28rem]:block",
+              segment.state === "current" ? "font-medium text-brand-green" : "text-muted-foreground"
+            )}
+          >
+            {segment.label}
+          </span>
+        </span>
       ))}
     </div>
   );

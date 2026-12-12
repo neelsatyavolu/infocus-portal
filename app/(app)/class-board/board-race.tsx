@@ -105,7 +105,7 @@ export function BoardRace({ gates, lanes }: { gates: ClassBoardGate[]; lanes: Cl
     <section
       aria-label="Package race"
       // Clipped only on lg: below it the page scrolls and the column heads stick to the top.
-      className="flex min-h-0 flex-col rounded-md border border-border bg-card lg:overflow-hidden"
+      className="flex min-h-0 flex-col border border-border bg-card lg:overflow-hidden"
     >
       <RaceHeader gates={gates} />
       {lanes.length === 0 ? (
@@ -132,7 +132,7 @@ function RaceHeader({ gates }: { gates: ClassBoardGate[] }) {
     <div
       className={cn(
         LANE_GRID,
-        "sticky top-0 z-20 shrink-0 items-center gap-y-2 rounded-t-md border-b border-border bg-card py-2.5",
+        "sticky top-0 z-20 shrink-0 items-center gap-y-2 border-b border-border bg-[var(--ink-3)] py-2.5",
         "md:gap-y-0 lg:static lg:h-[var(--b-head-tall)] lg:rounded-none lg:py-0"
       )}
     >

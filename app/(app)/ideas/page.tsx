@@ -6,6 +6,7 @@ import { InlineNote } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
 import { SectionHeader } from "@/components/kit/section";
 import { StatusTag } from "@/components/kit/status-tag";
+import { SectionLinks } from "@/components/settings-layout";
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
@@ -37,21 +38,21 @@ const CATEGORY_HINTS: Record<IdeaCategory, string> = {
   commentary: "An opinion you could argue"
 };
 
-const EXPLAINER = `New every ${IDEA_INTERVAL_DAYS} days from Bay Area news and events: a starting point for your pitch, then make the story your own.`;
+const EXPLAINER = `Find pitches from Bay Area news and events every ${IDEA_INTERVAL_DAYS} days.`;
 const CADENCE = `New every ${IDEA_INTERVAL_DAYS} days`;
 const PAUSED_CADENCE = "New ideas paused";
 const IDEAS_NOTE =
-  "A starting point for your pitch, then make the story your own. Written by AI from public headlines, so details can be wrong. Open the linked stories and check the facts before you pitch.";
+  "AI suggests these pitches from public headlines. Check the linked stories for accuracy and find your own local angle.";
 
 function plural(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-/** One category. The section carries the #ideas-<category> anchor the phone jump links use. */
+/** One category. The section carries the #ideas-<category> anchor the category links use. */
 function IdeaSection({ category, ideas }: { category: IdeaCategory; ideas: IdeaSuggestion[] }) {
   const titleId = `ideas-${category}-title`;
   return (
-    <section id={`ideas-${category}`} aria-labelledby={titleId} className="scroll-mt-[calc(var(--app-header-h,3.5rem)+1rem)]">
+    <section id={`ideas-${category}`} aria-labelledby={titleId} className="scroll-mt-[calc(var(--app-header-h,0px)+5.5rem)] lg:scroll-mt-22 xl:scroll-mt-8">
       <SectionHeader
         id={titleId}
         // H2 above the 18px card titles (DESIGN.md: section 24px, card title 18px); the kit h2 is 18px.
@@ -98,80 +99,80 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
   const isLatest = batch !== null && batch.runDate === newest;
   const setTag = !batch ? null : isLatest ? <NewSetTag latestRunDate={batch.runDate} viewerId={userId} /> : <StatusTag>Past set</StatusTag>;
 
+  const grouped = sections.length > 1;
   return (
-    <div className="route-enter space-y-5">
-      <PageHeader
-        eyebrow="Ideas"
-        status={setTag}
-        title="Story ideas from around the Bay"
-        description={
-          batch ? (
-            <>
-              <span className="font-medium text-foreground">{formatIdeaRunDate(batch.runDate, "long")}</span>
-              {` · ${plural(batch.ideas.length, "idea", "ideas")} from ${batch.itemCount} local stories · ${paused ? PAUSED_CADENCE : CADENCE}`}
-            </>
+    <div className={cn("route-enter min-w-0", grouped && "grid items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]")}>
+      {grouped && (
+        <SectionLinks
+          label="Idea categories"
+          nav={sections.map(({ category, ideas }) => ({
+            id: `ideas-${category}`,
+            label: IDEA_CATEGORY_LABELS[category],
+            badge: ideas.length
+          }))}
+        />
+      )}
+      <div className="min-w-0 space-y-6">
+        <PageHeader
+          eyebrow={<><Newspaper className="size-4" aria-hidden /> Ideas</>}
+          status={setTag}
+          title="Story ideas from around the Bay"
+          description={
+            batch ? (
+              <>
+                <span className="font-medium text-foreground">{formatIdeaRunDate(batch.runDate, "long")}</span>
+                {` · ${plural(batch.ideas.length, "idea", "ideas")} from ${batch.itemCount} local stories · ${paused ? PAUSED_CADENCE : CADENCE}`}
+              </>
+            ) : (
+              EXPLAINER
+            )
+          }
+          actions={
+            canPause || runDates.length > 0 ? (
+              <>
+                {canPause ? <IdeasPauseButton paused={paused} /> : null}
+                {runDates.length > 0 ? <IdeasSetNav runDates={runDates} current={batch?.runDate ?? null} /> : null}
+              </>
+            ) : undefined
+          }
+        />
+
+        {/* Same reading width as the header description above it. */}
+        {batch && sections.length > 0 ? <InlineNote className="max-w-3xl">{IDEAS_NOTE}</InlineNote> : null}
+
+        {!batch ? (
+          requested !== undefined ? (
+            <IdeasEmpty
+              title="No ideas for that date"
+              text={runDates.length > 0 ? "Pick another date from Past ideas, or open the latest set." : "There are no sets to show yet."}
+              action={
+                runDates.length > 0 ? (
+                  <Link href="/ideas" className={buttonVariants()}>
+                    Show latest ideas
+                  </Link>
+                ) : undefined
+              }
+            />
           ) : (
-            EXPLAINER
+            <IdeasEmpty
+              title="No ideas yet"
+              text={
+                paused
+                  ? "The ideas lookup is paused. New sets arrive again once an exec resumes it."
+                  : `The first set arrives after the next daily check. After that, new ideas appear every ${IDEA_INTERVAL_DAYS} days.`
+              }
+            />
           )
-        }
-        actions={
-          canPause || runDates.length > 0 ? (
-            <>
-              {canPause ? <IdeasPauseButton paused={paused} /> : null}
-              {runDates.length > 0 ? <IdeasSetNav runDates={runDates} current={batch?.runDate ?? null} /> : null}
-            </>
-          ) : undefined
-        }
-      />
-
-      {/* Same reading width as the header description above it. */}
-      {batch && sections.length > 0 ? <InlineNote className="max-w-3xl">{IDEAS_NOTE}</InlineNote> : null}
-
-      {sections.length > 1 ? (
-        // One even row of equal links, even on a 320px phone (labels truncate before they wrap).
-        <nav aria-label="Idea categories" className="md:hidden">
-          <div className={cn("grid gap-2", sections.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
-            {sections.map(({ category }) => (
-              <a key={category} href={`#ideas-${category}`} className={cn(buttonVariants({ variant: "outline" }), "h-10 min-w-0 px-2")}>
-                <span className="truncate">{IDEA_CATEGORY_LABELS[category]}</span>
-              </a>
+        ) : sections.length === 0 ? (
+          <IdeasEmpty title="These ideas could not be shown" text="Pick another date from Past ideas, or tell a producer." />
+        ) : (
+          <div className="@container space-y-8">
+            {sections.map(({ category, ideas }) => (
+              <IdeaSection key={category} category={category} ideas={ideas} />
             ))}
           </div>
-        </nav>
-      ) : null}
-
-      {!batch ? (
-        requested !== undefined ? (
-          <IdeasEmpty
-            title="No ideas for that date"
-            text={runDates.length > 0 ? "Pick another date from Past ideas, or open the latest set." : "There are no sets to show yet."}
-            action={
-              runDates.length > 0 ? (
-                <Link href="/ideas" className={buttonVariants()}>
-                  Show latest ideas
-                </Link>
-              ) : undefined
-            }
-          />
-        ) : (
-          <IdeasEmpty
-            title="No ideas yet"
-            text={
-              paused
-                ? "The ideas lookup is paused. New sets arrive again once an exec resumes it."
-                : `The first set arrives after the next daily check. After that, new ideas appear every ${IDEA_INTERVAL_DAYS} days.`
-            }
-          />
-        )
-      ) : sections.length === 0 ? (
-        <IdeasEmpty title="These ideas could not be shown" text="Pick another date from Past ideas, or tell a producer." />
-      ) : (
-        <div className="@container space-y-8">
-          {sections.map(({ category, ideas }) => (
-            <IdeaSection key={category} category={category} ideas={ideas} />
-          ))}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

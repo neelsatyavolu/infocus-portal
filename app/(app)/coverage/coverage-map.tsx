@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowUpRight, ChevronRight, Lightbulb, Sparkles } from "lucide-react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowLeft, ArrowUpRight, ChevronRight, Lightbulb, Sparkles } from "lucide-react";
 import { InlineNote } from "@/components/kit/alert";
-import { Sheet } from "@/components/kit/sheet";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { useClassPolicy } from "@/components/class-policy-provider";
@@ -66,17 +65,17 @@ function rowLabel(group: CoverageGroupSummary, columns: number) {
   return `${group.label}: ${status}, last covered ${formatMonthsSince(group.monthsSince).toLowerCase()}${group.inProgress ? `, ${group.inProgress} in the works` : ""}. ${columns} columns. Open stories.`;
 }
 
-function GroupRow({ group, columns, onOpen }: { group: CoverageGroupSummary; columns: CoverageColumn[]; onOpen: () => void }) {
+function GroupRow({ group, columns, onOpen }: { group: CoverageGroupSummary; columns: CoverageColumn[]; onOpen: (id: string, button: HTMLButtonElement) => void }) {
   return (
     <li className="col-span-full grid grid-cols-subgrid">
       <button
         type="button"
-        onClick={onOpen}
+        onClick={(event) => onOpen(group.id, event.currentTarget)}
         aria-label={rowLabel(group, columns.length)}
         className="col-span-full grid min-h-10 grid-cols-subgrid items-center rounded-sm px-1 text-left sm:px-2 transition-colors hover:bg-[var(--ink-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-green)]"
       >
         <span className="flex min-w-0 flex-col py-1.5 sm:flex-row sm:items-center sm:gap-2">
-          <span className="truncate text-sm font-medium text-foreground">{group.label}</span>
+          <span className="break-words text-sm font-medium text-foreground">{group.label}</span>
           {group.isGap && group.when.urgency < 3 ? (
             <StatusTag tone="warning" size="sm" className="self-start sm:self-auto">Gap</StatusTag>
           ) : null}
@@ -158,7 +157,7 @@ function LaterRows({
   );
 }
 
-function GapsPanel({ gaps, gapMonths, onOpen }: { gaps: CoverageGroupSummary[]; gapMonths: number; onOpen: (id: string) => void }) {
+function GapsPanel({ gaps, gapMonths, onOpen }: { gaps: CoverageGroupSummary[]; gapMonths: number; onOpen: (id: string, button: HTMLButtonElement) => void }) {
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? gaps : gaps.slice(0, GAPS_SHOWN);
   return (
@@ -180,7 +179,7 @@ function GapsPanel({ gaps, gapMonths, onOpen }: { gaps: CoverageGroupSummary[]; 
             <li key={gap.id}>
               <button
                 type="button"
-                onClick={() => onOpen(gap.id)}
+                onClick={(event) => onOpen(gap.id, event.currentTarget)}
                 className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--brand-green)]"
               >
                 <span className="min-w-0">
@@ -208,7 +207,7 @@ function GapsPanel({ gaps, gapMonths, onOpen }: { gaps: CoverageGroupSummary[]; 
   );
 }
 
-const sheetLabel = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
+const detailLabel = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
 
 /** What the research says about the group: when it happens, what's in it, and where to start. */
 function GroupBrief({ group }: { group: CoverageGroupSummary }) {
@@ -220,7 +219,7 @@ function GroupBrief({ group }: { group: CoverageGroupSummary }) {
     <>
       {group.moments.length ? (
         <section aria-label={`${calendarYear} calendar`}>
-          <h3 className={sheetLabel}>{calendarYear} calendar</h3>
+          <h3 className={detailLabel}>{calendarYear} calendar</h3>
           <ul className="mt-2 space-y-1.5">
             {group.moments.map((entry) => (
               <li key={`${entry.month}-${entry.label}`} className="flex items-baseline gap-3 text-sm">
@@ -236,7 +235,7 @@ function GroupBrief({ group }: { group: CoverageGroupSummary }) {
       ) : null}
       {group.angles.length ? (
         <section aria-label="Story starters">
-          <h3 className={sheetLabel}>Story starters</h3>
+          <h3 className={detailLabel}>Story starters</h3>
           <ul className="mt-2 space-y-2">
             {group.angles.map((angle) => (
               <li key={angle} className="flex gap-2 text-sm leading-snug text-foreground">
@@ -249,7 +248,7 @@ function GroupBrief({ group }: { group: CoverageGroupSummary }) {
       ) : null}
       {group.includes.length ? (
         <section aria-label="Includes">
-          <h3 className={sheetLabel}>Includes</h3>
+          <h3 className={detailLabel}>Includes</h3>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {group.includes.map((name) => (
               <li key={name}><StatusTag tone="neutral" wrap>{name}</StatusTag></li>
@@ -261,42 +260,58 @@ function GroupBrief({ group }: { group: CoverageGroupSummary }) {
   );
 }
 
-function GroupSheet({ group, open, map, onClose }: { group: CoverageGroupSummary | null; open: boolean; map: CoverageMap; onClose: () => void }) {
-  const stories = group ? group.storyIds.flatMap((id) => (map.stories[id] ? [map.stories[id]] : [])) : [];
-  const rangeLabel = map.view === "year" ? "This year" : "All years";
+function focusBackButton(button: HTMLButtonElement | null) {
+  if (!button) return;
+  button.focus({ preventScroll: true });
+  button.scrollIntoView({ block: "start" });
+}
+
+function GroupDetail({ group, map, onClose }: { group: CoverageGroupSummary; map: CoverageMap; onClose: () => void }) {
+  const stories = group.storyIds.flatMap((id) => (map.stories[id] ? [map.stories[id]] : []));
   return (
-    <Sheet
-      open={open && group !== null}
-      onOpenChange={(open) => !open && onClose()}
-      eyebrow={group ? COVERAGE_AREA_LABELS[group.area] : undefined}
-      title={group?.label ?? ""}
-      description={group ? `Filed here: ${group.hint}.` : undefined}
-      headerExtra={
-        group && (group.isGap || group.inProgress > 0 || group.when.note) ? (
-          <div className="flex flex-wrap gap-1.5">
-            {group.isGap ? <StatusTag tone={group.when.urgency === 3 ? "muted" : "warning"}>Gap</StatusTag> : null}
-            {group.inProgress > 0 ? <StatusTag tone="success">{group.inProgress} in the works</StatusTag> : null}
-            {group.when.note ? <StatusTag tone={group.when.urgency === 0 ? "info" : "neutral"}>{group.when.note}</StatusTag> : null}
-          </div>
-        ) : null
-      }
+    <section
+      aria-labelledby="coverage-group"
+      onKeyDown={(event) => { if (event.key === "Escape") onClose(); }}
+      className="space-y-4"
     >
-      {group ? (
-        <div className="space-y-5">
-          <dl className="grid grid-cols-3 gap-3 border-b border-border pb-4">
+      <Button
+        variant="outline"
+        className="h-10 scroll-mt-28"
+        onClick={onClose}
+        ref={focusBackButton}
+      >
+        <ArrowLeft aria-hidden /> Back to map
+      </Button>
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <section className="min-w-0 space-y-5 border border-border bg-card p-5">
+          <div>
+            <p className={detailLabel}>{COVERAGE_AREA_LABELS[group.area]}</p>
+            <h2 id="coverage-group" className="mt-2 break-words text-2xl font-semibold">{group.label}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{group.hint}</p>
+          </div>
+          {group.isGap || group.inProgress > 0 || group.when.note ? (
+            <div className="flex flex-wrap gap-1.5">
+              {group.isGap && <StatusTag tone={group.when.urgency === 3 ? "muted" : "warning"}>Gap</StatusTag>}
+              {group.inProgress > 0 && <StatusTag tone="success">{group.inProgress} in the works</StatusTag>}
+              {group.when.note && <StatusTag tone={group.when.urgency === 0 ? "info" : "neutral"} wrap>{group.when.note}</StatusTag>}
+            </div>
+          ) : null}
+          <dl className="grid grid-flow-col auto-cols-fr gap-3 border-b border-border pb-4">
             {[
-              [rangeLabel, String(group.count)],
+              ...(map.view === "year" ? [["This year", String(group.count)]] : []),
               ["All time", String(group.total)],
               ["Last covered", group.lastCovered ? formatCoverageMonth(group.lastCovered) : "Never"]
             ].map(([label, value]) => (
               <div key={label} className="min-w-0">
                 <dt className="font-medium uppercase tracking-[0.11em] text-[11px] text-muted-foreground">{label}</dt>
-                <dd className="mt-1 truncate font-mono text-sm tabular-nums text-foreground">{value}</dd>
+                <dd className="mt-1 font-mono text-sm tabular-nums text-foreground">{value}</dd>
               </div>
             ))}
           </dl>
           <GroupBrief group={group} />
-          <h3 className={cn(sheetLabel, "-mb-3")}>Stories</h3>
+        </section>
+        <section className="min-w-0 space-y-3 border border-border bg-card p-5">
+          <h3 className="text-lg font-semibold">Stories</h3>
           {stories.length ? (
             <ol className="divide-y divide-border">
               {stories.map((story) => {
@@ -335,9 +350,9 @@ function GroupSheet({ group, open, map, onClose }: { group: CoverageGroupSummary
           ) : (
             <p className="text-sm text-[var(--ink-text)]">No stories yet. It&rsquo;s on the gap list the next Ideas set draws from.</p>
           )}
-        </div>
-      ) : null}
-    </Sheet>
+        </section>
+      </div>
+    </section>
   );
 }
 
@@ -346,15 +361,20 @@ export function CoverageMapView({ map, gapMonths }: { map: CoverageMap; gapMonth
   const [expanded, setExpanded] = useState<ReadonlySet<CoverageArea>>(new Set());
   const toggleArea = (area: CoverageArea) =>
     setExpanded((current) => (current.has(area) ? new Set([...current].filter((entry) => entry !== area)) : new Set([...current, area])));
-  // The last group opened stays in the sheet while it closes.
   const [openId, setOpenId] = useState<string | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const groups = map.areas.flatMap((area) => area.groups);
-  const open = groups.find((group) => group.id === openId) ?? null;
-  const openGroup = (id: string) => {
+  const source = useRef<HTMLElement | null>(null);
+  const open = map.areas.flatMap((area) => area.groups).find((group) => group.id === openId);
+  function openGroup(id: string, button: HTMLButtonElement) {
+    source.current = button;
     setOpenId(id);
-    setSheetOpen(true);
-  };
+  }
+  function closeGroup() {
+    setOpenId(null);
+    window.requestAnimationFrame(() => {
+      source.current?.focus({ preventScroll: true });
+      source.current?.scrollIntoView({ block: "center" });
+    });
+  }
   // Label and one column per month or year; the story count from sm, last covered from md.
   const columns = map.columns.length;
   const template = {
@@ -364,71 +384,72 @@ export function CoverageMapView({ map, gapMonths }: { map: CoverageMap; gapMonth
   } as CSSProperties;
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="min-w-0 space-y-4 rounded-md border border-border bg-card p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-2">
-          <Legend />
-          <InlineNote icon={Sparkles}>Filed by AI from titles, so a few may be off.</InlineNote>
-        </div>
-        {map.totals.untagged > 0 ? (
-          <InlineNote className="px-2">{map.totals.untagged} new {map.totals.untagged === 1 ? "story is" : "stories are"} still being filed.</InlineNote>
-        ) : null}
-        {/* The grid scrolls sideways on narrow phones; the page never does. */}
-        <div className="-mx-1 overflow-x-auto px-1 pb-1">
-          <div style={template} className="grid gap-x-0.5 [grid-template-columns:var(--coverage-cols)] sm:gap-x-1 sm:[grid-template-columns:var(--coverage-cols-sm)] md:[grid-template-columns:var(--coverage-cols-md)]">
-            {map.areas.map(({ area, groups: areaGroups }) => {
-              const covered = areaGroups.filter((group) => group.count > 0).length;
-              const titleId = `coverage-area-${area}`;
-              return (
-                <section key={area} aria-labelledby={titleId} className="col-span-full mt-5 grid grid-cols-subgrid first:mt-0">
-                  <div className="col-span-full grid grid-cols-subgrid items-end border-b border-border px-1 pb-1.5 sm:px-2">
-                    <h2 id={titleId} className="flex min-w-0 items-baseline gap-2 text-[15px] font-semibold tracking-[-0.01em] text-foreground">
-                      <span className="truncate">{COVERAGE_AREA_LABELS[area]}</span>
-                      <span className="shrink-0 font-mono text-xs font-normal tabular-nums text-muted-foreground">
-                        {covered}/{areaGroups.length}
-                      </span>
-                    </h2>
-                    {map.columns.map((column) => (
-                      <span
-                        key={column.key}
-                        aria-hidden
-                        className={cn(
-                          "font-medium uppercase tracking-[0.11em] truncate text-center text-[10px]",
-                          column.future ? "text-muted-foreground/60" : "text-muted-foreground"
-                        )}
-                      >
-                        {map.view === "year" ? column.label.slice(0, 1) : column.label.slice(2)}
-                        <span className="hidden lg:inline">{map.view === "year" ? column.label.slice(1) : ""}</span>
-                      </span>
-                    ))}
-                    <span aria-hidden className="hidden text-right text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground sm:block">#</span>
-                    <span aria-hidden className="font-medium uppercase tracking-[0.11em] hidden text-[10px] text-muted-foreground md:block">Last</span>
-                  </div>
-                  <ul className="col-span-full grid grid-cols-subgrid gap-y-0.5 pt-1">
-                    {areaGroups.filter((group) => !isLater(group)).map((group) => (
-                      <GroupRow key={group.id} group={group} columns={map.columns} onOpen={() => openGroup(group.id)} />
-                    ))}
-                  </ul>
-                  <LaterRows
-                    area={area}
-                    groups={areaGroups.filter(isLater)}
-                    open={expanded.has(area)}
-                    onToggle={() => toggleArea(area)}
-                    renderRow={(group) => <GroupRow key={group.id} group={group} columns={map.columns} onOpen={() => openGroup(group.id)} />}
-                  />
-                </section>
-              );
-            })}
+    <>
+      {open && <GroupDetail group={open} map={map} onClose={closeGroup} />}
+      <div className={cn(open ? "hidden" : "grid", "items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]")}>
+        <div className="min-w-0 space-y-4 border border-border bg-card p-3 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-2">
+            <Legend />
+            <InlineNote icon={Sparkles}>Filed by AI from titles, so a few may be off.</InlineNote>
+          </div>
+          {map.totals.untagged > 0 ? (
+            <InlineNote className="px-2">{map.totals.untagged} new {map.totals.untagged === 1 ? "story is" : "stories are"} still being filed.</InlineNote>
+          ) : null}
+          {/* The grid scrolls sideways on narrow phones; the page never does. */}
+          <div className="-mx-1 overflow-x-auto px-1 pb-1">
+            <div style={template} className="grid gap-x-0.5 [grid-template-columns:var(--coverage-cols)] sm:gap-x-1 sm:[grid-template-columns:var(--coverage-cols-sm)] md:[grid-template-columns:var(--coverage-cols-md)]">
+              {map.areas.map(({ area, groups: areaGroups }) => {
+                const covered = areaGroups.filter((group) => group.count > 0).length;
+                const titleId = `coverage-area-${area}`;
+                return (
+                  <section key={area} aria-labelledby={titleId} className="col-span-full mt-5 grid grid-cols-subgrid first:mt-0">
+                    <div className="col-span-full grid grid-cols-subgrid items-end border-b border-border px-1 pb-1.5 sm:px-2">
+                      <h2 id={titleId} className="flex min-w-0 items-baseline gap-2 text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+                        <span className="break-words">{COVERAGE_AREA_LABELS[area]}</span>
+                        <span className="shrink-0 font-mono text-xs font-normal tabular-nums text-muted-foreground">
+                          {covered}/{areaGroups.length}
+                        </span>
+                      </h2>
+                      {map.columns.map((column) => (
+                        <span
+                          key={column.key}
+                          aria-hidden
+                          className={cn(
+                            "font-medium uppercase tracking-[0.11em] truncate text-center text-[10px]",
+                            column.future ? "text-muted-foreground/60" : "text-muted-foreground"
+                          )}
+                        >
+                          {map.view === "year" ? column.label.slice(0, 1) : column.label.slice(2)}
+                          <span className="hidden lg:inline">{map.view === "year" ? column.label.slice(1) : ""}</span>
+                        </span>
+                      ))}
+                      <span aria-hidden className="hidden text-right text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground sm:block">#</span>
+                      <span aria-hidden className="font-medium uppercase tracking-[0.11em] hidden text-[10px] text-muted-foreground md:block">Last</span>
+                    </div>
+                    <ul className="col-span-full grid grid-cols-subgrid gap-y-0.5 pt-1">
+                      {areaGroups.filter((group) => !isLater(group)).map((group) => (
+                        <GroupRow key={group.id} group={group} columns={map.columns} onOpen={openGroup} />
+                      ))}
+                    </ul>
+                    <LaterRows
+                      area={area}
+                      groups={areaGroups.filter(isLater)}
+                      open={expanded.has(area)}
+                      onToggle={() => toggleArea(area)}
+                      renderRow={(group) => <GroupRow key={group.id} group={group} columns={map.columns} onOpen={openGroup} />}
+                    />
+                  </section>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Phones see the gaps first: they're the answer to "what are we missing?". */}
-      <div className="order-first lg:order-none lg:sticky lg:top-[calc(var(--app-header-h,3.5rem)+1.25rem)]">
-        <GapsPanel gaps={map.gaps} gapMonths={gapMonths} onOpen={openGroup} />
+        {/* Phones see the gaps first: they're the answer to "what are we missing?". */}
+        <div className="order-first lg:order-none lg:sticky lg:top-[calc(var(--app-header-h,3.5rem)+2rem)] lg:max-h-[calc(100dvh-var(--app-header-h,3.5rem)-6rem)] lg:overflow-y-auto">
+          <GapsPanel gaps={map.gaps} gapMonths={gapMonths} onOpen={openGroup} />
+        </div>
       </div>
-
-      <GroupSheet group={open} open={sheetOpen} map={map} onClose={() => setSheetOpen(false)} />
-    </div>
+    </>
   );
 }

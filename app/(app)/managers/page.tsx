@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import { KeyRound, ShieldCheck, UserPlus } from "lucide-react";
-import { fieldLabelClass } from "@/components/kit/field";
 import { StatusTag } from "@/components/kit/status-tag";
 import { PageHeader } from "@/components/page-header";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
@@ -34,7 +33,7 @@ const HOW_IT_WORKS: ReadonlyArray<{ icon: ComponentType<{ className?: string }>;
 ];
 
 function roleSummary(isProducer: boolean, roles: ManagerAreaId[]) {
-  if (isProducer) return "You’re a producer: you can open every tool and appoint managers from each one.";
+  if (isProducer) return "Open any tool to manage its roster.";
   if (!roles.length) return "You’re not a manager yet. Producers appoint managers from each tool.";
   return "Each manager role has its own tool. Choose yours to open it.";
 }
@@ -42,13 +41,13 @@ function roleSummary(isProducer: boolean, roles: ManagerAreaId[]) {
 /** Always open for everyone: a plain section with a real h2, under the areas list. */
 function HowManagerRolesWork() {
   return (
-    <section aria-labelledby="how-managers-work" className="rounded-md border border-border bg-card p-4 sm:p-5">
-      <h2 id="how-managers-work" className={fieldLabelClass}>
+    <section aria-labelledby="how-managers-work" className="border border-border bg-card p-5 xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)]">
+      <h2 id="how-managers-work" className="text-lg font-semibold tracking-tight">
         How manager roles work
       </h2>
-      <ol className="mt-4 grid gap-4 md:grid-cols-3 md:gap-5">
+      <ol className="mt-4 grid gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-1">
         {HOW_IT_WORKS.map(({ icon: Icon, title, text }, index) => (
-          <li key={title} className={cn("flex gap-3", index > 0 && "md:border-l md:border-border md:pl-5")}>
+          <li key={title} className={cn("flex gap-3", index > 0 && "md:max-xl:border-l md:max-xl:border-border md:max-xl:pl-5")}>
             <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-green)]" aria-hidden />
             <div>
               <p className="text-sm font-semibold text-foreground">{title}</p>
@@ -71,7 +70,7 @@ export default async function ManagersPage() {
   const ordered = orderManagerAreas(areas, roles);
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter space-y-6">
       <PageHeader
         eyebrow="Managers"
         status={
@@ -91,21 +90,23 @@ export default async function ManagersPage() {
         description={roleSummary(isProducer, roles)}
       />
 
-      <section aria-labelledby="manager-areas" className="@container">
-        <h2 id="manager-areas" className="sr-only">
-          Areas
-        </h2>
-        <div className="overflow-hidden rounded-md border border-border bg-card">
-          <ManagerAreaColumns />
-          <ul className="divide-y divide-border">
-            {ordered.map((area) => (
-              <ManagerAreaRow key={area.id} area={area} people={rosters[area.id]} yours={roles.includes(area.id)} />
-            ))}
-          </ul>
-        </div>
-      </section>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <section aria-labelledby="manager-areas" className="@container">
+          <h2 id="manager-areas" className="sr-only">
+            Areas
+          </h2>
+          <div className="overflow-hidden rounded-md border border-border bg-card">
+            <ManagerAreaColumns />
+            <ul className="divide-y divide-border">
+              {ordered.map((area) => (
+                <ManagerAreaRow key={area.id} area={area} people={rosters[area.id]} yours={roles.includes(area.id)} />
+              ))}
+            </ul>
+          </div>
+        </section>
 
-      <HowManagerRolesWork />
+        <HowManagerRolesWork />
+      </div>
     </div>
   );
 }

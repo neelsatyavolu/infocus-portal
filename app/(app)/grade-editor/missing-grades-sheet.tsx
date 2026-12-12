@@ -100,7 +100,7 @@ export function MissingGradesSheet({
       open={open}
       onOpenChange={onOpenChange}
       width="md"
-      className="md:max-w-[30rem]"
+      className="max-md:h-dvh max-md:max-h-none md:max-w-[30rem]"
       title="Missing grades"
       description={
         tab === "exclude"

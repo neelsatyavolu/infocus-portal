@@ -72,10 +72,10 @@ export default function LivePinGate({ signedIn }: { signedIn: boolean }) {
 
   return (
     <main className="flex min-h-dvh touch-manipulation items-center justify-center bg-background px-4 py-8 text-foreground [@media(max-height:700px)]:py-4">
-      <div className="w-full max-w-sm rounded-md border border-border bg-card p-6 [@media(max-height:700px)]:p-5">
-        <BrandWordmark className="h-8 w-auto object-contain" priority />
+      <div className="brand-hero-panel w-full max-w-sm p-6 [@media(max-height:700px)]:p-5">
+        <BrandWordmark className="h-9 w-[128px] object-cover" priority />
         <p className="eyebrow mt-5">InFocus Live</p>
-        <h1 className="display-sm mt-1">Livestream dashboard</h1>
+        <h1 className="display-md mt-1">Livestream dashboard</h1>
 
         {signedIn ? (
           <Alert tone="warning" compact className="mt-4">

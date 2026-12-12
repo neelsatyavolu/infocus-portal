@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { RotateCw } from "lucide-react";
+import { CalendarDays, ClipboardCheck, RotateCw, Users } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { ErrorState } from "@/components/kit/empty-state";
 import { useHotkeys } from "@/components/kit/hotkeys";
 import { useRememberedState } from "@/components/kit/remembered-state";
 import { Spinner } from "@/components/kit/spinner";
 import { ViewTabPanel, ViewTabs } from "@/components/kit/view-tabs";
+import { cn } from "@/src/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { EventContext } from "./event-parts";
 import { EventEditor, type EditorTarget } from "./event-editor";
@@ -33,6 +34,7 @@ import { signupGroupId, SignupsView } from "./signups-view";
 import { useLivestreamsData } from "./use-livestreams-data";
 import { useSinceLastVisit } from "./use-since-last-visit";
 
+const VIEW_ICONS = { schedule: CalendarDays, signups: Users, completion: ClipboardCheck };
 const VIEWS: View[] = ["schedule", "signups", "completion"];
 const FILTERS: ScheduleFilter[] = ["all", "open", "mine", "action"];
 const TABS_ID = "livestreams";
@@ -236,25 +238,18 @@ export default function LivestreamsClient({ initialData }: { initialData: Payloa
   const pendingCount = data.pendingSignups.length;
 
   return (
-    <div className="space-y-5">
-      <LivestreamsHeader
-        data={data}
-        view={view}
-        refreshing={live.refreshing}
-        onRefresh={refresh}
-        onManagers={openManagers}
-        onAddEvent={openCreate}
-      />
-
+    <div className={cn("min-w-0", views.length > 1 && "grid items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]")}>
       {views.length > 1 ? (
         <ViewTabs
           idPrefix={TABS_ID}
           ariaLabel="Livestream views"
+          size="rail"
           value={view}
           onChange={setView}
           items={views.map((item) => ({
             value: item,
             label: VIEW_TITLES[item],
+            icon: VIEW_ICONS[item],
             ...(item === "signups"
               ? {
                   count: pendingCount,
@@ -268,15 +263,26 @@ export default function LivestreamsClient({ initialData }: { initialData: Payloa
         />
       ) : null}
 
-      {live.loadError ? <StaleDataAlert message={live.loadError} busy={live.refreshing} onRetry={() => void live.reload()} /> : null}
+      <div className="min-w-0 space-y-6">
+        <LivestreamsHeader
+          data={data}
+          view={view}
+          refreshing={live.refreshing}
+          onRefresh={refresh}
+          onManagers={openManagers}
+          onAddEvent={openCreate}
+        />
 
-      {views.length > 1
-        ? views.map((item) => (
-            <ViewTabPanel key={item} idPrefix={TABS_ID} value={item} active={view === item}>
-              {view === item ? panels[item] : null}
-            </ViewTabPanel>
-          ))
-        : schedule}
+        {live.loadError ? <StaleDataAlert message={live.loadError} busy={live.refreshing} onRetry={() => void live.reload()} /> : null}
+
+        {views.length > 1
+          ? views.map((item) => (
+              <ViewTabPanel key={item} idPrefix={TABS_ID} value={item} active={view === item}>
+                {view === item ? panels[item] : null}
+              </ViewTabPanel>
+            ))
+          : schedule}
+      </div>
 
       {editor ? (
         <EventEditor

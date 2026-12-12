@@ -33,7 +33,7 @@ const ShowUploadDialog = dynamic(
 
 const EYEBROW = (
   <>
-    <Wand2 className="h-3 w-3" aria-hidden />
+    <Wand2 className="size-4" aria-hidden />
     Editing
   </>
 );
@@ -122,24 +122,31 @@ export default function EditingClient({ initial, howTo }: { initial: LoadedOverv
   }
 
   return (
-    <div className="@container route-enter space-y-5">
-      <PageHeader
-        eyebrow={EYEBROW}
-        status={state ? <EditorStatusTag worker={state.worker} devices={state.devices} /> : undefined}
-        title="Editing"
-        description={view !== "show" ? undefined : showDate ? formatShowDateLabel(showDate) : fallbackTitle(requestedDate)}
-      />
-
-      <SegmentedControl ariaLabel="View" value={view} onChange={selectView} options={VIEW_OPTIONS} />
-
-      {/* Machines and settings don't depend on the show date. */}
-      {view === "show" && strip.length > 1 ? (
-        <ShowDateStrip
-          items={strip}
-          disabled={edit.busy !== null}
-          hrefFor={(date) => editingHref({ date, view })}
+    <div className="@container route-enter space-y-6">
+      <div>
+        <PageHeader
+          eyebrow={EYEBROW}
+          status={state ? <EditorStatusTag worker={state.worker} devices={state.devices} /> : undefined}
+          title={view === "show" ? (showDate ? formatShowDateLabel(showDate) : fallbackTitle(requestedDate)) : EDITING_VIEW_LABELS[view]}
+          className="items-center py-6 md:px-8"
+          actions={
+            <SegmentedControl
+              ariaLabel="Editing view"
+              value={view}
+              onChange={selectView}
+              options={VIEW_OPTIONS}
+              className="min-w-0 max-sm:w-full max-sm:*:px-2 max-[400px]:grid max-[400px]:h-auto! max-[400px]:grid-cols-2 max-[400px]:*:min-h-10 min-[400px]:h-10! min-[400px]:max-sm:*:flex-auto"
+            />
+          }
         />
-      ) : null}
+        {view === "show" && strip.length > 1 ? (
+          <ShowDateStrip
+            items={strip}
+            disabled={edit.busy !== null}
+            hrefFor={(date) => editingHref({ date, view })}
+          />
+        ) : null}
+      </div>
 
       <div className={dimmed} inert={switching} aria-busy={switching || undefined}>
         {body()}

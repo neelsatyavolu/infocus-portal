@@ -39,13 +39,13 @@ export function StageWorkspaceSkeleton({
         aria-hidden
         className={cn(
           "grid items-start gap-5",
-          embedded ? "xl:grid-cols-[minmax(0,1fr)_24rem]" : "xl:grid-cols-[minmax(0,1fr)_22rem]"
+          embedded ? "xl:grid-cols-[minmax(0,1fr)_24rem]" : "lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
         )}
       >
         <div
           className={cn(
             "space-y-4 rounded-md border border-border bg-card p-4",
-            !embedded && "max-xl:order-3"
+            !embedded && "max-lg:order-3"
           )}
         >
           <div className="flex min-h-8 items-center justify-between gap-3">
@@ -70,9 +70,9 @@ export function StageWorkspaceSkeleton({
             {slug === "final-cut" ? <PanelSkeleton rows={2} /> : null}
           </div>
         ) : (
-          <div className="space-y-5 max-xl:contents">
-            <PanelSkeleton rows={2} className="max-xl:order-1" />
-            <PanelSkeleton rows={2} className="max-xl:order-5" />
+          <div className="space-y-5 max-lg:contents">
+            <PanelSkeleton rows={2} className="max-lg:order-1" />
+            <PanelSkeleton rows={2} className="max-lg:order-5" />
           </div>
         )}
       </div>

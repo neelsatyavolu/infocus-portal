@@ -1,28 +1,34 @@
 # Navigation
 
-Portal chrome follows the device's light or dark setting (Settings → Appearance & playback → Theme can pin Light or Dark). Sidebar depends on role. On phones and tablets under 1024px, a tab bar sits at the bottom of the screen: Dashboard (or Packages, or Home for executives), then up to three of My package, Groups, The Show, Calendar and Grades (whichever you have, in that order), and **More**, which opens the full sidebar. The ✱ button sits just above it. The iPhone app keeps its own navigation instead.
+The Portal uses your device’s theme by default. Change it in Settings → Appearance & playback → Theme.
 
-Sidebar category headings use compact spacing, with 0.675rem above each heading.
+Desktop navigation runs across the top. **Home** opens your own dashboard. Students get **My package**, **Calendar** and **Grades**. Producers get **Groups**, **The Show** and **Calendar**, plus **My package** when they are on a package roster. Associates without a package also have room for **Grades** in the desktop bar. **More** opens a dropdown below the button with your remaining destinations. Each main tab opens its own page.
+
+On phones and tablets under 1024px, the first four tabs appear along the bottom. **More** opens a menu above the button. Producers who have a My package tab can find Calendar in More. The iPhone app has its own navigation. Project pages keep the main navigation across the top and show a folder list on the left.
 
 ## Top bar
 
-- The InFocus logo (in the sidebar; on phones and tablets, at the left of the top bar) goes to the dashboard.
+- The InFocus logo returns you to Home.
 - Breadcrumbs (for example, workspace / project / video) show on pages two or more levels deep; each is a link back up. Top-level pages show none, since the page title says where you are. When the trail is too long (often on phones), it scrolls sideways.
 - **Search…** (a magnifier icon on phones; or ⌘K on a Mac, Ctrl+K on Windows) opens a command palette. Type a page name and press Enter to jump to any page you can open.
 - **Account menu** (your picture, top right): your name and email, **View as…** (super admin, the adviser, and anyone with a limited View as grant; see `accounts-and-admin.md`), **Passwords** (associate producers and up, or anyone an exec shared a login with; see `passwords.md`), and **Sign out**.
 - While viewing as someone, your picture in the top bar gets an amber ring, and a notice at the top of each page offers **Switch user** and **Stop viewing**.
 
-## Sidebar, top to bottom
+## Section shortcuts
 
-Tabs with no note are shown to everyone signed in.
+On wide screens, related pages appear directly below the section tabs. Groups links to Package Cycle, People, Coverage and Extension Requests. Executives and advisers also see Grade Editor. The Show includes Teleprompter, Livestream Tracker, Announcements, Class Board and InFocus Drive. Calendar links to livestreams, announcements, Class Board and extension requests. My package links to Ideas, Drive and Grades when available. Announcements includes Ideas, Class Board, Teleprompter and Livestream Tracker.
+
+## Main tabs and More
+
+More leaves out destinations already on the main bar. Use the arrow keys to move through the dropdown, Enter to open a page and Escape to close it. The list below covers the main bar and the dropdown together. Tabs with no note are shown to everyone signed in.
 
 **Top**
 
-- Dashboard (students), Packages (associate producers) or Home (executive producers, the adviser and super admin; see dashboard-and-review.md)
+- Home (see dashboard-and-review.md)
 - My package: reporters, and any producer (associate, executive, or super admin) who is on a package roster. Opens the stage you are working on (the latest unlocked one) and shows the total unread feedback on this cycle's package.
 - Extension Requests (`/extension-requests`): reporters (students), to ask for more time and answer their group's requests. They see only requests for their own groups. A number shows how many are waiting on you.
 - Grades (`/grades`): reporters and associate producers. Hidden for executive producers, the adviser, and super admin.
-- Calendar: Master Calendar, with **Cycle Dates** (`/package-cycles`: stage dates for each cycle) as a tab in the top bar
+- Calendar: Master Calendar, with **Cycle Dates** (`/package-cycles`: stage dates for each cycle) as a section tab
 
 **Producing** (associate producers and up)
 
@@ -35,7 +41,7 @@ Tabs with no note are shown to everyone signed in.
 
 **Class**
 
-- Announcements, with **Submitted** (everyone can read; associate producers and up can delete; executive producers and super admin can invite outside viewers) and **PA** (assigned announcers and producers can edit) as tabs in the top bar
+- Announcements, with **Submitted** (everyone can read; associate producers and up can delete; executive producers and super admin can invite outside viewers) and **PA** (assigned announcers and producers can edit) as section tabs
 - Ideas (`/ideas`: story ideas from Bay Area news and events, new every 2 days; see `ideas.md`)
 - Managers (opens **Manager tools**, one row per manager area: equipment, livestream, website, social media; see `managers.md`)
 - Class Board (`/class-board`): the classroom screen (see Other routes below)
@@ -45,7 +51,7 @@ Tabs with no note are shown to everyone signed in.
 
 **Production**
 
-- The Show (associate producers and up), with **Publishing Queue** as a tab in the top bar.
+- The Show (associate producers and up), with **Publishing Queue** as a section tab.
 - Livestream Tracker (everyone).
 
 **Tools**
@@ -53,15 +59,15 @@ Tabs with no note are shown to everyone signed in.
 - InFocus Drive (opens `drive.infocusportal.com` in a new tab)
 - Teleprompter (opens `teleprompter.infocusportal.com`)
 
-**Pinned at the bottom of the sidebar:** Admin Dashboard (executive producers, the adviser, and super admin), then Settings (everyone). Your name, **Passwords** and **Sign out** are in the account menu in the top bar.
+**Admin Dashboard** (executive producers, the adviser, and super admin) and **Settings** (everyone) are in More. Your name, **Passwords** and **Sign out** are in the account menu in the top bar.
 
-**Tabs at the top of a page.** Pages that share one sidebar link show tabs across the top (for example Master Calendar | Cycle Dates). The sidebar link stays lit on every tab.
+**Section tabs** sit in a compact menu to the left of the work on wide screens. Below 1280px they sit above the page, where longer lists scroll sideways. In The Show, switch between **The Show**, **Editing** and **Publishing Queue**. In Calendar, switch between **Master Calendar** and **Cycle Dates**. The green tab marks the current page.
 
-**The stage bar.** Every package page (Cycle guide, Brainstorming, A-roll/B-roll, Initial Cut, Final Cut, Extension Requests) opens with a bar across the top: one segment per stage with its number, its status (an icon and a word), its name, and a count of unread feedback on this cycle's package (earlier cycles never count). A green dot on a stage means its status changed (approved, revisions, a new review stage) since you last opened it in this browser. Each stage's top rule turns solid green once it is done; the page you are on has a green tint and underline. Later stages are visible but disabled until the previous stage unlocks. On the right: **Cycle guide** (`/information`) and, for students, **Extension requests** (icons only on narrower screens). On phones the four stages fill one row with short stage names and only the status icon (the unread count and green dot sit beside the stage number), and **Cycle guide** and **Extension requests** sit in a small row just under it.
+**My package** puts the stage list on the left on wide screens and above the work on smaller screens. It shows each stage’s name, status or upcoming due date, and unread feedback count. On phones, the stages appear in two rows. The selected stage has a green underline. A green dot means the status changed since your last visit. Locked stages stay visible. Use the cycle switch above the stages when available. The stage menu also links to **Cycle guide** and, for students, **Extension requests**.
 
-**Sidebar statuses.** A small mark on the right of a sidebar item says something needs you or changed (screen readers hear it in words). Counts line up in one column:
+**Menu updates** appear next to the relevant item in More.
 
-- **My package**: unread feedback on this cycle's package. A second line names the stage with one tag when there is something to act on: **Revisions**, **Extension** (a student has an extension request to answer), or **Due today** / **Due tomorrow** / **Due Thu** when the stage closes within 72 hours and is still open.
+- **My package** shows the unread feedback count. The cycle card in More shows progress and upcoming due dates when space allows.
 - **Groups** (executive producers, the adviser, and super admin): for executives and super admin, Initial Cuts at Stage 3 that you have not approved yet; for the adviser, groups that need you (Stage 2).
 - **Extension Requests**: requests waiting on you.
 - **Meetings** (producers): a red **Live** tag while a meeting you can see is live.
@@ -70,7 +76,7 @@ Tabs with no note are shown to everyone signed in.
 - **Grades**: a green dot when a grade was released since you last opened Grades.
 - **Admin Dashboard**: access requests waiting.
 
-On the narrow icon sidebar (project and group stage pages), a dot on the icon stands for any of these, and hovering says what. On phones, tab icons carry the count or dot, and **More** gets a dot when something outside the tab bar changed.
+On desktop, counts sit beside the navigation labels. On phones, tab icons carry the count or dot, and **More** gets a dot when something outside the tab bar changed.
 
 ## Portal assistant
 
@@ -84,7 +90,7 @@ Everyone signed in gets a green ✱ in the bottom-right of Portal. It opens a fl
 | `/information` | **Cycle guide**: cycle rules for students (also in the stage bar) |
 | `/projects/.../review` | Media review (producers / project members) |
 | `/grade-editor` | Executives, adviser, super admin |
-| `/class-board` | In the sidebar under **Class** as **Class Board**. Anyone signed in, or a classroom screen unlocked with the Class Board PIN. Shows the current cycle, livestreams, and calendar |
+| `/class-board` | In **More** under **Class** as **Class Board**. Anyone signed in, or a classroom screen unlocked with the Class Board PIN. Shows the current cycle, livestreams, and calendar |
 | `/master-calendar` **Anchors & PA** (in the header's ⋯ menu) | Executives, adviser, super admin |
 | `/live` | Livestream dashboard. Anyone signed in, or signed-out crew with the livestream PIN (see `livestreams.md`) |
 | `/equipment` | Equipment checkout (also `equipment.infocusportal.com`) |

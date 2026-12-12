@@ -199,6 +199,8 @@ export default function OnboardingPage() {
   return (
     <PublicFrame width="reading" aside={email ? <span className="max-sm:hidden">Signed in as {email}</span> : undefined}>
       <PageHeader
+        size="display"
+        className="items-center py-6 md:px-8"
         eyebrow="First sign-in"
         title="Welcome to InFocus Portal"
         description="Choose a nickname and how you want to be notified. You can change both later in Settings."
@@ -207,7 +209,7 @@ export default function OnboardingPage() {
       {loading ? (
         <OnboardingSkeleton />
       ) : (
-        <form className="space-y-5" onSubmit={handleSubmit}>
+        <form className="space-y-8" onSubmit={handleSubmit}>
           {loadError ? (
             <Alert
               tone="danger"
@@ -232,7 +234,7 @@ export default function OnboardingPage() {
           ) : null}
 
           <section aria-labelledby="onboarding-profile" className="space-y-3">
-            <SectionHeader id="onboarding-profile" title="Profile" />
+            <SectionHeader id="onboarding-profile" title="Profile" description="Choose the name your team will see." />
             <SettingsPanel>
               <SettingsRow
                 title="Nickname"
@@ -257,7 +259,7 @@ export default function OnboardingPage() {
           </section>
 
           <section aria-labelledby="onboarding-notifications" className="space-y-3">
-            <SectionHeader id="onboarding-notifications" title="Notifications" />
+            <SectionHeader id="onboarding-notifications" title="Notifications" description="Select where you want announcements, comments and grade updates." />
             <ChannelGrid>
               <ChannelCard
                 channel="email"

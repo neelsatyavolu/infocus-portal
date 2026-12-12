@@ -20,22 +20,22 @@ function SectionHeadSkeleton() {
  */
 export default function Loading() {
   return (
-    <LoadingRegion label="Loading settings" className="w-full space-y-6 lg:space-y-8">
-      <PageHeaderSkeleton actions={0} />
-      <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
-        <div aria-hidden className="mb-6 flex h-10 items-center gap-6 overflow-hidden border-b border-border px-3 lg:hidden">
+    <LoadingRegion label="Loading settings" className="w-full">
+      <div className="grid items-start gap-6 xl:grid-cols-[13rem_minmax(0,1fr)]">
+        <div aria-hidden className="flex h-12 items-center gap-6 overflow-hidden rounded-md border border-border px-3 xl:hidden">
           {RAIL_WIDTHS.map((width, index) => (
             <Skeleton key={index} className={`h-3.5 shrink-0 ${width}`} />
           ))}
         </div>
-        <div aria-hidden className="hidden space-y-0.5 lg:block">
+        <div aria-hidden className="hidden space-y-1 rounded-md border border-border p-1 xl:block">
           {RAIL_WIDTHS.map((width, index) => (
-            <div key={index} className="flex h-9 items-center border-l-2 border-transparent px-3">
+            <div key={index} className="flex h-10 items-center px-3">
               <Skeleton className={`h-3.5 ${width}`} />
             </div>
           ))}
         </div>
-        <div className="@container min-w-0 space-y-10">
+        <div className="@container min-w-0 space-y-8">
+          <PageHeaderSkeleton actions={0} />
           <div className="space-y-4">
             <SectionHeadSkeleton />
             <ChannelGrid>

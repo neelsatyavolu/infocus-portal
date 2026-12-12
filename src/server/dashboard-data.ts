@@ -4,6 +4,8 @@ import {
   extractMentionUserIds,
   groupMembersIncludeUserName
 } from "@/src/lib/group-members";
+import type { NavPackageStatus, PackageStageSlug } from "@/src/lib/sidebar-nav";
+import type { CycleStageStatus } from "@/src/lib/package-stage-status";
 import { pacificDateKey } from "@/src/lib/deadlines";
 import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
 import { gradeWeights, type GradeWeights } from "@/src/lib/grading";
@@ -33,6 +35,7 @@ export type DashboardStage = {
   key: "proofOfContact" | "aRollBRoll" | "initialCut" | "finalCut";
   label: string;
   done: boolean;
+  status?: CycleStageStatus;
   dueDate: string | null;
 };
 
@@ -197,12 +200,13 @@ export function pickCurrentParticipationWeek<T extends { weekStart: string }>(
 const STAGE_DEFS: Array<{
   key: DashboardStage["key"];
   label: string;
+  slug: PackageStageSlug;
   dateField: "proofOfContactDate" | "aRollBRollDate" | "initialCutDate" | "finalCutDate";
 }> = [
-  { key: "proofOfContact", label: "Brainstorming & Proof of Contact", dateField: "proofOfContactDate" },
-  { key: "aRollBRoll", label: "A-roll / B-roll", dateField: "aRollBRollDate" },
-  { key: "initialCut", label: "Initial Cut", dateField: "initialCutDate" },
-  { key: "finalCut", label: "Final Cut", dateField: "finalCutDate" }
+  { key: "proofOfContact", slug: "brainstorming", label: "Brainstorming & Proof of Contact", dateField: "proofOfContactDate" },
+  { key: "aRollBRoll", slug: "a-roll", label: "A-roll / B-roll", dateField: "aRollBRollDate" },
+  { key: "initialCut", slug: "initial-cut", label: "Initial Cut", dateField: "initialCutDate" },
+  { key: "finalCut", slug: "final-cut", label: "Final Cut", dateField: "finalCutDate" }
 ];
 
 function buildInitials(name: string | null, email: string | null): string {
@@ -263,8 +267,8 @@ const upNextRowSelect = {
  * loads its one row after. Active cycle (activeCycleNumberFor) and row order match
  * loadPackageProgressData.
  */
-async function loadUpNextCycle(userId: string, candidates: Set<string>) {
-  const activeCycleNumber = activeCycleNumberFor(await ensurePackageProgressDefaults());
+async function loadUpNextCycle(userId: string, candidates: Set<string>, cycle?: number | null) {
+  const activeCycleNumber = cycle ?? activeCycleNumberFor(await ensurePackageProgressDefaults());
   const [mentionRows, nameRows, cycleMeta] = await Promise.all([
     prisma.packageProgressRow.findMany({
       where: { cycleNumber: activeCycleNumber, groupMembers: { contains: `(${userId})` } },
@@ -302,11 +306,14 @@ export async function getDashboardData({
   userId,
   userName,
   userEmail,
+  packageStatus,
   workspaceIds
 }: {
   userId: string;
   userName: string | null;
   userEmail: string | null;
+  /** Web Home follows the cycle selected in My package. */
+  packageStatus?: Promise<NavPackageStatus | null>;
   /** May be pending: up next doesn't need it, so it starts before the workspaces load. */
   workspaceIds: string[] | Promise<string[]>;
 }): Promise<DashboardData> {
@@ -317,7 +324,8 @@ export async function getDashboardData({
     if (isAppReviewEmail(userEmail)) return upNext;
 
     try {
-      const progress = await loadUpNextCycle(userId, buildUserNameCandidates(userName, userEmail));
+      const pkg = await packageStatus;
+      const progress = await loadUpNextCycle(userId, buildUserNameCandidates(userName, userEmail), pkg?.cycleNumber);
       const { cycleMeta, myRow } = progress;
 
       if (myRow) {
@@ -342,12 +350,17 @@ export async function getDashboardData({
             .filter(Boolean),
           checkInsDone: checkIns.filter(Boolean).length,
           checkInsTotal: checkIns.length,
-          stages: STAGE_DEFS.map((stage) => ({
-            key: stage.key,
-            label: stage.label,
-            done: Boolean(myRow[stage.key]),
-            dueDate: cycleMeta?.[stage.dateField]?.toISOString() ?? null
-          }))
+          stages: STAGE_DEFS.map((stage) => {
+            const closes = pkg?.dueDates?.[stage.slug];
+            return {
+              key: stage.key,
+              label: stage.label,
+              done: Boolean(myRow[stage.key]),
+              status: pkg?.statuses?.[stage.slug],
+              // The home formatter expects a calendar day at midnight UTC, not a closing instant.
+              dueDate: closes ? pacificDateKey(new Date(closes)) : cycleMeta?.[stage.dateField]?.toISOString() ?? null
+            };
+          })
         };
       }
     } catch (err) {

@@ -76,7 +76,7 @@ A producer who denies a request or grant must write a reason (⌘↵ / Ctrl+Ente
 
 ## Finding your way around the page
 
-- **Filter chips** under the header count the requests: **Needs you** (only when something waits
+- **Status filters** show counts. Producers see them on the left on wide screens. Students and anyone on a smaller screen see them above the list. **Needs you** (only when something waits
   on you; the same number as the count on the Extension Requests link), **Pending**, **Approved**,
   **Denied** and **All**. The chips show once there is at least one request. The page opens on
   Needs you when anything waits on you, otherwise on the chip you picked last time (if it still
@@ -95,16 +95,16 @@ A producer who denies a request or grant must write a reason (⌘↵ / Ctrl+Ente
 - **J / K** move to the next or previous request on a keyboard.
 - In **All**, denied requests and grants are folded under **Denied** at the bottom of the list;
   click it to show them. The Denied chip shows them all.
-- **How it works** (at the end of the chip row; an **i** button on phones) shows these rules in
+- **How it works** (beside the filters, an **i** button on phones) shows these rules in
   four steps. It remembers whether you left it open, and stays open while you have no requests.
 - A small **green dot** on a request means someone else changed it since your last visit. Your own
   agreement, votes and decisions don't count.
 
 Late penalties still apply after each student's own extended deadline (20%, then 30% after 14 more days).
 
-Producers reach this page from **Extension Requests** in the sidebar (under Producing). Students
-reach it from **Extension Requests** in the sidebar (just under My package) or **Extension requests**
-in the stage bar at the top of their package pages, and see only their own groups' requests. Each link
+Producers reach this page from **Extension Requests** under **More → Producing**. Students
+reach it from **More → Extension Requests** or **My package → Extension requests**.
+They see only their own groups’ requests. Each link
 shows a count of pending requests waiting on you: members who have not agreed yet, and producers
 who can decide (after full group agreement, or right away on an exec grant) and have not voted.
 The Thanksgiving leaderboard winner (first at 11:59 PM Pacific, Nov 5, 2026) is revealed at
@@ -124,7 +124,6 @@ first cycle whose Final Cut date hadn't passed then), with the reason "Christmas
 If that group already turned in its Final Cut, the winner picks a group in the same cycle that hasn't,
 from a dialog, on `/christmas`, or an exec picks for them, the same way.
 
-Students also see an **Extension** tag under **My package** in the sidebar while a request needs
-their answer (unless that line already shows **Revisions**).
+Students see **Awaiting you** under **Home → My package → Extensions** when a request needs their answer.
 
 Producers can download every extension request, with its decisions and days, from **Export CSV** on `/extension-requests`. Students cannot export.

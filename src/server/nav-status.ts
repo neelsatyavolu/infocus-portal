@@ -1,4 +1,5 @@
 import type { PlatformRole, Prisma } from "@prisma/client";
+import { cache } from "react";
 import { z } from "zod";
 import { countsInSidebar, visibleGroupRows, type AttentionRow } from "@/components/groups/group-attention";
 import { isAppReviewEmail } from "@/src/lib/app-review";
@@ -123,6 +124,9 @@ async function loadPackagePart(userId: string): Promise<NavPackageStatus> {
   const dueAt = base.statuses?.[base.currentStage] === "pending" ? dueDates[base.currentStage] : null;
   return { ...base, dueAt, dueDates };
 }
+
+// The layout and Home use the same stage locks, review status and extended deadlines.
+export const loadHomePackage = cache(loadPackagePart);
 
 export const GROUP_ATTENTION_SELECT = {
   id: true,
@@ -277,7 +281,7 @@ async function loadAdminPart(viewer: NavStatusViewer) {
 type PartLoader = (viewer: NavStatusViewer) => Promise<NavStatus[keyof NavStatus]>;
 
 const LOADERS: Record<NavStatusPart, PartLoader> = {
-  package: (viewer) => loadPackagePart(viewer.userId),
+  package: (viewer) => loadHomePackage(viewer.userId),
   extensions: (viewer) => countExtensionRequestsAwaitingUser(viewer.userId, viewer.role),
   groups: loadGroupsPart,
   meetings: loadMeetingsPart,

@@ -110,9 +110,9 @@ export function ScriptRailList({
             <li
               key={doc.id}
               className={cn(
-                "group relative flex items-center border-b border-border transition-colors",
+                "group relative mx-1 my-1 flex items-center rounded-md transition-colors",
                 selected
-                  ? "bg-[var(--ink-3)] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[var(--brand-green)]"
+                  ? "bg-brand-green/10 ring-1 ring-inset ring-brand-green/30"
                   : "hover:bg-[var(--ink-3)]/60"
               )}
             >
@@ -129,7 +129,7 @@ export function ScriptRailList({
                 <RailDate showDate={doc.showDate} />
                 <span className="min-w-0 flex-1">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span title={doc.title} className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+                    <span title={doc.title} className="min-w-0 flex-1 break-words text-sm font-semibold text-foreground">
                       {doc.title}
                     </span>
                     {updated ? <UpdatedMark age={formatAge(latestDocUpdate(doc), now)} /> : null}
@@ -183,7 +183,7 @@ export function ScriptRailPane({
   children: ReactNode;
 }) {
   return (
-    <aside aria-label="Scripts" className="min-w-0 border-r border-border">
+    <aside aria-label="Scripts" className="min-w-0 border-r border-border bg-background">
       <div className={cn("sticky flex max-h-[calc(100dvh-var(--app-header-h,0px))] flex-col", STICKY_TOP)}>
         <PaneHeader
           label="Scripts"

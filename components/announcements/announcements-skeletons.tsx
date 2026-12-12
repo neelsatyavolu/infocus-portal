@@ -31,14 +31,14 @@ function FeedDaySkeleton({ rows }: { rows: number }) {
 /** /announcements while the server loads Slack. */
 export function FeedPageSkeleton() {
   return (
-    <LoadingRegion label="Loading announcements" className="space-y-5">
+    <LoadingRegion label="Loading announcements" className="space-y-6">
       <PageHeaderSkeleton actions={0} />
       <div className={FEED_RAIL_GRID}>
-        <div className="space-y-6">
+        <div className="space-y-8">
           <FeedDaySkeleton rows={3} />
           <FeedDaySkeleton rows={2} />
         </div>
-        <PanelSkeleton rows={6} className="max-lg:hidden" />
+        <PanelSkeleton rows={6} className="h-11 overflow-hidden lg:h-auto" />
       </div>
     </LoadingRegion>
   );
@@ -112,7 +112,7 @@ export function SubmittedSectionsSkeleton() {
 /** /announcements/submitted while the server checks who can invite. */
 export function SubmittedPageSkeleton() {
   return (
-    <LoadingRegion label="Loading submitted announcements" className="space-y-5">
+    <LoadingRegion label="Loading submitted announcements" className="space-y-6">
       <PageHeaderSkeleton actions={1} />
       <SubmittedToolbarSkeleton />
       <SubmittedSectionsSkeleton />
@@ -151,7 +151,7 @@ export function PaEditorSkeleton() {
 /** /announcements/pa while its route loads. */
 export function PaPageSkeleton() {
   return (
-    <LoadingRegion label="Loading the PA script" className="space-y-5">
+    <LoadingRegion label="Loading the PA script" className="space-y-6">
       <PageHeaderSkeleton actions={0} />
       <PaEditorSkeleton />
     </LoadingRegion>

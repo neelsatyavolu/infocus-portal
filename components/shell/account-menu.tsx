@@ -33,8 +33,7 @@ function MenuLink({ href, icon, children, current }: { href: string; icon: React
 
 /**
  * The account button at the right end of the top bar: the person's avatar, opening a menu with
- * who is signed in, View as (staff who may), Passwords and Sign out. Settings stays in the
- * sidebar's footer. While viewing as someone, the avatar has an amber ring (the column's notice
+ * who is signed in, View as (staff who may), Passwords and Sign out. Settings stays in More. While viewing as someone, the avatar has an amber ring (the column's notice
  * says who, with Switch user and Stop viewing) and the View as item reads "Switch or stop".
  */
 export function AccountMenu({

@@ -516,7 +516,7 @@ export default function TeleprompterClient() {
         inert={refreshing || undefined}
         style={{ "--tp-code-w": `${codeColumnCh(activeDoc?.sections ?? [])}ch` } as CSSProperties}
         className={cn(
-          "grid overflow-clip rounded-md border border-border bg-card transition-opacity duration-200",
+          "grid min-w-0 overflow-clip border border-border bg-card transition-opacity duration-200",
           gridColumns,
           refreshing && "opacity-60"
         )}
@@ -557,7 +557,7 @@ export default function TeleprompterClient() {
 
   return (
     <>
-      <div ref={rootRef} className="space-y-5">
+      <div ref={rootRef} className="space-y-4">
         <TeleprompterHeader
           firstLoad={loading && !hasLoaded}
           showLine={showLine}

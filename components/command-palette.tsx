@@ -119,7 +119,7 @@ export function CommandPalette({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-command-palette="" className="max-w-lg gap-0 overflow-hidden p-0 sm:p-0">
+      <DialogContent data-command-palette="" className="max-w-xl gap-0 overflow-hidden p-0 sm:p-0">
         <DialogTitle className="sr-only">Go to a page</DialogTitle>
         <DialogDescription className="sr-only">
           Type to filter pages, use the arrow keys to choose one, and press Enter to open it.
@@ -159,7 +159,7 @@ export function CommandPalette({
                   onMouseMove={() => setActiveIndex(index)}
                   onClick={() => go(place)}
                   className={cn(
-                    "flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-3 py-1.5",
+                    "flex min-h-14 cursor-pointer items-center gap-3 rounded-md px-3 py-2",
                     active ? "bg-[var(--ink-3)]" : ""
                   )}
                 >
@@ -168,7 +168,7 @@ export function CommandPalette({
                       <span className="truncate text-sm font-medium text-foreground">{place.label}</span>
                       {place.external ? <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden /> : null}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">{place.hint}</span>
+                    <span className="mt-1 block break-words text-[13px] leading-snug text-muted-foreground">{place.hint}</span>
                   </span>
                   {active ? <CornerDownLeft className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden /> : null}
                 </li>

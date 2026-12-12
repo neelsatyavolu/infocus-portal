@@ -198,11 +198,11 @@ export function CommentsPanel({
   };
 
   return (
-    <aside id={id} aria-label="Comments" className={cn("flex min-w-0 flex-col rounded-md border border-border bg-card", className)}>
+    <aside id={id} aria-label="Comments" className={cn("flex min-w-0 flex-col border border-border bg-card", className)}>
       <ViewTabs<CommentsTab>
         ariaLabel="Comment views"
         idPrefix={TABS_ID}
-        className="shrink-0 px-4"
+        className="shrink-0 bg-[var(--ink-2)] px-4"
         value={tab}
         onChange={onTabChange}
         items={[

@@ -1,6 +1,5 @@
 "use client";
 
-import type { RefObject } from "react";
 import { LayoutGrid, MoreHorizontal, RefreshCcw, Table2 } from "lucide-react";
 import { ActionBar } from "@/components/kit/action-bar";
 import { FilterChips, type FilterChipOption } from "@/components/kit/filter-chips";
@@ -40,8 +39,7 @@ export function GroupsToolbar({
   onCycleChange,
   refreshing,
   onRefresh,
-  phoneMenu,
-  phoneMenuTriggerRef
+  phoneMenu
 }: {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
@@ -58,8 +56,6 @@ export function GroupsToolbar({
   refreshing: boolean;
   onRefresh: () => void;
   phoneMenu: MenuEntry[];
-  /** The ⋯ button, so a dialog opened from the menu can return focus to it. */
-  phoneMenuTriggerRef: RefObject<HTMLButtonElement | null>;
 }) {
   // All cycles has no view switch or chips, so the picker leads the row instead of floating right.
   const allCycles = activeCycleNumber === allCyclesValue;
@@ -100,7 +96,6 @@ export function GroupsToolbar({
             items={phoneMenu}
             trigger={
               <IconButton
-                ref={phoneMenuTriggerRef}
                 label="More actions"
                 title="More actions"
                 icon={MoreHorizontal}

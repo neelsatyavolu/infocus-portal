@@ -71,7 +71,7 @@ export function BoardRail({
   harvest?: BoardHarvest | null;
 }) {
   return (
-    <div className="flex min-h-0 flex-col overflow-hidden rounded-md border border-border bg-card md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] lg:flex">
+    <div className="flex min-h-0 flex-col overflow-hidden border border-border bg-card md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] lg:flex">
       <DueNext deadlines={deadlines} />
       {harvest && (harvest.hidden || harvest.rows.length > 0) ? <Leaderboard harvest={harvest} /> : null}
       {/*
@@ -110,7 +110,7 @@ function RailSection({
     <section aria-labelledby={id} className={cn("flex min-w-0 flex-col", className)}>
       <div
         className={cn(
-          "flex shrink-0 items-center justify-between gap-3 border-b border-border px-4",
+          "flex shrink-0 items-center justify-between gap-3 border-b border-border bg-[var(--ink-3)] px-4",
           tall ? "h-[var(--b-head-tall)]" : "h-[var(--b-head)]"
         )}
       >

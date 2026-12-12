@@ -286,8 +286,8 @@ export function StageWorkspace({
       // The student rail scrolls as one. Below xl, feedback with notes goes right after Where it
       // stands; while loading or empty it waits at the end, so the media never jumps.
       scrollNotes={!studentPage}
-      className={studentPage ? "max-xl:order-2" : undefined}
-      emptyClassName={studentPage ? "max-xl:order-5" : undefined}
+      className={studentPage ? "max-lg:order-2" : undefined}
+      emptyClassName={studentPage ? "max-lg:order-5" : undefined}
     />
   );
 
@@ -541,15 +541,15 @@ export function StageWorkspace({
         }
       />
       {callouts}
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 max-xl:order-3">{mediaPanel}</div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 max-lg:order-3">{mediaPanel}</div>
         {/*
           Below xl `contents` lets the rail's cards take their own order (see the doc above).
           From xl the rail sticks and scrolls as one area.
         */}
-        <div className="min-w-0 max-xl:contents xl:sticky xl:top-[calc(var(--app-header-h,0px)+1rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] xl:space-y-5 xl:overflow-y-auto">
+        <div className="min-w-0 max-lg:contents lg:sticky lg:top-[calc(var(--app-header-h,0px)+1rem)] lg:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] lg:space-y-6 lg:overflow-y-auto">
           <WhereItStands
-            className="max-xl:order-1"
+            className="max-lg:order-1"
             nextStep={studentNextStep(slug, stageStatus, { hasFinalCut: Boolean(row.finalCut) })}
             approvalSteps={
               slug === "initial-cut"
@@ -571,7 +571,7 @@ export function StageWorkspace({
                   : null
             }
           />
-          {whatAirs ? <div className="min-w-0 max-xl:order-4">{whatAirs}</div> : null}
+          {whatAirs ? <div className="min-w-0 max-lg:order-4">{whatAirs}</div> : null}
           {feedbackPanel}
         </div>
       </div>

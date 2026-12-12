@@ -1,4 +1,4 @@
-import { LoadingRegion, PageHeaderSkeleton } from "@/components/kit/skeleton";
+import { LoadingRegion } from "@/components/kit/skeleton";
 
 const BLOCK = "block rounded-md border border-border bg-card motion-safe:animate-pulse";
 
@@ -10,8 +10,8 @@ const BLOCK = "block rounded-md border border-border bg-card motion-safe:animate
  */
 export default function DashboardLoading() {
   return (
-    <LoadingRegion className="space-y-4 sm:space-y-5">
-      <PageHeaderSkeleton actions={1} />
+    <LoadingRegion className="space-y-8">
+      <div aria-hidden className="brand-hero-panel h-64 motion-safe:animate-pulse" />
       <div aria-hidden className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         <span className={`${BLOCK} h-64 md:col-span-2`} />
         <span className={`${BLOCK} h-64`} />

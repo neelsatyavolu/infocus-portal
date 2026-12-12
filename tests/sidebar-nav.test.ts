@@ -9,6 +9,7 @@ import {
   buildCycleCard,
   buildHubTabs,
   buildNavSignals,
+  buildMainTabs,
   buildPhoneTabs,
   buildSidebarNav,
   currentPackageStage,
@@ -16,7 +17,8 @@ import {
   formatDueTag,
   isInHub,
   isPackageRoute,
-  isRailRoute,
+  moreSections,
+  sectionShortcuts,
   isWideRoute,
   moreTabSignal,
   myPackageHref,
@@ -154,10 +156,10 @@ describe("buildSidebarNav", () => {
     ]);
   });
 
-  it("labels the dashboard Home for executives and Packages for associates", () => {
+  it("uses Home across all classroom roles", () => {
     const first = (context: SidebarNavContext) => buildSidebarNav(context)[0].items[0].label;
-    expect(first(student)).toBe("Dashboard");
-    expect(first(associate)).toBe("Packages");
+    expect(first(student)).toBe("Home");
+    expect(first(associate)).toBe("Home");
     expect(first({ ...associate, canManageGrades: true, canManageAdmin: true })).toBe("Home");
   });
 });
@@ -203,17 +205,29 @@ describe("buildHubTabs", () => {
   });
 });
 
-describe("isRailRoute", () => {
-  it("folds the sidebar on project and group stage pages", () => {
-    expect(isRailRoute("/projects/p1")).toBe(true);
-    expect(isRailRoute("/projects/p1/review/m1")).toBe(true);
-    expect(isRailRoute("/groups/row1/initial-cut")).toBe(true);
+describe("More menu and section shortcuts", () => {
+  it("offers all remaining destinations exactly once across desktop and phone", () => {
+    for (const viewer of [student, associate, executive, { ...associate, showCycleTabs: true }]) {
+      const sections = buildSidebarNav(viewer);
+      for (const tabs of [buildMainTabs(viewer), buildPhoneTabs(viewer)]) {
+        const rest = moreSections(sections, tabs);
+        expect(rest.every((group) => group.items.length)).toBe(true);
+        const ids = [...tabs, ...rest.flatMap((group) => group.items)].map((item) => item.id);
+        expect(ids.sort()).toEqual(sections.flatMap((group) => group.items.map((item) => item.id)).sort());
+      }
+    }
   });
 
-  it("keeps the full sidebar everywhere else", () => {
-    expect(isRailRoute("/groups")).toBe(false);
-    expect(isRailRoute("/dashboard")).toBe(false);
-    expect(isRailRoute("/initial-cut")).toBe(false);
+  it("uses the same permissions for the extra vertical links as the main navigation", () => {
+    const shortcuts = (path: string, viewer: SidebarNavContext) =>
+      sectionShortcuts(path, buildSidebarNav(viewer)).map((item) => item.id);
+    expect(shortcuts("/editing", executive)).toContain("teleprompter");
+    expect(shortcuts("/publishing-queue/story", executive)).toContain("livestreams");
+    expect(shortcuts("/groups", executive)).toContain("grade-editor");
+    expect(shortcuts("/groups", associate)).not.toContain("grade-editor");
+    expect(shortcuts("/initial-cut", student)).toEqual(["ideas", "drive", "grades"]);
+    expect(shortcuts("/dashboard", executive)).toEqual([]);
+    expect(shortcuts("/master-calendar", { ...student, sampleOnly: true })).toEqual([]);
   });
 });
 
@@ -283,12 +297,23 @@ describe("myPackageHref", () => {
   });
 });
 
+describe("buildMainTabs", () => {
+  it("keeps production tools off student tabs and includes the rostered producer’s package", () => {
+    expect(buildMainTabs(student).map((tab) => tab.id)).toEqual(["dashboard", "my-package", "calendar", "grades"]);
+    expect(buildMainTabs({ ...associate, showCycleTabs: true }).map((tab) => tab.id)).toEqual([
+      "dashboard", "my-package", "groups", "show", "calendar"
+    ]);
+    expect(buildMainTabs(executive).map((tab) => tab.id)).toEqual(["dashboard", "groups", "show", "calendar"]);
+    expect(buildMainTabs({ ...student, sampleOnly: true })).toEqual([]);
+  });
+});
+
 describe("buildPhoneTabs", () => {
   it("gives students Home, My package, Calendar and Grades", () => {
     expect(buildPhoneTabs(student).map((tab) => tab.id)).toEqual(["dashboard", "my-package", "calendar", "grades"]);
   });
 
-  it("gives producers Packages, Groups, The Show and Calendar", () => {
+  it("gives producers Home, Groups, The Show and Calendar", () => {
     expect(buildPhoneTabs(associate).map((tab) => tab.id)).toEqual(["dashboard", "groups", "show", "calendar"]);
   });
 

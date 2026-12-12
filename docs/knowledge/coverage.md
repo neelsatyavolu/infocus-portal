@@ -1,6 +1,6 @@
 # Coverage Map
 
-Route: `/coverage` (sidebar → Producing → **Coverage**). Associate producers, executive producers, the adviser and super admin can open it. Reporters can't; they see the gaps through the Ideas page instead (`ideas.md`).
+Route: `/coverage` (More → Producing → **Coverage**). Associate producers, executive producers, the adviser and super admin can open it. Reporters can't; they see the gaps through the Ideas page instead (`ideas.md`).
 
 The Coverage Map answers "what are we missing?". It files every InFocus story under 78 groups Paly and its community actually have (each varsity team, Paly Theatre, Robotics, the district budget, Caltrain crossings, heritage months, and so on) and shows which haven't had a story in months, and which of those have something happening now.
 
@@ -11,7 +11,7 @@ The group list was researched in November 2026 from palyathletics.com, the 2026�
 - **The map.** Groups sit under seven areas, campus first and sports last: School and district, Clubs and student life, Academics, Arts and media, Palo Alto and the Bay Area, Nation and world, and Sports. Inside each area, groups with something happening now come first, then gaps, then the rest. Groups that are quiet until later in the year (mostly teams out of season) fold under **Later in the year** at the bottom of their area; select it to show them. Each group is one row with a square per month, August to June. A darker green square means more stories that month (1, 2, or 3 or more). A square with a green outline has a package **in the works** (on the Package Cycle roster but not aired yet). Lighter squares are months the group isn't active, such as a team's off season. Dashed squares are months still ahead. The row ends with the number of stories this school year and how long ago the group was last covered.
 - **This year / All years** in the page header switches the squares from months to school years, going back to the oldest story on infocusnews.tv (2021).
 - **Gaps to pitch.** A list beside the map (above it on phones) of groups with no aired story in 4 or more months and nothing in the works. Each says why it matters now ("Now: Play-in-a-Day (Dec 19)", "In season now", "Jan: Winter Rally"). Groups with something happening this month come first, then ones with something in the next two months, then year-round groups, each most overdue first. A group that's quiet until later (a team out of season) stays off the list and says when it picks up on the map ("Season starts in Feb").
-- Select a group (on the map or in the gap list) to open it: how many stories it had this year and in all, when it was last covered, this year's calendar for it (the next two months marked **Soon**), story starters, the teams, clubs or programs it includes, and its stories, newest first, with links to infocusnews.tv or YouTube.
+- Select a group on the map or in the gap list to open a full-page view. It shows story counts, when the group was last covered, this year's calendar for it (the next two months marked **Soon**), story starters, the teams, clubs or programs it includes, and its stories, newest first, with links to infocusnews.tv or YouTube. **Back to map** or Esc returns to your place on the map.
 
 ## Where the data comes from
 
@@ -38,7 +38,7 @@ Each Ideas run gets the first 8 gaps on the list, with why each matters now and 
 
 ## Political lean
 
-Executive producers, the adviser and super admin see a second tab, **Political lean** (`/coverage?tab=lean`). Associate producers and students don't. It is a newsroom self-check, run on demand with **Run check**, never automatically.
+Executive producers, the adviser and super admin can switch between **Map** and **Political lean** from the left menu on wide screens or the tabs at the top on smaller ones (`/coverage?tab=lean`). Associate producers and students don't. It is a newsroom self-check, run on demand with **Run check**, never automatically.
 
 It rates InFocus the way AllSides rates news outlets, on AllSides' scale from −6 (left) to +6 (right) with five bands: Left, Lean Left, Center, Lean Right, Right.
 

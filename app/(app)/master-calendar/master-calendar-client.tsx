@@ -11,7 +11,7 @@ import {
   type MouseEvent,
   type RefObject
 } from "react";
-import { CalendarDays, PanelRightOpen } from "lucide-react";
+import { ArrowRight, CalendarDays, PanelRightOpen, Radio, Users } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { isTypingTarget, useListHotkeys } from "@/components/kit/hotkeys";
 import { IconButton } from "@/components/kit/icon-button";
@@ -21,6 +21,7 @@ import { CastCountsDialog } from "@/components/master-calendar/cast-counts-dialo
 import {
   DAY_PANEL_ID,
   monthCountsLine,
+  monthShortcut,
   WEEK_LEGEND,
   buildDayModels,
   buildWeekSegments,
@@ -31,7 +32,7 @@ import {
   type Anchor,
   type CalendarResponse
 } from "@/components/master-calendar/calendar-model";
-import { DayPanel, DockedDayPanel, DrawerDayPanel, SheetDayPanel } from "@/components/master-calendar/day-panel";
+import { DayPanel, DayWorkspace } from "@/components/master-calendar/day-panel";
 import { DayPanelSkeleton } from "@/components/master-calendar/day-panel-skeleton";
 import type { DayEditActions } from "@/components/master-calendar/day-edit-sections";
 import { runDayButtonId } from "@/components/master-calendar/holiday-run";
@@ -48,17 +49,9 @@ import { cn } from "@/src/lib/utils";
 type PanelPref = "docked" | "collapsed";
 const isPanelPref = (value: unknown): value is PanelPref => value === "docked" || value === "collapsed";
 
-/**
- * Workspace widths. The month board is a grid from 58rem of its own width (month-board.tsx) and an
- * agenda below. Wide (from that same 58rem): an open Day panel sits beside the board, never over
- * it: producers keep it docked (it can be hidden), viewers open it for a day. The board gives the
- * panel 21.25rem, so it is an agenda beside the panel (list and detail) until the workspace is
- * wide enough for both. Medium: the board is already an agenda, and the panel opens as a drawer
- * over its right edge. Narrow: it opens as a sheet over the page.
- */
+// Leave room for an agenda and editable day side by side. Smaller screens use one view at a time.
 const WIDE_REM = 58;
-const MEDIUM_REM = 44;
-type WorkspaceSize = "wide" | "medium" | "narrow";
+type WorkspaceSize = "wide" | "narrow";
 
 type PackagePickerState = { dateKey: string; anchor: Anchor };
 type PillRenameState = { dateKey: string; packageId: string; currentLabel: string; anchor: Anchor };
@@ -74,7 +67,7 @@ function useWorkspaceSize(ref: RefObject<HTMLElement | null>) {
     const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const update = () => {
       const rem = element.getBoundingClientRect().width / rootSize;
-      setSize(rem >= WIDE_REM ? "wide" : rem >= MEDIUM_REM ? "medium" : "narrow");
+      setSize(rem >= WIDE_REM ? "wide" : "narrow");
     };
     update();
     if (typeof ResizeObserver === "undefined") return;
@@ -94,7 +87,11 @@ function dayButton(dateKey: string) {
 
 function focusDayButton(dateKey: string | null) {
   if (!dateKey) return;
-  window.requestAnimationFrame(() => dayButton(dateKey)?.focus({ preventScroll: true }));
+  window.requestAnimationFrame(() => {
+    const button = dayButton(dateKey);
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView({ block: "nearest" });
+  });
 }
 
 function focusDayPanel() {
@@ -132,6 +129,8 @@ export default function MasterCalendarClient({
   const rows = useMemo(() => buildWeekSegments(cal.weeks, dayByKey), [cal.weeks, dayByKey]);
   const summary = useMemo(() => summarizeMonth(days, todayKey), [days, todayKey]);
 
+  const shortcut = monthShortcut(days);
+
   // ---- Popovers and dialogs
   const [packagePicker, setPackagePicker] = useState<PackagePickerState | null>(null);
   const [pillRename, setPillRename] = useState<PillRenameState | null>(null);
@@ -165,13 +164,12 @@ export default function MasterCalendarClient({
   const size = useWorkspaceSize(workspaceRef);
   // Docks only once the saved choice is read, so a hidden panel never flashes in first.
   const pinned = panelPrefLoaded && size === "wide" && panelPref === "docked";
-  const [overlayOpen, setOverlayOpen] = useState(false);
-  if (pinned && overlayOpen) setOverlayOpen(false);
-  const panelOpen = size !== null && selectedDay !== null && (pinned || overlayOpen);
+  const [dayOpen, setDayOpen] = useState(false);
+  if (pinned && dayOpen) setDayOpen(false);
+  const panelOpen = size !== null && selectedDay !== null && (pinned || dayOpen);
   // Wide: beside the board, docked or opened for a day, so it never covers grid columns.
   const dockedOpen = panelOpen && size === "wide";
-  const drawerOpen = panelOpen && size === "medium";
-  const sheetOpen = panelOpen && size === "narrow";
+  const dayOnly = panelOpen && size === "narrow";
   // Until the saved choice is read (server HTML, first client frames), reserve the docked column
   // with CSS alone; it then fills in or folds away.
   const placeholderPanel = !panelPrefLoaded && panelPref === "docked";
@@ -179,16 +177,21 @@ export default function MasterCalendarClient({
   const selectDay = useCallback(
     (dateKey: string, fromKeyboard: boolean) => {
       setSelection({ month: dateKey.slice(0, 7), date: dateKey });
-      if (pinned || overlayOpen) {
+      if (pinned || dayOpen) {
         // Enter or Space on a day: take keyboard users to its controls, not through the rest of the board.
-        if (fromKeyboard) focusDayPanel();
+        if (fromKeyboard) {
+          focusDayPanel();
+          dayButton(dateKey)?.scrollIntoView({ block: "nearest" });
+        }
         return;
       }
-      setOverlayOpen(true);
-      // Opening beside a wide board narrows it (often to the agenda), so keep the picked day in view.
-      window.requestAnimationFrame(() => dayButton(dateKey)?.scrollIntoView({ block: "nearest" }));
+      setDayOpen(true);
+      window.requestAnimationFrame(() => {
+        if (size === "narrow") document.getElementById(DAY_PANEL_ID)?.scrollIntoView({ block: "start" });
+        else dayButton(dateKey)?.scrollIntoView({ block: "nearest" });
+      });
     },
-    [pinned, overlayOpen]
+    [pinned, dayOpen, size]
   );
 
   const step = useCallback(
@@ -196,13 +199,17 @@ export default function MasterCalendarClient({
       const next = stepDay(days, selectedDate, direction);
       if (!next) return;
       setSelection({ month: next.slice(0, 7), date: next });
-      dayButton(next)?.scrollIntoView({ block: "nearest" });
+      if (dayOnly) {
+        window.requestAnimationFrame(() => document.getElementById(DAY_PANEL_ID)?.scrollIntoView({ block: "start" }));
+      } else {
+        dayButton(next)?.scrollIntoView({ block: "nearest" });
+      }
     },
-    [days, selectedDate]
+    [days, selectedDate, dayOnly]
   );
 
   const closePanel = useCallback(() => {
-    setOverlayOpen(false);
+    setDayOpen(false);
     focusDayButton(selectedDate);
   }, [selectedDate]);
 
@@ -236,8 +243,8 @@ export default function MasterCalendarClient({
     setImageMenu({ dateKey, x: event.clientX, y: event.clientY });
   }, []);
   const closeImageMenu = useCallback(() => setImageMenu(null), []);
-  const closePackagePicker = useCallback(() => setPackagePicker(null), []);
-  const closePillRename = useCallback(() => setPillRename(null), []);
+  const closePackagePicker = useCallback(() => setPackagePicker(null), [setPackagePicker]);
+  const closePillRename = useCallback(() => setPillRename(null), [setPillRename]);
 
   function handleToday() {
     if (cal.goToCurrentMonth()) return;
@@ -273,6 +280,7 @@ export default function MasterCalendarClient({
       <DayPanel
         day={selectedDay}
         pinned={pinned}
+        standalone={dayOnly}
         canEdit={cal.canEdit}
         saving={cal.savingDates.has(selectedDay.dateKey)}
         failure={cal.failedDates[selectedDay.dateKey] ?? null}
@@ -296,33 +304,24 @@ export default function MasterCalendarClient({
   const hasAlerts = Boolean(cal.message || cal.syncError) || otherFailures.length > 0;
 
   return (
-    <div className="route-enter">
-      {/* The phone sheet covers the page: what's behind it is inert, so Tab and screen readers stay in the sheet. */}
-      <div className="space-y-5" inert={sheetOpen || undefined}>
+    <div ref={workspaceRef} className="route-enter @container mx-auto w-full max-w-[1280px] space-y-6">
+      <div hidden={dayOnly}>
         <PageHeader
-          size="compact"
+          className="items-center py-6 md:px-8"
           eyebrow={
             <>
-              <CalendarDays className="h-3 w-3" aria-hidden />
-              Run of show
+              <CalendarDays className="size-4" aria-hidden />
+              Master Calendar
             </>
           }
           status={cal.canEdit ? <MonthStatusTags summary={summary} syncState={cal.syncState} /> : null}
           title={
-            <>
+            <span className="text-[clamp(1.75rem,3vw,2.25rem)] tracking-tight">
               <span className="sr-only">Master Calendar, </span>
               {cal.monthTitle}
-            </>
+            </span>
           }
-          description={
-            cal.canEdit || cal.canViewCastCounts ? (
-              <span className="font-medium text-foreground" title={WEEK_LEGEND}>
-                {monthCountsLine(summary)}
-              </span>
-            ) : (
-              WEEK_LEGEND
-            )
-          }
+          description={<span title={WEEK_LEGEND}>{monthCountsLine(summary)}</span>}
           actions={
             <>
               <CalendarActions
@@ -351,62 +350,77 @@ export default function MasterCalendarClient({
           }
         />
 
-        {hasAlerts ? (
-          <div className="space-y-2">
-            {cal.message ? (
-              <Alert tone="danger" compact onDismiss={cal.clearMessage}>
-                {cal.message}
-              </Alert>
-            ) : null}
-            {cal.syncError ? (
-              <Alert tone="danger" compact title="Couldn't sync to the Google Doc" onDismiss={cal.clearSyncError}>
-                {cal.syncError}
-              </Alert>
-            ) : null}
-            {otherFailures.map(([dateKey, failure]) => (
-              <Alert
-                key={dateKey}
-                tone="danger"
-                compact
-                title={`${failure.kind === "save" ? "Couldn't save" : "Couldn't randomize"} ${formatShortDate(dateKey)}`}
-                onDismiss={() => cal.clearFailed(dateKey)}
-              >
-                {failure.message}
-              </Alert>
-            ))}
-          </div>
-        ) : null}
-
-        <div ref={workspaceRef} className="@container">
-          <div
-            className={cn(
-              "grid items-start gap-5",
-              dockedOpen && "grid-cols-[minmax(0,1fr)_20rem]",
-              placeholderPanel && "@min-[58rem]:grid-cols-[minmax(0,1fr)_20rem]"
-            )}
+        {shortcut ? (
+          <button
+            type="button"
+            disabled={cal.loading}
+            onClick={() => selectDay(shortcut.dateKey, true)}
+            className="flex min-h-14 w-full items-center gap-3 border-x border-b border-border bg-card px-4 py-3 text-left text-sm hover:bg-[var(--ink-3)] focus-visible:outline-2 focus-visible:outline-ring md:px-8"
           >
-            <MonthBoard
-              rows={rows}
-              loading={cal.loading}
-              selectedDate={selectedDate}
-              showSelection={panelOpen}
-              canEdit={cal.canEdit}
-              savingDates={cal.savingDates}
-              failedDates={cal.failedDates}
-              onSelect={selectDay}
-              onImageMenu={openImageMenu}
-            />
-            {dockedOpen ? (
-              <DockedDayPanel focusOnOpen={!pinned}>{panel}</DockedDayPanel>
-            ) : placeholderPanel ? (
-              <DayPanelSkeleton className="hidden @min-[58rem]:flex" />
-            ) : null}
-          </div>
-        </div>
+            {shortcut.needsCast ? <Users className="size-5 shrink-0 text-brand-green" aria-hidden /> : <Radio className="size-5 shrink-0 text-brand-green" aria-hidden />}
+            <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="font-medium">{shortcut.title}</span>
+              <span className="text-muted-foreground">{formatShortDate(shortcut.dateKey)}</span>
+              {shortcut.cast ? <span>{shortcut.cast}</span> : null}
+            </span>
+            <span className="hidden font-medium text-brand-green sm:inline">{shortcut.needsCast ? "Assign cast" : "View day"}</span>
+            <ArrowRight aria-hidden className="size-4 shrink-0 text-brand-green" />
+          </button>
+        ) : null}
       </div>
 
-      {drawerOpen ? <DrawerDayPanel>{panel}</DrawerDayPanel> : null}
-      {sheetOpen ? <SheetDayPanel>{panel}</SheetDayPanel> : null}
+      {hasAlerts ? (
+        <div className="space-y-2">
+          {cal.message ? (
+            <Alert tone="danger" compact onDismiss={cal.clearMessage}>
+              {cal.message}
+            </Alert>
+          ) : null}
+          {cal.syncError ? (
+            <Alert tone="danger" compact title="Couldn't sync to the Google Doc" onDismiss={cal.clearSyncError}>
+              {cal.syncError}
+            </Alert>
+          ) : null}
+          {otherFailures.map(([dateKey, failure]) => (
+            <Alert
+              key={dateKey}
+              tone="danger"
+              compact
+              title={`${failure.kind === "save" ? "Couldn't save" : "Couldn't randomize"} ${formatShortDate(dateKey)}`}
+              onDismiss={() => cal.clearFailed(dateKey)}
+            >
+              {failure.message}
+            </Alert>
+          ))}
+        </div>
+      ) : null}
+
+      <div
+        className={cn(
+          "grid items-start gap-5",
+          dockedOpen && "grid-cols-[minmax(0,1fr)_20rem]",
+          placeholderPanel && "@min-[58rem]:grid-cols-[minmax(0,1fr)_20rem]"
+        )}
+      >
+        <div hidden={dayOnly} className="min-w-0">
+          <MonthBoard
+            rows={rows}
+            loading={cal.loading}
+            selectedDate={selectedDate}
+            showSelection={panelOpen}
+            canEdit={cal.canEdit}
+            savingDates={cal.savingDates}
+            failedDates={cal.failedDates}
+            onSelect={selectDay}
+            onImageMenu={openImageMenu}
+          />
+        </div>
+        {panelOpen ? (
+          <DayWorkspace standalone={dayOnly} focusOnOpen={!pinned}>{panel}</DayWorkspace>
+        ) : placeholderPanel ? (
+          <DayPanelSkeleton className="hidden @min-[58rem]:flex" />
+        ) : null}
+      </div>
 
       {cal.canEdit && imageMenu ? (
         <ImageMenu

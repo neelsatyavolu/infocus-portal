@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, type MouseEvent, type ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Megaphone, Radio } from "lucide-react";
 import { StatusTag } from "@/components/kit/status-tag";
 import {
   DAY_PANEL_ID,
@@ -18,8 +18,8 @@ import { scenicImageForDate } from "@/src/lib/master-calendar-cells";
 import { cn } from "@/src/lib/utils";
 
 // Container-query switch for the board (classes are written out in full so Tailwind finds them):
-// below 58rem of board width each day is an agenda row (date rail, summary, thumbnail or chevron);
-// from 58rem it is a cell in the 5-column month grid. Inner pieces use their own named
+// below 50rem of board width each day is an agenda row (date rail, summary, thumbnail or chevron);
+// from 50rem it is a cell in the 5-column month grid. Inner pieces use their own named
 // containers (/tags, /lines), so they adapt to the cell's width, not the board's.
 
 type DayStatus = { saving: boolean; failed: boolean };
@@ -51,7 +51,22 @@ export function dayTags(day: DayModel, status: DayStatus, { panel = false } = {}
   if (day.holidayLabel && (panel || day.customNotes)) {
     tags.push({ key: "holiday", node: <StatusTag tone="muted">Holiday</StatusTag> });
   }
-  if (day.patternTag) tags.push({ key: "pattern", node: <StatusTag tone="neutral">{day.patternTag}</StatusTag> });
+  if (day.patternTag && (panel || day.kind === "NONE")) tags.push({ key: "pattern", node: <StatusTag tone="neutral">{day.patternTag}</StatusTag> });
+  if (!panel && day.kind === "NONE" && !day.patternTag) {
+    tags.push({ key: "class", node: <span className="truncate text-[13px] font-medium text-muted-foreground">{day.label || "Class"}</span> });
+  }
+  if (!panel && !day.specialLabel && (day.kind === "SHOW" || day.kind === "PA")) {
+    const show = day.kind === "SHOW";
+    const Icon = show ? Radio : Megaphone;
+    tags.push({
+      key: "kind",
+      node: (
+        <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium", show ? "text-brand-green" : "text-muted-foreground")}>
+          <Icon aria-hidden className="size-4" />{show ? "Show" : "PA"}
+        </span>
+      )
+    });
+  }
   return tags;
 }
 
@@ -192,15 +207,15 @@ function DateButton({
       className={cn(
         "flex shrink-0 flex-col items-center justify-center rounded-sm font-semibold tabular-nums leading-none outline-none",
         "after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring",
-        "h-11 w-12 gap-1",
-        "@min-[58rem]:h-6 @min-[58rem]:w-auto @min-[58rem]:min-w-6 @min-[58rem]:flex-row @min-[58rem]:gap-0 @min-[58rem]:px-1",
+        "h-14 w-12 gap-1",
+        "@min-[50rem]:h-8 @min-[50rem]:w-auto @min-[50rem]:min-w-8 @min-[50rem]:flex-row @min-[50rem]:gap-0 @min-[50rem]:px-1",
         day.isToday ? "bg-[var(--brand-fill)] text-[var(--on-brand)]" : "text-foreground"
       )}
     >
-      <span className={cn("text-[11px] font-medium uppercase tracking-[0.11em]", "@min-[58rem]:hidden", !day.isToday && "text-muted-foreground")}>
+      <span className={cn("text-[11px] font-medium uppercase tracking-[0.11em]", "@min-[50rem]:hidden", !day.isToday && "text-muted-foreground")}>
         {WEEKDAYS[day.weekdayIndex].slice(0, 3)}
       </span>
-      <span className={cn("text-lg", "@min-[58rem]:text-sm")}>{Number(day.dateKey.slice(8))}</span>
+      <span className="font-mono text-lg font-medium">{Number(day.dateKey.slice(8))}</span>
     </button>
   );
 }
@@ -208,20 +223,20 @@ function DateButton({
 function cellSurface(day: DayModel, selected: boolean, showSelection: boolean) {
   const dayOff = day.kind === "HOLIDAY";
   return cn(
-    "relative grid min-w-0 items-start gap-x-3 px-3 py-2.5 transition-colors",
+    "relative grid min-w-0 items-start gap-x-4 px-3 py-4 transition-colors",
     "min-h-14 grid-cols-[3rem_minmax(0,1fr)_auto]",
-    "@min-[58rem]:grid-cols-[auto_minmax(0,1fr)] @min-[58rem]:content-start @min-[58rem]:gap-x-2 @min-[58rem]:gap-y-2 @min-[58rem]:p-3",
+    "@min-[50rem]:grid-cols-[auto_minmax(0,1fr)] @min-[50rem]:content-start @min-[50rem]:gap-x-2 @min-[50rem]:gap-y-2 @min-[50rem]:p-3",
     // A day off is one line, so a week of them stays a short row.
-    dayOff ? "bg-background @min-[58rem]:min-h-12" : "bg-card @min-[58rem]:min-h-24",
+    dayOff ? "bg-background @min-[50rem]:min-h-12" : "bg-card @min-[50rem]:min-h-24",
     "hover:bg-[var(--ink-3)]",
     showSelection && selected && [
       "bg-[var(--ink-3)] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[var(--brand-green)] before:content-['']",
-      "@min-[58rem]:before:hidden @min-[58rem]:outline-2 @min-[58rem]:-outline-offset-2 @min-[58rem]:outline-[var(--brand-green)]"
+      "@min-[50rem]:before:hidden @min-[50rem]:outline-2 @min-[50rem]:-outline-offset-2 @min-[50rem]:outline-[var(--brand-green)]"
     ]
   );
 }
 
-/** One weekday on the board: a grid cell from 58rem of board width, an agenda row below. */
+/** One weekday on the board: a grid cell from 50rem of board width, an agenda row below. */
 export const DayCell = memo(function DayCell({
   day,
   saving,
@@ -259,9 +274,9 @@ export const DayCell = memo(function DayCell({
       <DateButton day={day} label={dayAccessibleLabel(day, status)} selected={selected && showSelection} onSelect={onSelect} />
 
       {/* Agenda: one column beside the date rail. Grid: its children join the cell's grid. */}
-      <div className={cn("flex min-w-0 flex-col gap-1.5 self-center", "@min-[58rem]:contents")}>
+      <div className={cn("flex min-w-0 flex-col gap-1.5 self-center", "@min-[50rem]:contents")}>
         {tags.length > 0 ? (
-          <div className={cn("@container/tags flex min-w-0 items-center gap-1.5 overflow-hidden", "@min-[58rem]:col-start-2 @min-[58rem]:row-start-1 @min-[58rem]:h-6")}>
+          <div className={cn("@container/tags flex min-w-0 items-center gap-1.5 overflow-hidden", "@min-[50rem]:col-start-2 @min-[50rem]:row-start-1 @min-[50rem]:h-8")}>
             {tags.slice(0, 2).map((tag, index) => (
               <span key={tag.key} className={cn("min-w-0 shrink", index === 0 ? "flex" : "hidden @min-[9rem]/tags:flex")}>
                 {tag.node}
@@ -275,14 +290,14 @@ export const DayCell = memo(function DayCell({
             src={scenicImageForDate(day.dateKey)}
             alt={SCENIC_IMAGE_ALT}
             loading="lazy"
-            className={cn("hidden h-16 w-full rounded-sm object-cover", "@min-[58rem]:col-span-2 @min-[58rem]:block")}
+            className={cn("hidden h-20 w-full rounded-sm object-cover", "@min-[50rem]:col-span-2 @min-[50rem]:block")}
           />
         ) : null}
         {hasText ? (
           <div
             className={cn(
               "min-w-0 space-y-1.5",
-              inlineText ? "@min-[58rem]:col-start-2 @min-[58rem]:row-start-1 @min-[58rem]:self-center" : "@min-[58rem]:col-span-2"
+              inlineText ? "@min-[50rem]:col-start-2 @min-[50rem]:row-start-1 @min-[50rem]:self-center" : "@min-[50rem]:col-span-2"
             )}
           >
             <CellLines items={lines} past={day.isPast} />
@@ -293,16 +308,14 @@ export const DayCell = memo(function DayCell({
               />
             ) : null}
           </div>
-        ) : isClassDay && tags.length === 0 ? (
-          <span className={cn("text-[13px] text-muted-foreground", "@min-[58rem]:hidden")}>{day.label || "Class"}</span>
         ) : null}
       </div>
 
       {/* Agenda only: the class day's photo, else a chevron. */}
-      <div className={cn("col-start-3 row-start-1 flex items-center self-center", "@min-[58rem]:hidden")}>
+      <div className={cn("col-start-3 row-start-1 flex items-center self-center", "@min-[50rem]:hidden")}>
         {showImage ? (
           // eslint-disable-next-line @next/next/no-img-element -- a remote royalty-free image (also used in the Google Doc)
-          <img src={scenicImageForDate(day.dateKey)} alt={SCENIC_IMAGE_ALT} loading="lazy" className="h-12 w-16 rounded-sm object-cover" />
+          <img src={scenicImageForDate(day.dateKey)} alt={SCENIC_IMAGE_ALT} loading="lazy" className="h-14 w-20 rounded-sm object-cover max-[380px]:w-12" />
         ) : (
           <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
         )}

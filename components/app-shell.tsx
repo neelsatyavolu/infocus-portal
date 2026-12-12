@@ -10,13 +10,12 @@ import { PackageStageNav } from "@/components/package-cycle/package-stage-nav";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AccountMenu } from "@/components/shell/account-menu";
-import { AppSidebar } from "@/components/shell/app-sidebar";
+import { SidebarNavLink } from "@/components/shell/sidebar-nav-link";
 import { AppTopBar } from "@/components/shell/app-top-bar";
 import { PhoneTabBar } from "@/components/shell/phone-tab-bar";
 import { readProjectAssetView } from "@/components/shell/project-nav";
 import { ViewAsNotice } from "@/components/shell/shell-notices";
 import { assistantAudienceFor, shellRoute } from "@/components/shell/shell-route";
-import { usePhoneDrawer } from "@/components/shell/use-phone-drawer";
 import { useProjectShell } from "@/components/shell/use-project-shell";
 import { useRouterCachePurge } from "@/components/shell/use-router-cache-purge";
 import { useShellCrumbs } from "@/components/shell/use-shell-crumbs";
@@ -25,7 +24,7 @@ import { useShellLink } from "@/components/shell/use-shell-link";
 import { useShellNav } from "@/components/shell/use-shell-nav";
 import { useHolidayContests } from "@/components/use-holiday-contests";
 import { setClientCacheOwner } from "@/src/lib/client-cache";
-import { isRailRoute, isWideRoute } from "@/src/lib/sidebar-nav";
+import { isWideRoute } from "@/src/lib/sidebar-nav";
 import type { ChristmasContest } from "@/src/lib/christmas-board";
 import { useChristmasActive } from "@/src/lib/use-christmas";
 import { useHalloweenActive } from "@/src/lib/use-halloween";
@@ -103,9 +102,8 @@ type AppShellProps = {
 };
 
 /**
- * The frame every Portal page sits in: the sidebar (with status signals), the 56px top bar, the
- * project assets panel, the phone tab bar, and ONE content column (`max-w-[80rem]`, or the full
- * width on isWideRoute pages) that holds the hub tabs, the package stage bar and the page.
+ * Main navigation stays above the workspace. A section adds its own narrow column to the
+ * standard 80rem content width. Only the project folder tree needs a wider sidebar.
  */
 export function AppShell({
   children,
@@ -143,11 +141,10 @@ export function AppShell({
 
   const nav = useShellNav({ platformRole, sampleOnly, chrome, pathname, email: currentUser.email });
   const { isProducer, status, phoneTabs } = nav;
-  const rail = isRailRoute(pathname);
+  const navigation = { pathname, onMeetHost, signals: nav.signals, sections: nav.sections, cycleCard: nav.cycleCard };
   const wide = route.hideChrome || isWideRoute(pathname);
   useToastOffset(phoneTabs.length > 0);
 
-  const drawer = usePhoneDrawer(pathname);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [viewAsOpen, setViewAsOpen] = useState(false);
   // Lazy parts stay mounted once opened (View as keeps its loaded user list for the page's life).
@@ -184,6 +181,37 @@ export function AppShell({
       }
     : null;
 
+  const sectionTabs = nav.hubTabs ? <HubTabs tabs={nav.hubTabs} /> : nav.showPackageStageNav ? (
+    <PackageStageNav
+      cycle={nav.cycleCard}
+      pathname={pathname}
+      unlocked={nav.unlocked}
+      statuses={status.package?.hasRow ? status.package.statuses : null}
+      unread={status.package?.unread ?? null}
+      remainingExecutiveSignoffs={status.package?.hasRow ? status.package.remainingExecutiveSignoffs : null}
+      extensionRequestsAwaiting={status.extensionRequestsAwaiting ?? 0}
+      showExtensionRequests={!isProducer}
+      viewer={currentUser.email}
+    />
+  ) : route.isProjectAssetsRoute && projectPanelProps ? (
+    <ProjectAssetsPanel {...projectPanelProps} />
+  ) : null;
+
+  const sectionNav = nav.shortcuts.length ? (
+    <div className={cn(
+      "min-w-0 xl:space-y-4 xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-6rem)] xl:overflow-y-auto",
+      "xl:[&>nav]:static xl:[&>nav]:max-h-none",
+      !sectionTabs && "max-xl:hidden"
+    )}>
+      {sectionTabs}
+      <nav aria-label="Related pages" className="hidden rounded-md border border-border bg-card p-1 xl:block">
+        {nav.shortcuts.map((item) => (
+          <SidebarNavLink key={item.id} item={item} active={false} signal={nav.signals[item.id]} />
+        ))}
+      </nav>
+    </div>
+  ) : sectionTabs;
+
   return (
     <TooltipProvider delayDuration={300}>
       <div
@@ -195,8 +223,9 @@ export function AppShell({
           // Fixed bottom elements (page docks, the ✱ button, the upload toast) sit above the phone
           // tab bar; sticky panes sit below the top bar.
           phoneTabs.length > 0 ? "[--phone-tabbar-h:3.75rem] lg:[--phone-tabbar-h:0px]" : "",
-          chrome ? "[--app-header-h:calc(3.5rem+env(safe-area-inset-top,0px))]" : "[--app-header-h:0px]",
-          chrome ? (rail ? "lg:pl-16" : "lg:pl-[240px]") : ""
+          chrome
+            ? "[--app-header-h:calc(3.5rem+env(safe-area-inset-top,0px))] lg:[--app-header-h:calc(4.5rem+env(safe-area-inset-top,0px))]"
+            : "[--app-header-h:0px]"
         )}
       >
         <a
@@ -205,53 +234,22 @@ export function AppShell({
         >
           Skip to content
         </a>
-        {chrome ? (
-          <>
-            {drawer.open ? (
-              <button
-                type="button"
-                tabIndex={-1}
-                className="fixed inset-0 z-50 bg-black/60 lg:hidden"
-                aria-label="Close menu"
-                onClick={drawer.dismissDrawer}
-              />
-            ) : null}
-            <AppSidebar
-              sections={nav.sections}
-              signals={nav.signals}
-              cycleCard={nav.cycleCard}
-              pathname={pathname}
-              onMeetHost={onMeetHost}
-              isProducer={isProducer}
-              rail={rail}
-              drawerOpen={drawer.open}
-              onCloseDrawer={drawer.closeDrawer}
-              onDismissDrawer={drawer.dismissDrawer}
-            />
-          </>
-        ) : null}
-
         <div
           className={cn(
             route.hideChrome ? "h-full min-h-0 min-w-0" : "min-h-screen min-w-0 lg:h-screen lg:overflow-y-auto lg:overscroll-y-none lg:scroll-pt-16",
-            route.isBareReview && "max-xl:overflow-y-auto",
-            route.isProjectAssetsRoute && "lg:grid lg:grid-cols-[240px_1fr]"
+            route.isBareReview && "max-xl:overflow-y-auto"
           )}
         >
-          {route.isProjectAssetsRoute && projectPanelProps ? <ProjectAssetsPanel {...projectPanelProps} /> : null}
           <div className={cn("flex min-w-0 flex-col", route.hideChrome ? "h-full min-h-0" : "min-h-screen")}>
             {chrome ? (
               <AppTopBar
+                navigation={{ ...navigation, tabs: nav.mainTabs }}
                 crumbs={crumbs}
                 onLinkClick={onLinkClick}
                 pending={pending}
-                wide={wide}
-                showMenuButton={phoneTabs.length === 0}
-                drawerOpen={drawer.open}
-                onOpenDrawer={drawer.openDrawer}
                 showSearch={!sampleOnly}
                 onSearch={() => setPaletteOpen(true)}
-                tabs={nav.hubTabs ? <HubTabs tabs={nav.hubTabs} /> : undefined}
+                hasSectionTabs={Boolean(nav.hubTabs)}
                 notice={
                   christmas && seasonalDecor ? <ChristmasCountdown /> : thanksgiving && seasonalDecor ? <ContestCountdown /> : undefined
                 }
@@ -287,7 +285,8 @@ export function AppShell({
                 route.isClassBoard
                   ? "flex min-h-0 flex-col overflow-hidden"
                   : cn(
-                      "px-4 pt-4 md:px-6 md:pt-6 lg:pb-6",
+                      "px-4 md:px-6 lg:pb-6",
+                      christmas && seasonalGoodies ? "pt-8" : "pt-4 md:pt-6",
                       hasFloatingButton
                         ? "pb-[calc(6rem+var(--phone-tabbar-h,0px))]"
                         : "pb-[calc(1.5rem+var(--phone-tabbar-h,0px))]"
@@ -297,24 +296,26 @@ export function AppShell({
               {route.isClassBoard ? (
                 children
               ) : (
-                <div className={cn("mx-auto w-full min-w-0", !wide && "max-w-[80rem]")}>
+                <div className={cn("mx-auto w-full min-w-0", sectionNav && !route.isProjectAssetsRoute ? "max-w-[92.5rem]" : !wide && "max-w-[80rem]")}>
                   {chrome && viewingAs ? (
                     <ViewAsNotice name={viewedName} canSwitch={canViewAs} onSwitch={openViewAs} className="mb-5" />
                   ) : null}
-                  {nav.showPackageStageNav ? (
-                    <PackageStageNav
-                      pathname={pathname}
-                      unlocked={nav.unlocked}
-                      statuses={status.package?.hasRow ? status.package.statuses : null}
-                      unread={status.package?.unread ?? null}
-                      remainingExecutiveSignoffs={status.package?.hasRow ? status.package.remainingExecutiveSignoffs : null}
-                      extensionRequestsAwaiting={status.extensionRequestsAwaiting ?? 0}
-                      showExtensionRequests={!isProducer}
-                      viewer={currentUser.email}
-                    />
-                  ) : null}
-                  {route.isProjectAssetsRoute && projectPanelProps ? <PhoneFolderChips {...projectPanelProps} /> : null}
-                  {children}
+                  {sectionNav ? (
+                    <div
+                      className={cn(
+                        "grid min-w-0 grid-cols-1 items-start gap-4",
+                        route.isProjectAssetsRoute
+                          ? "lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-6"
+                          : "xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6"
+                      )}
+                    >
+                      {sectionNav}
+                      <div className="min-w-0">
+                        {route.isProjectAssetsRoute && projectPanelProps ? <PhoneFolderChips {...projectPanelProps} /> : null}
+                        {children}
+                      </div>
+                    </div>
+                  ) : children}
                 </div>
               )}
             </main>
@@ -323,17 +324,7 @@ export function AppShell({
         </div>
 
         {phoneTabs.length > 0 ? (
-          <PhoneTabBar
-            tabs={phoneTabs}
-            signals={nav.signals}
-            pathname={pathname}
-            onMeetHost={onMeetHost}
-            isProducer={isProducer}
-            moreUpdates={nav.more.count}
-            moreLive={nav.more.live}
-            drawerOpen={drawer.open}
-            onOpenMore={drawer.openDrawer}
-          />
+          <PhoneTabBar navigation={{ ...navigation, tabs: phoneTabs }} />
         ) : null}
         {hasFloatingButton ? (
           <>

@@ -68,12 +68,14 @@ function ExtensionValue({ extension }: { extension: DashboardExtensionStatus }) 
  */
 export function MyPackagePanel({
   upNext,
+  peopleLine,
   steps,
   unreadFeedback,
   extension,
   className
 }: {
   upNext: DashboardUpNext;
+  peopleLine: string | null;
   steps: HomeStageStep[];
   unreadFeedback: number | null;
   extension: DashboardExtensionStatus | null;
@@ -85,6 +87,7 @@ export function MyPackagePanel({
     <Panel
       id="home-my-package"
       title="My package"
+      description={peopleLine}
       titleAs="h2"
       className={className}
       bodyClassName="flex flex-col gap-4"

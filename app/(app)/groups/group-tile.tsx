@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import Link from "next/link";
-import { CalendarClock, Hourglass } from "lucide-react";
+import { CalendarClock, ChevronRight, Hourglass } from "lucide-react";
 import { StatusTag } from "@/components/kit/status-tag";
 import type { StatusToneInput } from "@/components/kit/tone";
 import { StageTrack } from "@/components/groups/stage-track";
@@ -43,16 +43,7 @@ function TagLabel({ label }: { label: string }) {
   );
 }
 
-/**
- * A group on the Groups board, kept compact so an assigned producer sees 4–5 groups at once.
- * The title is a stretched link to the group's pending stage, so the whole card opens it (J/K +
- * Enter too); Notes and Approve pitch sit above the link layer.
- * Anatomy: title with the pending stage on the right; people with check-ins on the right; the
- * stage track; then status tags, with any actions at the end of that same row (they wrap under
- * the tags when room runs out). The tag row sits right under the track; a shorter tile in a
- * stretched grid row takes the slack at its bottom, not above the tags.
- * A group waiting on someone else drops the card fill: quieter, with text at full contrast.
- */
+/** The title stretches over the tile. Notes and Approve pitch stay above its link layer. */
 function GroupTileBase({
   view,
   onNotesSaved,
@@ -64,72 +55,62 @@ function GroupTileBase({
 }) {
   const checkInMax = maxCheckInPointsPerCycle(useClassPolicy().grading);
   const rowId = view.row.id;
-  const people = `${view.memberNames} · AP ${view.apName} · EP ${view.epName}`;
   const canNotes = Boolean(rowId && view.canNotes);
   const canApprovePitch = Boolean(rowId && view.canApprovePitch);
   return (
     <article
       className={cn(
-        "relative flex h-full min-w-0 flex-col gap-3 rounded-md border p-4 transition-colors hover:bg-[var(--ink-3)]/40",
+        "relative flex h-full min-w-0 flex-col gap-4 border border-border p-4 transition-colors hover:bg-[var(--ink-3)] sm:p-5",
         view.attention === "waiting" ? "bg-transparent" : "bg-card",
-        view.attention === "needed"
-          ? "border-[var(--brand-green)]/55 hover:border-[var(--brand-green)]/80"
-          : "border-border hover:border-[var(--brand-green)]/45"
+        view.attention === "needed" && "border-brand-green/60"
       )}
     >
-      <div className="min-w-0">
-        <div className="flex min-w-0 items-baseline gap-3">
-          <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold leading-5 text-foreground" title={view.topic}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="break-words text-lg font-semibold leading-tight tracking-[-0.01em]">
             {view.href ? (
               <Link
                 href={view.href as never}
                 data-group-tile=""
-                className="after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--brand-green)]"
+                className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
               >
                 {view.topic}
               </Link>
-            ) : (
-              view.topic
-            )}
+            ) : view.topic}
           </h3>
-          <span
-            title="Pending stage"
-            className="shrink-0 text-[11px] font-medium uppercase leading-5 tracking-[0.11em] text-foreground"
-          >
-            {view.pendingLabel}
-          </span>
-        </div>
-        <div className="mt-0.5 flex min-w-0 items-baseline gap-3">
-          <p className="min-w-0 flex-1 truncate text-[13px] leading-5 text-muted-foreground" title={people}>
-            {view.memberNames}
-            <span aria-hidden className="mx-1.5 text-border">·</span>
-            AP {view.apName}
-            <span aria-hidden className="mx-1.5 text-border">·</span>
-            EP {view.epName}
+          <p className="mt-1 break-words text-sm text-[var(--ink-text)]">{view.memberNames}</p>
+          <p className="mt-1 break-words text-[13px] text-muted-foreground">
+            AP {view.apName} <span className="mx-1" aria-hidden>·</span> EP {view.epName}
           </p>
-          <span title="Check-in points" className="shrink-0 font-mono-broadcast text-xs leading-5 tabular-nums text-muted-foreground">
-            <span className="sr-only">Check-in points </span>
-            <span className="text-foreground">{view.checkIns}</span>/{checkInMax}
-          </span>
         </div>
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-brand-green">
+          <span className="sr-only">Stage </span>
+          {view.pendingLabel}
+          {view.href ? <ChevronRight className="size-4" aria-hidden /> : null}
+        </span>
       </div>
 
-      <StageTrack segments={view.segments} />
+      <StageTrack segments={view.segments} className="mt-auto" />
 
-      <div className="@container flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-2">
+      <div className="@container flex min-w-0 flex-wrap items-center gap-2">
         {tileTags(view).map((tag) => (
-          <StatusTag key={tag.key} tone={tag.tone} title={tag.label}>
+          <StatusTag key={tag.key} tone={tag.tone} title={tag.label} wrap>
             <TagLabel label={tag.label} />
           </StatusTag>
         ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3 text-[13px] text-muted-foreground">
+        <span>
+          Check-ins <span className="font-mono-broadcast tabular-nums text-foreground">{view.checkIns}/{checkInMax}</span>
+        </span>
         {view.extensionLabel ? (
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
             <Hourglass className="h-3.5 w-3.5" aria-hidden />
             {view.extensionLabel}
           </span>
         ) : null}
         {view.nextDueLabel ? (
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
             <CalendarClock className="h-3.5 w-3.5" aria-hidden />
             {view.nextDueLabel}
           </span>

@@ -33,7 +33,7 @@ function marketingNavItems(): MarketingNavItem[] {
 /** Desktop nav link: plain text, with the hub-tabs 2px green underline on the header's bottom line. */
 function DesktopNavLink({ item, active }: { item: MarketingNavItem; active: boolean }) {
   const className = cn(
-    "relative inline-flex h-14 items-center gap-1 whitespace-nowrap px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    "relative inline-flex h-10 rounded-md hover:bg-[var(--ink-3)] items-center gap-1 whitespace-nowrap px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     active ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
   );
   const underline = active ? (
@@ -70,10 +70,10 @@ export function MarketingHeader({ active = "home" }: MarketingHeaderProps) {
   const toolItems = items.filter((item) => item.group === "tools");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background pt-[env(safe-area-inset-top)]">
-      <div className={cn(PUBLIC_CONTAINER, "flex h-14 items-center gap-3")}>
+    <header className="sticky top-0 z-50 border-b border-border bg-card pt-[env(safe-area-inset-top)]">
+      <div className={cn(PUBLIC_CONTAINER, "flex h-14 items-center gap-3 xl:h-[72px]")}>
         <Link href="/" aria-label="InFocus Portal home" className="inline-flex shrink-0 items-center text-foreground">
-          <BrandWordmark className="h-8 w-auto object-contain" priority />
+          <BrandWordmark className="h-9 w-[128px] object-cover" priority />
         </Link>
 
         <nav aria-label="Site" className="ml-6 hidden items-center xl:flex">

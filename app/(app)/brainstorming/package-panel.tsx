@@ -157,13 +157,13 @@ export function PackageWorkspace({
   const { pkg } = props;
   const materialsFirst = !pkg.proofOfContact && !pkg.needsChanges;
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className={cn("min-w-0", materialsFirst ? "max-xl:order-1" : "max-xl:order-3")}>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className={cn("min-w-0", materialsFirst ? "max-lg:order-1" : "max-lg:order-3")}>
         <MaterialsPanel {...props} />
       </div>
-      <div className="min-w-0 max-xl:contents xl:sticky xl:top-[calc(var(--app-header-h,0px)+1rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] xl:space-y-5 xl:overflow-y-auto">
+      <div className="min-w-0 max-lg:contents lg:sticky lg:top-[calc(var(--app-header-h,0px)+1rem)] lg:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] lg:space-y-6 lg:overflow-y-auto">
         <WhereItStands
-          className={materialsFirst ? "max-xl:order-2" : "max-xl:order-1"}
+          className={materialsFirst ? "max-lg:order-2" : "max-lg:order-1"}
           nextStep={<NextStepText pkg={pkg} showARollLink={showARollLink} />}
         />
         <StageComments
@@ -175,8 +175,8 @@ export function PackageWorkspace({
           highlightNew={!canApprove}
           scrollNotes={false}
           refreshSignal={feedbackRefreshSignal}
-          className={materialsFirst ? "max-xl:order-3" : "max-xl:order-2"}
-          emptyClassName="max-xl:order-5"
+          className={materialsFirst ? "max-lg:order-3" : "max-lg:order-2"}
+          emptyClassName="max-lg:order-5"
         />
       </div>
     </div>

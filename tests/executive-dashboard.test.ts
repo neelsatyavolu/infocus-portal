@@ -109,7 +109,7 @@ const stage3 = record("Robotics", {
   initialCut: true,
   initialCutMediaItemId: "cut-1",
   initialCutMediaItem: {
-    currentVersion: { id: "v1", createdAt: utc("2026-10-09"), versionNumber: 1, approvalStatus: "IN_REVIEW" }
+    currentVersion: { id: "v1", durationSeconds: 82, createdAt: utc("2026-10-09"), versionNumber: 1, approvalStatus: "IN_REVIEW" }
   },
   approval: {
     stage: "EXECUTIVE_REVIEW",
@@ -182,6 +182,22 @@ describe("buildGroupsPart", () => {
         waitingSince: "2026-09-26T17:00:00.000Z"
       }
     ]);
+  });
+
+  it("keeps a signed-off Stage 3 cut in the class queue without asking the same executive again", () => {
+    const signed = {
+      ...stage3,
+      approval: {
+        stage: "EXECUTIVE_REVIEW", controversial: false,
+        signoffs: [{
+          userId: EXEC.userId, stage: "EXECUTIVE_REVIEW", approved: true, mediaItemId: "cut-1",
+          createdAt: utc("2026-10-14"), user: { name: "Otto", nickname: null, email: null }
+        }]
+      }
+    };
+    const part = buildGroupsPart([signed] as never, [], READY, EXEC, CYCLE_DATES, NOW);
+    expect(part.needs).toHaveLength(0);
+    expect(part.reviewQueue).toMatchObject([{ topic: "Robotics", forViewer: false }]);
   });
 
   it("gives the adviser only the Stage 2 queue", () => {
@@ -411,6 +427,10 @@ describe("class queues", () => {
     const garden = reviewQueue.find((row) => row.topic === "Garden");
     expect(garden).toMatchObject({ waitingOn: "Rowan", forViewer: true, href: "/groups/Garden/brainstorming" });
     expect(garden?.members).toBe("Abby");
+    expect(garden?.preview).toBeUndefined();
+    expect(reviewQueue.find((row) => row.topic === "Robotics")?.preview).toEqual({
+      mediaId: "cut-1", versionId: "v1", duration: 82
+    });
     expect(reviewQueue.find((row) => row.topic === "Robotics")?.waitingOn).toMatch(/^Execs/);
     expect(reviewQueue.find((row) => row.topic === "Theater")?.forViewer).toBe(false);
   });

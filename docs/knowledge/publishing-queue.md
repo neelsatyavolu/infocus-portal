@@ -10,7 +10,7 @@ A Final Cut upload does **not** auto-queue. A producer clicks **Send to queue** 
 
 Producers can **drag** a package onto a show (by its thumbnail or title, on a computer). Max **2** packages per show. Auto-assign never stacks two on the same show. Each show shows its count (for example `1/2`).
 
-The header has **Managers** (producers), **Past shows**, and **Add package** (producers). After a show day has passed, that date leaves the live queue. **Past shows** opens those air dates (newest first) and their packages. Producers can still move, publish, download, or remove them there.
+The header has **Managers** (producers), **Past shows**, and **Add package** (producers). After a show day has passed, that date leaves the live queue. **Past shows** opens a full archive at `/publishing-queue?view=past` with those dates and their packages, newest first. Choose **Upcoming shows** to return to the live queue. Producers can still move, publish, download, or remove them there.
 
 Summary tiles sit under the header. Click one to jump to what it counts:
 

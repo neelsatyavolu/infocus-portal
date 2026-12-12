@@ -1,21 +1,21 @@
 import { LoadingRegion, Skeleton } from "@/components/kit/skeleton";
 
-const TILE_GRID = "grid gap-3 grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(232px,1fr))]";
+const TILE_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] sm:gap-4";
 /** Toolbar controls: 40px on phones, 36px from md (the real toolbar's touch size). */
 const TOOL = "h-10 rounded-md md:h-9";
 
 /**
- * Shaped like the project assets page: header plate (actions stay on the title row on phones),
+ * Shaped like the project assets page: header plate,
  * one toolbar row, folder tiles and asset cards with the real cards' row heights.
  */
 export default function ProjectLoading() {
   return (
-    <LoadingRegion label="Loading project" className="space-y-5">
+    <LoadingRegion label="Loading project" className="space-y-6">
       <div
         aria-hidden
-        className="brand-hero-panel flex flex-wrap items-end gap-x-6 gap-y-4 px-4 py-5 max-sm:flex-nowrap max-sm:items-start max-sm:gap-x-3 md:px-6"
+        className="brand-hero-panel flex flex-wrap items-center gap-x-6 gap-y-4 px-4 py-6 md:px-8"
       >
-        <div className="min-w-0 flex-[1_1_320px] space-y-2.5 max-sm:basis-0">
+        <div className="min-w-0 flex-[1_1_320px] space-y-2.5">
           <Skeleton className="h-3 w-[120px] max-w-full" />
           <Skeleton className="h-7 w-[280px] max-w-full" />
           <Skeleton className="h-4 w-[220px] max-w-full" />
@@ -35,7 +35,7 @@ export default function ProjectLoading() {
       </div>
 
       <div aria-hidden className="space-y-2">
-        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-8 w-28" />
         <div className={TILE_GRID}>
           {Array.from({ length: 5 }, (_, index) => (
             <span key={index} className="flex h-16 items-center gap-3 rounded-md border border-border bg-card px-3 sm:h-[72px]">
@@ -50,7 +50,7 @@ export default function ProjectLoading() {
       </div>
 
       <div aria-hidden className="space-y-2">
-        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-8 w-28" />
         <div className={TILE_GRID}>
           {Array.from({ length: 10 }, (_, index) => (
             <span key={index} className="flex flex-col overflow-hidden rounded-md border border-border bg-card">

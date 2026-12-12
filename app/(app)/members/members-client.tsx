@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Lock, RotateCw, Users } from "lucide-react";
+import { ArrowLeft, Lock, RotateCw, UserRound, Users } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
 import { useListHotkeys } from "@/components/kit/hotkeys";
@@ -256,9 +256,10 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
     ) : null;
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter space-y-6">
       <PageHeader
-        eyebrow="Producer notes"
+        className="items-center py-6 md:px-8"
+        eyebrow={<><Users aria-hidden className="size-4" />Producer notes</>}
         status={
           <StatusTag
             tone="neutral"
@@ -269,7 +270,16 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
           </StatusTag>
         }
         title="Members"
-        description={prefsLoaded ? tabDescription(isGeneral, activeTab, activeCycle) : "\u00a0"}
+        description={
+          prefsLoaded && notes.data ? (
+            <>
+              <span className="font-medium text-foreground">
+                {members.filter((member) => hasNote(member.id)).length} of {members.length} with notes
+              </span>
+              {" · "}{tabDescription(isGeneral, activeTab, activeCycle)}
+            </>
+          ) : "\u00a0"
+        }
         actions={
           notes.data && prefsLoaded ? (
             <>
@@ -278,10 +288,10 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
                 value={layout}
                 onChange={changeLayout}
                 // The header row holds its controls at h-9; below md they match the 40px roster controls.
-                className="max-sm:*:flex-1 max-md:h-10!"
+                className="max-sm:basis-full! max-sm:*:flex-1 max-md:h-10!"
                 options={[
-                  { value: "person", label: "Person", title: "One member at a time, with all their notes" },
-                  { value: "class", label: "Class", title: `Everyone's ${tabName} note on one page` }
+                  { value: "person", icon: UserRound, label: "Person", title: "One member at a time, with all their notes" },
+                  { value: "class", icon: Users, label: "Class", title: `Everyone's ${tabName} note on one page` }
                 ]}
               />
               <CyclePicker
@@ -343,7 +353,7 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
         />
       ) : (
         <ListDetail
-          listWidth="20rem"
+          listWidth="22rem"
           showDetailOnPhone={phone.open && Boolean(selected)}
           list={
             <MemberList

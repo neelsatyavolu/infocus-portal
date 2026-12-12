@@ -215,7 +215,7 @@ function OverflowTile({ projection }: { projection: OverflowProjection }) {
 
 /**
  * The at-a-glance strip: next show, open shows (producers), YouTube and projected overflow
- * (producers). Producers: two per row from sm, four from xl; on phones Next and Open share a row,
+ * (producers). Producers: two per row from sm, four from 56rem of content; on phones Next and Open share a row,
  * YouTube and Overflow take a row each. Website managers: two tiles in one row. Tiles jump to what
  * they count.
  */
@@ -243,8 +243,8 @@ export function QueueSummary({
   return (
     <div
       className={cn(
-        "grid grid-cols-2 gap-3 lg:gap-4 *:h-full",
-        canEdit && (overflow ? "xl:grid-cols-4" : "sm:grid-cols-3")
+        "grid grid-cols-2 gap-3 *:h-full @min-[56rem]:gap-4",
+        canEdit && (overflow ? "@min-[56rem]:grid-cols-4" : "sm:grid-cols-3")
       )}
     >
       <NextShowTile next={summary.next} canEdit={canEdit} onJump={onJumpToShow} />

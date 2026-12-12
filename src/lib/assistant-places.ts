@@ -34,31 +34,31 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "announcements",
     label: "Announcements",
     href: "/announcements",
-    hint: "Left sidebar, under Class",
+    hint: "More, under Class",
     aliases: ["announcement", "bulletin"],
     audiences: ALL
   },
   {
     id: "dashboard",
-    label: "Dashboard",
+    label: "Home",
     href: "/dashboard",
-    hint: "Left sidebar, at the top",
-    aliases: ["home", "packages", "my packages"],
+    hint: "Home in the main navigation",
+    aliases: ["dashboard", "packages", "my packages"],
     audiences: ["member"]
   },
   {
     id: "packages",
-    label: "Packages",
+    label: "Home",
     href: "/dashboard",
-    hint: "Left sidebar, at the top (called Home for executives)",
-    aliases: ["dashboard", "home", "projects", "workspace"],
+    hint: "Home → Projects",
+    aliases: ["dashboard", "packages", "projects", "workspace"],
     audiences: PRODUCERS
   },
   {
     id: "grades",
     label: "Grades",
     href: "/grades",
-    hint: "Left sidebar, at the top",
+    hint: "Grades in the main navigation or More",
     aliases: ["grade", "my grades", "all grades"],
     audiences: STUDENT_GRADES
   },
@@ -66,7 +66,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "master-calendar",
     label: "Master Calendar",
     href: "/master-calendar",
-    hint: "Left sidebar → Calendar",
+    hint: "Calendar",
     aliases: ["calendar", "anchors", "pa", "cast"],
     audiences: ALL
   },
@@ -74,7 +74,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "package-cycles",
     label: "Cycle Dates",
     href: "/package-cycles",
-    hint: "Left sidebar → Calendar, then the Cycle Dates tab",
+    hint: "Calendar, then the Cycle Dates tab",
     aliases: ["package cycles", "deadlines", "due dates"],
     audiences: ALL
   },
@@ -82,7 +82,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "drive",
     label: "InFocus Drive",
     href: "https://drive.infocusportal.com",
-    hint: "Left sidebar, under Tools",
+    hint: "More, under Tools",
     aliases: ["drive", "nas", "files"],
     audiences: ALL,
     external: true,
@@ -92,7 +92,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "teleprompter",
     label: "Teleprompter",
     href: teleprompterAppOrigin(),
-    hint: "Left sidebar, under Tools",
+    hint: "More, under Tools",
     aliases: ["prompter", "script"],
     audiences: ALL,
     external: true
@@ -101,7 +101,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "information",
     label: "Cycle guide",
     href: "/information",
-    hint: "Left sidebar → My package, then Cycle guide in the stage bar",
+    hint: "My package, then Cycle guide in the stage bar",
     aliases: ["information", "the cycle", "cycle rules", "info"],
     audiences: CYCLE_TABS
   },
@@ -109,7 +109,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "brainstorming",
     label: "Brainstorming",
     href: "/brainstorming",
-    hint: "Left sidebar → My package, then pick the stage in the stage bar",
+    hint: "My package, then pick the stage in the stage bar",
     aliases: ["brainstorm", "proof of contact", "contact"],
     audiences: CYCLE_TABS
   },
@@ -117,7 +117,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "a-roll",
     label: "A-roll/B-roll",
     href: "/a-roll",
-    hint: "Left sidebar → My package, then pick the stage in the stage bar",
+    hint: "My package, then pick the stage in the stage bar",
     aliases: ["a roll", "b roll", "aroll", "broll", "a-roll", "b-roll"],
     audiences: CYCLE_TABS
   },
@@ -125,7 +125,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "initial-cut",
     label: "Initial Cut",
     href: "/initial-cut",
-    hint: "Left sidebar → My package, then pick the stage in the stage bar",
+    hint: "My package, then pick the stage in the stage bar",
     aliases: ["initial", "rough cut"],
     audiences: CYCLE_TABS
   },
@@ -133,7 +133,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "final-cut",
     label: "Final Cut",
     href: "/final-cut",
-    hint: "Left sidebar → My package, then pick the stage in the stage bar",
+    hint: "My package, then pick the stage in the stage bar",
     aliases: ["final"],
     audiences: CYCLE_TABS
   },
@@ -141,7 +141,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "livestreams",
     label: "Livestream Tracker",
     href: "/livestreams",
-    hint: "Left sidebar, under Production: Livestream Tracker",
+    hint: "More → Production → Livestream Tracker",
     aliases: ["livestream", "live stream", "tracker"],
     audiences: ALL
   },
@@ -149,7 +149,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "managers",
     label: "Managers",
     href: "/managers",
-    hint: "Left sidebar, under Class",
+    hint: "More, under Class",
     aliases: ["manager", "equipment manager", "livestream manager", "website manager", "social media manager"],
     audiences: ALL
   },
@@ -157,7 +157,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "ideas",
     label: "Ideas",
     href: "/ideas",
-    hint: "Left sidebar, under Class",
+    hint: "More, under Class",
     aliases: ["idea", "story ideas", "package ideas", "pitch ideas", "suggested ideas", "bay area news"],
     audiences: ALL
   },
@@ -165,7 +165,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "coverage",
     label: "Coverage Map",
     href: "/coverage",
-    hint: "Left sidebar, under Producing",
+    hint: "More, under Producing",
     aliases: ["coverage", "coverage map", "coverage gaps", "what we covered", "what are we missing", "campus groups"],
     audiences: PRODUCERS
   },
@@ -181,7 +181,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "groups",
     label: "Groups",
     href: "/groups",
-    hint: "Left sidebar, under Producing. Open a package for its stage bar: Pitch, Contact, A-roll/B-roll, Initial Cut, Final Cut",
+    hint: "Groups in the main navigation. Open a package to review its stages.",
     aliases: ["group", "tiles", "pitch", "review"],
     audiences: PRODUCERS
   },
@@ -189,7 +189,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "members",
     label: "Members",
     href: "/members",
-    hint: "Left sidebar → People (under Producing)",
+    hint: "More → People (under Producing)",
     aliases: ["member notes", "people", "notes"],
     audiences: PRODUCERS
   },
@@ -197,7 +197,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "package-progress",
     label: "Package Cycle",
     href: "/package-progress",
-    hint: "Left sidebar, under Producing",
+    hint: "More, under Producing",
     aliases: ["roster", "package cycle roster"],
     audiences: PRODUCERS
   },
@@ -205,7 +205,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "publishing-queue",
     label: "Publishing Queue",
     href: "/publishing-queue",
-    hint: "Left sidebar → The Show, then the Publishing Queue tab",
+    hint: "The Show, then the Publishing Queue tab",
     aliases: ["queue", "pq", "air date", "show date"],
     audiences: PRODUCERS
   },
@@ -213,7 +213,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "editing",
     label: "Editing",
     href: "/editing",
-    hint: "Left sidebar → The Show, then the Editing tab",
+    hint: "The Show, then the Editing tab",
     aliases: ["automatic editing", "show editor", "auto edit", "editing machines", "editor mac", "house rules"],
     audiences: PRODUCERS
   },
@@ -221,7 +221,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "grade-editor",
     label: "Grade Editor",
     href: "/grade-editor",
-    hint: "Left sidebar, under Producing",
+    hint: "More, under Producing",
     aliases: ["gradebook", "scores", "grading", "grades"],
     audiences: EXECS
   },
@@ -229,7 +229,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "the-show",
     label: "The Show",
     href: "/show-roles",
-    hint: "Left sidebar, under Production",
+    hint: "The Show in the main navigation",
     aliases: ["show roles", "rundown"],
     audiences: PRODUCERS
   },
@@ -237,7 +237,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "participation",
     label: "Participation",
     href: "/grade-editor?view=participation",
-    hint: "Left sidebar → Grade Editor, then the Participation tab",
+    hint: "More → Grade Editor, then the Participation tab",
     aliases: ["class participation"],
     audiences: EXECS
   },
@@ -245,7 +245,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "class-board",
     label: "Class Board",
     href: "/class-board",
-    hint: "Left sidebar, under Class",
+    hint: "More, under Class",
     aliases: ["class board", "master dashboard", "classroom display"],
     audiences: ALL
   },
@@ -253,7 +253,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "extension-requests",
     label: "Extension Requests",
     href: "/extension-requests",
-    hint: "Students: My package, then Extension requests in the stage bar. Producers: left sidebar, under Producing",
+    hint: "Students: My package, then Extension requests in the stage bar. Producers: More, under Producing",
     aliases: ["extension", "extensions"],
     audiences: ALL
   },
@@ -261,7 +261,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "submitted",
     label: "Submitted",
     href: "/announcements/submitted",
-    hint: "Left sidebar → Announcements, then the Submitted tab",
+    hint: "More → Announcements, then the Submitted tab",
     aliases: ["submitted announcements"],
     audiences: ALL
   },
@@ -269,7 +269,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "pa-script",
     label: "PA script",
     href: "/announcements/pa",
-    hint: "Left sidebar → Announcements, then the PA tab",
+    hint: "More → Announcements, then the PA tab",
     aliases: ["next pa", "pa announcement", "pa announcements"],
     audiences: ALL
   },
@@ -277,7 +277,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "admin",
     label: "Admin Dashboard",
     href: "/admin",
-    hint: "Left sidebar, at the bottom. Tabs: Overview (access requests), People, School year, System",
+    hint: "More, at the bottom. Tabs: Overview (access requests), People, School year, System",
     aliases: ["admin", "accounts", "access requests"],
     audiences: EXECS
   },
@@ -285,7 +285,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "settings",
     label: "Settings",
     href: "/settings",
-    hint: "Left sidebar, at the bottom (Notifications, Appearance & playback, Profile, Apps & links)",
+    hint: "More, at the bottom (Notifications, Appearance & playback, Profile, Apps & links)",
     aliases: ["notifications", "account", "appearance", "playback", "theme", "light mode", "profile"],
     audiences: ALL
   },
@@ -301,7 +301,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "equipment",
     label: "Equipment",
     href: "/equipment",
-    hint: "Not in the sidebar. Open /equipment (equipment managers: Managers → Equipment)",
+    hint: "Open /equipment (equipment managers: Managers → Equipment)",
     aliases: ["checkout", "camera", "gear"],
     audiences: ALL
   }
@@ -429,7 +429,7 @@ export function assistantCycleSwitch(
       id: `cycle-switch:${requested}`,
       title: `Switch to Cycle ${requested}`,
       href: "/information",
-      hint: "Your cycle tabs and the cycle card at the foot of the sidebar will show this cycle. You can switch back there anytime.",
+      hint: "My package will show this cycle. Use the switch above the stages to change it back.",
       switchToCycle: requested
     },
     result: { found: true, name: `Cycle ${requested}` }

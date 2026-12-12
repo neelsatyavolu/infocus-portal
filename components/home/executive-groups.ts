@@ -113,6 +113,7 @@ export type GroupFacts = {
 };
 
 export type ReviewQueueRow = {
+  preview?: { mediaId: string; versionId: string; duration: number | null };
   key: string;
   topic: string;
   members: string;

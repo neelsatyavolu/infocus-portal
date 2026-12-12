@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BookOpen, ChartNoAxesColumn } from "lucide-react";
 import { useClassPolicy } from "@/components/class-policy-provider";
 import { AllGradesView } from "@/components/grades/all-grades-view";
 import { otherTotalsOf, packageTotalsOf, semesterCyclesOf } from "@/components/grades/grade-math";
@@ -79,7 +80,7 @@ function arrowsStepWeek(target: EventTarget | null) {
 }
 
 /**
- * Student grades: two views under top tabs. Overview (the default) answers "what's my grade,
+ * Student grades: two views in the same workspace. Overview (the default) answers "what's my grade,
  * what changed, how did this week go" on one screen; Gradebook is the full what-if table.
  * Keys: 1 / 2 switch views; ← / → change the participation week on Overview (when focus is on
  * the page, including after a click on plain content, or in the Participation card, so arrows in
@@ -217,81 +218,85 @@ export default function GradesClient({
   const description = showNew ? `New since your last visit: ${summary}` : copy.description;
 
   return (
-    <div className="space-y-5">
+    <div className="route-enter grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
       <ViewTabs
         idPrefix="grades"
         ariaLabel="Grade views"
         value={view}
         onChange={selectView}
-        className="-mt-1"
+        size="rail"
         items={[
           {
             value: "overview",
             label: "Overview",
+            icon: ChartNoAxesColumn,
             title: "Overview (1)",
             // Only from Gradebook: on Overview the plate already says what's new.
             dot: view === "gradebook" && changes.length > 0 ? "new" : undefined,
             dotLabel: "New since your last visit"
           },
-          { value: "gradebook", label: "Gradebook", title: "Gradebook and what-if (2)" }
+          { value: "gradebook", label: "Gradebook", icon: BookOpen, title: "Gradebook and what-if (2)" }
         ]}
       />
 
-      <PageHeader
-        eyebrow={semesterLabel ? `Grades · ${semesterLabel}` : "Grades"}
-        status={
-          showNew ? (
-            <StatusTag tone="success" dot title="New since your last visit">
-              {changes.length} new
-            </StatusTag>
-          ) : null
-        }
-        title={copy.title}
-        description={description}
-      />
+      <div className="min-w-0 space-y-6">
+        <PageHeader
+          className="items-center py-6 md:px-8"
+          eyebrow={semesterLabel ? `Grades · ${semesterLabel}` : "Grades"}
+          status={
+            showNew ? (
+              <StatusTag tone="success" dot title="New since your last visit">
+                {changes.length} new
+              </StatusTag>
+            ) : null
+          }
+          title={copy.title}
+          description={description}
+        />
 
-      <div>
-        {/* Only the open view is mounted, so Overview never pays to render the whole gradebook. */}
-        <ViewTabPanel idPrefix="grades" value="overview" active={view === "overview"}>
-          {view === "overview"
-            ? errorState ??
-              (data ? (
-                <GradesOverview
-                  estimated={estimated}
-                  gradebook={gradebook}
-                  semesterCycles={semesterCycles}
-                  scoreCycles={orderedCycles}
-                  packageTotals={packageTotals}
-                  otherTotals={otherTotals}
-                  checkInByCycle={checkInByCycle}
-                  weeks={weeks}
-                  weekIndex={weekIndex}
-                  onWeekIndex={setWeekIndex}
-                  newKeys={newKeys}
-                />
-              ) : (
-                <LoadingRegion label="Loading grades">
-                  <GradesOverviewSkeleton />
-                </LoadingRegion>
-              ))
-            : null}
-        </ViewTabPanel>
-        <ViewTabPanel idPrefix="grades" value="gradebook" active={view === "gradebook"}>
-          {view === "gradebook"
-            ? errorState ?? (
-                <AllGradesView
-                  loading={loading}
-                  intro={false}
-                  semesterLabel={semesterLabel ?? semesterForDate(new Date(), policy).label}
-                  cycles={orderedCycles}
-                  estimated={estimated}
-                  weeks={weeks}
-                  livestreamHours={gradebook?.livestreamHours ?? 0}
-                  requiredHours={gradebook?.requiredLivestreamHours ?? livestreamRequiredHours(policy)}
-                />
-              )
-            : null}
-        </ViewTabPanel>
+        <div>
+          {/* Only the open view is mounted, so Overview never pays to render the whole gradebook. */}
+          <ViewTabPanel idPrefix="grades" value="overview" active={view === "overview"}>
+            {view === "overview"
+              ? errorState ??
+                (data ? (
+                  <GradesOverview
+                    estimated={estimated}
+                    gradebook={gradebook}
+                    semesterCycles={semesterCycles}
+                    scoreCycles={orderedCycles}
+                    packageTotals={packageTotals}
+                    otherTotals={otherTotals}
+                    checkInByCycle={checkInByCycle}
+                    weeks={weeks}
+                    weekIndex={weekIndex}
+                    onWeekIndex={setWeekIndex}
+                    newKeys={newKeys}
+                  />
+                ) : (
+                  <LoadingRegion label="Loading grades">
+                    <GradesOverviewSkeleton />
+                  </LoadingRegion>
+                ))
+              : null}
+          </ViewTabPanel>
+          <ViewTabPanel idPrefix="grades" value="gradebook" active={view === "gradebook"}>
+            {view === "gradebook"
+              ? errorState ?? (
+                  <AllGradesView
+                    loading={loading}
+                    intro={false}
+                    semesterLabel={semesterLabel ?? semesterForDate(new Date(), policy).label}
+                    cycles={orderedCycles}
+                    estimated={estimated}
+                    weeks={weeks}
+                    livestreamHours={gradebook?.livestreamHours ?? 0}
+                    requiredHours={gradebook?.requiredLivestreamHours ?? livestreamRequiredHours(policy)}
+                  />
+                )
+              : null}
+          </ViewTabPanel>
+        </div>
       </div>
     </div>
   );

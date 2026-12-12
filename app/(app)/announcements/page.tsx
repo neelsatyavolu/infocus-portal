@@ -19,11 +19,12 @@ export default async function AnnouncementsPage() {
   const postCount = items.length;
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter space-y-6">
       <PageHeader
+        className="items-center py-6 md:px-8"
         eyebrow={
           <>
-            <Megaphone className="h-3 w-3" />
+            <Megaphone className="size-4" aria-hidden />
             Slack · #announcements
           </>
         }
@@ -31,7 +32,7 @@ export default async function AnnouncementsPage() {
         description={
           postCount > 0 ? (
             <>
-              Newest first · <span className="tabular-nums">{postCount}</span> {postCount === 1 ? "post" : "posts"}
+              <span className="font-mono-broadcast tabular-nums">{postCount}</span> {postCount === 1 ? "post" : "posts"} across {days.length} {days.length === 1 ? "day" : "days"}
             </>
           ) : (
             "Posts from the class Slack channel."
@@ -44,10 +45,10 @@ export default async function AnnouncementsPage() {
 
       {days.length > 0 ? (
         <div className={FEED_RAIL_GRID}>
-          <SlackFeed days={days} />
-          <aside className={`hidden lg:block ${FEED_RAIL_STICKY}`}>
+          <aside className={`lg:col-start-2 lg:row-start-1 ${FEED_RAIL_STICKY}`}>
             <SlackDayIndex days={days} />
           </aside>
+          <SlackFeed days={days} />
           <NewPostsMarker newestTs={items[0]?.ts ?? null} />
         </div>
       ) : error ? null : (

@@ -12,7 +12,7 @@ function rowId(entryId: string) {
 
 /** Clear of the app bar plus the sticky search on top, and of the phone tab bar below. */
 const SCROLL_MARGINS =
-  "scroll-mt-[calc(var(--app-header-h,0px)+var(--vault-toolbar-h,0px))] scroll-mb-[var(--phone-tabbar-h,0px)]";
+  "scroll-mt-[calc(var(--app-header-h,0px)+var(--vault-toolbar-h,0px)+1.5rem)] scroll-mb-[var(--phone-tabbar-h,0px)]";
 
 /** Focus a row and keep it clear of the sticky search and the phone tab bar (its scroll margins). */
 function focusRow(row: HTMLElement) {

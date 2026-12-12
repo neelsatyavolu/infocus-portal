@@ -11,8 +11,8 @@ export const LOADING_LABEL = "Loading your packages…";
  */
 export function BrainstormingBodySkeleton() {
   return (
-    <div aria-hidden className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 max-xl:order-1">
+    <div aria-hidden className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="flex flex-col gap-4 rounded-md border border-border bg-card p-4 max-lg:order-1">
         <div>
           <div className="flex min-h-8 items-center">
             <Skeleton className="h-4 w-24" />
@@ -42,9 +42,9 @@ export function BrainstormingBodySkeleton() {
           </div>
         </div>
       </div>
-      <div className="space-y-5 max-xl:contents">
-        <PanelSkeleton rows={1} className="max-xl:order-2" />
-        <PanelSkeleton rows={2} className="max-xl:order-5" />
+      <div className="space-y-5 max-lg:contents">
+        <PanelSkeleton rows={1} className="max-lg:order-2" />
+        <PanelSkeleton rows={2} className="max-lg:order-5" />
       </div>
     </div>
   );

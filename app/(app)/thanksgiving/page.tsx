@@ -53,12 +53,19 @@ export default async function ThanksgivingLeaderboardPage() {
   const gapLine = flagged || hidden ? null : viewerGapLine(board.rows, userId);
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter mx-auto max-w-[68rem] space-y-6">
       <PageHeader
         eyebrow={`Thanksgiving ${board.year}`}
         title="Leaderboard"
-        description="Catch leaves, eat pies, snap wishbones, spot the giant turkey and pardon the ones that strut by (five clicks each). Every catch counts one, a rare golden leaf counts five, and during harvest hour everything counts double."
+        size="display"
+        description={gapLine ?? undefined}
       />
+      <details className="border border-border bg-card px-5">
+        <summary className="cursor-pointer py-4 text-sm font-medium">How to earn points</summary>
+        <p className="max-w-[70ch] pb-5 text-sm leading-relaxed text-[var(--ink-text)]">
+          Catch leaves, eat pies, snap wishbones, spot the giant turkey and pardon the ones that strut by (five clicks each). Every catch counts one, a rare golden leaf counts five, and during harvest hour everything counts double.
+        </p>
+      </details>
       <PrizePanel choosers={choosers} options={options} viewerId={userId} />
       {flagged ? (
         <Alert tone="warning" title="You're disqualified for now">
@@ -83,7 +90,6 @@ export default async function ThanksgivingLeaderboardPage() {
         </section>
       ) : board.rows.length > 0 || board.disqualified.length > 0 ? (
         <section aria-label="Leaderboard">
-          {gapLine ? <p className="mb-3 text-sm font-medium text-foreground">{gapLine}</p> : null}
           <HarvestBoard rows={board.rows} disqualified={board.disqualified} viewerId={userId} moves={moves} />
         </section>
       ) : (
@@ -114,7 +120,7 @@ async function PrizeOnlyPage({
   if (choosers.length === 0) redirect("/dashboard");
   const options = await loadPrizeOptions(contest);
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter mx-auto max-w-[68rem] space-y-6">
       <PageHeader eyebrow={`Thanksgiving ${contest.year}`} title="Leaderboard prize" />
       <PrizePanel choosers={choosers} options={options} viewerId={userId} />
     </div>

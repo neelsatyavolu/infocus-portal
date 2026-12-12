@@ -28,7 +28,7 @@ function Line({ label, children, title }: { label: string; children: ReactNode; 
   );
 }
 
-/** Phones and tablets: one reporter's total grade, the temporary credits and notes, in a bottom sheet. */
+/** Phones and tablets: one reporter's total grade, the temporary credits and notes, in a full-screen editor. */
 export function TotalsRowSheet({
   view,
   notesState,
@@ -69,6 +69,8 @@ export function TotalsRowSheet({
         if (!open) onClose();
       }}
       side="bottom"
+      className="h-dvh max-h-none border-t-0"
+      bodyClassName="mx-auto w-full max-w-3xl"
       title={personLabel(row)}
       description={`Total grade · ${emailLocalPart(row.email)}`}
       headerExtra={

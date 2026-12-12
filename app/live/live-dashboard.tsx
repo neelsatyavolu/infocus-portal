@@ -430,7 +430,7 @@ export function LiveDashboard({ canRotateKey, signedIn }: { canRotateKey: boolea
       style={{ "--live-dock-h": hasDock ? "3.875rem" : "0px" } as CSSProperties}
       className={cn("group/live min-h-dvh touch-manipulation bg-background text-foreground", showTabs && PHONE_TABBAR_ROOT_CLASS.md)}
     >
-      <div className="mx-auto flex w-full max-w-[80rem] flex-col gap-4 px-4 pb-[calc(var(--phone-tabbar-h,0px)+var(--live-dock-h,0px)+env(safe-area-inset-bottom)+1rem)] pt-3 md:px-6 md:pb-10 md:pt-5">
+      <div className="mx-auto flex w-full max-w-[95.5rem] flex-col gap-5 px-4 pb-[calc(var(--phone-tabbar-h,0px)+var(--live-dock-h,0px)+env(safe-area-inset-bottom)+1rem)] pt-3 md:px-6 md:pb-10 md:pt-5">
         <LiveHeader
           event={selectedEvent}
           loading={eventsLoading}
@@ -441,21 +441,6 @@ export function LiveDashboard({ canRotateKey, signedIn }: { canRotateKey: boolea
           pastEvents={pastEvents}
           onEventChange={setEventId}
         />
-
-        {showTabs ? (
-          <div className="hidden md:block">
-            <ViewTabs
-              ariaLabel="Dashboard tab"
-              idPrefix={TAB_ID_PREFIX}
-              value={tab}
-              onChange={selectTab}
-              items={DASH_TABS.map((item) => {
-                const dot = tabDot(item.value);
-                return { value: item.value, label: item.label, dot: dot?.tone, dotLabel: dot?.label };
-              })}
-            />
-          </div>
-        ) : null}
 
         {/* Load errors offer Try again; image and new-link errors (after your own tap) can be dismissed. */}
         {bannerError ? (
@@ -497,38 +482,52 @@ export function LiveDashboard({ canRotateKey, signedIn }: { canRotateKey: boolea
         ) : null}
 
         {showTabs ? (
-          <ViewTabPanel idPrefix={TAB_ID_PREFIX} value={tab} active className="min-w-0">
-            <h2 className="sr-only">{tabLabel}</h2>
-            {data && scoreboard ? (
-              <>
-                {tab === "thumbnail" ? <ThumbnailPanel key={data.event.id} event={data.event} scoreboard={scoreboard} /> : null}
-                {tab === "scoreboard" ? (
-                  <ScoreboardPanel
-                    scoreboard={scoreboard}
-                    dispatch={dispatch}
-                    offset={offset}
-                    overlayUrl={`${overlayBase}/scoreboard`}
-                    onRotateKey={canRotateKey ? onRotateKey : undefined}
-                    dockStatus={dockStatus}
-                    notice={saveNotice}
-                  />
-                ) : null}
-                {tab === "image" ? (
-                  <LiveImagePanel
-                    event={data.event}
-                    scoreboard={scoreboard}
-                    liveImage={data.liveImage}
-                    offset={offset}
-                    overlayUrl={`${overlayBase}/image`}
-                    onSave={saveLiveImage}
-                    onRotateKey={canRotateKey ? onRotateKey : undefined}
-                  />
-                ) : null}
-              </>
-            ) : showSkeleton ? (
-              <LiveTabSkeleton tab={tab} />
-            ) : null}
-          </ViewTabPanel>
+          <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+            <ViewTabs
+              size="rail"
+              className="max-md:hidden"
+              ariaLabel="Dashboard tab"
+              idPrefix={TAB_ID_PREFIX}
+              value={tab}
+              onChange={selectTab}
+              items={DASH_TABS.map((item) => {
+                const dot = tabDot(item.value);
+                return { value: item.value, label: item.label, icon: TAB_ICONS[item.value], dot: dot?.tone, dotLabel: dot?.label };
+              })}
+            />
+            <ViewTabPanel idPrefix={TAB_ID_PREFIX} value={tab} active className="min-w-0">
+              <h2 className="sr-only">{tabLabel}</h2>
+              {data && scoreboard ? (
+                <>
+                  {tab === "thumbnail" ? <ThumbnailPanel key={data.event.id} event={data.event} scoreboard={scoreboard} /> : null}
+                  {tab === "scoreboard" ? (
+                    <ScoreboardPanel
+                      scoreboard={scoreboard}
+                      dispatch={dispatch}
+                      offset={offset}
+                      overlayUrl={`${overlayBase}/scoreboard`}
+                      onRotateKey={canRotateKey ? onRotateKey : undefined}
+                      dockStatus={dockStatus}
+                      notice={saveNotice}
+                    />
+                  ) : null}
+                  {tab === "image" ? (
+                    <LiveImagePanel
+                      event={data.event}
+                      scoreboard={scoreboard}
+                      liveImage={data.liveImage}
+                      offset={offset}
+                      overlayUrl={`${overlayBase}/image`}
+                      onSave={saveLiveImage}
+                      onRotateKey={canRotateKey ? onRotateKey : undefined}
+                    />
+                  ) : null}
+                </>
+              ) : showSkeleton ? (
+                <LiveTabSkeleton tab={tab} />
+              ) : null}
+            </ViewTabPanel>
+          </div>
         ) : null}
       </div>
 

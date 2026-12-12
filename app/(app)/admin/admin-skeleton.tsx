@@ -3,14 +3,14 @@ import { LoadingRegion, PageHeaderSkeleton, PanelSkeleton, Skeleton } from "@/co
 /** First load with nothing cached: tabs, the header plate, and an Overview-shaped page. */
 export function AdminSkeleton() {
   return (
-    <LoadingRegion label="Loading Admin" className="space-y-5">
-      <div aria-hidden="true" className="-mt-1 flex h-10 items-center gap-6 border-b border-border">
+    <LoadingRegion label="Loading Admin" className="grid items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]">
+      <div aria-hidden="true" className="flex gap-2 overflow-hidden xl:flex-col">
         {["w-20", "w-14", "w-20", "w-16"].map((width, index) => (
-          <Skeleton key={index} className={`h-3.5 ${width}`} />
+          <Skeleton key={index} className={`h-10 ${width} xl:w-full`} />
         ))}
       </div>
-      <PageHeaderSkeleton actions={1} />
-      <div className="space-y-6">
+      <div className="@container min-w-0 space-y-6">
+        <PageHeaderSkeleton actions={1} />
         <div aria-hidden="true" className="grid gap-px overflow-hidden rounded-md border border-border bg-border @2xl:grid-cols-2 @5xl:grid-cols-4">
           {[0, 1, 2, 3].map((cell) => (
             <div key={cell} className="space-y-2.5 bg-card px-4 py-3.5 md:px-5">

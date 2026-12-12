@@ -45,7 +45,7 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
 }
 
 /**
- * Phones and tablets: everything for one reporter in one cycle, in a bottom sheet. Same handlers as the
+ * Phones and tablets: everything for one reporter in one cycle, in a full-screen editor. Same handlers as the
  * desktop row (autosave, check-in save, publish); Previous / Next walk the filtered order.
  */
 export function CycleRowSheet({
@@ -83,6 +83,8 @@ export function CycleRowSheet({
         if (!open) onClose();
       }}
       side="bottom"
+      className="h-dvh max-h-none border-t-0"
+      bodyClassName="mx-auto w-full max-w-3xl"
       title={rowLabel(row)}
       description={`Cycle ${cycleNumberInSemester(cycleNumber)} · ${emailLocalPart(row.email)}`}
       headerExtra={

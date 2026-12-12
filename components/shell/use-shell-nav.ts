@@ -13,10 +13,10 @@ import {
   buildCycleCard,
   buildHubTabs,
   buildNavSignals,
-  buildPhoneTabs,
+  buildMainTabs,
   buildSidebarNav,
   isPackageRoute,
-  moreTabSignal,
+  sectionShortcuts,
   myPackageHref,
   navStatusPartsFor
 } from "@/src/lib/sidebar-nav";
@@ -66,7 +66,8 @@ export function useShellNav({
     [isProducer, showCycleTabs, canManageGrades, sampleOnly, unlocked, thanksgiving, christmas, contests]
   );
   const sections = useMemo(() => buildSidebarNav(navContext), [navContext]);
-  const phoneTabs = useMemo(() => (chrome ? buildPhoneTabs(navContext) : []), [chrome, navContext]);
+  const mainTabs = useMemo(() => (chrome ? buildMainTabs(navContext) : []), [chrome, navContext]);
+  const phoneTabs = mainTabs.slice(0, 4);
   const gradesSeenAt = useGradesSeen({
     email,
     latestPublishedAt: status.latestGradePublishedAt,
@@ -77,11 +78,7 @@ export function useShellNav({
     () => buildNavSignals(status, { gradesSeenAt, now: new Date(), showExtensionRequests: !isProducer }),
     [status, gradesSeenAt, isProducer]
   );
-  const more = moreTabSignal(
-    signals,
-    phoneTabs.map((tab) => tab.id),
-    sections.flatMap((section) => section.items.map((item) => item.id))
-  );
+  const shortcuts = chrome && !sampleOnly ? sectionShortcuts(pathname, sections) : [];
   const hubTabs: HubTabWithStatus[] | null = chrome ? buildHubTabs(navContext, pathname) : null;
 
   return {
@@ -89,9 +86,10 @@ export function useShellNav({
     status,
     unlocked,
     sections,
+    mainTabs,
     phoneTabs,
     signals,
-    more,
+    shortcuts,
     hubTabs,
     // Only where the sidebar shows the student package screens (students, producers on a roster).
     cycleCard: chrome && showCycleTabs && !sampleOnly ? buildCycleCard(pkg, new Date()) : null,

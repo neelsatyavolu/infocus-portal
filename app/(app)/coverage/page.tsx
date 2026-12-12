@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { MapPinned } from "lucide-react";
 import { EmptyState } from "@/components/kit/empty-state";
@@ -11,7 +11,7 @@ import { getCurrentAppUser } from "@/src/lib/current-app-user";
 import { hasPlatformRole } from "@/src/lib/platform-admin";
 import { lastCoverageTaggedAt, listCoverageStories } from "@/src/server/coverage";
 import { latestLeanRun } from "@/src/server/coverage-lean";
-import { TAB_LIST_CLASS, tabItemClass } from "@/components/kit/tab-styles";
+import { HubTabs } from "@/components/hub-tabs";
 import { CoverageMapView } from "./coverage-map";
 import { LeanView } from "./lean-view";
 
@@ -20,31 +20,32 @@ export const metadata: Metadata = { title: "Coverage" };
 const updatedFormat = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" });
 
 /** Map for every producer; Political lean only for executive producers, the adviser and super admin. */
-function CoverageTabs({ active }: { active: "map" | "lean" }) {
+function CoverageLayout({ active, children }: { active: "map" | "lean" | null; children: ReactNode }) {
   return (
-    <nav aria-label="Coverage views" className={TAB_LIST_CLASS}>
-      <Link href="/coverage" aria-current={active === "map" ? "page" : undefined} className={tabItemClass(active === "map")}>
-        Map
-      </Link>
-      <Link href="/coverage?tab=lean" aria-current={active === "lean" ? "page" : undefined} className={tabItemClass(active === "lean")}>
-        Political lean
-      </Link>
-    </nav>
+    <div className={active ? "route-enter grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6" : "route-enter"}>
+      {active && (
+        <HubTabs tabs={[
+          { href: "/coverage", label: "Map", active: active === "map" },
+          { href: "/coverage?tab=lean", label: "Political lean", active: active === "lean" }
+        ]} />
+      )}
+      <div className="min-w-0 space-y-6">{children}</div>
+    </div>
   );
 }
 
 async function LeanPage() {
   const run = await latestLeanRun();
   return (
-    <div className="route-enter space-y-5">
+    <CoverageLayout active="lean">
       <PageHeader
+        className="items-center py-6 md:px-8"
         eyebrow="Coverage"
         title="Political lean"
         description="How InFocus's political stories and commentaries lean, rated the way AllSides rates news outlets, with the quotes behind every score."
       />
-      <CoverageTabs active="lean" />
       <LeanView initialRun={run} />
-    </div>
+    </CoverageLayout>
   );
 }
 
@@ -62,8 +63,9 @@ export default async function CoveragePage({ searchParams }: { searchParams: Pro
   const range = view === "year" ? schoolYearLabel(map.schoolYear) : "Every year";
 
   return (
-    <div className="route-enter space-y-5">
+    <CoverageLayout active={executive ? "map" : null}>
       <PageHeader
+        className="items-center py-6 md:px-8"
         eyebrow="Coverage"
         status={totals.gaps > 0 ? <StatusTag tone="warning">{totals.gaps} gaps</StatusTag> : null}
         title="What InFocus has covered"
@@ -89,7 +91,6 @@ export default async function CoveragePage({ searchParams }: { searchParams: Pro
           />
         }
       />
-      {executive ? <CoverageTabs active="map" /> : null}
 
       {stories.length ? (
         <CoverageMapView map={map} gapMonths={COVERAGE_GAP_MONTHS} />
@@ -104,6 +105,6 @@ export default async function CoveragePage({ searchParams }: { searchParams: Pro
           />
         </div>
       )}
-    </div>
+    </CoverageLayout>
   );
 }

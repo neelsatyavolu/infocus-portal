@@ -57,7 +57,7 @@ import { cn } from "@/src/lib/utils";
 const DragPreview = dynamic(() => import("@/components/project-assets/drag-preview"), { ssr: false });
 
 /** Folder tiles and asset cards share one column grid, so their columns line up. */
-const TILE_GRID = "grid gap-3 grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(232px,1fr))]";
+const TILE_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] sm:gap-4";
 const SECTIONS_KEY = "projectAssets:sections:v1";
 
 type SectionsState = { folders: boolean; assets: boolean };
@@ -573,7 +573,7 @@ export function ProjectMediaTiles({
   });
 
   return (
-    <div className="min-w-0 space-y-5">
+    <div className="min-w-0 space-y-6">
       <input ref={fileInputRef} type="file" accept="video/*,image/*" multiple className="hidden" onChange={onFileSelected} />
       {/* Portaled into <body>; the selection bar lifts it above itself on phones. */}
       <UploadProgressToast items={uploads.toastItems} />
@@ -668,7 +668,7 @@ export function ProjectMediaTiles({
 
       <div
         aria-busy={queryNavigationPending || undefined}
-        className={cn("min-w-0 space-y-5 transition-opacity", queryNavigationPending && "opacity-60")}
+        className={cn("min-w-0 space-y-6 transition-opacity", queryNavigationPending && "opacity-60")}
       >
         {shouldShowEmptyState ? (
           <AssetsEmptyState

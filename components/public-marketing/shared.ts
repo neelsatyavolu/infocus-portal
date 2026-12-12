@@ -27,5 +27,5 @@ export type MarketingActive =
 export const INLINE_LINK_CLASS =
   "font-medium text-[var(--brand-green)] underline underline-offset-4 hover:text-foreground";
 
-/** Anchor targets clear the sticky 56px header (plus a little air). */
-export const ANCHOR_OFFSET = "scroll-mt-20";
+/** Anchor targets clear the sticky header (plus a little air). */
+export const ANCHOR_OFFSET = "scroll-mt-24";

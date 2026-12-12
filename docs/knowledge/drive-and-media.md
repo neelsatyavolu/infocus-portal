@@ -8,7 +8,7 @@ Package-cycle student files live at:
 
 `Package Storage / Cycle N / {group name} / {stage folder} / file`
 
-The group name is the topic, or the members' last names. Stage folders are `A-roll B-roll`, `Initial Cut`, and `Final Cut`. Custom packages added from the Publishing Queue go under `Package Storage / Publishing Queue`. The producer Packages library (projects on `/dashboard`) lives under `Package Cycles`.
+The group name is the topic, or the members' last names. Stage folders are `A-roll B-roll`, `Initial Cut`, and `Final Cut`. Custom packages added from the Publishing Queue go under `Package Storage / Publishing Queue`. The projects in **Home → Projects** (`/dashboard`) live under `Package Cycles` on Drive.
 
 **Role folders:** at the top of InFocus Drive, **Executive Producers** opens only for executive producers, the super admin and the adviser, and **All Producers** opens for them plus associate producers. Access follows Portal roles: the Drive checks every 5 minutes and right after a role changes in Portal. Everyone else doesn't see these folders. In Finder, reconnect the drive after a role change to pick it up.
 

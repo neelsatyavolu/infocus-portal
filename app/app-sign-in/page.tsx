@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Alert } from "@/components/kit/alert";
 import { KeyValueList } from "@/components/kit/key-value";
 import { StatusTag } from "@/components/kit/status-tag";
-import { PageHeader } from "@/components/page-header";
 import { ENTRY_CONTROL, EntryPanel } from "@/components/public-entry/entry-panel";
-import { PublicFrame } from "@/components/public-entry/public-frame";
+import { EntryHeading, PublicFrame } from "@/components/public-entry/public-frame";
 import { Button } from "@/components/ui/button";
 import { getRealSessionUser, getSessionUser } from "@/src/lib/auth";
 import { APP_STATE, PKCE_CHALLENGE } from "@/src/server/app-sign-in";
@@ -27,8 +26,8 @@ export default async function AppSignInPage({ searchParams }: AppSignInPageProps
   const who = real?.name?.trim() || real?.email || "your account";
 
   return (
-    <PublicFrame width="narrow">
-      <PageHeader
+    <PublicFrame width="narrow" intro={
+      <EntryHeading
         eyebrow="InFocus app"
         status={
           !validLink ? (
@@ -40,6 +39,7 @@ export default async function AppSignInPage({ searchParams }: AppSignInPageProps
         title="Sign in to the InFocus app"
         description={validLink ? "Approve the sign-in you started in the Mac or iPhone app." : undefined}
       />
+    }>
 
       {!validLink ? (
         <Alert tone="danger" className="md:px-6">

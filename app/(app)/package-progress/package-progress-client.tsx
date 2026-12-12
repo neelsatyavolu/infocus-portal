@@ -9,6 +9,7 @@ import { Panel } from "@/components/kit/panel";
 import { useRememberedState } from "@/components/kit/remembered-state";
 import type { SaveStateValue } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/src/lib/utils";
 import { mergeAssignableProducerOptions } from "@/src/lib/package-producer-assignment";
 import type { RosterCellContext } from "./roster-cells";
 import { RosterHeader } from "./roster-header";
@@ -30,7 +31,7 @@ import {
   type RosterFilter
 } from "./roster-model";
 import { DeleteGroupConfirm, rowMenuEntries, useRowMenus, type DeleteTarget, type RowMenuTarget } from "./roster-row-menu";
-import { CycleSwitchConfirm, RefreshConfirm, RosterFilters, RosterToolbar, type RosterMode } from "./roster-toolbar";
+import { CycleSwitchConfirm, RefreshConfirm, RosterCycles, RosterFilters, RosterToolbar, type RosterMode } from "./roster-toolbar";
 import { useRosterData } from "./use-roster-data";
 
 export type { PackageProgressPayload } from "./roster-model";
@@ -189,6 +190,7 @@ export default function PackageProgressClient({
     menus.close();
     setPinned(null);
     roster.switchCycle(cycleNumber);
+    document.getElementById("main")?.scrollIntoView({ block: "start" });
   }
 
   function requestCycle(cycleNumber: number) {
@@ -276,96 +278,102 @@ export default function PackageProgressClient({
   );
 
   return (
-    <div className="route-enter space-y-5">
-      <RosterHeader
-        cycle={activeCycle}
-        status={activeStatus}
-        span={span}
-        canEdit={canEdit}
-        editing={isEditing}
-        saveState={saveState}
-        addGroup={canEdit && !emptyRoster ? addGroupButton : null}
-      />
-
-      <RosterToolbar
-        filters={
-          roster.loading || (!roster.loadError && list.length > 0) ? (
-            <RosterFilters
-              loading={roster.loading}
-              value={filter}
-              counts={counts}
-              withMembers={list.filter(hasMembers).length}
-              withProducer={list.filter(hasProducer).length}
-              withoutGroup={reportersWithoutGroup(roster.reporters, list)}
-              showMine={Boolean(viewerUserId)}
-              onChange={changeFilter}
-            />
-          ) : null
-        }
-        cycles={cycles}
-        activeCycleNumber={activeCycleNumber}
-        currentCycleNumber={currentCycle}
-        canEdit={canEdit}
-        mode={isEditing ? "edit" : "view"}
-        modeDisabled={locked}
-        // Refresh also recovers from a cycle that failed to load.
-        refreshDisabled={roster.loading}
-        refreshing={roster.refreshing}
-        onCycleChange={requestCycle}
-        onModeChange={changeMode}
-        onRefresh={() => {
-          menus.close();
-          // Refresh replaces edits that didn't save, so it asks first (like switching cycles).
-          if (roster.saveFailed) setRefreshDialogOpen(true);
-          else void roster.refresh();
-        }}
-      />
-
-      {roster.notice ? (
-        <Alert
-          tone="danger"
-          title={roster.notice.title}
-          onDismiss={roster.dismissNotice}
-          action={
-            roster.notice.retrySave ? (
-              <Button type="button" variant="outline" size="sm" onClick={roster.retrySave}>
-                Try again
-              </Button>
-            ) : undefined
-          }
-        >
-          {roster.notice.text}
-        </Alert>
-      ) : null}
-
-      <Panel padding="none" aria-label={`Cycle ${activeCycleNumber} roster`} className="overflow-hidden">
-        <RosterList
-          entries={visibleEntries}
-          totalCount={list.length}
-          context={cellContext}
-          loading={roster.loading}
-          loadError={roster.loadError}
-          cycleNumber={activeCycleNumber}
-          filterLabel={filter === "all" ? null : ROSTER_FILTER_LABELS[filter]}
-          menuRowKey={menus.rowKey}
-          buttonMenuKey={menus.buttonKey}
-          menuItemsFor={(entry) => menuItemsFor(menuTarget(entry))}
-          emptyAction={canEdit ? addGroupButton : undefined}
-          onRetry={roster.reload}
-          onShowAll={() => changeFilter("all")}
-          onUpdateRow={(index, next) => roster.updateDraftRow(index, next, { autosave: true })}
-          onRowClick={() => {
-            if (!isEditing && canEdit && !locked) roster.enterEdit();
-          }}
-          onRowContextMenu={(entry, event) => {
-            if (!canEdit || locked) return;
-            event.preventDefault();
-            menus.openAt(menuTarget(entry), event.clientX, event.clientY);
-          }}
-          // The ⋯ button: the same menu as right-click, for touch screens (iOS has no contextmenu).
-          onMenuOpenChange={(entry, open) => menus.onButtonOpenChange(menuTarget(entry), open)}
+    <div className={cn("route-enter mx-auto grid w-full min-w-0 max-w-[96rem] grid-cols-1 gap-6", cycles.length > 1 && "xl:grid-cols-[11rem_minmax(0,1fr)]")}>
+      {cycles.length > 1 && (
+        <RosterCycles cycles={cycles} selected={activeCycleNumber} current={currentCycle} onChange={requestCycle} />
+      )}
+      <div className="min-w-0 space-y-5">
+        <RosterHeader
+          cycle={activeCycle}
+          status={activeStatus}
+          span={span}
+          canEdit={canEdit}
+          editing={isEditing}
+          saveState={saveState}
+          addGroup={canEdit && !emptyRoster ? addGroupButton : null}
         />
-      </Panel>
+
+        <RosterToolbar
+          filters={
+            roster.loading || (!roster.loadError && list.length > 0) ? (
+              <RosterFilters
+                loading={roster.loading}
+                value={filter}
+                counts={counts}
+                withMembers={list.filter(hasMembers).length}
+                withProducer={list.filter(hasProducer).length}
+                withoutGroup={reportersWithoutGroup(roster.reporters, list)}
+                showMine={Boolean(viewerUserId)}
+                onChange={changeFilter}
+              />
+            ) : null
+          }
+          cycles={cycles}
+          activeCycleNumber={activeCycleNumber}
+          currentCycleNumber={currentCycle}
+          canEdit={canEdit}
+          mode={isEditing ? "edit" : "view"}
+          modeDisabled={locked}
+          // Refresh also recovers from a cycle that failed to load.
+          refreshDisabled={roster.loading}
+          refreshing={roster.refreshing}
+          onCycleChange={requestCycle}
+          onModeChange={changeMode}
+          onRefresh={() => {
+            menus.close();
+            // Refresh replaces edits that didn't save, so it asks first (like switching cycles).
+            if (roster.saveFailed) setRefreshDialogOpen(true);
+            else void roster.refresh();
+          }}
+        />
+
+        {roster.notice ? (
+          <Alert
+            tone="danger"
+            title={roster.notice.title}
+            onDismiss={roster.dismissNotice}
+            action={
+              roster.notice.retrySave ? (
+                <Button type="button" variant="outline" size="sm" onClick={roster.retrySave}>
+                  Try again
+                </Button>
+              ) : undefined
+            }
+          >
+            {roster.notice.text}
+          </Alert>
+        ) : null}
+
+        <Panel padding="none" aria-label={`Cycle ${activeCycleNumber} roster`} className="h-auto overflow-hidden">
+          <RosterList
+            entries={visibleEntries}
+            totalCount={list.length}
+            context={cellContext}
+            loading={roster.loading}
+            loadError={roster.loadError}
+            cycleNumber={activeCycleNumber}
+            filterLabel={filter === "all" ? null : ROSTER_FILTER_LABELS[filter]}
+            menuRowKey={menus.rowKey}
+            buttonMenuKey={menus.buttonKey}
+            menuItemsFor={(entry) => menuItemsFor(menuTarget(entry))}
+            emptyAction={canEdit ? addGroupButton : undefined}
+            onRetry={roster.reload}
+            onShowAll={() => changeFilter("all")}
+            onUpdateRow={(index, next) => roster.updateDraftRow(index, next, { autosave: true })}
+            onRowClick={() => {
+              if (!isEditing && canEdit && !locked) roster.enterEdit();
+            }}
+            onRowContextMenu={(entry, event) => {
+              if (!canEdit || locked) return;
+              event.preventDefault();
+              menus.openAt(menuTarget(entry), event.clientX, event.clientY);
+            }}
+            // The ⋯ button: the same menu as right-click, for touch screens (iOS has no contextmenu).
+            onMenuOpenChange={(entry, open) => menus.onButtonOpenChange(menuTarget(entry), open)}
+          />
+        </Panel>
+
+      </div>
 
       {menus.pointMenu}
 

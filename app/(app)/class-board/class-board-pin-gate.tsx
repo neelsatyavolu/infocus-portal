@@ -88,7 +88,7 @@ export default function ClassBoardPinGate() {
   return (
     <main className="h-dvh touch-manipulation overflow-y-auto overscroll-contain bg-background text-foreground">
       <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-center gap-6 px-4 py-10 [@media(max-height:640px)]:gap-4 [@media(max-height:640px)]:py-4">
-        <div className="flex flex-col items-center text-center">
+        <div className="brand-hero-panel flex flex-col items-center px-4 py-5 text-center [@media(max-height:640px)]:py-3">
           <BoardWordmark alt="InFocus" className="h-10 [@media(max-height:640px)]:h-7" />
           <p className="eyebrow mt-6 [@media(max-height:640px)]:mt-3">Class Board</p>
           <h1 className="display-md mt-1.5">Enter the 6-digit PIN</h1>

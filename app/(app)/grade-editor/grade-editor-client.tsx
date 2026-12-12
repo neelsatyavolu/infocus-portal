@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { CheckCircle2, SearchX, Users } from "lucide-react";
+import { Calculator, CheckCircle2, ClipboardCheck, Clapperboard, SearchX, UserRound, Users } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { useHydrated } from "@/components/project-assets/use-hydrated";
 import { EmptyState, ErrorState } from "@/components/kit/empty-state";
@@ -12,7 +12,6 @@ import { rovingIndex } from "@/components/kit/roving";
 import { ListDetailSkeleton } from "@/components/kit/skeleton";
 import type { SaveStateValue } from "@/components/kit/status-tag";
 import { ViewTabPanel, ViewTabs } from "@/components/kit/view-tabs";
-import { TopBarSlot } from "@/components/shell/top-bar-slot";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { pacificDateKey } from "@/src/lib/deadlines";
 import { buildCycleGradesCsv, buildTotalGradesCsv, defaultTotalsAdjustments } from "@/src/lib/grade-editor-csv";
@@ -91,7 +90,7 @@ function downloadFile(fileName: string, csv: string) {
 }
 
 /**
- * Manual activation for the view tabs: ←/→/Home/End only move focus and Enter or Space opens the
+ * Manual activation for the view tabs: arrows/Home/End only move focus and Enter or Space opens the
  * focused tab, as the old buttons did. Opening a cycle loads its rows (and may ask to discard
  * unsaved edits), so arrowing across the strip must not open every cycle on the way. This capture
  * handler runs before ViewTabs' own key handler and stops it.
@@ -554,6 +553,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
       return {
         value: `cycle:${cycle.cycleNumber}`,
         label: `Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`,
+        icon: Clapperboard,
         title: blockedReason ?? (cycle.focus?.trim() || undefined),
         disabled: blockedReason !== null,
         count,
@@ -561,9 +561,9 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
         countLabel: `${count} ${count === 1 ? "person" : "people"} missing or unpublished`
       };
     }),
-    { value: "participation", label: "Participation" },
-    { value: "total", label: "Total grade" },
-    { value: "student", label: "Student" }
+    { value: "participation", label: "Participation", icon: ClipboardCheck },
+    { value: "total", label: "Total grade", icon: Calculator },
+    { value: "student", label: "Student", icon: UserRound }
   ];
 
   const feedbackRow = grades.rows.find((row) => row.userId === feedbackModalUserId) ?? null;
@@ -582,30 +582,26 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
   const tableView = viewMode === "cycle" || viewMode === "total";
 
   return (
-    <div
-      className={cn(
-        "route-enter flex min-w-0 flex-col gap-5",
-        tableView && "lg:h-[calc(100dvh-var(--app-header-h,4rem)-3rem)] lg:min-h-[36rem]"
-      )}
-    >
-      <TopBarSlot>
-        <div className="flex min-w-0 flex-1" onKeyDownCapture={moveViewTabFocus}>
-          <ViewTabs
-            ariaLabel="Grade Editor views"
-            idPrefix={TAB_ID_PREFIX}
-            value={tabValue}
-            onChange={selectView}
-            items={tabItems}
-            size="bar"
-          />
-        </div>
-      </TopBarSlot>
+    <div className="route-enter grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+      <div className="min-w-0" onKeyDownCapture={moveViewTabFocus}>
+        <ViewTabs
+          ariaLabel="Grade Editor views"
+          idPrefix={TAB_ID_PREFIX}
+          value={tabValue}
+          onChange={selectView}
+          items={tabItems}
+          size="rail"
+        />
+      </div>
 
       <ViewTabPanel
         idPrefix={TAB_ID_PREFIX}
         value={tabValue}
         active
-        className={cn("flex min-w-0 flex-col gap-5", tableView && "lg:min-h-0 lg:flex-1")}
+        className={cn(
+          "flex min-w-0 flex-col gap-4",
+          tableView && "lg:h-[calc(100dvh-var(--app-header-h,4rem)-8rem)] lg:min-h-[36rem] xl:h-[calc(100dvh-var(--app-header-h,4rem)-4rem)]"
+        )}
       >
         {viewMode === "participation" ? (
           // Its own page plate (title, the approval rule), toolbar and Save bar.

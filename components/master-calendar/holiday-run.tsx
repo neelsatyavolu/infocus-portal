@@ -12,7 +12,7 @@ export function runDayButtonId(dateKey: string) {
 }
 
 /**
- * A run of days off in the month grid (from 58rem of board width): one short bar that prints the
+ * A run of days off in the month grid (from 50rem of board width): one short bar that prints the
  * dates and the label once. Each day is still its own button, one column of the bar, so any day
  * can be clicked, tabbed to or stepped to with J/K, and shows hover and selection on its column.
  */
@@ -40,7 +40,7 @@ export const HolidayRunBar = memo(function HolidayRunBar({
 
   return (
     <div
-      className="relative hidden min-h-12 bg-background @min-[58rem]:grid"
+      className="relative hidden min-h-12 bg-background @min-[50rem]:grid"
       style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
     >
       {days.map((day, index) => {

@@ -141,11 +141,11 @@ describe("Package layout", () => {
     expect(markup.indexOf(">Materials<")).toBeLessThan(markup.indexOf(">Where it stands<"));
     expect(markup.indexOf(">Where it stands<")).toBeLessThan(markup.indexOf(">Feedback<"));
     // Narrow screens, while there is something to turn in: the materials lead, then Where it stands.
-    expect(markup).toContain("max-xl:contents");
-    expect(markup).toContain("min-w-0 max-xl:order-1");
-    expect(markup).toMatch(/<section[^>]*class="[^"]*max-xl:order-2[^"]*"[^>]*>[\s\S]*?>Where it stands</);
+    expect(markup).toContain("max-lg:contents");
+    expect(markup).toContain("min-w-0 max-lg:order-1");
+    expect(markup).toMatch(/<section[^>]*class="[^"]*max-lg:order-2[^"]*"[^>]*>[\s\S]*?>Where it stands</);
     // Feedback waits at the bottom while it is loading or empty (it moves up once it has notes).
-    expect(markup).toMatch(/<div class="min-w-0 max-xl:order-5"><section id="stage-feedback-brainstorming"/);
+    expect(markup).toMatch(/<div class="min-w-0 max-lg:order-5"><section id="stage-feedback-brainstorming"/);
     expect(markup).toMatch(/<h2[^>]*>Feedback<\/h2>/);
     expect(markup).not.toMatch(/view feedback/i);
   });
@@ -155,13 +155,13 @@ describe("Package layout", () => {
       <PackageWorkspace {...materials} pkg={{ ...pkg, brainstormDocUrl: DOC, proofs: [proof(1), proof(2), proof(3)], needsChanges: true }} canApprove={false} showARollLink={false} feedbackRefreshSignal={0} />
     );
     expect(revisions).toContain("Your producer asked for changes.");
-    expect(revisions).toContain("min-w-0 max-xl:order-3");
-    expect(revisions).toMatch(/<section[^>]*class="[^"]*max-xl:order-1[^"]*"[^>]*>[\s\S]*?>Where it stands</);
+    expect(revisions).toContain("min-w-0 max-lg:order-3");
+    expect(revisions).toMatch(/<section[^>]*class="[^"]*max-lg:order-1[^"]*"[^>]*>[\s\S]*?>Where it stands</);
     // Feedback that arrived while proofs were still missing (PENDING) is read first too.
     const pendingWithFeedback = html(
       <PackageWorkspace {...materials} pkg={{ ...pkg, needsChanges: true }} canApprove={false} showARollLink={false} feedbackRefreshSignal={0} />
     );
-    expect(pendingWithFeedback).toContain("min-w-0 max-xl:order-3");
+    expect(pendingWithFeedback).toContain("min-w-0 max-lg:order-3");
   });
 
   it("says what happens next and keeps the instruction line until approval", () => {
@@ -183,9 +183,9 @@ describe("Package layout", () => {
   it("loads in the same order as the page, so nothing jumps", () => {
     const markup = html(<BrainstormingBodySkeleton />);
     expect(markup).toContain("xl:grid-cols-[minmax(0,1fr)_22rem]");
-    const order = [...markup.matchAll(/max-xl:order-(\d)/g)].map((match) => match[1]);
+    const order = [...markup.matchAll(/max-lg:order-(\d)/g)].map((match) => match[1]);
     expect(order).toEqual(["1", "2", "5"]);
-    expect(markup).toContain("max-xl:contents");
+    expect(markup).toContain("max-lg:contents");
   });
 
   it("switches between several packages with tabs naming each one and its status", () => {

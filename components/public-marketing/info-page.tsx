@@ -52,7 +52,7 @@ function RowCard({ group }: { group: InfoGroup }) {
   );
 }
 
-const TOC_LINK = "flex min-h-8 items-center px-4 transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const TOC_LINK = "flex min-h-10 items-center px-4 transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 /** The rail's "On this page" list (lg and up): every group, every section in it, and the contact box. */
 function OnThisPage({ groups, contact }: { groups: InfoGroup[]; contact: InfoContact }) {
@@ -115,7 +115,11 @@ export function InfoPage({
       {header}
       {/* The kit chips are 32px; phones get the 40px touch height. */}
       <JumpLinks links={jumpLinks} hideFrom="lg" className="max-sm:[&_a]:h-10" />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
+        {/* max-h + scroll only guard very short windows; the list fits a 768px-tall laptop. */}
+        <aside className="hidden min-w-0 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+          <OnThisPage groups={groups} contact={contact} />
+        </aside>
         <div className="min-w-0 space-y-8">
           {groups.map((group) => (
             <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={cn("space-y-4", ANCHOR_OFFSET)}>
@@ -129,10 +133,6 @@ export function InfoPage({
             {contact.body}
           </Callout>
         </div>
-        {/* max-h + scroll only guard very short windows; the list fits a 768px-tall laptop. */}
-        <aside className="hidden min-w-0 lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto">
-          <OnThisPage groups={groups} contact={contact} />
-        </aside>
       </div>
     </div>
   );

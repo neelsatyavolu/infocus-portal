@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Not found" };
 export default function NotFound() {
   return (
     <main className="grid min-h-screen place-items-center bg-background px-4">
-      <Panel padding="none" className="w-full max-w-md">
+      <Panel padding="none" className="h-auto w-full max-w-xl">
         <EmptyState
           size="page"
           align="start"
@@ -26,7 +26,7 @@ export default function NotFound() {
           className="md:px-5"
           action={
             <Link href="/dashboard" className={buttonVariants()}>
-              Back to dashboard
+              Back to Home
             </Link>
           }
         />

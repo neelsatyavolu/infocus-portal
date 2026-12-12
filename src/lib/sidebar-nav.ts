@@ -161,12 +161,7 @@ function section(label: string | null, items: Array<SidebarNavItem | false>): Si
 const settings = item("settings", "/settings", "Settings");
 
 export function buildSidebarNav(context: SidebarNavContext): SidebarNavSection[] {
-  // Executives' /dashboard is the class Home; associates' is their packages; students' their own.
-  const dashboard = item(
-    "dashboard",
-    "/dashboard",
-    context.canManageGrades ? "Home" : context.isProducer ? "Packages" : "Dashboard"
-  );
+  const dashboard = item("dashboard", "/dashboard", context.sampleOnly ? "Dashboard" : "Home");
 
   if (context.sampleOnly) {
     return [
@@ -222,28 +217,54 @@ export function buildSidebarNav(context: SidebarNavContext): SidebarNavSection[]
   return sections.filter((entry): entry is SidebarNavSection => Boolean(entry));
 }
 
-const PHONE_TAB_ORDER: SidebarNavItemId[] = ["dashboard", "my-package", "groups", "show", "calendar", "grades"];
+const TAB_ORDER: SidebarNavItemId[] = ["dashboard", "my-package", "groups", "show", "calendar", "grades"];
 
 /**
  * The phone tab bar (below 1024px): the first four of the person's own sidebar links in
- * PHONE_TAB_ORDER; everything else is one tap away under More (the sidebar drawer).
+ * TAB_ORDER; everything else is one tap away under More.
  */
 export function buildPhoneTabs(context: SidebarNavContext): SidebarNavItem[] {
+  return buildMainTabs(context).slice(0, 4);
+}
+
+/** On desktop a producer working on a package has space for Calendar alongside My package. */
+export function buildMainTabs(context: SidebarNavContext): SidebarNavItem[] {
   if (context.sampleOnly) return [];
-  const items = buildSidebarNav(context).flatMap((navSection) => navSection.items);
-  return PHONE_TAB_ORDER.flatMap((id) => items.filter((navItem) => navItem.id === id)).slice(0, 4);
+  const items = buildSidebarNav(context).flatMap((section) => section.items);
+  return TAB_ORDER.flatMap((id) => items.filter((item) => item.id === id)).slice(0, 5);
 }
 
 function pathSegments(pathname: string) {
   return pathname.split("/").filter(Boolean);
 }
 
-/** Pages that need the width: the sidebar folds to an icon rail on large screens. */
-export function isRailRoute(pathname: string) {
-  const segments = pathSegments(pathname);
-  if (segments[0] === "projects") return segments.length >= 2;
-  if (segments[0] === "groups") return segments.length >= 3;
-  return false;
+/** Keep only pages outside the current tab bar. A producer's phone can have fewer tabs. */
+export function moreSections(sections: SidebarNavSection[], tabs: SidebarNavItem[]): SidebarNavSection[] {
+  const visible = new Set(tabs.map((tab) => tab.id));
+  return sections.flatMap(({ label, items }) => {
+    const remaining = items.filter((item) => !visible.has(item.id));
+    return remaining.length ? [{ label, items: remaining }] : [];
+  });
+}
+
+/** Pull shortcuts from the same permission-filtered navigation as More. */
+export function sectionShortcuts(pathname: string, sections: SidebarNavSection[]): SidebarNavItem[] {
+  let ids: SidebarNavItemId[];
+  if (isInHub("show", pathname)) {
+    ids = ["teleprompter", "livestreams", "announcements", "class-board", "drive"];
+  } else if (isInHub("calendar", pathname)) {
+    ids = ["livestreams", "announcements", "class-board", "extension-requests"];
+  } else if (isInHub("announcements", pathname)) {
+    ids = ["ideas", "class-board", "teleprompter", "livestreams"];
+  } else if (pathname === "/groups") {
+    ids = ["package-progress", "people", "coverage", "extension-requests", "grade-editor"];
+  } else if (isPackageRoute(pathname, { includeExtensionRequests: false })) {
+    ids = ["ideas", "drive", "grades"];
+  } else {
+    return [];
+  }
+  const items = sections.flatMap((section) => section.items);
+  return ids.flatMap((id) => items.filter((item) => item.id === id));
 }
 
 /** Workspaces and tools that use the whole main width instead of the standard content column. */

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/page-header";
 import { ENTRY_FOOTER_CONTROL } from "@/components/public-entry/entry-panel";
-import { PublicFrame } from "@/components/public-entry/public-frame";
+import { EntryHeading, PublicFrame } from "@/components/public-entry/public-frame";
 import { getSessionUser } from "@/src/lib/auth";
 import { normalizeEmail } from "@/src/lib/platform-admin";
 import { cn } from "@/src/lib/utils";
@@ -29,8 +28,8 @@ export default async function AccessDeniedPage({ searchParams }: AccessDeniedPag
   const notOnPortal = Boolean(params.email?.trim());
 
   return (
-    <PublicFrame width="narrow">
-      <PageHeader
+    <PublicFrame width="narrow" intro={
+      <EntryHeading
         eyebrow="InFocus Portal"
         title="Access restricted"
         description={
@@ -39,6 +38,7 @@ export default async function AccessDeniedPage({ searchParams }: AccessDeniedPag
             : "Your account can’t open that page, or isn’t on InFocus Portal yet."
         }
       />
+    }>
       <AccessRequestButton
         email={requestEmail}
         name={requestName}

@@ -236,9 +236,11 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
       : dirtyCount > 0 || week.saving || week.refreshing);
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter min-w-0 space-y-4">
       <PageHeader
-        eyebrow={`Classroom · ${participationWeight}% of grade`}
+        size="compact"
+        className="items-center"
+        eyebrow={`Grade Editor · ${participationWeight}% of grade`}
         title="Participation"
         description="Full marks post now. Docked scores wait for the adviser or another executive producer to approve."
         actions={<ExportCsvButton href="/api/participation/export" title="Every saved participation score, all weeks" />}
@@ -251,9 +253,9 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
         </>
       ) : (
         <>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-3 border border-border bg-card p-3">
             <SegmentedControl<View>
-              ariaLabel="View"
+              ariaLabel="Participation view"
               size="touch"
               value={view}
               onChange={changeView}

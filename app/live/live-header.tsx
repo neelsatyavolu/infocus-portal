@@ -92,9 +92,9 @@ export function LiveHeader({
 }) {
   const context = event ? eventContext(event) : "";
   return (
-    <header className="brand-hero-panel grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 [grid-template-areas:'logo_actions'_'id_id'] md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-5 md:px-6 md:[grid-template-areas:'logo_id_actions']">
+    <header className="brand-hero-panel grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 [grid-template-areas:'logo_actions'_'id_id'] md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-5 md:px-6 md:[grid-template-areas:'logo_id_actions']">
       <div className="flex items-center [grid-area:logo] md:self-stretch md:border-r md:border-border md:pr-5">
-        <BrandWordmark className="h-5 w-auto shrink-0 object-contain md:h-7" priority />
+        <BrandWordmark className="h-8 w-[120px] max-w-full object-contain md:h-9" priority />
       </div>
 
       <div className="min-w-0 [grid-area:id]">
@@ -108,9 +108,9 @@ export function LiveHeader({
             <Skeleton className="mt-1.5 h-6 w-64 max-w-full" />
           </>
         ) : (
-          <h1 className="display-sm mt-1 min-w-0 truncate text-foreground">{event?.title || "No livestream selected"}</h1>
+          <h1 className="mt-1 min-w-0 break-words text-xl font-semibold tracking-tight md:text-2xl text-foreground">{event?.title || "No livestream selected"}</h1>
         )}
-        {context ? <p className="mt-1 min-w-0 truncate text-sm text-[var(--ink-text)]">{context}</p> : null}
+        {context ? <p className="mt-1 min-w-0 break-words text-sm text-[var(--ink-text)]">{context}</p> : null}
       </div>
 
       <div className="flex items-center gap-2 justify-self-end [grid-area:actions]">

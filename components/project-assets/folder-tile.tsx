@@ -108,7 +108,7 @@ export const FolderTile = memo(function FolderTile(props: FolderTileProps) {
       onFocus={() => onPrefetch(folder.id)}
       {...dropTargetProps(props)}
       className={cn(
-        "group flex h-16 w-full min-w-0 items-center gap-3 rounded-md border bg-card px-3 text-left transition-colors sm:h-[72px]",
+        "group flex h-full min-h-16 w-full min-w-0 items-center gap-3 rounded-md border bg-card px-3 py-3 text-left transition-colors sm:min-h-[72px]",
         "hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         dragOver
           ? "border-[var(--brand-green)] bg-[var(--brand-green)]/10"
@@ -119,7 +119,7 @@ export const FolderTile = memo(function FolderTile(props: FolderTileProps) {
     >
       <FolderIcon dragOver={dragOver} className="max-sm:hidden" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-foreground" title={folder.name}>
+        <span className="block break-words text-sm font-semibold text-foreground" title={folder.name}>
           {name}
         </span>
         <span className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
@@ -161,7 +161,7 @@ export const FolderRow = memo(function FolderRow(props: FolderTileProps & { show
           <FolderIcon dragOver={dragOver} />
         </span>
         <span className={LIST_COLUMNS.name}>
-          <span className="block truncate text-sm font-semibold text-foreground" title={folder.name}>
+          <span className="block break-words text-sm font-semibold text-foreground" title={folder.name}>
             {name}
           </span>
           <span className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">

@@ -33,7 +33,7 @@ const SWITCH_HIT_AREA = "relative after:absolute after:-inset-x-2 after:-inset-y
 export function ChannelGrid({ children }: { children: ReactNode }) {
   return (
     <div className="@container">
-      <div className="grid gap-4 @xl:grid-cols-2 @xl:gap-y-0">{children}</div>
+      <div className="grid gap-6 @xl:grid-cols-2 @xl:gap-y-0">{children}</div>
     </div>
   );
 }

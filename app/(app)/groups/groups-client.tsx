@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ListChecks, Users } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Clapperboard, ListChecks, Users } from "lucide-react";
 import type { PlatformRole } from "@prisma/client";
 import { Alert } from "@/components/kit/alert";
 import { cycleLabel } from "@/components/kit/format";
@@ -19,7 +20,7 @@ import { PACKAGE_CATEGORY_LABELS, PACKAGE_STAGES, type PackageStage } from "@/sr
 import { requestNavStatusRefresh } from "@/src/lib/sidebar-nav";
 import { cn } from "@/src/lib/utils";
 import { AllCyclesSkeleton, AllCyclesView } from "./all-cycles-view";
-import AssociatesDialog from "./associates-dialog";
+import AssociatesView from "./associates-view";
 import { GroupProgressSkeleton, GroupProgressView } from "./group-progress-view";
 import {
   buildGroupRowView,
@@ -127,7 +128,7 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<PageMessage | null>(null);
   const [filter, setFilter] = useState<GroupsFilter>("all");
-  const [associatesOpen, setAssociatesOpen] = useState(false);
+  const associatesOpen = useSearchParams().get("view") === "associates" && isExecutiveRole;
   const [now, setNow] = useState(() => Date.now());
   const [allCycles, setAllCycles] = useState(false);
   const [allCycleRows, setAllCycleRows] = useState<CycleRows[] | null>(null);
@@ -144,9 +145,6 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
   const queuedSavesRef = useRef<QueuedSave[]>([]);
   const loadSeqRef = useRef(0);
   const boardRef = useRef<HTMLDivElement>(null);
-  // The phone ⋯ trigger, and whichever control opened Associates (focus goes back there on close).
-  const phoneMenuTriggerRef = useRef<HTMLButtonElement>(null);
-  const associatesOpenerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     rowsRef.current = rows;
@@ -274,11 +272,6 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
       return;
     }
     void loadCycle(activeCycleNumberRef.current, "refresh");
-  }
-
-  function openAssociates(opener: HTMLElement | null) {
-    associatesOpenerRef.current = opener;
-    setAssociatesOpen(true);
   }
 
   async function flushSaves() {
@@ -461,7 +454,7 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
     links[next]?.focus();
     links[next]?.scrollIntoView({ block: "nearest" });
   }
-  useListHotkeys({ onNext: () => moveFocus(1), onPrevious: () => moveFocus(-1) });
+  useListHotkeys({ enabled: !associatesOpen, onNext: () => moveFocus(1), onPrevious: () => moveFocus(-1) });
 
   const hasDeadlines = cycleHasDeadlines(rowsCycleDates);
   // Needs you is for executives, the adviser and super admin (associates are never "needed").
@@ -511,7 +504,7 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
       key: "associates",
       label: "Associates",
       icon: Users,
-      onSelect: () => openAssociates(phoneMenuTriggerRef.current),
+      href: "/groups?view=associates",
       hidden: !isExecutiveRole
     },
     { key: "roster", label: "Open Package Cycle", icon: ListChecks, href: "/package-progress", hidden: noGroups }
@@ -522,15 +515,10 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
     isExecutiveRole || !noGroups ? (
       <>
         {isExecutiveRole ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="max-sm:hidden"
-            onClick={(event) => openAssociates(event.currentTarget)}
-          >
+          <Link href="/groups?view=associates" className={cn(buttonVariants({ variant: "outline" }), "max-sm:hidden")}>
             <Users aria-hidden />
             Associates
-          </Button>
+          </Link>
         ) : null}
         {noGroups ? null : (
           <Link href={"/package-progress" as never} className={cn(buttonVariants({ variant: "outline" }), "max-sm:hidden")}>
@@ -576,67 +564,62 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
   }
 
   return (
-    <div ref={boardRef} className="route-enter space-y-5">
-      <PageHeader
-        eyebrow={`Producer view · ${allCycles ? "All cycles" : cycleLabel(activeCycleNumber)}`}
-        status={
-          <>
-            {isExecutiveRole && !allCycles && !awaitingRows && stats.needsYou > 0 ? (
-              <StatusTag tone="warning">{`${stats.needsYou} need${stats.needsYou === 1 ? "s" : ""} you`}</StatusTag>
-            ) : null}
-            <SaveState state={saving ? "saving" : "idle"} />
-          </>
-        }
-        title="Groups"
-        description={description || undefined}
-        className="max-sm:gap-y-0"
-        actions={headerActions}
-      />
-
-      <GroupsToolbar
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        filter={filter}
-        onFilterChange={setFilter}
-        filterOptions={filterOptions}
-        showFilters={showFilters}
-        cycles={cycles}
-        activeCycleNumber={allCycles ? ALL_CYCLES : activeCycleNumber}
-        allCyclesValue={ALL_CYCLES}
-        currentCycle={currentCycle}
-        onCycleChange={selectCycle}
-        refreshing={allCycles ? allFetching : fetching}
-        onRefresh={refresh}
-        phoneMenu={phoneMenu}
-        phoneMenuTriggerRef={phoneMenuTriggerRef}
-      />
-
-      {message ? (
-        <Alert
-          tone="danger"
-          action={
-            message.retry ? (
-              <Button type="button" variant="outline" size="sm" disabled={allCycles ? allFetching : fetching} onClick={refresh}>
-                Try again
-              </Button>
-            ) : undefined
-          }
-        >
-          {message.text}
-        </Alert>
-      ) : null}
-
-      {content}
-
+    <div ref={boardRef} className="route-enter mx-auto w-full max-w-7xl">
       {isExecutiveRole ? (
-        <AssociatesDialog
-          cycles={cycles}
-          activeCycleNumber={activeCycleNumber}
-          open={associatesOpen}
-          onOpenChange={setAssociatesOpen}
-          returnFocusRef={associatesOpenerRef}
-        />
+        <AssociatesView cycles={cycles} activeCycleNumber={activeCycleNumber} open={associatesOpen} />
       ) : null}
+      <div hidden={associatesOpen} className="space-y-6">
+        <PageHeader
+          eyebrow={<><Clapperboard className="size-4" aria-hidden />{allCycles ? "All cycles" : cycleLabel(activeCycleNumber)}</>}
+          status={
+            <>
+              {isExecutiveRole && !allCycles && !awaitingRows && stats.needsYou > 0 ? (
+                <StatusTag tone="warning">{`${stats.needsYou} need${stats.needsYou === 1 ? "s" : ""} you`}</StatusTag>
+              ) : null}
+              <SaveState state={saving ? "saving" : "idle"} />
+            </>
+          }
+          title="Groups"
+          description={description || undefined}
+          size="display"
+          className="items-center py-6 max-sm:gap-y-0 md:px-8 md:py-8"
+          actions={headerActions}
+        />
+
+        <GroupsToolbar
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          filter={filter}
+          onFilterChange={setFilter}
+          filterOptions={filterOptions}
+          showFilters={showFilters}
+          cycles={cycles}
+          activeCycleNumber={allCycles ? ALL_CYCLES : activeCycleNumber}
+          allCyclesValue={ALL_CYCLES}
+          currentCycle={currentCycle}
+          onCycleChange={selectCycle}
+          refreshing={allCycles ? allFetching : fetching}
+          onRefresh={refresh}
+          phoneMenu={phoneMenu}
+        />
+
+        {message ? (
+          <Alert
+            tone="danger"
+            action={
+              message.retry ? (
+                <Button type="button" variant="outline" size="sm" disabled={allCycles ? allFetching : fetching} onClick={refresh}>
+                  Try again
+                </Button>
+              ) : undefined
+            }
+          >
+            {message.text}
+          </Alert>
+        ) : null}
+
+        {content}
+      </div>
     </div>
   );
 }

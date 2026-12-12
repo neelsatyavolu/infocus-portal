@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import { useMediaQuery } from "@/components/kit/remembered-state";
 import { centerInStrip, rovingIndex } from "@/components/kit/roving";
 import { CountBadge, StatusDot, type CountBadgeTone, type StatusDotTone } from "@/components/kit/status-tag";
-import { TAB_LIST_CLASS, TOP_BAR_TAB_LIST_CLASS, tabItemClass, type TabSize } from "@/components/kit/tab-styles";
+import { SECTION_RAIL, TAB_LIST_CLASS, tabItemClass, type TabSize } from "@/components/kit/tab-styles";
 import { cn } from "@/src/lib/utils";
 
 export type ViewTabItem<T extends string> = {
   value: T;
   label: ReactNode;
+  icon?: LucideIcon;
   /** Count after the label (unread, waiting). */
   count?: number;
   countTone?: CountBadgeTone;
@@ -26,7 +29,7 @@ export function viewTabIds(prefix: string, value: string) {
 }
 
 /**
- * In-page view tabs that look exactly like the shell's HubTabs (h-10, 2px green underline) but
+ * In-page views share the rail style of the shell’s HubTabs when size is rail, but
  * switch local state instead of routes: role=tablist, ←/→/Home/End, the active tab scrolled into
  * view on phones, and an optional count or dot per tab. Pair with ViewTabPanel (same idPrefix).
  */
@@ -45,10 +48,12 @@ export function ViewTabs<T extends string>({
   ariaLabel: string;
   /** Connects tabs to ViewTabPanels. Defaults to a generated id (then panels can't link). */
   idPrefix?: string;
-  /** `bar` when the strip sits in the top bar (TopBarSlot). */
+  /** Rail sections use a horizontal strip below the desktop breakpoint. */
   size?: TabSize;
   className?: string;
 }) {
+  const desktop = useMediaQuery("(min-width: 80rem)");
+  const vertical = size === "rail" && desktop;
   const generated = useId();
   const prefix = idPrefix ?? generated;
   const strip = useRef<HTMLDivElement>(null);
@@ -58,23 +63,43 @@ export function ViewTabs<T extends string>({
   // With no match, the first enabled tab takes the tab stop so the strip stays reachable.
   const tabStop = selectedIndex >= 0 ? selectedIndex : Math.max(0, items.findIndex((item) => !item.disabled));
 
-  // Only when the selection changes, so a re-render never snaps back a strip the user scrolled.
+  // Only re-center after selection or orientation changes.
   useEffect(() => {
-    centerInStrip(strip.current, refs.current[selectedIndex] ?? null);
-  }, [selectedIndex]);
+    if (!vertical) centerInStrip(strip.current, refs.current[selectedIndex] ?? null);
+  }, [selectedIndex, vertical]);
+
+  // A sticky rail can switch pages from far down a list. Only reset on an accepted
+  // tab change, so in-page jumps and cancelled grade edits keep their position.
+  const requested = useRef<T | null>(null);
+  useEffect(() => {
+    if (requested.current === value) strip.current?.closest("main")?.scrollIntoView({ block: "start" });
+    requested.current = null;
+  }, [value]);
+
+  function select(next: T) {
+    requested.current = vertical && next !== value ? next : null;
+    onChange(next);
+  }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const next = rovingIndex(index, event.key, items.map((item) => Boolean(item.disabled)));
     if (next === null) return;
     event.preventDefault();
     refs.current[next]?.focus();
-    onChange(items[next].value);
+    select(items[next].value);
   }
 
   return (
-    <div ref={strip} role="tablist" aria-label={ariaLabel} className={cn(size === "bar" ? TOP_BAR_TAB_LIST_CLASS : TAB_LIST_CLASS, className)}>
+    <div
+      ref={strip}
+      role="tablist"
+      aria-label={ariaLabel}
+      aria-orientation={size === "rail" ? (vertical ? "vertical" : "horizontal") : undefined}
+      className={cn(size === "rail" ? SECTION_RAIL : TAB_LIST_CLASS, className)}
+    >
       {items.map((item, index) => {
         const active = item.value === value;
+        const Icon = item.icon;
         const ids = viewTabIds(prefix, item.value);
         return (
           <button
@@ -90,13 +115,14 @@ export function ViewTabs<T extends string>({
             tabIndex={index === tabStop ? 0 : -1}
             disabled={item.disabled}
             title={item.title}
-            onClick={() => onChange(item.value)}
+            onClick={() => select(item.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={tabItemClass(active, size)}
           >
+            {Icon && <Icon aria-hidden className="hidden size-4 shrink-0 xl:block" />}
             {item.label}
             {item.count ? (
-              <CountBadge count={item.count} tone={item.countTone ?? "neutral"} srLabel={item.countLabel} />
+              <CountBadge count={item.count} tone={active && size === "rail" ? "onBrand" : item.countTone ?? "neutral"} srLabel={item.countLabel} />
             ) : item.dot ? (
               <StatusDot tone={item.dot} size={6} label={item.dotLabel} />
             ) : null}

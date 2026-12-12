@@ -8,7 +8,7 @@ import { cn } from "@/src/lib/utils";
  */
 export function QueueSkeleton({ tiles = 3, rows = 6 }: { tiles?: 2 | 3; rows?: number }) {
   return (
-    <div role="status" aria-busy="true" aria-label="Loading the publishing queue" className="space-y-5">
+    <div role="status" aria-busy="true" aria-label="Loading the publishing queue" className="@container space-y-6">
       <div aria-hidden className={cn("grid grid-cols-2 gap-3 lg:gap-4", tiles === 3 && "sm:grid-cols-3")}>
         {Array.from({ length: tiles }, (_, index) => (
           <div
@@ -32,9 +32,9 @@ export function QueueSkeleton({ tiles = 3, rows = 6 }: { tiles?: 2 | 3; rows?: n
         {Array.from({ length: rows }, (_, index) => (
           <div
             key={index}
-            className="grid grid-cols-1 gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-2 xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)]"
+            className="grid grid-cols-1 gap-x-4 gap-y-3 p-4 md:grid-cols-2 @min-[59rem]:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)]"
           >
-            <div className="space-y-1.5 md:col-span-2 xl:col-span-1">
+            <div className="space-y-1.5 md:col-span-2 @min-[59rem]:col-span-1">
               <Skeleton className="h-4 w-40" />
               <Skeleton className="h-3 w-20" />
             </div>

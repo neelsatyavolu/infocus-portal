@@ -10,16 +10,15 @@ const LABEL_CLASS = "text-[11px] font-medium uppercase tracking-[0.11em] text-mu
 
 /** Grid columns a run of days off spans (written out in full so Tailwind finds them). */
 const RUN_SPAN: Record<number, string> = {
-  2: "@min-[58rem]:col-span-2",
-  3: "@min-[58rem]:col-span-3",
-  4: "@min-[58rem]:col-span-4",
-  5: "@min-[58rem]:col-span-5"
+  2: "@min-[50rem]:col-span-2",
+  3: "@min-[50rem]:col-span-3",
+  4: "@min-[50rem]:col-span-4",
+  5: "@min-[50rem]:col-span-5"
 };
 
 /**
- * The month. It is its own container: from 58rem wide it is one framed 5-column grid (weekday
- * labels in the same frame, 1px lines, equal-height weeks; 11.6rem a column, so label and value
- * lines stay on one row); narrower it is an agenda, one card of day rows per week. Same DOM
+ * The month. It is its own container: from 50rem wide it is one framed 5-column grid (weekday
+ * labels in the same frame, 1px lines, equal-height weeks; 10rem a column at minimum); narrower it is an agenda, one card of day rows per week. Same DOM
  * either way; week wrappers become `display: contents` in the grid. In the grid, a run of days
  * off with the same label is one short bar; in the agenda each of those days keeps its row.
  * The agenda opens at this week: weeks already over fold behind one "Earlier" button (the grid
@@ -76,9 +75,9 @@ export function MonthBoard({
       aria-busy={loading || undefined}
       className={cn("@container min-w-0 transition-opacity", loading && "opacity-60")}
     >
-      <div className="space-y-5 @min-[58rem]:grid @min-[58rem]:grid-cols-5 @min-[58rem]:gap-px @min-[58rem]:space-y-0 @min-[58rem]:overflow-hidden @min-[58rem]:rounded-md @min-[58rem]:border @min-[58rem]:border-border @min-[58rem]:bg-border">
+      <div className="space-y-5 @min-[50rem]:grid @min-[50rem]:grid-cols-5 @min-[50rem]:gap-px @min-[50rem]:space-y-0 @min-[50rem]:overflow-hidden @min-[50rem]:border @min-[50rem]:border-border @min-[50rem]:bg-border">
         {WEEKDAYS.map((weekday) => (
-          <div key={weekday} aria-hidden className={cn("hidden h-8 items-center bg-card px-3 @min-[58rem]:flex", LABEL_CLASS)}>
+          <div key={weekday} aria-hidden className={cn("hidden h-11 items-center bg-card px-4 @min-[50rem]:flex", LABEL_CLASS)}>
             {weekday}
           </div>
         ))}
@@ -88,7 +87,7 @@ export function MonthBoard({
             type="button"
             onClick={() => setEarlierOpen(true)}
             className={cn(
-              "flex h-8 w-full items-center rounded-md border border-dashed border-border px-3 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @min-[58rem]:hidden",
+              "flex h-10 w-full items-center rounded-md border border-dashed border-border px-3 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @min-[50rem]:hidden",
               LABEL_CLASS
             )}
           >
@@ -102,11 +101,11 @@ export function MonthBoard({
             id={`master-calendar-${row.key}`}
             aria-label={row.hasToday ? `This week, ${row.label}` : `Week of ${row.label}`}
             className={cn(
-              "scroll-mt-[calc(var(--app-header-h,3.5rem)+0.75rem)] space-y-2 @min-[58rem]:contents",
-              foldEarlier && index < pastCount && "@max-[58rem]:hidden"
+              "scroll-mt-[calc(var(--app-header-h,3.5rem)+0.75rem)] space-y-2 @min-[50rem]:contents",
+              foldEarlier && index < pastCount && "@max-[50rem]:hidden"
             )}
           >
-            <h2 className={cn("flex h-8 items-center gap-2 @min-[58rem]:hidden", LABEL_CLASS)}>
+            <h2 className={cn("flex h-8 items-center gap-2 @min-[50rem]:hidden", LABEL_CLASS)}>
               {row.hasToday ? (
                 <>
                   <span className="text-[var(--brand-green)]">This week</span>
@@ -115,15 +114,15 @@ export function MonthBoard({
               ) : null}
               {row.label}
             </h2>
-            <div className="divide-y divide-border overflow-hidden rounded-md border border-border @min-[58rem]:contents @min-[58rem]:divide-y-0">
+            <div className="divide-y divide-border overflow-hidden border border-border @min-[50rem]:contents @min-[50rem]:divide-y-0">
               {row.cells.map((segment) => {
                 if (segment.type === "blank") {
-                  return <div key={segment.key} aria-hidden className="hidden bg-background @min-[58rem]:block" />;
+                  return <div key={segment.key} aria-hidden className="hidden bg-background @min-[50rem]:block" />;
                 }
                 if (segment.type === "run") {
                   return (
-                    <div key={segment.key} className={cn("min-w-0 @min-[58rem]:grid", RUN_SPAN[segment.days.length])}>
-                      <div className="divide-y divide-border @min-[58rem]:hidden">{segment.days.map(renderDay)}</div>
+                    <div key={segment.key} className={cn("min-w-0 @min-[50rem]:grid", RUN_SPAN[segment.days.length])}>
+                      <div className="divide-y divide-border @min-[50rem]:hidden">{segment.days.map(renderDay)}</div>
                       <HolidayRunBar
                         days={segment.days}
                         label={segment.label}

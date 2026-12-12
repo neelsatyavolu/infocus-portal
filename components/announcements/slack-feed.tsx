@@ -1,5 +1,4 @@
 import { ChevronRight, ExternalLink as ExternalLinkIcon, FileText } from "lucide-react";
-import { SectionLabel } from "@/components/kit/section";
 import { StatusTag } from "@/components/kit/status-tag";
 import { NEW_POST_TAG_CLASS } from "@/components/announcements/announcements-seen";
 import { buttonVariants } from "@/components/ui/button";
@@ -194,8 +193,8 @@ function SlackPost({ item }: { item: SlackAnnouncementItem }) {
     >
       <AuthorAvatar item={item} />
       <div className="min-w-0">
-        <div className="flex min-h-8 min-w-0 items-center gap-2 sm:min-h-9 pointer-coarse:min-h-10">
-          <span className="min-w-0 truncate text-sm font-semibold text-foreground">{item.authorName}</span>
+        <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-2 sm:min-h-9 pointer-coarse:min-h-10">
+          <span className="min-w-0 break-words text-[15px] font-semibold text-foreground">{item.authorName}</span>
           <time
             dateTime={item.postedAt}
             className="shrink-0 font-mono-broadcast text-xs tabular-nums text-muted-foreground"
@@ -230,28 +229,22 @@ function SlackPost({ item }: { item: SlackAnnouncementItem }) {
 /** The feed: a label row per day (day, rule, post count) over one card of post rows. */
 export function SlackFeed({ days }: { days: FeedDay[] }) {
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
       {days.map((day) => (
         <section
           key={day.id}
           id={day.id}
           aria-labelledby={`${day.id}-title`}
           // Off-screen days skip layout and paint until scrolled near (the feed can hold months).
-          className="scroll-mt-[calc(var(--app-header-h,0px)+1rem)] space-y-2 [contain-intrinsic-size:auto_24rem] [content-visibility:auto]"
+          className="scroll-mt-[calc(var(--app-header-h,0px)+2rem)] space-y-3 [contain-intrinsic-size:auto_24rem] [content-visibility:auto]"
         >
-          <SectionLabel
-            as="h2"
-            id={`${day.id}-title`}
-            rule
-            end={
-              <span className="font-mono-broadcast text-[11px] tabular-nums">
-                {day.items.length} {day.items.length === 1 ? "post" : "posts"}
-              </span>
-            }
-          >
-            {day.label}
-          </SectionLabel>
-          <ol className="divide-y divide-border rounded-md border border-border bg-card">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id={`${day.id}-title`} className="text-lg font-semibold tracking-tight md:text-xl">{day.label}</h2>
+            <span className="text-[13px] text-muted-foreground">
+              {day.items.length} {day.items.length === 1 ? "post" : "posts"}
+            </span>
+          </div>
+          <ol className="divide-y divide-border border border-border bg-card">
             {day.items.map((item) => (
               <li key={item.id}>
                 <SlackPost item={item} />
@@ -278,24 +271,29 @@ export function groupFeedDaysByMonth(days: FeedDay[]) {
   return months;
 }
 
-/** Desktop rail: every day, grouped by month (newest month open), each a jump link. */
+/** A horizontal date strip on phones, a month index beside the feed on desktop. */
 export function SlackDayIndex({ days }: { days: FeedDay[] }) {
   const months = groupFeedDaysByMonth(days);
   return (
-    <nav
-      aria-labelledby="feed-days-title"
-      className="flex max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] min-w-0 flex-col rounded-md border border-border bg-card"
-    >
-      <div className="flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
+    <nav aria-label="Jump to a day" className="flex min-w-0 flex-col border border-border bg-card lg:max-h-[calc(100dvh-var(--app-header-h,0px)-4rem)]">
+      <div className="hidden min-h-12 shrink-0 lg:flex items-center justify-between gap-3 border-b border-border px-4">
         <h2 id="feed-days-title" className="text-base font-semibold leading-snug tracking-[-0.01em] text-foreground">
           Days
         </h2>
         <span className="font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">{days.length}</span>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto py-1">
+      <div className="flex overflow-x-auto overscroll-x-contain lg:hidden">
+        {days.map((day) => (
+          <a key={day.id} href={`#${day.id}`} aria-label={day.label}
+            className="flex min-h-11 shrink-0 items-center border-r border-border px-4 text-sm hover:bg-[var(--ink-3)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+            {day.monthLabel.split(" ")[0].slice(0, 3)} {day.shortLabel}
+          </a>
+        ))}
+      </div>
+      <div className="hidden min-h-0 flex-1 overflow-y-auto py-1 lg:block">
         {months.map((month, index) => (
           <details key={`${month.label}-${index}`} open={index === 0} className="group">
-            <summary className="flex h-8 cursor-pointer list-none items-center gap-2 px-4 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <summary className="flex h-10 cursor-pointer list-none items-center gap-2 px-4 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
               <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-90" />
               <span className="min-w-0 flex-1 truncate">{month.label}</span>
               <span className="font-mono-broadcast tabular-nums">{month.posts}</span>
@@ -305,7 +303,7 @@ export function SlackDayIndex({ days }: { days: FeedDay[] }) {
                 <li key={day.id}>
                   <a
                     href={`#${day.id}`}
-                    className="flex h-8 items-center gap-2 pl-9 pr-4 text-[13px] text-[var(--ink-text)] transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="flex h-10 items-center gap-2 pl-9 pr-4 text-[13px] text-[var(--ink-text)] transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     <span className="min-w-0 flex-1 truncate">{day.shortLabel}</span>
                     <span className="font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">{day.items.length}</span>

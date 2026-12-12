@@ -97,7 +97,7 @@ function StageCellLink({ cell, changed }: { cell: StageCell; changed: boolean })
       aria-current={cell.active ? "page" : undefined}
       title={cell.title ?? (word ? `${cell.label} · ${word}` : cell.label)}
       className={cn(
-        "relative flex h-14 min-w-0 flex-col justify-center gap-1.5 px-1.5 pt-1 transition-colors sm:h-16 sm:px-3",
+        "relative flex h-16 min-w-0 flex-col justify-center gap-1.5 px-1 pt-1 transition-colors sm:h-[72px] sm:px-3 lg:px-4 xl:h-auto xl:min-h-[72px] xl:px-3 xl:py-3",
         FOCUS,
         cell.active ? ACTIVE : "hover:bg-[var(--ink-3)]"
       )}
@@ -117,7 +117,7 @@ function StageCellLink({ cell, changed }: { cell: StageCell; changed: boolean })
         ) : null}
         {word && showWord ? (
           <>
-            <span className="hidden min-w-0 truncate sm:inline">{word}</span>
+            <span className="hidden min-w-0 truncate sm:inline xl:whitespace-normal xl:leading-tight">{word}</span>
             <span className="sr-only sm:hidden">{word}</span>
           </>
         ) : word ? (
@@ -125,15 +125,15 @@ function StageCellLink({ cell, changed }: { cell: StageCell; changed: boolean })
         ) : null}
         {cell.pending ? <span className="sr-only">, where work waits</span> : null}
       </span>
-      <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-        <span className={cn("min-w-0 flex-1 truncate text-xs sm:text-sm", labelClass)}>
+      <span className="flex min-w-0 items-center gap-1.5 sm:gap-2 xl:flex-wrap">
+        <span className={cn("min-w-0 flex-1 truncate text-xs sm:text-sm lg:max-xl:text-base xl:whitespace-normal", labelClass)}>
           <span className="sm:hidden">{cell.shortLabel}</span>
           <span className="hidden sm:inline">{cell.label}</span>
           <span className="sr-only">{segmentsLabel(cell.segments)}</span>
         </span>
         {changed && !cell.active ? <StatusDot tone="new" label="Changed since your last visit" /> : null}
         {cell.meta ? (
-          <span className="hidden shrink-0 font-mono-broadcast text-xs tabular-nums text-muted-foreground xl:inline">
+          <span className="hidden w-full font-mono-broadcast text-xs tabular-nums text-muted-foreground xl:block">
             {cell.meta}
           </span>
         ) : null}
@@ -155,8 +155,8 @@ export function GroupStageBar({
   changed: ReadonlySet<StageCellKey>;
 }) {
   return (
-    <nav aria-label="Stages">
-      <ol className="grid grid-cols-5 gap-1 sm:gap-2">
+    <nav aria-label="Stages" className="min-w-0 xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-6rem)] xl:overflow-y-auto">
+      <ol className="grid grid-cols-5 divide-x divide-border border border-border bg-card xl:grid-cols-1 xl:divide-x-0 xl:divide-y">
         {cells.map((cell) => (
           <li key={cell.key} className="min-w-0">
             <StageCellLink cell={cell} changed={changed.has(cell.key)} />

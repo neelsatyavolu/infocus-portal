@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import {
-  Briefcase,
+  House,
   CalendarDays,
   CheckSquare,
   Clapperboard,
@@ -8,11 +8,10 @@ import {
   Edit3,
   FileText,
   Hourglass,
-  LayoutDashboard,
+  Film,
   ListChecks,
   MapPinned,
   Megaphone,
-  Mic2,
   Newspaper,
   Radio,
   ScrollText,
@@ -27,11 +26,11 @@ import {
 } from "lucide-react";
 import { isInHub, isPackageRoute, type SidebarNavItem, type SidebarNavItemId } from "@/src/lib/sidebar-nav";
 
-export type NavIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+type NavIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
-const NAV_ICONS: Record<SidebarNavItemId, NavIcon> = {
-  dashboard: LayoutDashboard,
-  "my-package": Clapperboard,
+export const NAV_ICONS: Record<SidebarNavItemId, NavIcon> = {
+  dashboard: House,
+  "my-package": Film,
   grades: CheckSquare,
   calendar: CalendarDays,
   groups: UsersRound,
@@ -40,7 +39,7 @@ const NAV_ICONS: Record<SidebarNavItemId, NavIcon> = {
   meetings: Video,
   "extension-requests": Hourglass,
   "grade-editor": Edit3,
-  show: Mic2,
+  show: Clapperboard,
   livestreams: Radio,
   announcements: Megaphone,
   ideas: Newspaper,
@@ -54,11 +53,6 @@ const NAV_ICONS: Record<SidebarNavItemId, NavIcon> = {
   admin: Shield,
   settings: Settings
 };
-
-/** Producers see the dashboard as "Packages" with a briefcase. */
-export function navIconFor(id: SidebarNavItemId, isProducer: boolean): NavIcon {
-  return id === "dashboard" && isProducer ? Briefcase : NAV_ICONS[id];
-}
 
 /** Whether a sidebar or phone tab item is the page you're on (hub items stay lit on every tab). */
 export function isNavItemActive(item: SidebarNavItem, pathname: string, onMeetHost: boolean) {

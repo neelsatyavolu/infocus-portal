@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { Panel } from "@/components/kit/panel";
-import { StatusTag } from "@/components/kit/status-tag";
+import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { MarketingPage } from "@/components/public-marketing/marketing-page";
 import { buttonVariants } from "@/components/ui/button";
@@ -32,12 +30,6 @@ const workflow = [
 
 export const metadata: Metadata = { title: "Workflow" };
 
-/**
- * Each step card keeps its "Production-ready step" marker, as a neutral tag in a status slot
- * pinned to the card's bottom, so the tags line up across a row. Four cards to a row only from
- * xl, where the tag fits on one line. The page's own action (Start reviewing, into the Portal) is
- * the primary, last, as on /security; View security is the outline beside it.
- */
 export default function WorkflowPage() {
   return (
     <MarketingPage active="workflow">
@@ -59,27 +51,12 @@ export default function WorkflowPage() {
           }
         />
 
-        <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ol className="divide-y divide-border border border-border bg-card px-5 md:px-8">
           {workflow.map((step) => (
-            <li key={step.step} className="min-w-0">
-              <Panel as="div" bodyClassName="flex flex-col">
-                <div className="flex items-center gap-3">
-                  <span
-                    aria-hidden
-                    className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[var(--ink-3)] text-sm font-semibold text-foreground"
-                  >
-                    {step.step}
-                  </span>
-                  <h2 className="min-w-0 text-lg font-semibold leading-snug text-foreground">
-                    <span className="sr-only">{step.step}. </span>
-                    {step.title}
-                  </h2>
-                </div>
-                <p className="mt-3 text-sm text-muted-foreground">{step.body}</p>
-                <div className="mt-auto pt-4">
-                  <StatusTag icon={CheckCircle2}>Production-ready step</StatusTag>
-                </div>
-              </Panel>
+            <li key={step.step} className="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 py-6 md:grid-cols-[3rem_12rem_minmax(0,1fr)]">
+              <span className="font-mono-broadcast text-base tabular-nums text-brand-green">{String(step.step).padStart(2, "0")}</span>
+              <h2 className="text-xl font-semibold tracking-tight">{step.title}</h2>
+              <p className="max-w-[64ch] text-[15px] leading-relaxed text-[var(--ink-text)] max-md:col-start-2">{step.body}</p>
             </li>
           ))}
         </ol>

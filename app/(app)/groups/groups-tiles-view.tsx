@@ -6,7 +6,6 @@ import { LayoutGrid, ListFilter } from "lucide-react";
 import { EmptyState } from "@/components/kit/empty-state";
 import { cycleLabel } from "@/components/kit/format";
 import { KeyHints } from "@/components/kit/kbd";
-import { CardGrid } from "@/components/kit/layout";
 import { SectionHeader } from "@/components/kit/section";
 import { CardGridSkeleton, LoadingRegion, Skeleton } from "@/components/kit/skeleton";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -14,7 +13,7 @@ import { GroupTile } from "./group-tile";
 import type { GroupRowView } from "./group-row-model";
 import type { GroupsFilter } from "./groups-toolbar";
 
-const TILE_GRID_MIN = "20rem";
+const TILE_GRID = "grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr))]";
 const OTHER_GROUPS_ID = "groups-other-tiles";
 const KEY_HINTS = [
   { keys: ["J", "K"], label: "Move" },
@@ -34,11 +33,11 @@ type TileHandlers = {
 
 function TileGrid({ views, handlers }: { views: GroupRowView[]; handlers: TileHandlers }) {
   return (
-    <CardGrid minItemWidth={TILE_GRID_MIN} className="mt-3 max-md:gap-3">
+    <div className={`mt-4 ${TILE_GRID}`}>
       {views.map((view) => (
         <GroupTile key={view.key} view={view} onNotesSaved={handlers.onNotesSaved} onPitchApproved={handlers.onPitchApproved} />
       ))}
-    </CardGrid>
+    </div>
   );
 }
 
@@ -51,8 +50,8 @@ export function GroupsTilesSkeleton() {
       </div>
       <CardGridSkeleton
         count={6}
-        className="grid gap-3 md:gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))]"
-        itemClassName="h-[9rem] md:h-[8.5rem]"
+        className={TILE_GRID}
+        itemClassName="h-60"
       />
     </LoadingRegion>
   );
@@ -127,7 +126,7 @@ export function GroupsTilesView({
   const otherShown = otherOpen || filtered;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2+span]:rounded-sm [&_h2+span]:bg-brand-green/10 [&_h2+span]:px-2 [&_h2+span]:py-0.5 [&_h2+span]:text-brand-green">
       {needsYou.length > 0 ? (
         <section aria-labelledby="groups-needs-you">
           <SectionHeader id="groups-needs-you" title="Needs you" count={needsYou.length} actions={hints("needs-you")} />

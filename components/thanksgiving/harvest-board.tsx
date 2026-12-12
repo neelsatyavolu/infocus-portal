@@ -76,10 +76,10 @@ export function HarvestBoard({
   moves?: Readonly<Record<string, RankMove>>;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+    <div className="overflow-x-auto border border-border bg-card">
       <table className="w-full min-w-0 text-sm">
         <thead>
-          <tr className="border-b border-border text-left text-xs text-muted-foreground">
+          <tr className="border-b border-border bg-[var(--ink-3)] text-left text-[11px] uppercase tracking-[0.11em] text-muted-foreground">
             <th scope="col" className="w-12 px-3 py-2 font-medium">
               #
             </th>
@@ -115,7 +115,7 @@ export function HarvestBoard({
             return (
               <tr key={row.userId} className={cn(mine && "bg-[var(--brand-green)]/10")} aria-current={mine ? "true" : undefined}>
                 <td className={cn(NUMBER, "px-3 py-2 text-muted-foreground")}>{row.rank}</td>
-                <td className="max-w-[16rem] truncate px-3 py-2 font-medium text-foreground">
+                <td className="min-w-32 max-w-[16rem] break-words px-3 py-3 font-medium text-foreground">
                   {row.name}
                   {mine ? <span className="ml-2 text-xs font-normal text-muted-foreground">You</span> : null}
                   <MoveTag move={moves?.[row.userId]} />

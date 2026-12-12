@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, type LucideIcon } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { PanelHeader } from "@/components/kit/panel";
 import { SegmentedControl as KitSegmentedControl } from "@/components/kit/segmented-control";
 import { CountBadge, StatusTag } from "@/components/kit/status-tag";
+import { SECTION_RAIL, tabItemClass } from "@/components/kit/tab-styles";
 import { PageHeader } from "@/components/page-header";
 import { cn } from "@/src/lib/utils";
 
@@ -19,6 +20,7 @@ export type SettingsNavStatus = { label: string; tone: "ok" | "warn" | "danger" 
 export type SettingsNavItem = {
   id: string;
   label: string;
+  icon?: LucideIcon;
   badge?: number | null;
   tone?: "danger";
   /** A tag beside the item (OFF, NOT SET, FAILED). On the phone strip warn/danger show as an icon. */
@@ -26,7 +28,7 @@ export type SettingsNavItem = {
 };
 
 /** Below the sticky app header: a section counts as current once its top passes this line. */
-const ACTIVE_LINE_PX = 120;
+const ACTIVE_LINE_PX = 156;
 /** After a nav click, ignore scroll updates this long so the clicked item stays highlighted. */
 const CLICK_HOLD_MS = 600;
 
@@ -59,8 +61,12 @@ function useActiveSection(key: string) {
     }
 
     // Capture catches the Portal's inner scroll container (lg) as well as the window (phones).
+    const frame = window.requestAnimationFrame(() => update());
     document.addEventListener("scroll", update, { capture: true, passive: true });
-    return () => document.removeEventListener("scroll", update, { capture: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", update, { capture: true });
+    };
   }, [key, heldUntil]);
 
   function select(id: string) {
@@ -71,23 +77,49 @@ function useActiveSection(key: string) {
   return [active, select] as const;
 }
 
-function NavStatus({ status }: { status: SettingsNavStatus }) {
+function NavStatus({ status, active }: { status: SettingsNavStatus; active: boolean }) {
   const alert = status.tone === "warn" || status.tone === "danger";
   return (
     <>
-      <span className="hidden lg:inline-flex">
-        <StatusTag size="sm" tone={status.tone}>
+      <span className="hidden max-w-full xl:inline-flex">
+        <StatusTag size="sm" tone={active ? "neutral" : status.tone} wrap>
           {status.label}
         </StatusTag>
       </span>
       {alert ? (
         <AlertTriangle
           aria-hidden
-          className={cn("h-3 w-3 shrink-0 lg:hidden", status.tone === "danger" ? "text-danger" : "text-[var(--brand-amber)]")}
+          className={cn("size-4 shrink-0 xl:hidden", !active && (status.tone === "danger" ? "text-danger" : "text-[var(--brand-amber)]"))}
         />
       ) : null}
-      <span className="sr-only lg:hidden">{status.label}</span>
+      <span className="sr-only xl:hidden">{status.label}</span>
     </>
+  );
+}
+
+/** Jump to sections without unmounting forms or losing edits. */
+export function SectionLinks({ nav, label }: { nav: SettingsNavItem[]; label: string }) {
+  const [active, setActive] = useActiveSection(nav.map((item) => item.id).join("|"));
+  return (
+    <nav aria-label={label} className={cn(SECTION_RAIL, "max-xl:sticky max-xl:top-[calc(var(--app-header-h,0px)+1.5rem)] max-xl:z-20")}>
+      {nav.map(({ icon: Icon, ...item }) => {
+        const current = active === item.id;
+        return (
+          <a
+            key={item.id}
+            href={`#${item.id}`}
+            onClick={() => setActive(item.id)}
+            aria-current={current ? "location" : undefined}
+            className={cn(tabItemClass(current, "rail"), "xl:flex-wrap", item.tone === "danger" && !current && "text-danger")}
+          >
+            {Icon && <Icon className="hidden size-4 shrink-0 xl:block" aria-hidden />}
+            <span className="min-w-0 xl:grow">{item.label}</span>
+            {item.status ? <NavStatus status={item.status} active={current} /> : null}
+            {item.badge ? <CountBadge count={item.badge} tone={current ? "onBrand" : "neutral"} /> : null}
+          </a>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -100,43 +132,12 @@ export function SettingsLayout({
   nav: SettingsNavItem[];
   children: ReactNode;
 }) {
-  const [active, setActive] = useActiveSection(nav.map((item) => item.id).join("|"));
-
   return (
-    <div className="route-enter w-full space-y-6 lg:space-y-8">
-      {header}
-      <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
-        <nav
-          aria-label="Sections"
-          className="sticky top-[var(--app-header-h,0px)] z-30 mb-6 overflow-x-auto border-b border-border bg-background [scrollbar-width:none] lg:top-24 lg:z-auto lg:mb-0 lg:self-start lg:overflow-visible lg:border-b-0 lg:bg-transparent [&::-webkit-scrollbar]:hidden"
-        >
-          <ul className="flex lg:flex-col lg:gap-0.5">
-            {nav.map((item) => {
-              const current = active === item.id;
-              return (
-                <li key={item.id} className="shrink-0">
-                  <a
-                    href={`#${item.id}`}
-                    onClick={() => setActive(item.id)}
-                    aria-current={current ? "location" : undefined}
-                    className={cn(
-                      "flex h-10 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm transition-colors lg:h-9 lg:border-b-0 lg:border-l-2",
-                      current
-                        ? "border-[var(--brand-green)] font-medium text-foreground"
-                        : "border-transparent text-muted-foreground hover:text-foreground lg:hover:bg-[var(--ink-3)]",
-                      item.tone === "danger" && "text-danger hover:text-danger"
-                    )}
-                  >
-                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    {item.status ? <NavStatus status={item.status} /> : null}
-                    {item.badge ? <CountBadge count={item.badge} tone="neutral" /> : null}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        <div className="@container min-w-0 space-y-10">{children}</div>
+    <div className="route-enter grid w-full items-start gap-6 xl:grid-cols-[13rem_minmax(0,1fr)]">
+      <SectionLinks nav={nav} label="Settings sections" />
+      <div className="@container min-w-0 space-y-8">
+        {header}
+        {children}
       </div>
     </div>
   );
@@ -201,7 +202,7 @@ export function SettingsSection({
           <div className="flex min-h-8 flex-wrap items-center gap-2">
             <h2
               id={`${id}-title`}
-              className={cn("text-lg font-semibold tracking-[-0.01em] text-foreground", tone === "danger" && "text-danger")}
+              className={cn("text-xl font-semibold tracking-[-0.01em] text-foreground md:text-2xl", tone === "danger" && "text-danger")}
             >
               {title}
             </h2>

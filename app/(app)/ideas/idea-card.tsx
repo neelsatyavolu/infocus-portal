@@ -29,7 +29,7 @@ export function IdeaCard({ idea, wide = "never", className }: { idea: IdeaSugges
   return (
     <article
       className={cn(
-        "row-span-4 grid grid-rows-subgrid gap-y-3 rounded-md border border-border bg-card p-4 sm:p-5",
+        "row-span-4 grid min-w-0 grid-rows-subgrid gap-y-4 break-words border border-border bg-card p-4 sm:p-5",
         layout?.card,
         className
       )}
@@ -38,7 +38,7 @@ export function IdeaCard({ idea, wide = "never", className }: { idea: IdeaSugges
       <p className="max-w-[68ch] text-[15px] leading-relaxed text-[var(--ink-text)]">{idea.pitch}</p>
       {/* Not a box of its own in a normal card (its two blocks are rows of the subgrid). */}
       <div className={cn("contents", layout?.side)}>
-        <div className="self-start border-l-2 border-[var(--brand-fill)] pl-3">
+        <div className="self-start bg-brand-green/10 p-3">
           <p className={cn(fieldLabelClass, "text-[var(--brand-green)]")}>Paly angle</p>
           <p className="mt-1 max-w-[68ch] text-sm leading-relaxed text-foreground">{idea.angle}</p>
         </div>

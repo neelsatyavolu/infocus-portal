@@ -136,7 +136,7 @@ export function ReviewPlayer({
     stageContent = (
       <div
         ref={canvasRef}
-        className="relative overflow-hidden rounded-md border border-border bg-black max-lg:portrait:rounded-none max-lg:portrait:border-0"
+        className="relative overflow-hidden border border-border bg-black max-lg:portrait:border-0"
         onClick={onCanvasClick}
       >
         <Image
@@ -194,7 +194,7 @@ export function ReviewPlayer({
   } else if (!isImageReview && version?.playbackUrl) {
     stageContent = (
       <>
-        <div className="relative overflow-hidden rounded-md border border-border bg-black max-lg:portrait:rounded-none max-lg:portrait:border-0">
+        <div className="relative overflow-hidden border border-border bg-black max-lg:portrait:border-0">
           <video
             key={version.id}
             ref={videoRef}
@@ -319,7 +319,7 @@ export function ReviewPlayer({
     <div
       ref={cardRef}
       className={cn(
-        "rounded-md border border-border bg-card p-2 sm:p-4 lg:flex lg:h-full lg:flex-col lg:justify-center",
+        "border border-border bg-card p-2 sm:p-3 lg:flex lg:h-full lg:flex-col lg:justify-center",
         // Upright phones and tablets: flush, so the picture uses the column's full width.
         "max-lg:portrait:rounded-none max-lg:portrait:border-x-0 max-lg:portrait:p-0",
         PINNED_PLAYER_CLASS

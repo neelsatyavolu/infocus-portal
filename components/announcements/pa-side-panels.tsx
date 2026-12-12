@@ -9,7 +9,7 @@ const ANNOUNCER_SLOTS = [0, 1] as const;
 /** Who reads this PA, from the Master Calendar: the rail beside the editor (xl and up only). */
 export function OnTheMicPanel({ announcers, className }: { announcers: string[]; className?: string }) {
   return (
-    <Panel id="pa-mic" title="On the mic" titleAs="h2" description="Assigned in the Master Calendar." className={className}>
+    <Panel id="pa-mic" title="On the mic" titleAs="h2" className={className}>
       <KeyValueList
         dense
         labelWidth="7rem"
@@ -28,7 +28,7 @@ export function OnTheMicPanel({ announcers, className }: { announcers: string[];
 }
 
 const AUTOFILL_TEXT =
-  "Untouched scripts auto-fill with announcements for the PA date, formatted with Gemini. Review the wording before reading. Saved edits are preserved.";
+  "Gemini formats the announcements for this PA date. Check the wording before reading. Auto-fill keeps your saved edits.";
 
 /** Where the script's announcements come from: the rail's second panel (xl and up only). */
 export function AnnouncementsToReadPanel({ className }: { className?: string }) {

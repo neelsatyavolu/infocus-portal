@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ExternalLink, Loader2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { VideoPlayer } from "@/components/kit/video-player";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -226,8 +226,6 @@ export function ShowUploadDialog({
   }
 
   const publication = state?.publication ?? null;
-  // Widens when a file is picked (thumbnail beside progress, then beside the form), never mid-step.
-  const wide = phase === "uploading" || phase === "review";
   const reviewingEdit = Boolean(edited) && !file;
   const preview = reviewingEdit && edited ? (
     <VideoPlayer
@@ -244,10 +242,19 @@ export function ShowUploadDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => (phase === "uploading" && !next ? undefined : onOpenChange(next))}>
       {/* The upload can't be interrupted, so there is no close button while it runs. */}
-      <DialogContent hideClose={phase === "uploading"} className={wide ? "sm:max-w-3xl" : "sm:max-w-xl"}>
-        <DialogHeader>
-          <div className="flex flex-wrap items-center justify-center gap-2 pr-8 sm:justify-start">
-            <DialogTitle>Upload show</DialogTitle>
+      <DialogContent
+        hideClose
+        className="h-dvh max-h-none w-full max-w-none content-start gap-6 border-none bg-background sm:rounded-none [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-5xl"
+      >
+        <DialogHeader className="text-left">
+          {phase !== "uploading" ? (
+            <Button type="button" variant="ghost" className="mb-3 h-10 self-start px-0" onClick={() => onOpenChange(false)}>
+              <ArrowLeft aria-hidden />
+              {edited ? "Back to Editing" : "Back to The Show"}
+            </Button>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <DialogTitle className="text-3xl font-semibold">Upload show</DialogTitle>
             {phase === "status" && publication ? (
               <span aria-live="polite" className="inline-flex">
                 <PublicationTag status={publication.status} />

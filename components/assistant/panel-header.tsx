@@ -3,7 +3,6 @@
 import { useRef, type KeyboardEvent } from "react";
 import { X } from "lucide-react";
 import { CountBadge, StatusDot } from "@/components/kit/status-tag";
-import { tabItemClass } from "@/components/kit/tab-styles";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
 
@@ -23,7 +22,7 @@ export function panelPaneId(idPrefix: string, mode: PanelMode) {
 }
 
 /**
- * The panel's one header row: underline tabs (the HubTabs look) on the left, Clear and Close
+ * The panel’s header row: mode switcher on the left, Clear and Close
  * on the right. Every control in the row is one height: 36px, or 44px on touch screens.
  */
 export function PanelHeader({
@@ -85,10 +84,7 @@ export function PanelHeader({
       <div
         role="tablist"
         aria-label="Assistant and Messages"
-        className={cn(
-          "flex min-w-0 items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-          touch ? "gap-4" : "gap-6"
-        )}
+        className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {TABS.map((tab) => {
           const active = mode === tab.id;
@@ -106,11 +102,14 @@ export function PanelHeader({
               tabIndex={active ? 0 : -1}
               onClick={() => onModeChange(tab.id, "click")}
               onKeyDown={onTabKeyDown}
-              className={cn(tabItemClass(active, "lg"), touch ? "h-14" : "h-12")}
+              className={cn(
+                "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-[var(--ink-3)]"
+              )}
             >
               {tab.label}
               {tab.id === "messages" ? (
-                <CountBadge count={unread} srLabel={`${unread} unread`} />
+                <CountBadge count={unread} tone={active ? "onBrand" : "brand"} srLabel={`${unread} unread`} />
               ) : assistantNews ? (
                 <StatusDot tone="new" label="New reply" />
               ) : null}

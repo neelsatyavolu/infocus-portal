@@ -24,6 +24,8 @@ First broadcast: **Friday, September 4, 2026**. Earlier Wed/Fri are class days. 
 
 Everyone signed in can view the calendar. Producers (associate producer and up) can edit it. It starts at September 2026. The month you are viewing is the page title; use the arrows or **Today** beside it to change months (on the current month, **Today** jumps to today's day). The month is kept in the link (`/master-calendar?month=2026-11`), so reloading or sharing it opens the same month.
 
+The month header counts shows, PA days and days off. Students can open the next show in that month directly from the row below the header. It includes the anchors once assigned. Producers see **Assign cast** for the first upcoming show or PA day with an open slot instead, then the next show when all slots are filled.
+
 **The month.** On a wide window the month is a grid, one column per weekday. In the grid, two or more days off in a row that week with the same name and no notes of their own (for example, a break or **Finals week**) are one short bar with the dates and the name printed once; each day in the bar can still be clicked on its own. Today and a day off with its own notes keep their own cell. On a phone or a narrower window, and also while the Day panel is open beside the month until the window is wide enough for both, the month is a list instead: one row per weekday in date order, grouped by week, with the current week marked **This week**. The list starts at this week: weeks that are already over fold behind **Show earlier weeks** at the top (a class day shows its photo on the right, and every day off keeps its own row). Each day shows a short summary:
 
 - **Show days:** **Anchors**, **SM** (show manager; producers see "auto" when it comes from the rotation), and **Queue** (up to two packages queued for that show in the Publishing Queue, then "+N more"). A special show also shows its name as a tag.
@@ -32,17 +34,16 @@ Everyone signed in can view the calendar. Producers (associate producer and up) 
 - **Class days:** a scenic photo and the day's notes.
 - **Birthdays (any school day):** **Bday** and the names of people whose birthday it is, from Settings → Profile → **Birthday**. A birthday on a weekend or a day off moves back to the nearest school day before it, with the real date beside the name (for example, "Otto (Sun, Nov 8)"). That can be in the month before (a Sunday, November 1 birthday shows on Friday, October 30). The Day panel lists them under **Birthdays** for everyone. Birthdays aren't written into the calendar cell or the Google Doc. The Slack birthday post in #announcements goes out on the real date at 12:00 AM Pacific, not the moved-back day (see `notifications.md`).
 - **Holidays and finals weeks:** the day's name (for example, **No School** or **Finals week**), or the notes a producer wrote for that day. A day off with its own notes also gets a **Holiday** tag on the month; the Day panel always shows the **Holiday** tag.
-- A tag also marks a day that breaks the usual pattern (for example, **Show** on a Tuesday).
+- Each school day shows its actual schedule, including special shows and changes to the usual pattern.
 
 For producers, an upcoming show or PA day with an empty slot says **Needed**, and the header sums it up ("2 shows need anchors", "1 PA day needs announcers", or **Cast complete**). Past days never count.
 
 **The Day panel.** Click or tap a day to open it in the Day panel. Where it opens depends on the window's width:
 
 - **Wide window:** beside the month, never over it. Producers keep it docked there, already open on the first upcoming day that still needs people (otherwise today, or the month's first weekday); **Hide day panel** in its header folds it away, and **Show day panel** next to the month arrows brings it back. With the panel hidden, and for everyone else, clicking a day opens the panel beside the month for that day; **Show day panel** keeps it docked. The browser remembers the choice. While the panel is beside it, the month shows as the list until the window is wide enough for the grid and the panel together.
-- **Medium window:** the month is already the list, and the panel opens as a drawer over the right side of it (the list stays as it is).
-- **Phone or narrow window:** a sheet that covers the page, below the top bar and above the tab bar.
+- **Phone or narrow window.** The day replaces the month in the same page. **Back to month** returns you to the selected date.
 
-**Previous day** / **Next day** in its header (or the **K** / **J** keys) step through the month's weekdays; **×** or **Esc** closes it when it was opened for a day. Viewers see everything read-only, including the full Spirit Week crew lists. Producers edit the day there:
+**Previous day** and **Next day** in the header (or the **K** and **J** keys) step through the month’s weekdays. **Esc** closes a day you opened, as does **×** on wide screens. Viewers see everything read-only, including the full Spirit Week crew lists. Producers edit the day there:
 
 - **Show days:** **Anchors** (two slots, with **Randomize**), **Show manager** (with **Use rotation** after an override), and the **Queue**.
 - **PA days:** **PA announcers** (two slots, with **Randomize**).
@@ -81,9 +82,9 @@ Nicknames are what the dropdowns show. Each name dropdown (here and on The Show)
 
 ## The Show (`/show-roles`)
 
-Producer page (associate producer and up) for one show date. It opens on the next show (today, if today is a show day). The header shows the date and when it airs (**Live today**, **Live in N days**, or **Aired N days ago**), with **Upload show** (below) and **Open script** / **Create script** (opens Teleprompter for this show date). A **No show this day** tag appears when the calendar no longer has a show on a coming date (from tomorrow through the eighth upcoming show); the line under the title then just says how far away the date is.
+Full-page workspace for associate producers and up. **Show roles** and **Packages** sit beside **Cast** and **Automatic editing** on wide screens and stack on phones. It opens on the next show (today, if today is a show day). The header shows the date, assigned anchors and when it airs (**Live today**, **Live in N days**, or **Aired N days ago**), with **Upload show** (below) and **Open script** / **Create script** (opens Teleprompter for this show date). A **No show this day** tag appears when the calendar no longer has a show on a coming date (from tomorrow through the eighth upcoming show); the line under the title then just says how far away the date is.
 
-- **Show strip:** one cell for each of the next eight shows, with its package count and show manager; the open show has a green underline. Picking one switches at once and puts the date in the link (`/show-roles?date=YYYY-MM-DD`), so reloading or sharing keeps that show. A show that already aired (from an emailed link) gets its own cell, marked **Aired**.
+- **Show strip:** one cell for each of the next eight shows, with its package count and show manager; the open show has a solid green background. Picking one switches at once and puts the date in the link (`/show-roles?date=YYYY-MM-DD`), so reloading or sharing keeps that show. A show that already aired (from an emailed link) gets its own cell, marked **Aired**.
 - **Are the show roles right?:** on a show day, from the day before the show (shows are filmed the school day before they air) until someone confirms, a banner at the top asks the show manager to check the cast and crew and press **Roles are correct**. Fix anchors and the show manager on this page, and crew roles with **Open generator**. After filming, the show manager is emailed every 3 hours until the roles are confirmed. Once confirmed, Show roles shows **Checked after filming by …** (separate from the generator's per-role **Confirmed** tags). While a change saves, the show strip waits until it's done.
 - **Cast:** **Show manager** (tagged **Rotation**, which rotates across EPs and APs, or **Manual**; **Use rotation** returns a hand-picked show to the rotation) and **Anchors** (**Anchor 1** and **Anchor 2**) with **Randomize**, with the same rules as the calendar. Changes save to the calendar, and a **Saving** tag shows while they do. The anchor dropdowns grey out anyone who already anchored that month. These dropdowns use the generator roster, which also lists advisers and super admin.
 - **Show roles:** that date's crew, each marked **Confirmed** or **Pending** with the generator's confirmations, and an **N/5 confirmed** count. **Open generator** opens the Show Roles Generator (below).
@@ -92,7 +93,7 @@ Producer page (associate producer and up) for one show date. It opens on the nex
 
 ### Upload show (to YouTube)
 
-Any producer (associate producer and up) can press **Upload show** at the top of The Show for the selected show date.
+Any producer (associate producer and up) can press **Upload show** at the top of The Show for the selected show date. Upload and review fill the screen. **Back to The Show** returns to the selected date.
 
 1. **Choose show video.** The file uploads to InFocus Drive (`Package Storage/Shows/<date>/`) with a progress bar, and the thumbnail frame appears beside it. Keep the window open until it finishes; it can't be closed during the upload.
 2. **Review.** Everything is editable before it goes to YouTube:
@@ -119,7 +120,7 @@ The show selector includes every saved date, including past shows; the latest fo
 
 ## Editing (`/editing`)
 
-Producer page (associate producer and up) for automatic editing. It's a tab of The Show, between **The Show** and **Publishing Queue**, and the sidebar's The Show item stays lit on it. An editing machine (the team MacBook, or for now someone's own laptop) cuts the show on its own: it picks the takes, replaces every old switcher graphic with fresh ones, levels the audio and checks the result.
+Producer page (associate producer and up) for automatic editing. It's a tab of The Show, between **The Show** and **Publishing Queue**, and The Show stays highlighted in the main navigation. An editing machine (the team MacBook, or for now someone's own laptop) cuts the show on its own: it picks the takes, replaces every old switcher graphic with fresh ones, levels the audio and checks the result.
 
 - **Header:** the show date being edited, and a tag for the active editing machine on every view: **Editor online · <machine> · <version>** (with **busy** while it edits), **Editor offline · <machine> · last seen …**, **Editor needs attention · …**, or **No editor linked**. An edit started while it's offline waits until it's back.
 - **Show strip:** the same show strip as The Show. It opens on the same show The Show opens on, and the date is in the link (`/editing?date=YYYY-MM-DD`).

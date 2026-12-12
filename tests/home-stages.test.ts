@@ -17,6 +17,15 @@ describe("homeStageSteps", () => {
     expect(steps.map((step) => step.tone)).toEqual(["done", "done", "current", "locked"]);
   });
 
+  it("keeps submitted cuts in review until the next stage is open", () => {
+    const steps = homeStageSteps([
+      { ...stage("initialCut", true), status: "stage-3" },
+      { ...stage("finalCut", false), status: "locked" }
+    ]);
+    expect(steps.map((step) => step.tone)).toEqual(["current", "locked"]);
+    expect(homeStageSteps([{ ...stage("finalCut", false), status: "submitted" }])[0].tone).toBe("done");
+  });
+
   it("links each stage to its cycle page", () => {
     const steps = homeStageSteps([
       stage("proofOfContact", false),

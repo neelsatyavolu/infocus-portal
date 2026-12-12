@@ -98,7 +98,7 @@ export function GradeEditorHeader({
         <span
           title={`Packages (final cuts, check-ins, livestream) ${grading.weights.packages}%, Participation ${grading.weights.participation}%, Portfolio ${grading.weights.portfolio}%. Only work that is due or graded counts, like the student gradebook.`}
         >
-          {totalsReporterCount} reporters · weighted 55 / 35 / 10, work due so far
+          {totalsReporterCount} reporters · Packages {grading.weights.packages}% · Participation {grading.weights.participation}% · Portfolio {grading.weights.portfolio}%
         </span>
       )
     ) : viewMode === "student" ? (
@@ -135,6 +135,7 @@ export function GradeEditorHeader({
   return (
     <PageHeader
       size="compact"
+      className="items-center md:px-6"
       eyebrow="Grade Editor"
       status={status}
       title={title}

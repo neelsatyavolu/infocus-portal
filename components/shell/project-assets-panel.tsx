@@ -144,14 +144,14 @@ function AssetRow({
         aria-current={destination.active ? "page" : undefined}
         style={depth > 0 ? { paddingLeft: `${0.5 + depth * 0.75}rem` } : undefined}
         className={cn(
-          "flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex min-h-10 min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           destination.active
             ? "bg-[var(--brand-green)]/10 font-medium text-foreground"
             : "text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
         )}
       >
         <Icon className={cn("h-4 w-4 shrink-0", destination.active && "text-[var(--brand-green)]")} aria-hidden />
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span className="min-w-0 flex-1 break-words leading-snug">{label}</span>
         {destination.count !== null ? (
           <span className="font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">{destination.count}</span>
         ) : countLoading ? (
@@ -192,7 +192,7 @@ function SectionToggle({ label, count, open, onToggle }: { label: string; count?
 }
 
 /**
- * The project's assets panel (lg, project asset pages): one 56px header on the top bar's line,
+ * The project's assets panel (lg, project asset pages): a sticky folder tree below the global header,
  * then one row style for every destination (project, Videos, folders, Recently Deleted), share
  * links for people who may see them, and storage. The header chevron folds the asset tree
  * (project, folders, Recently Deleted; Videos stays, as before), and the Folders and Share links
@@ -244,7 +244,7 @@ export function ProjectAssetsPanel({
   return (
     <aside
       aria-label="Project assets"
-      className="hidden border-r border-border bg-[var(--ink)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col"
+      className="hidden min-w-0 rounded-md border border-border bg-card lg:sticky lg:top-[calc(var(--app-header-h,0px)+2rem)] lg:flex lg:h-[calc(100dvh-var(--app-header-h,0px)-6rem)] lg:flex-col"
     >
       <div className="flex h-14 shrink-0 items-center gap-1 border-b border-border pl-4 pr-2">
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">Assets</h2>
@@ -301,7 +301,7 @@ export function ProjectAssetsPanel({
                 <button
                   type="button"
                   onClick={onCreateFolder}
-                  className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <FolderPlus className="h-4 w-4 shrink-0" aria-hidden />
                   No folders yet · Create one
@@ -333,7 +333,7 @@ export function ProjectAssetsPanel({
                         type="button"
                         onClick={() => void copyShareLink(link.token)}
                         aria-label={`Copy ${label.toLowerCase()}`}
-                        className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Link2 className="h-4 w-4 shrink-0" aria-hidden />
                         <span className="min-w-0 flex-1 truncate text-left">{label}</span>

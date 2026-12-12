@@ -160,13 +160,13 @@ export default function PasswordsClient({ access }: { access: VaultAccess }) {
   }
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter space-y-6">
       <PageHeader
-        eyebrow={full ? "Producer view" : "Shared with you"}
+        eyebrow={<><KeyRound className="size-4" aria-hidden />{full ? "Producer vault" : "Shared with you"}</>}
         title="Passwords"
         description={
           full
-            ? "Shared InFocus logins and 2FA codes. Encrypted at rest; every view is logged."
+            ? "Find shared logins and 2FA codes. Each view is logged."
             : "InFocus logins an executive producer shared with you. Every view is logged."
         }
         actions={

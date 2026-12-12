@@ -23,7 +23,7 @@ function selectShow(event: MouseEvent<HTMLAnchorElement>, item: StripItem, href:
 /**
  * The upcoming shows as equal cells: they fill the column on desktop and scroll sideways inside
  * the strip (never the page) when there isn't room. The chosen show stays in the address (reload
- * and share keep it). The open show is marked like a tab: card fill and a 2px green underline.
+ * and share keep it). The active date has a solid green fill.
  * `disabled` dims it and stops switching (while a save for the open show runs). `hrefFor` is each show's
  * address (The Show's by default; Editing keeps its own page and view).
  */
@@ -55,31 +55,24 @@ export function ShowDateStrip({
     >
       <ol
         ref={stripRef}
-        className="relative grid snap-x snap-mandatory auto-cols-[minmax(6.5rem,1fr)] grid-flow-col gap-2 overflow-x-auto [scrollbar-width:thin]"
+        className="relative grid snap-x snap-mandatory auto-cols-[minmax(8rem,1fr)] grid-flow-col overflow-x-auto border border-border bg-card [scrollbar-width:thin]"
       >
         {items.map((item) => (
-          <li key={item.date} className="min-w-0 snap-start">
+          <li key={item.date} className="min-w-0 snap-start border-r border-border last:border-0">
             <a
               ref={item.active ? activeRef : undefined}
               href={hrefFor(item.date)}
               aria-current={item.active ? "page" : undefined}
               onClick={(event) => selectShow(event, item, hrefFor(item.date))}
               className={cn(
-                "group relative flex h-16 min-w-0 flex-col justify-center gap-0.5 overflow-hidden rounded-md border border-border px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                item.active
-                  ? "bg-card after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[var(--brand-green)]"
-                  : "hover:bg-[var(--ink-3)]"
+                "flex h-20 min-w-0 flex-col justify-center gap-1 px-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4",
+                item.active ? "bg-brand-fill text-on-brand focus-visible:outline-on-brand" : "hover:bg-[var(--ink-3)]"
               )}
             >
-              <span
-                className={cn(
-                  "truncate text-sm",
-                  item.active ? "font-semibold text-foreground" : "font-medium text-muted-foreground group-hover:text-foreground"
-                )}
-              >
-                {item.primary}
+              <span className="text-[15px] font-semibold tracking-[-0.01em]">{item.primary}</span>
+              <span className={cn("line-clamp-2 text-[13px] leading-tight", !item.active && "text-muted-foreground")}>
+                {item.secondary}
               </span>
-              <span className="truncate text-xs text-muted-foreground">{item.secondary}</span>
             </a>
           </li>
         ))}

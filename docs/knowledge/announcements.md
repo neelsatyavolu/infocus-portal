@@ -1,12 +1,12 @@
 # Announcements
 
-One **Announcements** link in the sidebar opens three tabs in the top bar: **Announcements** (the class feed), **Submitted**, and **PA**.
+Open **More → Announcements** to read the class feed, see **Submitted** requests or open the **PA** script. On wide screens these three links sit to the left of the page. On smaller screens they sit above the content.
 
 ## Class feed (`/announcements`)
 
 Posts from the class Slack #announcements channel, grouped by day, for signed-in Portal users. Each post links to Slack (the arrow right after the post's time), and attached files open through the Portal. Slack posts do not send Portal email or push notifications.
 
-Posts that arrived since your last visit carry a **New** tag (remembered per browser; the first visit shows none). On wide screens a **Days** list beside the feed jumps to any day, folded by month. If Slack can't be reached, the error shows at the top and the last posts the Portal loaded stay below it.
+Posts that arrived since your last visit carry a **New** tag (remembered per browser; the first visit shows none). Use the **Days** list beside the feed to jump to a date by month. On small screens swipe along the date strip above the feed and tap a day. If Slack can't be reached, the error shows at the top and the last posts the Portal loaded stay below it.
 
 ## Submit (`/submit-announcement`)
 
@@ -14,11 +14,11 @@ Public form (no Portal login). Anyone can request an InFocus announcement / Frid
 
 The form asks for email, full name, who you are (Paly student, PAUSD employee, parent/guardian, or community member), where it should run (**InFocus only**, **Schoology Update only**, or **Both**), the announcement text, start and end dates, an optional Google Drive media link, and notes. You must agree to the announcement policy. An announcement can run for at most **four consecutive show days**. InFocus may accept, reject, or edit it for grammar, clarity, and unprotected speech.
 
-The form has four numbered sections: **About you**, **Announcement**, **When it runs**, and **Submit**. A **How it works** panel (where announcements run and the Schoology deadline) sits beside the form on wide screens and above it on phones. The announcement box shows a character count (up to 4,000 characters), and **⌘Enter** (Mac) or **Ctrl+Enter** in that box submits the form.
+The form has four numbered sections: **About you**, **Announcement**, **When it runs**, and **Submit**. A **How it works** panel (where announcements run and the Schoology deadline) sits to the left of the form on wide screens and above it on phones. The announcement box shows a character count (up to 4,000 characters), and **⌘Enter** (Mac) or **Ctrl+Enter** in that box submits the form.
 
 ## Submitted (`/announcements/submitted`)
 
-Inbox of those requests, open to everyone signed in. Sections: **Permanent**, **Air today**, **Air tomorrow**, **Upcoming**, **Schoology only**, **Ended** (collapsed; click its title to open it), and **Other**. Copy one announcement or a whole section (**Copy all**). **Submit** opens the public form. The header shows how many there are in all, how many air today and tomorrow (permanent ones count on show days), and when the list was last updated.
+Inbox of those requests, open to everyone signed in. Sections: **Permanent**, **Air today**, **Air tomorrow**, **Upcoming**, **Schoology only**, **Ended** (collapsed; click its title to open it), and **Other**. Copy one announcement or a whole section (**Copy all**). **Submit announcement** opens the public form. The header shows how many there are in all, how many air today and tomorrow (permanent ones count on show days), and when the list was last updated.
 
 The chips under the header (each with its count) show one section at a time; the choice is remembered for that browser tab and falls back to **All** when the section is empty. The round-arrow button refreshes the list. On phones, **College Visits** and **Invite** are in the **⋯** menu.
 

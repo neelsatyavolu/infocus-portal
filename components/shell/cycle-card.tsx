@@ -74,7 +74,7 @@ const CYCLE_COOKIE_MAX_AGE = 60 * 60 * 24 * 90;
 
 /**
  * Picks which cycle the student's tabs show (the server honors it only while they may switch),
- * then reloads (also the assistant's switch_cycle card) so every stage page, the sidebar and the in-memory page copies load that cycle.
+ * then reloads (also the assistant's switch_cycle card) so every stage page, the menu and the in-memory page copies load that cycle.
  */
 export function switchCycle(cycleNumber: number) {
   const secure = window.location.protocol === "https:" ? "; secure" : "";
@@ -83,9 +83,9 @@ export function switchCycle(cycleNumber: number) {
 }
 
 /** "Cycle 1 | Cycle 2 | Cycle 3": the cycles this semester a student was on, or still owes a Final Cut for. */
-function CycleSwitch({ choices, current }: { choices: number[]; current: number | null }) {
+export function CycleSwitch({ choices, current }: { choices: number[]; current: number | null }) {
   return (
-    <div role="group" aria-label="Cycle to work on" className="flex gap-0.5">
+    <div role="group" aria-label="Cycle to work on" className="flex flex-wrap gap-0.5">
       {choices.map((cycleNumber) => {
         const selected = cycleNumber === current;
         return (
@@ -96,7 +96,7 @@ function CycleSwitch({ choices, current }: { choices: number[]; current: number 
             disabled={selected}
             onClick={() => switchCycle(cycleNumber)}
             className={cn(
-              "rounded-sm px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors",
+              "min-h-10 rounded-sm px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               selected
                 ? "bg-[var(--ink-3)] text-foreground"
@@ -111,20 +111,14 @@ function CycleSwitch({ choices, current }: { choices: number[]; current: number 
   );
 }
 
-/**
- * "This cycle" at the foot of the sidebar, for anyone on a package roster: each stage with its
- * result or due date (extension days counted), the one being worked on highlighted, every
- * unlocked stage a link. A student who may switch cycles gets the switch in its header. Short screens keep only the current stage; very short ones
- * keep only the header with the switch (or hide the card when there is no switch), and the icon rail hides it.
- */
-export function SidebarCycleCard({ card, rail }: { card: CycleCard; rail: boolean }) {
+/** Keep the cycle switch and progress available from More on every page. */
+export function SidebarCycleCard({ card }: { card: CycleCard }) {
   return (
     <section
       aria-label={card.cycleNumber ? `Cycle ${card.cycleNumber}` : "This cycle"}
       className={cn(
-        "shrink-0 px-3 pb-3",
-        !card.cycleChoices && "[@media(max-height:700px)]:hidden",
-        rail && "lg:hidden"
+        "mt-2",
+        !card.cycleChoices && "[@media(max-height:700px)]:hidden"
       )}
     >
       <div className="rounded-md border border-border bg-[var(--ink-2)] p-2">
@@ -141,7 +135,7 @@ export function SidebarCycleCard({ card, rail }: { card: CycleCard; rail: boolea
             {`${card.doneCount}/${card.segments.length}`}
           </span>
         </div>
-        <ol className="space-y-0.5 [@media(max-height:700px)]:hidden">
+        <ol className="space-y-0.5 [@media(max-height:700px)]:hidden lg:grid lg:grid-cols-2 lg:gap-x-3">
           {card.stages.map((stage) => (
             <StageRow key={stage.slug} stage={stage} />
           ))}

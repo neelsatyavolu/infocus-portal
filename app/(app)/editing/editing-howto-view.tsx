@@ -54,12 +54,13 @@ export function EditingHowToView({ markdown }: { markdown: string }) {
     return <p className="text-sm text-muted-foreground">The guide isn&rsquo;t available right now.</p>;
   }
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-[72ch] space-y-6">
       {sections.map((section, index) => (
         <Panel
           key={section.heading?.text ?? `intro-${index}`}
           title={section.heading ? <Text content={section.heading.content} /> : undefined}
-          bodyClassName="space-y-3 text-sm leading-relaxed text-muted-foreground"
+          titleAs="h2"
+          bodyClassName="space-y-4 break-words text-[15px] leading-relaxed text-[var(--ink-text)]"
         >
           {section.blocks.map((block, blockIndex) => <BlockView key={blockIndex} block={block} />)}
         </Panel>

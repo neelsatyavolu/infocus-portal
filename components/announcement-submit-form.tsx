@@ -347,11 +347,11 @@ export function AnnouncementSubmitForm({ compact = false }: { compact?: boolean 
   // The rules come first in the page order (read before the form on phones), and sit in the
   // sticky rail beside the form from lg.
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-6">
-      <aside className="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
+    <div className="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
+      <aside className="min-w-0 lg:sticky lg:top-6">
         <AnnouncementRulesPanel />
       </aside>
-      <div className="min-w-0 lg:col-start-1 lg:row-start-1">{main}</div>
+      <div className="min-w-0">{main}</div>
     </div>
   );
 }

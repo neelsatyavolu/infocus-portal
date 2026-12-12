@@ -7,9 +7,9 @@ import { LoadingRegion, Skeleton } from "@/components/kit/skeleton";
  */
 export function ReviewSkeleton({ guest = false }: { guest?: boolean }) {
   return (
-    <LoadingRegion label="Loading review" className="flex flex-col gap-4 lg:h-[calc(100dvh-7.5rem)]">
+    <LoadingRegion label="Loading review" className="flex flex-col gap-4 lg:h-[calc(100dvh-var(--app-header-h,3.5rem)-4rem)]">
       <div aria-hidden className="brand-hero-panel flex flex-wrap items-end gap-x-6 gap-y-4 px-4 py-4 md:px-6">
-        <div className="min-w-0 flex-[1_1_420px]">
+        <div className="min-w-0 flex-[1_1_22rem]">
           <div className="flex min-h-5 items-center gap-3">
             <Skeleton className="h-3 w-40" />
             <Skeleton className="h-5 w-24" />
@@ -38,7 +38,7 @@ export function ReviewSkeleton({ guest = false }: { guest?: boolean }) {
 
       <div aria-hidden className="flex flex-col gap-4 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_14px_minmax(320px,420px)] lg:gap-0">
         <div className="space-y-4 lg:min-h-0 lg:pr-2">
-          <div className="rounded-md border border-border bg-card p-2 sm:p-4 max-lg:portrait:rounded-none max-lg:portrait:border-x-0 max-lg:portrait:p-0 lg:flex lg:h-full lg:flex-col lg:justify-center">
+          <div className="border border-border bg-card p-2 sm:p-3 max-lg:portrait:rounded-none max-lg:portrait:border-x-0 max-lg:portrait:p-0 lg:flex lg:h-full lg:flex-col lg:justify-center">
             <Skeleton aspect="16/9" className="rounded-md max-lg:portrait:rounded-none" />
             <div className="mt-2 space-y-2 px-1 sm:px-2 max-lg:portrait:pb-2">
               <Skeleton className="h-1.5 w-full rounded-full" />

@@ -473,7 +473,7 @@ export function ReviewShell({ data, guestToken, isGuest = false, allowComment = 
         ref={rootRef}
         className={cn(
           "group/review flex min-w-0 flex-col gap-4",
-          isMacDesktopApp ? "lg:h-[calc(100dvh-11.5rem)]" : "lg:h-[calc(100dvh-7.5rem)]"
+          isMacDesktopApp ? "lg:h-[calc(100dvh-11.5rem)]" : "lg:h-[calc(100dvh-var(--app-header-h,3.5rem)-4rem)]"
         )}
         style={layout.rootStyle}
       >

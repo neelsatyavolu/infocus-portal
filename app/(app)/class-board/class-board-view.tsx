@@ -19,7 +19,7 @@ export default function ClassBoardView({ board, harvest = null }: { board: Class
     <div
       className={cn(
         BOARD_SCALE,
-        "flex h-dvh w-full flex-col gap-4 overflow-y-auto overflow-x-hidden overscroll-contain bg-background p-4 text-foreground lg:overflow-hidden"
+        "flex h-dvh w-full flex-col gap-4 overflow-y-auto overflow-x-hidden overscroll-contain bg-background px-4 pb-4 pt-0 text-foreground lg:overflow-hidden"
       )}
     >
       <BoardLiveHeader

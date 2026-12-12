@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { AlertTriangle, Shield, UserPlus } from "lucide-react";
+import { AlertTriangle, CalendarDays, LayoutDashboard, Settings, Shield, UserPlus, Users } from "lucide-react";
 import { EmptyState, ErrorState } from "@/components/kit/empty-state";
 import { ViewTabPanel, ViewTabs, type ViewTabItem } from "@/components/kit/view-tabs";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ import { useAdminNavigation } from "./use-admin-navigation";
 import { useDirectoryReturn } from "./use-directory-return";
 
 const TABS_ID = "admin";
-const ROOT_CLASS = "route-enter @container space-y-5";
+const ROOT_CLASS = "route-enter space-y-6";
 /** The views whose work is people, where the header offers Add person. */
 const PEOPLE_VIEWS: ReadonlySet<AdminView> = new Set(["overview", "people"]);
 
@@ -46,7 +46,7 @@ function tabLabel(label: string, alert: boolean): ReactNode {
   return (
     <>
       {label}
-      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-danger" aria-hidden="true" />
+      <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span className="sr-only">, needs attention</span>
     </>
   );
@@ -57,8 +57,7 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 /**
- * Admin Dashboard: four views (Overview, People, School year, System) under tabs in the same
- * place as hub tabs, then the nameplate. Every view stays mounted (hidden when inactive), so all
+ * Admin Dashboard: four views (Overview, People, School year, System) beside the menu. Every view stays mounted (hidden when inactive), so all
  * loads start at once and the tab warnings are live.
  */
 export default function AdminClient({ initialData }: { initialData: AdminInitialData | null }) {
@@ -125,105 +124,110 @@ export default function AdminClient({ initialData }: { initialData: AdminInitial
   const tabs: Array<ViewTabItem<AdminView>> = [
     {
       value: "overview",
+      icon: LayoutDashboard,
       label: "Overview",
       count: data.pendingRequests,
       countTone: "warning",
       countLabel: `${data.pendingRequests} access request${data.pendingRequests === 1 ? "" : "s"} waiting`
     },
     // No count on People: the panel header already shows it, and a tab mark means "needs you".
-    { value: "people", label: "People" },
-    { value: "school-year", label: tabLabel("School year", needsAttention(health.calendarSync)) },
-    ...(canSystem ? [{ value: "system" as const, label: tabLabel("System", systemNeedsAttention(health)) }] : [])
+    { value: "people", icon: Users, label: "People" },
+    { value: "school-year", icon: CalendarDays, label: tabLabel("School year", needsAttention(health.calendarSync)) },
+    ...(canSystem ? [{ value: "system" as const, icon: Settings, label: tabLabel("System", systemNeedsAttention(health)) }] : [])
   ];
 
   return (
     <Shell>
-      <ViewTabs
-        items={tabs}
-        value={view}
-        onChange={navigation.selectView}
-        ariaLabel="Admin views"
-        idPrefix={TABS_ID}
-        // 13px labels and 16px gaps on phones, so all four tabs fit a 360px screen.
-        className="-mt-1 gap-4 sm:gap-6 max-sm:[&>[role=tab]]:text-[13px]"
-      />
+      <div className="grid items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]">
+        <ViewTabs
+          items={tabs}
+          value={view}
+          onChange={navigation.selectView}
+          ariaLabel="Admin views"
+          idPrefix={TABS_ID}
+          size="rail"
+        />
 
-      {/* Overview already shows every status and the queue, so its header just says what Admin is for.
-          Add person belongs to the views about people (access requests, People); School year and
-          System have no header action, so their main control is their own work. */}
-      <AdminHeader
-        role={data.me?.role ?? null}
-        context={view === "overview" ? undefined : headerContextItems(data.pendingRequests, health)}
-        onNavigate={(target) => navigation.goTo(target)}
-        actions={
-          PEOPLE_VIEWS.has(view) ? (
-            <Button type="button" onClick={() => setAddOpen(true)}>
-              <UserPlus aria-hidden="true" />
-              Add person
-            </Button>
-          ) : undefined
-        }
-      />
-
-      {data.message ? (
-        <SettingsNotice tone="error" onDismiss={() => data.setMessage(null)}>
-          {data.message}
-        </SettingsNotice>
-      ) : null}
-
-      {/* One wrapper, so the hidden views never add spacing after the visible one. */}
-      <div>
-        <ViewTabPanel idPrefix={TABS_ID} value="overview" active={view === "overview"}>
-          <OverviewView
-            health={health}
+        <div className="@container min-w-0 space-y-6">
+          {/* Overview already shows every status and the queue, so its header just says what Admin is for.
+              Add person belongs to the views about people (access requests, People); School year and
+              System have no header action, so their main control is their own work. */}
+          <AdminHeader
+            view={view}
+            role={data.me?.role ?? null}
+            context={view === "overview" ? undefined : headerContextItems(data.pendingRequests, health)}
             onNavigate={(target) => navigation.goTo(target)}
-            requests={data.requests}
-            onChanged={refreshLists}
-            onMessage={data.setMessage}
-            stats={data.stats}
-            statsError={data.statsError}
+            actions={
+              PEOPLE_VIEWS.has(view) ? (
+                <Button type="button" onClick={() => setAddOpen(true)}>
+                  <UserPlus aria-hidden="true" />
+                  Add person
+                </Button>
+              ) : undefined
+            }
           />
-        </ViewTabPanel>
 
-        <ViewTabPanel idPrefix={TABS_ID} value="people" active={view === "people"}>
-          <PeopleView
-            active={view === "people"}
-            users={data.users}
-            roles={data.roles}
-            canManageRoles={canSystem}
-            onChanged={refreshLists}
-            onMessage={data.setMessage}
-            onUserUpdated={data.updateUser}
-            onUserRemoved={data.removeUser}
-          />
-        </ViewTabPanel>
+          {data.message ? (
+            <SettingsNotice tone="error" onDismiss={() => data.setMessage(null)}>
+              {data.message}
+            </SettingsNotice>
+          ) : null}
 
-        <ViewTabPanel idPrefix={TABS_ID} value="school-year" active={view === "school-year"}>
-          <SchoolYearView
-            cyclesPerSemester={data.cyclesPerSemester}
-            onCyclesPerSemesterChange={data.setCyclesPerSemester}
-            configuration={configuration}
-            calendarHealth={health.calendarSync}
-            scrollTarget={navigation.scrollTarget}
-          />
-        </ViewTabPanel>
+          {/* One wrapper, so the hidden views never add spacing after the visible one. */}
+          <div>
+            <ViewTabPanel idPrefix={TABS_ID} value="overview" active={view === "overview"}>
+              <OverviewView
+                health={health}
+                onNavigate={(target) => navigation.goTo(target)}
+                requests={data.requests}
+                onChanged={refreshLists}
+                onMessage={data.setMessage}
+                stats={data.stats}
+                statsError={data.statsError}
+              />
+            </ViewTabPanel>
 
-        {canSystem ? (
-          <ViewTabPanel idPrefix={TABS_ID} value="system" active={view === "system"}>
-            <SystemView
-              youtube={integrations.youtube}
-              googleCalendar={integrations.googleCalendar}
-              oauth={navigation.oauth}
-              onDismissOauth={navigation.dismissOauth}
-              health={health}
-              backups={data.backups}
-              backupsError={data.backupsError}
-              onRetryBackups={() => void data.loadBackups()}
-              onMessage={data.setMessage}
-              onReset={() => data.refresh({ pageLoader: false, includeStats: true })}
-            />
-          </ViewTabPanel>
-        ) : null}
+            <ViewTabPanel idPrefix={TABS_ID} value="people" active={view === "people"}>
+              <PeopleView
+                active={view === "people"}
+                users={data.users}
+                roles={data.roles}
+                canManageRoles={canSystem}
+                onChanged={refreshLists}
+                onMessage={data.setMessage}
+                onUserUpdated={data.updateUser}
+                onUserRemoved={data.removeUser}
+              />
+            </ViewTabPanel>
+
+            <ViewTabPanel idPrefix={TABS_ID} value="school-year" active={view === "school-year"}>
+              <SchoolYearView
+                cyclesPerSemester={data.cyclesPerSemester}
+                onCyclesPerSemesterChange={data.setCyclesPerSemester}
+                configuration={configuration}
+                calendarHealth={health.calendarSync}
+                scrollTarget={navigation.scrollTarget}
+              />
+            </ViewTabPanel>
+
+            {canSystem ? (
+              <ViewTabPanel idPrefix={TABS_ID} value="system" active={view === "system"}>
+                <SystemView
+                  youtube={integrations.youtube}
+                  googleCalendar={integrations.googleCalendar}
+                  oauth={navigation.oauth}
+                  onDismissOauth={navigation.dismissOauth}
+                  health={health}
+                  backups={data.backups}
+                  backupsError={data.backupsError}
+                  onRetryBackups={() => void data.loadBackups()}
+                  onMessage={data.setMessage}
+                  onReset={() => data.refresh({ pageLoader: false, includeStats: true })}
+                />
+              </ViewTabPanel>
+            ) : null}
+          </div>
+        </div>
       </div>
 
       <AddPersonDialog open={addOpen} onOpenChange={setAddOpen} onChanged={refreshLists} onMessage={data.setMessage} />

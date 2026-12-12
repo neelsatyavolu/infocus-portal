@@ -30,8 +30,7 @@ function Count({ count, noun }: { count: number; noun: string }) {
  * this page) only when there are any. Recently deleted says only how long items stay. What's
  * in view (status filter and page applied) is counted in the toolbar, in every scope. The one
  * tag is "{n} processing" while assets on this page are uploading or processing (the page polls
- * until they finish, so it clears by itself). On phones the actions stay on the title row at
- * 40px (36px from md, like the toolbar) and the summary is clamped to one line.
+ * until they finish, so it clears by itself). On phones long folder names and summaries can wrap above the actions.
  */
 export function ProjectHeader({
   projectName,
@@ -121,8 +120,8 @@ export function ProjectHeader({
       eyebrow={eyebrow}
       status={status}
       title={title}
-      description={<span className={deleted ? "block" : "block max-sm:truncate"}>{description}</span>}
-      className="max-sm:flex-nowrap max-sm:items-start max-sm:gap-x-3 max-sm:[&>div:first-child]:basis-0 max-sm:[&>div:last-child]:w-auto max-sm:[&>div:last-child]:shrink-0 max-md:[&>div:last-child>*]:h-10"
+      description={description}
+      className="items-center py-6 md:px-8 max-md:[&>div:last-child>*]:h-10"
       actions={actions}
     />
   );

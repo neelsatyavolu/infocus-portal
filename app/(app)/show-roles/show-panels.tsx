@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CheckCircle2, ChevronRight, Sparkles, Wand2 } from "lucide-react";
-import { Panel, PanelLink, PanelSection } from "@/components/kit/panel";
+import { CheckCircle2, ChevronRight, Shuffle, Wand2 } from "lucide-react";
+import { Avatar } from "@/components/kit/avatar";
+import { PanelLink, PanelSection } from "@/components/kit/panel";
 import { SaveState, StatusTag } from "@/components/kit/status-tag";
 import { NamePicker } from "@/components/name-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -23,12 +24,37 @@ import {
 
 export type SavingTarget = "manager" | "anchors" | "confirm" | null;
 
-/** Panel actions are 32px; on phones the hit area grows to 40px without changing the look. */
-const PANEL_ACTION_HIT = "relative max-sm:after:absolute max-sm:after:-inset-1";
-
-const LABEL_CLASS = "text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+const PANEL_ACTION_HIT = "h-10!";
 const ROW_PAD = "px-4 md:px-5";
 const ROW_FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+
+/** Keep the section headings outside the sheets, aligned with their actions. */
+export function ShowSection({
+  id,
+  title,
+  status,
+  actions,
+  children
+}: {
+  id: string;
+  title: string;
+  status?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="min-w-0">
+      <div className="mb-3 flex min-h-10 flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id={`${id}-title`} className="text-xl font-semibold tracking-[-0.01em] md:text-2xl">{title}</h2>
+          {status}
+        </div>
+        {actions}
+      </div>
+      <div className="@container divide-y divide-border border border-border bg-card">{children}</div>
+    </section>
+  );
+}
 
 function SavingTag({ active }: { active: boolean }) {
   return <SaveState state={active ? "saving" : "idle"} />;
@@ -66,9 +92,10 @@ export function CastPanel({
   const anchor2 = overview.anchors[1] ?? "";
 
   return (
-    <Panel id="show-cast" divided title="Cast" titleAs="h2">
+    <ShowSection id="show-cast" title="Cast">
       <PanelSection
         id="show-cast-manager"
+        className="[&_button]:min-h-10"
         title="Show manager"
         status={
           <>
@@ -116,19 +143,15 @@ export function CastPanel({
         id="show-cast-anchors"
         title="Anchors"
         status={<SavingTag active={saving === "anchors"} />}
-        className="@container"
+        className="[&_button]:min-h-10"
         actions={
           <Button type="button" size="sm" variant="outline" className={PANEL_ACTION_HIT} disabled={busy} onClick={onRandomize}>
-            <Sparkles aria-hidden />
+            <Shuffle aria-hidden />
             Randomize
           </Button>
         }
       >
-        {/*
-          Side by side from 20rem of section width, so they stay side by side wherever Cast sits
-          beside Show roles (and the two cards stay equal height); stacked on narrow phones.
-        */}
-        <div className="grid gap-3 @xs:grid-cols-2">
+        <div className="grid gap-3 @lg:grid-cols-2">
           <AnchorSlot label="Anchor 1">
             <NamePicker
               value={anchor1}
@@ -151,11 +174,11 @@ export function CastPanel({
           </AnchorSlot>
         </div>
       </PanelSection>
-    </Panel>
+    </ShowSection>
   );
 }
 
-/** The generator's words; an empty role shows a muted dash instead of a tag. */
+/** The generator's words; an empty role shows “Unassigned” instead of a tag. */
 const ROLE_TAG: Record<RoleStatus, { tone: "success" | "warning"; label: string } | null> = {
   confirmed: { tone: "success", label: "Confirmed" },
   pending: { tone: "warning", label: "Pending" },
@@ -179,18 +202,16 @@ export function ShowRolesPanel({
   const confirmation = overview.rolesConfirmation;
   const footer =
     inConfirmationWindow(daysOut) && confirmation?.confirmedAt ? (
-      <span className="flex items-center gap-2">
+      <span className="flex items-center gap-2 px-4 py-3 text-[13px] text-muted-foreground md:px-5">
         <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--brand-green)]" aria-hidden />
         Checked after filming{confirmation.confirmedBy ? ` by ${confirmation.confirmedBy}` : ""}.
       </span>
     ) : undefined;
 
   return (
-    <Panel
+    <ShowSection
       id="show-crew"
-      padding="none"
       title="Show roles"
-      titleAs="h2"
       status={<StatusTag tone={summary.tone}>{summary.label}</StatusTag>}
       actions={
         <Link
@@ -202,8 +223,6 @@ export function ShowRolesPanel({
           <span className="max-sm:hidden">Open generator</span>
         </Link>
       }
-      footer={footer}
-      bodyClassName="@container"
     >
       <dl className="divide-y divide-border">
         {overview.roles.map((role) => {
@@ -213,23 +232,25 @@ export function ShowRolesPanel({
             <div
               key={role}
               className={cn(
-                "grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2 @md:grid-cols-[9.5rem_minmax(0,1fr)_auto]",
+                "grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 @md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem]",
                 ROW_PAD
               )}
             >
-              <dt className={cn(LABEL_CLASS, "col-start-1 row-start-1")}>{role}</dt>
+              <dt className="col-start-1 row-start-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{role}</dt>
               <dd
                 className={cn(
-                  "col-start-1 row-start-2 min-w-0 truncate text-sm @md:col-start-2 @md:row-start-1",
+                  "col-start-1 row-start-2 flex min-w-0 items-center gap-3 text-[15px] @md:col-start-2 @md:row-start-1",
                   assignee ? "font-medium text-foreground" : "text-muted-foreground"
                 )}
               >
-                {assignee || (
+                {assignee ? (
                   <>
-                    <span aria-hidden>—</span>
-                    <span className="sr-only">Unassigned</span>
+                    <span aria-hidden className="hidden @md:inline-flex">
+                      <Avatar name={assignee} className="bg-brand-green/10 text-brand-green" />
+                    </span>
+                    <span className="[overflow-wrap:anywhere]">{assignee}</span>
                   </>
-                )}
+                ) : "Unassigned"}
               </dd>
               {tag ? (
                 <dd className="col-start-2 row-span-2 row-start-1 flex justify-end @md:col-start-3 @md:row-span-1">
@@ -240,21 +261,22 @@ export function ShowRolesPanel({
           );
         })}
       </dl>
-    </Panel>
+      {footer}
+    </ShowSection>
   );
 }
 
 function RowIndex({ value }: { value: number }) {
   return (
-    <span className="w-5 shrink-0 font-mono-broadcast text-xs tabular-nums text-muted-foreground">
+    <span className="shrink-0 rounded-sm bg-brand-green/10 px-2 py-1 font-mono-broadcast text-[13px] tabular-nums text-brand-green">
       {String(value).padStart(2, "0")}
     </span>
   );
 }
 
 function PackageRow({ row, index }: { row: OverviewPackage; index: number }) {
-  const rowClass = cn("flex min-h-14 min-w-0 items-center gap-3 py-2.5", ROW_PAD);
-  const topic = <span className="block truncate text-sm font-medium text-foreground">{row.groupTopic || "Untitled group"}</span>;
+  const rowClass = cn("flex min-h-20 min-w-0 items-center gap-4 py-3", ROW_PAD);
+  const topic = <span className="block text-base font-semibold tracking-[-0.01em] text-foreground [overflow-wrap:anywhere]">{row.groupTopic || "Untitled group"}</span>;
 
   if (row.custom) {
     return (
@@ -273,7 +295,7 @@ function PackageRow({ row, index }: { row: OverviewPackage; index: number }) {
       <RowIndex value={index} />
       <span className="min-w-0 flex-1">
         {topic}
-        <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{queuePackageSubtitle(row)}</span>
+        <span className="mt-1 block text-[13px] text-muted-foreground">{queuePackageSubtitle(row)}</span>
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
@@ -286,8 +308,8 @@ function PackageRow({ row, index }: { row: OverviewPackage; index: number }) {
  */
 function OpenSlotRow({ index }: { index: number }) {
   return (
-    <div className="flex h-full min-h-14 px-2 py-1.5 md:px-3">
-      <div className="flex min-w-0 flex-1 items-center gap-3 rounded-md border border-dashed border-[var(--ink-4)] px-[7px] text-muted-foreground">
+    <div className="flex h-full min-h-20 px-2 py-2 md:px-3">
+      <div className="flex min-w-0 flex-1 items-center gap-4 rounded-md border border-dashed border-[var(--ink-4)] px-[7px] text-muted-foreground">
         <RowIndex value={index} />
         <span className="min-w-0 flex-1 truncate text-sm">Open slot</span>
       </div>
@@ -301,12 +323,10 @@ function OpenSlotRow({ index }: { index: number }) {
  */
 export function PackagesPanel({
   packages,
-  showSlots,
-  className
+  showSlots
 }: {
   packages: OverviewPackage[];
   showSlots: boolean;
-  className?: string;
 }) {
   const tag = packagesTag(packages.length, MAX_PACKAGES_PER_SHOW);
   const slots = showSlots ? openSlotCount(packages.length, MAX_PACKAGES_PER_SHOW) : 0;
@@ -316,26 +336,20 @@ export function PackagesPanel({
   ];
 
   return (
-    <Panel
+    <ShowSection
       id="show-packages"
-      padding="none"
       title="Packages"
-      titleAs="h2"
-      count={showSlots ? undefined : packages.length}
-      status={showSlots ? <StatusTag tone={tag.tone}>{tag.label}</StatusTag> : undefined}
+      status={<StatusTag tone={showSlots ? tag.tone : "neutral"}>{showSlots ? tag.label : packages.length}</StatusTag>}
       actions={
         <PanelLink href="/publishing-queue" className={PANEL_ACTION_HIT}>
           Publishing queue
         </PanelLink>
       }
-      className={className}
-      bodyClassName="@container flex flex-col"
     >
       {cells.length > 0 ? (
-        // 1px gaps over the line color draw the hairlines, in one column or two.
-        <ol className="grid gap-px bg-border @2xl:grid-cols-2">
+        <ol className="divide-y divide-border">
           {cells.map((cell, index) => (
-            <li key={cell.key ?? index} className="min-w-0 bg-card @2xl:last:odd:col-span-2">
+            <li key={cell.key ?? index} className="min-w-0">
               {cell}
             </li>
           ))}
@@ -347,6 +361,6 @@ export function PackagesPanel({
           Nothing from the publishing queue is assigned to this show yet.
         </p>
       ) : null}
-    </Panel>
+    </ShowSection>
   );
 }

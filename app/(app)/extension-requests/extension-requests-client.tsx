@@ -6,6 +6,7 @@ import { CalendarPlus, Hourglass, Plus } from "lucide-react";
 import { ExportCsvButton } from "@/components/kit/export-csv-button";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/src/lib/utils";
 import { ApproveExtensionDialog } from "./approve-extension-dialog";
 import { DenyExtensionDialog } from "./deny-extension-dialog";
 import { GrantExtensionDialog } from "./grant-extension-dialog";
@@ -132,11 +133,12 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
   };
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter min-w-0 space-y-6">
       <PageHeader
+        className="items-center py-6 md:px-8"
         eyebrow={
           <>
-            <Hourglass aria-hidden className="h-3 w-3" />
+            <Hourglass aria-hidden className="size-4" />
             Package deadlines
           </>
         }
@@ -166,49 +168,53 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
         }
       />
 
-      {showToolbar ? (
-        <RequestToolbar
-          counts={views === null ? null : queue.counts}
-          filter={queue.filter}
-          onFilterChange={queue.setFilter}
-          showKeyHint={queue.visible.length > 1}
-          busy={data.refreshing && payload !== null}
-          howOpen={queue.howOpen}
-          howId={howId}
-          onToggleHow={queue.toggleHow}
-        />
-      ) : null}
+      <div className={cn("grid min-w-0 grid-cols-1 gap-4", viewer.isProducer && showToolbar && "xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6")}>
+        {showToolbar ? (
+          <RequestToolbar
+            rail={viewer.isProducer}
+            counts={views === null ? null : queue.counts}
+            filter={queue.filter}
+            onFilterChange={queue.setFilter}
+            showKeyHint={queue.visible.length > 1}
+            busy={data.refreshing && payload !== null}
+            howOpen={queue.howOpen}
+            howId={howId}
+            onToggleHow={queue.toggleHow}
+          />
+        ) : null}
+        <div className="min-w-0 space-y-4">
+          {queue.howOpen ? <HowItWorks id={howId} /> : null}
 
-      {queue.howOpen ? <HowItWorks id={howId} /> : null}
-
-      {payload === null ? (
-        data.loadError ? (
-          <RequestListError message={data.loadError} retrying={data.refreshing} onRetry={() => void data.load()} />
-        ) : (
-          <RequestListSkeleton />
-        )
-      ) : (
-        <RequestList
-          total={views?.length ?? 0}
-          matchingCount={queue.matchingCount}
-          shown={queue.shown}
-          denied={queue.denied}
-          deniedOpen={queue.deniedOpen}
-          onToggleDenied={queue.toggleDenied}
-          filter={queue.filter}
-          emptyDescription={
-            viewer.isProducer
-              ? "Requests from package groups show up here."
-              : "Requests show up here with each teammate's agreement and the producer votes."
-          }
-          onShowAll={() => queue.setFilter("all")}
-          openId={queue.openId}
-          isNew={queue.isNew}
-          onToggle={queue.toggle}
-          registerButton={queue.registerButton}
-          actions={actions}
-        />
-      )}
+          {payload === null ? (
+            data.loadError ? (
+              <RequestListError message={data.loadError} retrying={data.refreshing} onRetry={() => void data.load()} />
+            ) : (
+              <RequestListSkeleton />
+            )
+          ) : (
+            <RequestList
+              total={views?.length ?? 0}
+              matchingCount={queue.matchingCount}
+              shown={queue.shown}
+              denied={queue.denied}
+              deniedOpen={queue.deniedOpen}
+              onToggleDenied={queue.toggleDenied}
+              filter={queue.filter}
+              emptyDescription={
+                viewer.isProducer
+                  ? "Requests from package groups show up here."
+                  : "Requests show up here with each teammate's agreement and the producer votes."
+              }
+              onShowAll={() => queue.setFilter("all")}
+              openId={queue.openId}
+              isNew={queue.isNew}
+              onToggle={queue.toggle}
+              registerButton={queue.registerButton}
+              actions={actions}
+            />
+          )}
+        </div>
+      </div>
 
       <p aria-live="polite" className="sr-only">
         {announcement}

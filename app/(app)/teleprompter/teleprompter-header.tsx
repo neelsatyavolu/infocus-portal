@@ -128,6 +128,7 @@ export function TeleprompterHeader({
       title="Teleprompter"
       description={description}
       actions={actions}
+      className="items-center"
       size={compact ? "compact" : "default"}
     />
   );

@@ -15,6 +15,7 @@ import {
   announcementNote, packageNote, SHOW_EDIT_NOTE_MAX, SHOW_EDIT_STAGE_LABELS, type QueuedPackageView, type ShowEditState, type ShowEditView,
   type ShowManualEditView
 } from "@/src/lib/show-editor";
+import { cn } from "@/src/lib/utils";
 import { SHOW_PUBLISH_TIME } from "@/src/lib/show-publication";
 import {
   defaultSourceSelection, SHOW_EDIT_SOURCE_ROLE_LABELS, sourceSelectionError, type ShowEditSource
@@ -43,7 +44,7 @@ function AutoStartNote({ preview }: { preview: ShowEditState["autoStart"] }) {
     return <InlineNote>Auto-start is on. It starts this show once its recordings reach the Shows folder and stop changing for 10 minutes.</InlineNote>;
   }
   const files = preview.files.map((file) => `${file.path.split("/").pop()} (${SHOW_EDIT_SOURCE_ROLE_LABELS[file.role]})`).join(", ");
-  if (preview.error) return <InlineNote tone="warning">Auto-start found {files}, but can&rsquo;t use them: {preview.error} Pick the recordings below instead.</InlineNote>;
+  if (preview.error) return <InlineNote tone="warning">Auto-start found {files}, but can&rsquo;t use them: {preview.error} Choose the files in Recordings.</InlineNote>;
   return (
     <InlineNote>
       Auto-start will edit this show from {files}
@@ -199,7 +200,7 @@ function StartRow({ showDate, selected, selectionError, packages, announcements,
           <MessageSquarePlus aria-hidden />
           {open ? "No instructions" : "Add instructions"}
         </Button>
-        <span className="text-[13px] text-muted-foreground">
+        <span className="min-w-0 break-words text-[13px] text-muted-foreground">
           {selectionError ?? `Uses ${used.length === 1 ? "1 recording" : `${used.length} recordings`}: ${used.map((source) => fileNameOf(source.path)).join(", ")}. Change them under Recordings.`}
         </span>
       </div>
@@ -245,6 +246,8 @@ function RecordingsCard({ state, selected, busy, onChange }: {
   return (
     <Panel
       title="Recordings"
+      titleAs="h2"
+      className="h-auto"
       description="From the Shows folder on Drive, newest first. This show's recordings are ticked already."
       bodyClassName="space-y-3"
     >
@@ -336,8 +339,10 @@ function ReviewCards({ state, job, sentToYouTube, busyAction, send, onReview }: 
 }) {
   const found = structureDecisions(job.decisions).length > 0;
   return (
-    <>
+    <div className={cn("grid items-start gap-6", found && "@min-[55rem]:grid-cols-[minmax(0,1fr)_18rem]")}>
       <Panel
+        titleAs="h2"
+        className="h-auto"
         title={sentToYouTube ? "The edited show" : "Review"}
         status={<StatusTag tone="neutral">Version {job.version}</StatusTag>}
         bodyClassName="space-y-4"
@@ -365,11 +370,11 @@ function ReviewCards({ state, job, sentToYouTube, busyAction, send, onReview }: 
         <p className="text-[13px] text-muted-foreground">{editDetails(job, sentToYouTube)}</p>
       </Panel>
       {found ? (
-        <Panel title="What the editor found">
+        <Panel title="What the editor found" titleAs="h2" className="h-auto break-words">
           <DetectedStructure decisions={job.decisions} />
         </Panel>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -390,12 +395,22 @@ export function EditingShowView({ showDate, state, busyAction, send, onReview }:
   const summary = byHand && !job
     ? { tone: "neutral" as const, label: "By hand" }
     : editSummaryStatus({ status: job?.status ?? null, stage: job?.stage ?? null, publicationStatus: state.publicationStatus });
-  // The recordings picked for this date (cleared when the date changes); Start sits at the top.
+  // Keep the file selection and the edit it controls together.
   const [picked, setPicked] = useState<{ date: string; sources: ShowEditSource[] } | null>(null);
   const selected = picked?.date === showDate ? picked.sources : defaultSourceSelection(state.recordings, showDate);
+  const picking = canStart && !byHand;
   return (
-    <div className="space-y-5">
-      <Panel title="This show's edit" status={<StatusTag tone={summary.tone}>{summary.label}</StatusTag>} bodyClassName="space-y-3">
+    <div className={cn("grid min-w-0 items-start gap-6", picking && "@min-[55rem]:grid-cols-[minmax(0,1fr)_23rem]")}>
+      {picking ? (
+        <RecordingsCard state={state} selected={selected} busy={busy} onChange={(sources) => setPicked({ date: showDate, sources })} />
+      ) : null}
+      <Panel
+        title="This show's edit"
+        titleAs="h2"
+        className={cn("h-auto break-words", picking && "@min-[55rem]:sticky @min-[55rem]:top-[calc(var(--app-header-h,0px)+2rem)]")}
+        status={<StatusTag tone={summary.tone} wrap>{summary.label}</StatusTag>}
+        bodyClassName="space-y-4"
+      >
         {byHand && !job ? null : <StatusBody state={state} sentToYouTube={sentToYouTube} busy={busy} send={send} />}
         {canStart && manual ? <ManualEditToggle showDate={showDate} manual={manual} busy={busy} send={send} /> : null}
         {job?.note && !canStart ? (
@@ -406,7 +421,7 @@ export function EditingShowView({ showDate, state, busyAction, send, onReview }:
           <p className="text-[13px] text-muted-foreground">Goes public: {pacificTime.format(new Date(job.publishAt))} (picked with the instructions)</p>
         ) : null}
         {job && !isActiveJob(job) ? <DebugLogLinks logs={job.debugLogs} /> : null}
-        {canStart && !byHand ? (
+        {picking ? (
           <StartRow
             key={showDate}
             showDate={showDate}
@@ -437,9 +452,6 @@ export function EditingShowView({ showDate, state, busyAction, send, onReview }:
       </Panel>
       {job && (job.status === "REVIEW" || (job.status === "PUBLISHED" && sentToYouTube)) ? (
         <ReviewCards state={state} job={job} sentToYouTube={sentToYouTube} busyAction={busyAction} send={send} onReview={onReview} />
-      ) : null}
-      {canStart && !byHand ? (
-        <RecordingsCard state={state} selected={selected} busy={busy} onChange={(sources) => setPicked({ date: showDate, sources })} />
       ) : null}
     </div>
   );

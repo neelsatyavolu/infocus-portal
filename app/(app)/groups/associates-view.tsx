@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode, type RefObject } from "react";
-import { Users } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { ArrowLeft, Users } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
 import { cycleLabel } from "@/components/kit/format";
@@ -9,7 +10,7 @@ import { ListDetailSkeleton } from "@/components/kit/skeleton";
 import { StatTile } from "@/components/kit/stat-tile";
 import { ViewTabPanel, ViewTabs } from "@/components/kit/view-tabs";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PageHeader } from "@/components/page-header";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { AssociatesPayload, AssociatePerformance } from "@/src/lib/associate-performance";
 import { cn } from "@/src/lib/utils";
@@ -78,14 +79,11 @@ function TeamList({
  * Associate producer performance, one cycle at a time (executives, the adviser and super admin;
  * the API enforces it too). Controlled by the Groups page, so both the header button and the
  * phone ⋯ menu can open it. The chosen associate and tab survive cycle switches and reopening.
- * With no DialogTrigger, closing focuses `returnFocusRef` (the control that opened it) instead.
  */
-export default function AssociatesDialog({ cycles, activeCycleNumber, open, onOpenChange, returnFocusRef }: {
+export default function AssociatesView({ cycles, activeCycleNumber, open }: {
   cycles: Array<{ cycleNumber: number; focus: string }>;
   activeCycleNumber: number;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
-  returnFocusRef: RefObject<HTMLElement | null>;
 }) {
   const [tab, setTab] = useState<DetailTab>("overview");
   const [cycle, setCycle] = useState(activeCycleNumber);
@@ -128,6 +126,8 @@ export default function AssociatesDialog({ cycles, activeCycleNumber, open, onOp
     void load();
     return () => controller.abort();
   }, [open, cycle, retry]);
+
+  if (!open) return null;
 
   const associate = data?.associates.find((a) => a.userId === selected) ?? data?.associates[0];
   const metrics = associate?.metrics;
@@ -194,7 +194,7 @@ export default function AssociatesDialog({ cycles, activeCycleNumber, open, onOp
 
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
-                <h3 className="text-lg font-semibold tracking-[-0.01em] text-foreground">{associate.name}</h3>
+                <h2 className="text-2xl font-semibold tracking-[-0.01em] text-foreground">{associate.name}</h2>
                 <p className="mt-1 text-[13px] text-muted-foreground">
                   {metrics.eligible} eligible stage {metrics.eligible === 1 ? "review" : "reviews"} · {associate.assignedGroups} assigned groups
                 </p>
@@ -202,7 +202,7 @@ export default function AssociatesDialog({ cycles, activeCycleNumber, open, onOp
               <StatTile label={scoreCaption(metrics)} value={metrics.score ?? "—"} unit="/100" className="w-44 shrink-0 p-3" />
             </div>
 
-            <div className="flex items-end justify-between gap-3 border-b border-border">
+            <div className="flex flex-wrap items-end justify-between gap-x-3 border-b border-border">
               <ViewTabs
                 ariaLabel="Associate detail views"
                 idPrefix={TAB_PREFIX}
@@ -227,22 +227,18 @@ export default function AssociatesDialog({ cycles, activeCycleNumber, open, onOp
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          returnFocusRef.current?.focus();
-        }}
-        className="flex max-w-5xl flex-col gap-0 overflow-hidden p-0 sm:h-[85dvh] sm:max-h-[85dvh] sm:p-0 max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:w-screen max-sm:max-w-none max-sm:border-0">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-border px-5 py-4 pr-12">
-          <DialogHeader className="space-y-1 text-left">
-            <p className="eyebrow">Producer team</p>
-            <DialogTitle className="text-xl">Associates</DialogTitle>
-            <DialogDescription>
-              Review habits, workload and feedback for one cycle at a time. Only executives and the adviser see this.
-            </DialogDescription>
-          </DialogHeader>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground max-sm:w-full">
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow={
+          <Link href="/groups" className="inline-flex min-h-10 items-center gap-2 hover:text-foreground">
+            <ArrowLeft aria-hidden className="size-4" /> Groups
+          </Link>
+        }
+        title="Associates"
+        size="display"
+        description="Review habits, workload and feedback by cycle."
+        actions={
+          <label className="flex items-center gap-3 text-sm text-muted-foreground">
             Package cycle
             <NativeSelect
               aria-label="Associate performance cycle"
@@ -258,9 +254,9 @@ export default function AssociatesDialog({ cycles, activeCycleNumber, open, onOp
               ))}
             </NativeSelect>
           </label>
-        </div>
-        <div className="flex min-h-0 flex-1">{body}</div>
-      </DialogContent>
-    </Dialog>
+        }
+      />
+      <div className="flex min-w-0 border border-border bg-card">{body}</div>
+    </div>
   );
 }

@@ -44,10 +44,11 @@ export function SchoolYearView({
 
   return (
     <div id="school-year" className="scroll-mt-24 space-y-6">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <span className="text-sm font-medium">Setup view</span>
         <SegmentedControl
           ariaLabel="How to show the school year settings"
-          size="sm"
+          size="touch"
           value={layout}
           options={LAYOUT_OPTIONS}
           onChange={setLayout}

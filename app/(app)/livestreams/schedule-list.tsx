@@ -67,7 +67,7 @@ function TableRow({ event, ctx }: { event: EventRow; ctx: EventContext }) {
       onClick={payload.canManage ? () => ctx.onEdit(event) : undefined}
       className={cn(
         gridClass(payload.canManage),
-        "min-h-16 border-t border-border py-3 transition-colors",
+        "min-h-20 border-t border-border py-4 transition-colors",
         payload.canManage && "cursor-pointer hover:bg-[var(--ink-3)]"
       )}
     >
@@ -78,11 +78,11 @@ function TableRow({ event, ctx }: { event: EventRow; ctx: EventContext }) {
       <div className="min-w-0">
         <p className="flex min-w-0 items-center gap-2">
           <NewDot show={ctx.newIds.has(event.id)} />
-          <span className="truncate text-sm font-medium text-foreground" title={event.title}>
+          <span className="break-words text-[15px] font-semibold text-foreground" title={event.title}>
             {event.title}
           </span>
         </p>
-        <p className="truncate text-xs text-muted-foreground" title={placeLine(event)}>
+        <p className="break-words text-[13px] text-muted-foreground" title={placeLine(event)}>
           {placeLine(event)}
         </p>
       </div>

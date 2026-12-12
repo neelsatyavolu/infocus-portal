@@ -29,7 +29,7 @@ function RosterSkeleton() {
 /** Roster on the left, the selected person's note on the right (roster only on phones). */
 export function MembersBodySkeleton() {
   return (
-    <div aria-hidden className="grid min-w-0 items-start gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
+    <div aria-hidden className="grid min-w-0 items-start gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <RosterSkeleton />
       <div className="space-y-5 rounded-md border border-border bg-card p-5 max-lg:hidden">
         <div className="space-y-2">

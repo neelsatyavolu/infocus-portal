@@ -207,7 +207,8 @@ export function EventEditor({
         onOpenChange={(open) => {
           if (!open) onClose();
         }}
-        width="lg"
+        side="right"
+        className="border-0 bg-background md:max-w-none [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-6xl"
         title={event ? "Edit livestream" : "New livestream"}
         description={event ? "Update schedule details, crew, and hours." : "Add an event to the semester schedule."}
         headerExtra={
@@ -239,160 +240,163 @@ export function EventEditor({
         }
       >
         {/* noValidate: validateForm's inline errors show for Save and ⌘/Ctrl+Enter alike, never the browser bubble. */}
-        <form id={formId} noValidate onSubmit={onSubmit} onKeyDown={onKeyDown} className="space-y-6">
-          <FormSection title="Event" cols={2}>
-            <Field label="Event name" htmlFor={ids.title} error={errors.title} span={2}>
-              <input
-                id={ids.title}
-                className={fieldClass}
-                value={form.title}
-                aria-invalid={Boolean(errors.title) || undefined}
-                aria-describedby={errors.title ? `${ids.title}-error` : undefined}
-                onChange={(e) => update({ title: e.target.value })}
-                placeholder="e.g. Choir Pops Concert"
-              />
-            </Field>
-            <Field label="Date & event start time" htmlFor={ids.startsAt} error={errors.startsAt}>
-              <input
-                id={ids.startsAt}
-                type="datetime-local"
-                required
-                className={fieldClass}
-                value={form.startsAt}
-                aria-invalid={Boolean(errors.startsAt) || undefined}
-                aria-describedby={errors.startsAt ? `${ids.startsAt}-error` : undefined}
-                onChange={(e) => update({ startsAt: e.target.value })}
-              />
-            </Field>
-            <Field label="Crew arrival time" htmlFor={ids.arrivalTime} error={errors.arrivalTime} hint="Same day as the start">
-              <input
-                id={ids.arrivalTime}
-                type="time"
-                required
-                className={fieldClass}
-                value={form.arrivalTime}
-                aria-invalid={Boolean(errors.arrivalTime) || undefined}
-                aria-describedby={errors.arrivalTime ? `${ids.arrivalTime}-error` : `${ids.arrivalTime}-hint`}
-                onChange={(e) => update({ arrivalTime: e.target.value })}
-              />
-            </Field>
-            <Field label="Location" htmlFor={ids.location} span={2}>
-              <input
-                id={ids.location}
-                className={fieldClass}
-                value={form.location}
-                onChange={(e) => update({ location: e.target.value })}
-                placeholder="PAC, Gym, LAX Field…"
-              />
-            </Field>
-          </FormSection>
-
-          <FormSection title="Status and credit" cols={2}>
-            <Field label="Status" span={2}>
-              <SegmentedControl
-                ariaLabel="Status"
-                fullWidth
-                value={form.status}
-                onChange={(status) => update({ status })}
-                options={STATUS_OPTIONS}
-              />
-            </Field>
-            <Field
-              label={`Default credit hours${form.status === "COMPLETED" ? " (required)" : ""}`}
-              htmlFor={ids.hours}
-              span={2}
-              error={errors.hours}
-              hint="Credit applies only to completed events. Set default hours to 0 to cancel all credit, including individual overrides. Attendance is retained."
-            >
-              <div className="flex gap-2">
+        <form id={formId} noValidate onSubmit={onSubmit} onKeyDown={onKeyDown} className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="min-w-0 space-y-6 border border-border bg-card p-4 sm:p-6">
+            <FormSection title="Event" cols={2}>
+              <Field label="Event name" htmlFor={ids.title} error={errors.title} span={2}>
                 <input
-                  ref={hoursRef}
-                  id={ids.hours}
-                  type="number"
-                  min={0}
-                  max={24}
-                  step={0.25}
-                  className={cn(fieldClass, "font-mono-broadcast tabular-nums sm:w-40")}
-                  value={form.hours}
-                  aria-invalid={Boolean(errors.hours) || undefined}
-                  aria-describedby={errors.hours ? `${ids.hours}-error` : `${ids.hours}-hint`}
-                  onChange={(e) => update({ hours: e.target.value })}
-                  placeholder="e.g. 3"
+                  id={ids.title}
+                  className={fieldClass}
+                  value={form.title}
+                  aria-invalid={Boolean(errors.title) || undefined}
+                  aria-describedby={errors.title ? `${ids.title}-error` : undefined}
+                  onChange={(e) => update({ title: e.target.value })}
+                  placeholder="e.g. Choir Pops Concert"
                 />
-                <Button type="button" variant="destructive-quiet" className="shrink-0" onClick={() => update({ hours: "0" })}>
-                  Cancel credit
-                </Button>
-              </div>
-            </Field>
-            <Field label="Availability" htmlFor={ids.availability}>
-              <NativeSelect
-                id={ids.availability}
-                value={form.availability}
-                onChange={(e) => update({ availability: e.target.value as EventFormState["availability"] })}
+              </Field>
+              <Field label="Date & event start time" htmlFor={ids.startsAt} error={errors.startsAt}>
+                <input
+                  id={ids.startsAt}
+                  type="datetime-local"
+                  required
+                  className={fieldClass}
+                  value={form.startsAt}
+                  aria-invalid={Boolean(errors.startsAt) || undefined}
+                  aria-describedby={errors.startsAt ? `${ids.startsAt}-error` : undefined}
+                  onChange={(e) => update({ startsAt: e.target.value })}
+                />
+              </Field>
+              <Field label="Crew arrival time" htmlFor={ids.arrivalTime} error={errors.arrivalTime} hint="Same day as the start">
+                <input
+                  id={ids.arrivalTime}
+                  type="time"
+                  required
+                  className={fieldClass}
+                  value={form.arrivalTime}
+                  aria-invalid={Boolean(errors.arrivalTime) || undefined}
+                  aria-describedby={errors.arrivalTime ? `${ids.arrivalTime}-error` : `${ids.arrivalTime}-hint`}
+                  onChange={(e) => update({ arrivalTime: e.target.value })}
+                />
+              </Field>
+              <Field label="Location" htmlFor={ids.location} span={2}>
+                <input
+                  id={ids.location}
+                  className={fieldClass}
+                  value={form.location}
+                  onChange={(e) => update({ location: e.target.value })}
+                  placeholder="PAC, Gym, LAX Field…"
+                />
+              </Field>
+            </FormSection>
+
+            <FormSection title="Status and credit" cols={2}>
+              <Field label="Status" span={2}>
+                <SegmentedControl
+                  ariaLabel="Status"
+                  fullWidth
+                  value={form.status}
+                  onChange={(status) => update({ status })}
+                  options={STATUS_OPTIONS}
+                />
+              </Field>
+              <Field
+                label={`Default credit hours${form.status === "COMPLETED" ? " (required)" : ""}`}
+                htmlFor={ids.hours}
+                span={2}
+                error={errors.hours}
+                hint="Credit applies only to completed events. Set default hours to 0 to cancel all credit, including individual overrides. Attendance is retained."
               >
-                <option value="PUBLIC">Public</option>
-                <option value="UNLISTED">Unlisted</option>
-                <option value="UNCONFIRMED">Unconfirmed</option>
-              </NativeSelect>
-            </Field>
-            <Field label="Capacity" htmlFor={ids.capacity} error={errors.capacity}>
-              <input
-                id={ids.capacity}
-                type="number"
-                min={1}
-                max={50}
-                className={cn(fieldClass, "font-mono-broadcast tabular-nums")}
-                value={form.capacity}
-                aria-invalid={Boolean(errors.capacity) || undefined}
-                aria-describedby={errors.capacity ? `${ids.capacity}-error` : undefined}
-                onChange={(e) => update({ capacity: e.target.value })}
-              />
-            </Field>
-          </FormSection>
+                <div className="flex gap-2">
+                  <input
+                    ref={hoursRef}
+                    id={ids.hours}
+                    type="number"
+                    min={0}
+                    max={24}
+                    step={0.25}
+                    className={cn(fieldClass, "font-mono-broadcast tabular-nums sm:w-40")}
+                    value={form.hours}
+                    aria-invalid={Boolean(errors.hours) || undefined}
+                    aria-describedby={errors.hours ? `${ids.hours}-error` : `${ids.hours}-hint`}
+                    onChange={(e) => update({ hours: e.target.value })}
+                    placeholder="e.g. 3"
+                  />
+                  <Button type="button" variant="destructive-quiet" className="shrink-0" onClick={() => update({ hours: "0" })}>
+                    Cancel credit
+                  </Button>
+                </div>
+              </Field>
+              <Field label="Availability" htmlFor={ids.availability}>
+                <NativeSelect
+                  id={ids.availability}
+                  value={form.availability}
+                  onChange={(e) => update({ availability: e.target.value as EventFormState["availability"] })}
+                >
+                  <option value="PUBLIC">Public</option>
+                  <option value="UNLISTED">Unlisted</option>
+                  <option value="UNCONFIRMED">Unconfirmed</option>
+                </NativeSelect>
+              </Field>
+              <Field label="Capacity" htmlFor={ids.capacity} error={errors.capacity}>
+                <input
+                  id={ids.capacity}
+                  type="number"
+                  min={1}
+                  max={50}
+                  className={cn(fieldClass, "font-mono-broadcast tabular-nums")}
+                  value={form.capacity}
+                  aria-invalid={Boolean(errors.capacity) || undefined}
+                  aria-describedby={errors.capacity ? `${ids.capacity}-error` : undefined}
+                  onChange={(e) => update({ capacity: e.target.value })}
+                />
+              </Field>
+            </FormSection>
+          </div>
+          <div className="min-w-0 space-y-6 border border-border bg-card p-4 sm:p-6">
+            <CrewField
+              attendeeIds={form.attendeeUserIds}
+              credits={form.attendeeCredits}
+              capacity={capacity}
+              defaultHours={form.hours}
+              members={members}
+              membersError={membersError}
+              onRetryMembers={onRetryMembers}
+              event={event}
+              creditIdPrefix={creditIdPrefix}
+              creditErrors={errors.credits}
+              onAdd={(userId) => setForm((current) => addAttendee(current, userId))}
+              onRemove={(userId) => setForm((current) => removeAttendee(current, userId))}
+              onCreditChange={(userId, value) => setForm((current) => setAttendeeCredit(current, userId, value))}
+            />
 
-          <CrewField
-            attendeeIds={form.attendeeUserIds}
-            credits={form.attendeeCredits}
-            capacity={capacity}
-            defaultHours={form.hours}
-            members={members}
-            membersError={membersError}
-            onRetryMembers={onRetryMembers}
-            event={event}
-            creditIdPrefix={creditIdPrefix}
-            creditErrors={errors.credits}
-            onAdd={(userId) => setForm((current) => addAttendee(current, userId))}
-            onRemove={(userId) => setForm((current) => removeAttendee(current, userId))}
-            onCreditChange={(userId, value) => setForm((current) => setAttendeeCredit(current, userId, value))}
-          />
-
-          <FormSection title="Manager and notes">
-            <Field
-              label="Event manager"
-              htmlFor={ids.manager}
-              hint="Anyone can manage an event; only appointed livestream managers earn credit for it."
-            >
-              <ManagerSelect
-                id={ids.manager}
-                value={form.managerUserId}
-                onChange={(managerUserId) => update({ managerUserId })}
-                managers={managers}
-                members={members}
-                current={event?.manager ?? null}
-              />
-            </Field>
-            <Field label="Notes" htmlFor={ids.notes}>
-              <textarea
-                id={ids.notes}
-                className={cn(fieldClass, "h-auto min-h-[88px] py-2")}
-                value={form.notes}
-                onChange={(e) => update({ notes: e.target.value })}
-              />
-            </Field>
-          </FormSection>
+            <FormSection title="Manager and notes">
+              <Field
+                label="Event manager"
+                htmlFor={ids.manager}
+                hint="Anyone can manage an event; only appointed livestream managers earn credit for it."
+              >
+                <ManagerSelect
+                  id={ids.manager}
+                  value={form.managerUserId}
+                  onChange={(managerUserId) => update({ managerUserId })}
+                  managers={managers}
+                  members={members}
+                  current={event?.manager ?? null}
+                />
+              </Field>
+              <Field label="Notes" htmlFor={ids.notes}>
+                <textarea
+                  id={ids.notes}
+                  className={cn(fieldClass, "h-auto min-h-[88px] py-2")}
+                  value={form.notes}
+                  onChange={(e) => update({ notes: e.target.value })}
+                />
+              </Field>
+            </FormSection>
+          </div>
 
           {apiError ? (
-            <div ref={errorRef}>
+            <div className="lg:col-span-2" ref={errorRef}>
               <Alert tone="danger">{apiError}</Alert>
             </div>
           ) : null}

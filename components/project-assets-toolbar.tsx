@@ -80,7 +80,7 @@ export function ProjectAssetsToolbar({
   const sortLabel = SORT_OPTIONS.find((option) => option.value === sortValue)?.label ?? "Recent";
 
   return (
-    <div className={cn("@container min-w-0", className)}>
+    <div className={cn("@container min-w-0 border-b border-border pb-4", className)}>
       <Toolbar
         aria-label="Filter and view"
         size="touch"

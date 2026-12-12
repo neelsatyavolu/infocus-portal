@@ -291,14 +291,14 @@ export const AssetCard = memo(function AssetCard({
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3">
-        {/* Phones keep two title lines so the rows below line up across a grid row. */}
+        {/* Long file names can wrap without moving the menu. */}
         <div className="flex min-w-0 items-start gap-1">
           <a
             href={item.reviewHref}
             draggable={false}
             onClick={(event) => onReviewLinkClick(event, item.reviewHref, actions.openReview)}
             title={item.title}
-            className={cn(TITLE_LINK, "min-w-0 flex-1 py-1.5 max-sm:line-clamp-2 max-sm:min-h-[3.25rem] sm:truncate")}
+            className={cn(TITLE_LINK, "min-w-0 flex-1 break-words py-1.5 max-sm:min-h-[3.25rem]")}
           >
             {item.title}
           </a>

@@ -1,3 +1,5 @@
+"use client";
+
 import { LayoutGrid, List } from "lucide-react";
 import { Toolbar } from "@/components/kit/action-bar";
 import { SegmentedControl } from "@/components/kit/segmented-control";
@@ -41,6 +43,8 @@ export function PackagesToolbar({
     />
   ) : null;
 
+  // Keep icons local to the control. A streamed server SVG can arrive as a deferred
+  // element, which renderIcon would mistake for a component type.
   const viewControl = showViewControls ? (
     <SegmentedControl
       ariaLabel="Layout"
@@ -48,8 +52,8 @@ export function PackagesToolbar({
       value={view}
       iconOnly
       options={[
-        { value: "grid", icon: <LayoutGrid />, ariaLabel: "Grid view", href: dashboardHref({ workspaceId, sort, view: "grid" }) },
-        { value: "list", icon: <List />, ariaLabel: "List view", href: dashboardHref({ workspaceId, sort, view: "list" }) }
+        { value: "grid", icon: LayoutGrid, ariaLabel: "Grid view", href: dashboardHref({ workspaceId, sort, view: "grid" }) },
+        { value: "list", icon: List, ariaLabel: "List view", href: dashboardHref({ workspaceId, sort, view: "list" }) }
       ]}
     />
   ) : null;

@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { Eye, Pencil, RefreshCcw } from "lucide-react";
 import { ActionBar } from "@/components/kit/action-bar";
 import { FilterChips } from "@/components/kit/filter-chips";
+import { cycleLabel } from "@/components/kit/format";
+import { SECTION_RAIL, tabItemClass } from "@/components/kit/tab-styles";
 import { IconButton } from "@/components/kit/icon-button";
 import { CyclePicker } from "@/components/kit/pickers";
 import { SegmentedControl } from "@/components/kit/segmented-control";
@@ -14,6 +16,38 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ROSTER_FILTER_LABELS, ROSTER_FILTERS, type AssignedUser, type CycleTab, type RosterFilter } from "./roster-model";
 
 export type RosterMode = "view" | "edit";
+
+/** On large screens make every cycle directly reachable while editing a long roster. */
+export function RosterCycles({
+  cycles, selected, current, onChange
+}: {
+  cycles: CycleTab[];
+  selected: number;
+  current: number | null;
+  onChange: (cycle: number) => void;
+}) {
+  return (
+    <div role="group" aria-label="Roster cycle" className={`${SECTION_RAIL} max-xl:hidden`}>
+      {cycles.map(({ cycleNumber, focus }) => {
+        const active = cycleNumber === selected;
+        return (
+          <button
+            key={cycleNumber}
+            type="button"
+            className={tabItemClass(active, "rail")}
+            aria-pressed={active}
+            onClick={() => onChange(cycleNumber)}
+          >
+            <span className="min-w-0">
+              {cycleLabel(cycleNumber)}{cycleNumber === current ? " (now)" : ""}
+              {focus?.trim() && <span className="mt-0.5 block break-words text-xs font-normal">{focus}</span>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /**
  * The one row under the header (the same shape as the Groups toolbar): filter chips and the
@@ -78,7 +112,7 @@ export function RosterToolbar({
         ) : null}
         {cycles.length > 1 ? (
           // The wrapper carries the hint for the [ and ] keys (the picker takes the row height from it).
-          <span title="Switch cycles: [ and ]" className={canEdit ? "inline-flex min-w-0" : "inline-flex min-w-0 max-sm:mr-auto"}>
+          <span title="Switch cycles: [ and ]" className={canEdit ? "inline-flex min-w-0 xl:hidden" : "inline-flex min-w-0 max-sm:mr-auto xl:hidden"}>
             <CyclePicker
               cycles={cycles}
               value={activeCycleNumber}

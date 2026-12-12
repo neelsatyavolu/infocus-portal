@@ -178,9 +178,10 @@ export default function PaClient({ initialData }: { initialData: PaResponse | nu
   const hasScript = Boolean(data?.date && data.script);
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter space-y-6">
       <PageHeader
-        eyebrow={<><Mic2 className="h-3 w-3" />Next PA</>}
+        className="items-center py-6 md:px-8"
+        eyebrow={<><Mic2 className="size-4" aria-hidden />Next PA</>}
         title={
           data?.date ? (
             <>
@@ -241,7 +242,7 @@ export default function PaClient({ initialData }: { initialData: PaResponse | nu
           />
           {/* A sticky rail from xl; below it the page header says who is on the mic and a note under
               the editor says where its announcements come from. */}
-          <aside className={`hidden space-y-5 xl:block ${HUB_RAIL_STICKY}`}>
+          <aside className={`hidden space-y-6 xl:block ${HUB_RAIL_STICKY}`}>
             <OnTheMicPanel announcers={data.announcers} />
             <AnnouncementsToReadPanel />
           </aside>

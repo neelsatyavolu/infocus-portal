@@ -96,7 +96,7 @@ function DetailHeader({ entry, actions, className }: { entry: VaultEntrySummary;
     <div className={cn("flex min-w-0 items-start gap-4 border-b border-border p-4 md:p-5", className)}>
       <SiteIcon name={entry.name} url={entry.url} size={40} />
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-lg font-semibold leading-tight text-foreground">{entry.name}</h2>
+        <h2 className="break-words text-xl font-semibold leading-tight tracking-tight text-foreground">{entry.name}</h2>
         <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <SiteLink url={entry.url} />
           <SharedTag entry={entry} />

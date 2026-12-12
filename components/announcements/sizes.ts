@@ -12,17 +12,14 @@ export const ROW_CONTROL = "h-10 md:h-8 pointer-coarse:h-10";
  * tablets and small laptops (the full sidebar is open from lg); below xl there is no rail and the
  * page header says who is on the mic.
  */
-export const HUB_RAIL_GRID = "grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_17rem]";
+export const HUB_RAIL_GRID = "grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_17rem]";
 /** The PA rail's sticky offset, below the app header. */
-export const HUB_RAIL_STICKY = "xl:sticky xl:top-[calc(var(--app-header-h,0px)+1rem)]";
+export const HUB_RAIL_STICKY = "xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)]";
 
-/**
- * The feed with its Days rail. Posts are short, so the rail comes in from lg and fills the width a
- * capped post line leaves; from xl it is as wide as the PA rail, so the hub's right column matches.
- */
+/** The Days index leaves a readable column for posts. */
 export const FEED_RAIL_GRID =
-  "grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_15rem] xl:grid-cols-[minmax(0,1fr)_17rem]";
-export const FEED_RAIL_STICKY = "lg:sticky lg:top-[calc(var(--app-header-h,0px)+1rem)]";
+  "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_15rem]";
+export const FEED_RAIL_STICKY = "lg:sticky lg:top-[calc(var(--app-header-h,0px)+2rem)]";
 
 /**
  * A 44px-tall hit area on touch screens for small text links in a line (card meta, header lines),

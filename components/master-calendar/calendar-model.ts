@@ -573,6 +573,22 @@ export function monthCountsLine(summary: Pick<MonthSummary, "shows" | "paDays" |
 // ---------------------------------------------------------------------------------------------
 // Selection
 
+/** Missing-cast flags are producer-only. Readers get the nearest broadcast in this month. */
+export function monthShortcut(days: DayModel[]) {
+  const needsCast = days.find((day) => day.anchorsNeeded || day.paNeeded);
+  const next = needsCast ?? days.find((day) => !day.isPast && day.kind === "SHOW");
+  if (!next) return null;
+  const title = needsCast
+    ? next.anchorsNeeded ? "Anchors needed" : "PA announcers needed"
+    : next.isToday ? "Today’s show" : "Next show this month";
+  return {
+    dateKey: next.dateKey,
+    needsCast: Boolean(needsCast),
+    title,
+    cast: (next.kind === "SHOW" ? next.anchors : next.paNames).join(" & ")
+  };
+}
+
 /**
  * The day the Day panel opens on. Producers land on the first upcoming show or PA day that still
  * needs people; everyone else on today (a weekend moves to the next weekday); otherwise the first

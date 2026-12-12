@@ -57,7 +57,7 @@ export type QueueData = {
   candidates?: Candidate[];
 };
 
-/** A show a package can be moved to (upcoming shows, plus past ones in the Past shows dialog). */
+/** A show a package can be moved to (upcoming shows, plus past ones in Past shows). */
 export type ShowOption = UpcomingShow;
 
 export type CandidatesStatus = "idle" | "loading" | "ready" | "error";

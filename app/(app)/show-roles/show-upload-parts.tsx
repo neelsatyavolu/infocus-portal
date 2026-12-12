@@ -135,7 +135,7 @@ export function PickView({
         </Alert>
       ) : null}
       {input}
-      <div className="flex flex-col items-center gap-3 rounded-md border border-dashed border-input px-4 py-8 text-center">
+      <div className="flex flex-col items-center min-h-72 justify-center gap-4 border border-dashed border-input bg-card px-4 py-8 text-center">
         <Film className="h-8 w-8 text-muted-foreground" aria-hidden />
         <Button type="button" onClick={onChoose} disabled={!configured}>
           <Upload aria-hidden />
@@ -236,7 +236,7 @@ export function ReviewForm({
               onChange={(event) => update({ title: event.target.value })}
             />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 @sm:grid-cols-2">
             <Field label="Goes public" htmlFor="show-date">
               <Input
                 id="show-date"
@@ -255,7 +255,7 @@ export function ReviewForm({
             </Field>
           </div>
           <Field label="Playlist" htmlFor="show-season" hint={seasonHint}>
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="shrink-0 text-muted-foreground">InFocus News | Season</span>
               <Input
                 id="show-season"

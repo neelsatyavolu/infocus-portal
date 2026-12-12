@@ -45,28 +45,28 @@ const isBoolean = (value: unknown): value is boolean => typeof value === "boolea
  * fixed action bar), so the columns follow the room the editor actually has, whatever the
  * sidebar takes.
  */
-const EDITOR_ROOT = "space-y-5 md:@container/story";
+const EDITOR_ROOT = "space-y-6 md:@container/story";
 /**
  * Editor columns. The preview's width matches StoryFrame's own height bound with room for the
- * stage's chrome: sticky at 5rem + about 11.25rem of actions, status line, switch and up to three
- * hint lines = 17rem. `svh`, so the columns don't re-flow while a browser toolbar collapses.
+ * stage's chrome: sticky below the app header + about 11.25rem of actions, status line, switch and up to three
+ * hint lines = 18rem. `svh`, so the columns don't re-flow while a browser toolbar collapses.
  * The template rail joins as a third column only from a 74rem editor: rail 12rem + preview up to
  * 26rem + gaps still leaves the fields a 30rem inside (where short fields pair up), so the fields
  * never get narrower than they are without the rail.
  */
 const EDITOR_GRID = cn(
-  "grid min-w-0 gap-5 md:gap-x-5 md:gap-y-3",
-  "[--preview-w:max(15rem,min(22rem,calc((100svh_-_17rem)*9/16)))] @min-[74rem]/story:[--preview-w:max(15rem,min(26rem,calc((100svh_-_17rem)*9/16)))]",
+  "grid min-w-0 gap-6 md:gap-y-3",
+  "[--preview-w:max(15rem,min(22rem,calc((100svh_-_18rem)*9/16)))] @min-[74rem]/story:[--preview-w:max(15rem,min(26rem,calc((100svh_-_18rem)*9/16)))]",
   "md:grid-cols-[var(--preview-w)_minmax(0,1fr)] md:grid-rows-[auto_1fr]",
   "@min-[74rem]/story:grid-cols-[12rem_var(--preview-w)_minmax(0,1fr)]"
 );
 /**
  * Sticky only on screens tall enough to hold the whole stage (the 15rem-wide preview needs about
- * 44rem with its chrome); on shorter ones (landscape phones, small tablets) it scrolls with the page.
+ * 45rem with its chrome); on shorter ones (landscape phones, small tablets) it scrolls with the page.
  */
-const STAGE_STICKY = "md:[@media(min-height:44rem)]:sticky";
-const RAIL_STICKY = "@min-[74rem]/story:[@media(min-height:44rem)]:sticky";
-const STICKY_TOP = "top-[calc(var(--app-header-h,4rem)_+_1rem)]";
+const STAGE_STICKY = "md:[@media(min-height:45rem)]:sticky";
+const RAIL_STICKY = "@min-[74rem]/story:[@media(min-height:45rem)]:sticky";
+const STICKY_TOP = "top-[calc(var(--app-header-h,4rem)_+_2rem)]";
 
 function triggerDownload(href: string, fileName: string) {
   const link = document.createElement("a");
@@ -335,7 +335,7 @@ export function StoryMaker({ canAppoint }: { canAppoint: boolean }) {
           </>
         }
         title="Instagram Post Maker"
-        description="On-brand Instagram posts (1080 × 1350) and stories (1080 × 1920), on white or dark. Photos stay on this device."
+        description="Choose a template, edit the preview and download a PNG. Photos stay on this device."
         actions={
           canAppoint ? (
             <ManagerRosterButton
@@ -357,6 +357,7 @@ export function StoryMaker({ canAppoint }: { canAppoint: boolean }) {
           disabled={busy}
           className={cn(
             "hidden @min-[74rem]/story:col-start-1 @min-[74rem]/story:row-span-2 @min-[74rem]/story:row-start-1 @min-[74rem]/story:grid @min-[74rem]/story:self-start",
+            "max-h-[calc(100dvh-var(--app-header-h,4rem)-6rem)] overflow-y-auto rounded-md border border-border bg-card px-1 py-3 [&_button]:min-h-10 [&_button_span]:whitespace-normal",
             RAIL_STICKY,
             STICKY_TOP
           )}

@@ -83,19 +83,19 @@ export function MemberDetail({
   const empty = otherCycles.filter((cycle) => !noteFor(cycle.cycleNumber).trim());
 
   return (
-    <section aria-labelledby="member-detail-name" className="@container min-w-0 space-y-5 rounded-md border border-border bg-card p-4 md:p-5">
-      <header className="flex min-w-0 items-start justify-between gap-3">
+    <section aria-labelledby="member-detail-name" className="@container min-w-0 space-y-5 border border-border bg-card p-4 md:p-6">
+      <header className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div className="min-w-0">
-          <h2 id="member-detail-name" className="truncate text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground">
+          <h2 id="member-detail-name" className="break-words text-xl font-semibold leading-snug tracking-[-0.01em] text-foreground">
             {name}
           </h2>
           {member.email ? (
-            <p className="truncate font-mono-broadcast text-xs text-muted-foreground">{member.email}</p>
+            <p className="break-all text-[13px] text-muted-foreground">{member.email}</p>
           ) : null}
         </div>
         <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <KeyHints items={[{ keys: ["K", "J"], label: "Previous / next" }]} />
-          <MemberStepper {...stepper} className="h-8" />
+          <MemberStepper {...stepper} className="h-10" />
         </div>
       </header>
 

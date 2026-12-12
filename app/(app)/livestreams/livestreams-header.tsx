@@ -10,7 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useClassPolicy } from "@/components/class-policy-provider";
 import { livestreamMaxPoints, REQUIRED_MANAGED_LIVESTREAMS } from "@/src/lib/livestream";
 import { cn } from "@/src/lib/utils";
-import type { Payload, View } from "./livestreams-model";
+import { VIEW_TITLES, type Payload, type View } from "./livestreams-model";
 
 /** Phones get 40px controls in the header row. */
 const PHONE_HEIGHT = "max-sm:h-10!";
@@ -26,13 +26,13 @@ function description(data: Payload, view: View, maxPoints: number) {
     return "Approving adds the person to the crew. Completion updates once the event is marked Completed.";
   }
   if (view === "completion") {
-    return `Full credit is ${data.requiredHours} h; partial credit scales (${data.requiredHours / 2} h = 50%). Managers need ${REQUIRED_MANAGED_LIVESTREAMS} managed livestreams (${maxPoints / REQUIRED_MANAGED_LIVESTREAMS} pts each).`;
+    return `Full credit takes ${data.requiredHours} hours. Half that earns 50%. Managers need ${REQUIRED_MANAGED_LIVESTREAMS} managed livestreams (${maxPoints / REQUIRED_MANAGED_LIVESTREAMS} pts each).`;
   }
   if (!data.canSignup) {
-    return "Every livestream this semester. Managers assign crew from Edit and can't request slots.";
+    return "Open an event to assign crew or mark it completed. Managers can’t request slots.";
   }
   if (data.canManage) {
-    return "Every livestream this semester: arrival times, crew and hours. You can also sign up for open ones.";
+    return "Assign crew, record hours or request an open slot for yourself.";
   }
   return `Sign up for an open livestream. ${data.requiredHours} hours this semester is full credit.`;
 }
@@ -78,13 +78,12 @@ export function LivestreamsHeader({
   return (
     <PageHeader
       eyebrow={
-        // Producers reach this page as a tab of The Show; everyone else from Production.
         <>
           <Radio className="h-3 w-3" aria-hidden />
-          Production · {data.semester.label}
+          {TITLE} · {data.semester.label}
         </>
       }
-      title={TITLE}
+      title={view === "schedule" ? "Livestream schedule" : VIEW_TITLES[view]}
       description={description(data, view, maxPoints)}
       actions={
         <>

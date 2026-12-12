@@ -8,6 +8,7 @@ import {
   extractPackageIds,
   formatDateRange,
   monthCountsLine,
+  monthShortcut,
   queueLabel,
   removePillFromHtml,
   renamePillInHtml,
@@ -92,6 +93,26 @@ describe("package pills in notes HTML", () => {
   it("treats ids as text, not patterns", () => {
     const html = buildPillHtml("a.b", "One") + buildPillHtml("axb", "Two");
     expect(removePillFromHtml(html, "a.b")).toBe(buildPillHtml("axb", "Two"));
+  });
+});
+
+describe("month shortcut", () => {
+  const entries = { "2026-11-11": setCalendarAnchors("", ["Abby", "Otto"]) };
+  it("jumps producers to the next missing cast, including PA", () => {
+    expect(monthShortcut(novemberDays({ entries }))).toMatchObject({ dateKey: "2026-11-13", needsCast: true });
+    expect(monthShortcut(novemberDays({ todayKey: "2026-11-14" }))).toMatchObject({
+      dateKey: "2026-11-16", title: "PA announcers needed"
+    });
+  });
+
+  it("shows students the nearest broadcast, skips holidays and hides after the final show", () => {
+    const student = { entries, canEdit: false };
+    expect(monthShortcut(novemberDays(student))).toMatchObject({
+      dateKey: "2026-11-11", needsCast: false, cast: "Abby & Otto"
+    });
+    expect(monthShortcut(novemberDays({ ...student, todayKey: "2026-11-11" }))?.title).toBe("Today’s show");
+    expect(monthShortcut(novemberDays({ ...student, overrides: { "2026-11-11": { kind: "HOLIDAY" } } }))?.dateKey).toBe("2026-11-13");
+    expect(monthShortcut(novemberDays({ ...student, todayKey: "2026-11-30" }))).toBeNull();
   });
 });
 

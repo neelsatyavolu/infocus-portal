@@ -51,7 +51,7 @@ export type LivestreamRow = {
   pending: number;
 };
 
-export type WeekEvent = { key: string; kind: "show" | "livestream"; title: string; dateLabel: string; href: string };
+export type WeekEvent = { dateKey: string; key: string; kind: "show" | "livestream"; title: string; dateLabel: string; href: string };
 
 function weekdayKeys(todayKey: string, days: number) {
   return Array.from({ length: days }, (_, offset) => addDaysToDateKey(todayKey, offset)).filter((key) => {
@@ -202,7 +202,7 @@ export function buildCalendarPart(records: CalendarRecords, todayKey: string) {
     }));
   const events: WeekEvent[] = [...weekShows, ...weekLivestreams]
     .sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.order - b.order)
-    .map(({ key, kind, title, dateLabel, href }) => ({ key, kind, title, dateLabel, href }));
+    .map(({ key, kind, title, dateLabel, href, dateKey }) => ({ key, kind, title, dateLabel, href, dateKey }));
 
   return { needs, showDays, livestreams, events };
 }

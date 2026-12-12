@@ -103,7 +103,7 @@ export function BoardLiveHeader({
   return (
     <header
       className={cn(
-        "brand-hero-panel flex shrink-0 flex-col gap-3 px-[var(--b-inset)] py-3",
+        "brand-hero-panel -mx-4 flex shrink-0 flex-col gap-3 px-[var(--b-inset)] py-3 lg:mx-0",
         "lg:grid lg:items-baseline lg:gap-x-4 lg:gap-y-[calc(var(--b)*0.2)] lg:px-0 lg:py-[calc(var(--b)*0.7)]",
         PLATE_GRID
       )}

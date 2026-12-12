@@ -13,7 +13,7 @@ const CELL_CLASS =
 function Detail({ health }: { health: Health }) {
   if (health.code === "checking") return <Skeleton className="h-3.5 w-32 max-w-full" />;
   return (
-    <span title={health.detail ?? undefined} className="block min-w-0 truncate text-[13px] text-muted-foreground">
+    <span title={health.detail ?? undefined} className="block min-w-0 break-words text-[13px] text-muted-foreground">
       {health.detail ?? " "}
     </span>
   );
@@ -59,7 +59,7 @@ export function HealthStrip({ items, onSelect }: { items: HealthItem[]; onSelect
               className={cn(CELL_CLASS, "flex flex-col gap-2")}
             >
               <span className="flex min-h-4 min-w-0 items-center justify-between gap-2">
-                <span className={cn(COLUMN_LABEL_CLASS, "min-w-0 truncate")}>{item.label}</span>
+                <span className={cn(COLUMN_LABEL_CLASS, "min-w-0 break-words")}>{item.label}</span>
                 <ChevronRight
                   className="hidden h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground sm:block"
                   aria-hidden="true"

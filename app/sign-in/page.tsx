@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Alert } from "@/components/kit/alert";
-import { PageHeader } from "@/components/page-header";
-import { PublicFrame } from "@/components/public-entry/public-frame";
+import { EntryHeading, PublicFrame } from "@/components/public-entry/public-frame";
 import { ASSISTANT_PLACES } from "@/src/lib/assistant-places";
 import { getSessionUser, hasGoogleOAuthConfig, sanitizeReturnTo } from "@/src/lib/auth";
 import {
@@ -54,12 +53,13 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   const googleSignInHref = `/api/auth/google/start?returnTo=${encodeURIComponent(safeReturnTo)}`;
 
   return (
-    <PublicFrame width="narrow">
-      <PageHeader
+    <PublicFrame width="narrow" intro={
+      <EntryHeading
         eyebrow={destinationEyebrow(returnTo)}
         title="Sign in to InFocus Portal"
         description="Use your registered email to open your packages, grades, and the Master Calendar."
       />
+    }>
       {errorMessage ? <Alert tone="danger" className="md:px-6">{errorMessage}</Alert> : null}
       <SignInMethods
         googleHref={googleConfigured ? googleSignInHref : null}

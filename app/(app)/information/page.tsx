@@ -61,11 +61,11 @@ const LINK = "text-[var(--brand-green)] underline-offset-2 hover:underline";
  * comfortable line beside the sidebar), and between md and xl (one column) the step rows put
  * their titles in a side column.
  */
-const PROSE = "text-pretty text-sm leading-6 text-[var(--ink-text)]";
+const PROSE = "text-pretty text-[15px] leading-relaxed text-[var(--ink-text)]";
 /** A rule called out from the prose: recessed box, 1px line, Info icon, the full width of the card. */
 const CALLOUT = "bg-background";
 /** Panels clear the sticky top bar when a jump link scrolls to them. */
-const ANCHOR = "scroll-mt-20";
+const ANCHOR = "scroll-mt-28";
 
 /** `text` with its `phrase` turned into an in-page link (the copy itself stays as supplied). */
 function withLink(text: string, phrase: string, href: string): ReactNode {
@@ -118,9 +118,9 @@ function GuideList({ rows, numbered = false }: { rows: GuideRow[]; numbered?: bo
       {rows.map((row) => (
         <li key={row.key} className={`grid gap-x-3 gap-y-1 py-4 first:pt-0 last:pb-0 ${numbered ? NUMBERED_ROW : PLAIN_ROW}`}>
           {numbered ? (
-            <span className="font-mono-broadcast text-xs leading-6 tabular-nums text-muted-foreground">{row.marker}</span>
+            <span className="font-mono-broadcast text-[13px] font-medium leading-6 tabular-nums text-brand-green">{row.marker}</span>
           ) : null}
-          <h3 className="text-sm font-semibold leading-6 text-foreground">{row.title}</h3>
+          <h3 className="text-base font-semibold leading-6 tracking-tight text-foreground">{row.title}</h3>
           <div className={numbered ? `${NUMBERED_TEXT} ${PROSE}` : PROSE}>
             {row.body}
           </div>
@@ -134,9 +134,10 @@ export const metadata: Metadata = { title: "Cycle guide" };
 
 export default function CycleInformationPage() {
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter space-y-6">
       <PageHeader
         eyebrow="My package"
+        size="display"
         title="Cycle guide"
         description="Stages of a cycle, package pitching, and the approval process."
       />

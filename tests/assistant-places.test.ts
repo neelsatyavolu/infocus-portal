@@ -41,7 +41,7 @@ describe("matchAssistantPlace", () => {
       expect(matchAssistantPlace(query, "associate"), query).toMatchObject({
         title: "Editing",
         href: "/editing",
-        hint: "Left sidebar → The Show, then the Editing tab"
+        hint: "The Show, then the Editing tab"
       });
     }
     expect(matchAssistantPlace("the show", "associate")).toMatchObject({ href: "/show-roles" });
@@ -71,7 +71,7 @@ describe("matchAssistantPlace", () => {
 });
 
 describe("hints match the redesigned shell", () => {
-  it("points account items at the account menu and keeps Settings in the sidebar", () => {
+  it("points account items at the account menu and keeps Settings in More", () => {
     expect(matchAssistantPlace("passwords", "associate")).toMatchObject({
       href: "/passwords",
       hint: expect.stringContaining("Account menu")

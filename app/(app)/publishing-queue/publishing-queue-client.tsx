@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarX, History, Plus, Radio, RotateCw } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, CalendarX, History, Plus, Radio, RotateCw } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
 import { Panel } from "@/components/kit/panel";
@@ -10,13 +12,13 @@ import { Spinner } from "@/components/kit/spinner";
 import { CountBadge, StatusTag } from "@/components/kit/status-tag";
 import { ExportCsvButton } from "@/components/kit/export-csv-button";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { MAX_PACKAGES_PER_SHOW } from "@/src/lib/publishing-queue";
 import { AddPackageDialog } from "./add-package-dialog";
 import { CoReportersDialog, type CoReportersTarget } from "./co-reporters-dialog";
 import { HoldShowDialog, type HoldTarget } from "./hold-show-dialog";
 import { MoveToShowDialog, type MoveTarget } from "./move-to-show-dialog";
-import { PastShowsDialog, pastRowAnchorId } from "./past-shows-dialog";
+import { PastShows, pastRowAnchorId } from "./past-shows";
 import { PublishConfirmDialog, type PublishTarget } from "./publish-confirm-dialog";
 import PublishingManagers from "./publishing-managers";
 import { QueuePackageRow } from "./queue-package-row";
@@ -73,8 +75,9 @@ export default function PublishingQueueClient({
   const queue = usePublishingQueue(initialData);
   const { rows, upcoming, today, publishingConfigured, busyId } = queue;
   const [addOpen, setAddOpen] = useState(false);
-  const [pastOpen, setPastOpen] = useState(false);
-  const [pastFocusId, setPastFocusId] = useState<string | null>(null);
+  const router = useRouter();
+  const params = useSearchParams();
+  const pastOpen = params.get("view") === "past";
   // Targets stay set while their dialog animates closed; `open` is what closes it.
   const [moveDialog, setMoveDialog] = useState<{ open: boolean; target: MoveTarget | null }>({ open: false, target: null });
   const [publishDialog, setPublishDialog] = useState<{ open: boolean; target: PublishTarget | null }>({
@@ -120,16 +123,11 @@ export default function PublishingQueueClient({
     setFlash(key);
   }
 
-  function openPast(focusRowId: string | null) {
-    setPastFocusId(focusRowId);
-    setPastOpen(true);
-  }
-
   function jumpToFailed() {
     const failed = summary.firstFailed;
     if (!failed) return;
     if (failed.past) {
-      openPast(failed.id);
+      router.push(`/publishing-queue?view=past&package=${encodeURIComponent(failed.id)}`);
       setFlash(failed.id);
     } else {
       jump(liveRowAnchorId(failed.id), failed.id);
@@ -175,41 +173,47 @@ export default function PublishingQueueClient({
   }
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="@container route-enter space-y-6">
       <PageHeader
+        className="items-center py-6 md:px-8"
         eyebrow={
           // The place, like the sibling hub tabs: The Show (producers) or Managers → Website.
           <>
-            <Radio className="h-3 w-3" aria-hidden />
+            <Radio className="size-4" aria-hidden />
             {canEdit ? "The Show" : "Website"}
           </>
         }
         status={canEdit ? undefined : <StatusTag>Read only</StatusTag>}
-        title="Publishing Queue"
+        title={pastOpen ? "Past shows" : "Publishing Queue"}
         description={
-          canEdit
-            ? `New packages land on the next empty show; drag to stack up to ${MAX_PACKAGES_PER_SHOW} per show.`
+          pastOpen ? "Earlier broadcasts and their packages, newest first." : canEdit
+            ? `New packages fill the next empty show. Drag up to ${MAX_PACKAGES_PER_SHOW} onto a show.`
             : "Packages lined up for each show. Open one for its video and embed code."
         }
         actions={
-          // Managers reads its own roster, so it works while the queue loads or after a failed load.
-          <>
-            {canEdit ? <PublishingManagers /> : null}
-            <Button type="button" variant="outline" onClick={() => openPast(null)}>
-              <History aria-hidden />
-              Past shows
-              {hasPast ? (
-                <span className="font-mono-broadcast text-xs tabular-nums text-muted-foreground">{view.past.length}</span>
+          pastOpen ? (
+            <Link href="/publishing-queue" className={buttonVariants({ variant: "outline" })}>
+              <ArrowLeft aria-hidden /> Upcoming shows
+            </Link>
+          ) : (
+            <>
+              {canEdit ? <PublishingManagers /> : null}
+              <Link href="/publishing-queue?view=past" className={buttonVariants({ variant: "outline" })}>
+                <History aria-hidden />
+                Past shows
+                {hasPast ? (
+                  <span className="font-mono-broadcast text-xs tabular-nums text-muted-foreground">{view.past.length}</span>
+                ) : null}
+              </Link>
+              <ExportCsvButton href="/api/package-cycle/queue/export" title="Every queued package, past shows included" />
+              {canEdit ? (
+                <Button type="button" onClick={openAdd}>
+                  <Plus aria-hidden />
+                  Add package
+                </Button>
               ) : null}
-            </Button>
-            <ExportCsvButton href="/api/package-cycle/queue/export" title="Every queued package, past shows included" />
-            {canEdit ? (
-              <Button type="button" onClick={openAdd}>
-                <Plus aria-hidden />
-                Add package
-              </Button>
-            ) : null}
-          </>
+            </>
+          )
         }
       />
 
@@ -229,7 +233,11 @@ export default function PublishingQueueClient({
         </Alert>
       ) : null}
 
-      {queue.phase === "ready" ? (
+      {queue.phase === "ready" && pastOpen ? (
+        <PastShows canEdit={canEdit} past={view.past} focusRowId={params.get("package")} renderRow={(row) => renderRow(row, "past")} />
+      ) : null}
+
+      {queue.phase === "ready" && !pastOpen ? (
         <>
           <QueueSummary
             summary={summary}
@@ -322,15 +330,6 @@ export default function PublishingQueueClient({
           )}
         </>
       ) : null}
-
-      <PastShowsDialog
-        open={pastOpen}
-        onOpenChange={setPastOpen}
-        canEdit={canEdit}
-        past={view.past}
-        focusRowId={pastFocusId}
-        renderRow={(row) => renderRow(row, "past")}
-      />
 
       {canEdit ? (
         <>

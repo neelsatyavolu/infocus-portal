@@ -4,7 +4,7 @@ import { ProgressSegments } from "@/components/kit/progress";
 import { StatusTag } from "@/components/kit/status-tag";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDueTagLabel, shortStageLabel, stageDueDays, stageDueTone } from "@/components/home/home-format";
-import { homeStageSteps } from "@/src/lib/home-stages";
+import { homeStageSteps, stageAction } from "@/src/lib/home-stages";
 import type { DashboardUpNext } from "@/src/server/dashboard-data";
 import { cn } from "@/src/lib/utils";
 
@@ -18,7 +18,7 @@ export function MyPackageStrip({ upNext, peopleLine }: { upNext: DashboardUpNext
   const steps = homeStageSteps(upNext.stages);
   const currentIndex = steps.findIndex((step) => step.tone === "current");
   const current = currentIndex >= 0 ? steps[currentIndex] : null;
-  const dueLabel = current ? formatDueTagLabel(current.dueDate) : null;
+  const dueLabel = current ? stageAction(current.status) ?? formatDueTagLabel(current.dueDate) : null;
   const topic = upNext.groupTopic?.trim() || "Untitled package";
   const progressLabel = current
     ? `Stage ${currentIndex + 1} of ${steps.length}: ${current.label}`
@@ -33,7 +33,7 @@ export function MyPackageStrip({ upNext, peopleLine }: { upNext: DashboardUpNext
         <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
           <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">My package</p>
           {current ? (
-            dueLabel ? <StatusTag tone={stageDueTone(stageDueDays(current.dueDate))}>{dueLabel}</StatusTag> : null
+            dueLabel ? <StatusTag tone={stageAction(current.status) ? "neutral" : stageDueTone(stageDueDays(current.dueDate))}>{dueLabel}</StatusTag> : null
           ) : (
             <StatusTag tone="success" icon={Check}>
               All submitted

@@ -166,15 +166,16 @@ export default function SubmittedAnnouncementsClient({ canInvite }: { canInvite:
   const showSkeleton = (loading || refreshing) && !data;
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter space-y-6">
       <PageHeader
+        className="items-center py-6 md:px-8"
         eyebrow={
           <>
-            <Megaphone className="h-3 w-3" />
+            <Megaphone className="size-4" aria-hidden />
             From the public form
           </>
         }
-        title="Submitted"
+        title="Submitted announcements"
         description={
           data ? (
             <span className="tabular-nums">
@@ -186,9 +187,9 @@ export default function SubmittedAnnouncementsClient({ canInvite }: { canInvite:
           ) : null
         }
         actions={
-          <Link href={"/submit-announcement" as never} className={buttonVariants()}>
+          <Link href={"/submit-announcement" as never} className={buttonVariants({ className: "max-sm:h-10" })}>
             <Plus className="h-4 w-4" />
-            Submit
+            Submit announcement
           </Link>
         }
       />

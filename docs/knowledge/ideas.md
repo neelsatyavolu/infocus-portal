@@ -1,6 +1,6 @@
 # Ideas
 
-Route: `/ideas` (sidebar → Class → **Ideas**; on phones and tablets, under **More**). Everyone signed in sees the same page: reporters, associate producers, executive producers, the adviser, and super admin.
+Route: `/ideas` (**More** → Class → **Ideas**). Everyone signed in sees the same page: reporters, associate producers, executive producers, the adviser, and super admin.
 
 Ideas is a list of suggested story ideas to help a group decide what to pitch. It does not replace pitching, and nothing on it is assigned to anyone. Pitching and approval still happen in class and on Groups (see `groups-and-review.md` and `student-work.md`).
 
@@ -8,7 +8,7 @@ Ideas is a list of suggested story ideas to help a group decide what to pitch. I
 
 - A new set of about 12 ideas every 2 days. The page header shows the set's date, how many ideas it has, and how many local stories they came from, with a tag: **Latest** on the newest set or **Past set** on an older one. On your first visit after a new set arrives, the tag reads **New** instead of **Latest**. Portal remembers which sets you have seen separately on each browser, so the same set can show **New** again on another device.
 - The header also says how often sets arrive. A short note under it, above the ideas, says each idea is a starting point for your pitch and that the ideas are written by AI.
-- Ideas are grouped the same way packages are pitched: **News**, **Feature**, and **Commentary**, each with its number of ideas. On a phone, buttons above the ideas jump to each group.
+- Ideas are grouped the same way packages are pitched: **News**, **Feature**, and **Commentary**, each with its number of ideas. Choose a category on the left to jump to that group. On smaller screens, the category links sit above the title.
 - Each idea has a title, a short pitch, a **Paly angle** (how it connects to students and who you might interview), and **Based on** links to the news stories or event listings it came from. Links open the original site in a new tab.
 - When InFocus's recent political stories mostly centered one side's concerns (Coverage → Political lean → Story choice reads Lopsided), one idea in each set is a **balance** idea: a concern, event, group or viewpoint more often raised on the other side that touches Paly, Palo Alto or teenagers. It says **Balance** and is meant to be reported straight, with people who hold that view explaining it in their own words, not as advocacy.
 - A few ideas in each set are about **coverage gaps**: campus groups InFocus hasn't covered in months, from the producers' Coverage Map (`coverage.md`). These say **Coverage gap** and name the group ("InFocus hasn't covered Water polo in a while") instead of, or as well as, **Based on** links.

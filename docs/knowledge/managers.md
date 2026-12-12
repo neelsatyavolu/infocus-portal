@@ -1,6 +1,6 @@
 # Managers
 
-`/managers` (sidebar → Class → **Managers**) is where appointed managers find their tool. Everyone signed in sees the tab. The page is titled **Manager tools** and shows one row per area:
+`/managers` (**More** → Class → **Managers**) is where appointed managers find their tool. Everyone signed in sees the tab. The page is titled **Manager tools** and shows one row per area:
 
 | Area | Opens | Who can open it |
 |---|---|---|
@@ -9,7 +9,7 @@
 | Website | Publishing Queue (`/publishing-queue`) | Producers; appointed website managers read-only |
 | Social media | Instagram Post Maker (`/managers/social-media`) | Producers and appointed social media managers |
 
-The header shows a tag for each manager role you hold, or **Producer**. The rows put your areas first, then the other tools you can open, then the ones you can't (in the table's order within each). Each row shows its appointed managers by display name (never email; producers aren't listed because they can open every tool) and who can open it, and marks **Your role** where you're appointed. On a wide screen these are the **Managers** and **Access** columns. Click a row to open its tool. A row the person can't open has a **Locked** tag and adds "Ask a producer if you need it." A **How manager roles work** panel sits under the list. Only producers (associate and up) appoint managers, from each tool: equipment, livestreams, the Publishing Queue's **Managers** button, and the Instagram Post Maker's **Managers** button. Appointing someone never grants producer permissions, and removing them takes the access away on their next page load.
+The header shows a tag for each manager role you hold, or **Producer**. The rows put your areas first, then the other tools you can open, then the ones you can't (in the table's order within each). Each row shows its appointed managers by display name (never email; producers aren't listed because they can open every tool) and who can open it, and marks **Your role** where you're appointed. On a wide screen these are the **Managers** and **Access** columns. Click a row to open its tool. A row the person can't open has a **Locked** tag and adds "Ask a producer if you need it." The **How manager roles work** panel sits beside the list on wide screens and below it on smaller screens. Only producers (associate and up) appoint managers, from each tool: equipment, livestreams, the Publishing Queue's **Managers** button, and the Instagram Post Maker's **Managers** button. Appointing someone never grants producer permissions, and removing them takes the access away on their next page load.
 
 ## Instagram Post Maker (Managers → Social media)
 
@@ -19,7 +19,7 @@ Under the preview, **Post 4:5 / Story 9:16** picks the format and **White / Dark
 
 The **Managers** link above the title goes back to `/managers`. Producers also get a **Managers** button in the header to appoint or remove social media managers.
 
-The page has three parts: the template list, the preview with **Download** above it, and the fields. On a wide screen they sit side by side (the preview stays in view while you scroll the fields); when there isn't room for three columns (for example a laptop with the sidebar open) the template list becomes a menu showing the current template's name, above the fields. On phones everything is one column: the template menu, the preview, then the fields. The list groups the templates: **From the Portal** (Show recap, Livestream), **Templates**, **Results and data**, and **Freeform** (Custom).
+The page has three parts: the template list, the preview with **Download** above it, and the fields. On a wide screen they sit side by side (the preview stays in view while you scroll the fields); when there isn’t room for three columns the template list becomes a menu showing the current template's name, above the fields. On phones everything is one column: the template menu, the preview, then the fields. The list groups the templates: **From the Portal** (Show recap, Livestream), **Templates**, **Results and data**, and **Freeform** (Custom).
 
 Templates:
 

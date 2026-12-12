@@ -38,10 +38,12 @@ export function EditingMachinesView({ state, linkCode, pairing, busy, send, onLi
 }) {
   const { devices } = state;
   return (
-    <div className="space-y-5">
-      {linkCode ? <LinkConfirm code={linkCode} devices={devices} onDone={onLinkDone} /> : null}
+    <div className="grid items-start gap-6 @min-[55rem]:grid-cols-[minmax(0,1fr)_21rem]">
+      {linkCode ? <div className="col-span-full"><LinkConfirm code={linkCode} devices={devices} onDone={onLinkDone} /></div> : null}
       <Panel
         title="Editing machines"
+        titleAs="h2"
+        className={devices.length ? "h-auto" : "col-span-full"}
         count={devices.length}
         description="The active machine takes new edits. Commands run within about a minute; the latest result shows under each machine."
         bodyClassName="space-y-4"
@@ -58,7 +60,7 @@ export function EditingMachinesView({ state, linkCode, pairing, busy, send, onLi
         />
       </Panel>
       {devices.length > 0 ? (
-        <Panel title="Connect AI account" description="Editing machines run on a Claude, Codex or Grok subscription.">
+        <Panel title="Connect AI account" titleAs="h2" className="h-auto break-words" description="Editing machines run on a Claude, Codex or Grok subscription.">
           <ConnectAiAccount
             devices={devices}
             pairings={state.pairings}

@@ -21,7 +21,7 @@ function healthItems(health: AdminHealth): HealthItem[] {
 /**
  * Admin → Overview: the status strip (does anything need fixing?), the access-request queue,
  * then the platform totals. Strip / panel / strip, so the edges match whether the queue is
- * empty or long. On phones a waiting queue moves to the top, since it is the work here.
+ * empty or long. A waiting queue moves to the top, since it is the work here.
  */
 export function OverviewView({
   health,
@@ -44,7 +44,7 @@ export function OverviewView({
   return (
     <div id="overview" className="flex scroll-mt-24 flex-col gap-6">
       <HealthStrip items={healthItems(health)} onSelect={onNavigate} />
-      <div className={cn("min-w-0", waiting && "max-sm:order-first")}>
+      <div className={cn("min-w-0", waiting && "order-first")}>
         <AccessRequestsSection requests={requests} onChanged={onChanged} onMessage={onMessage} />
       </div>
       <PlatformTotals stats={stats} error={statsError} />

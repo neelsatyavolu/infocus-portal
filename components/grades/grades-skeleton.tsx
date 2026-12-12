@@ -1,5 +1,4 @@
 import { PanelSkeleton, Skeleton } from "@/components/kit/skeleton";
-import { TAB_LIST_CLASS } from "@/components/kit/tab-styles";
 import {
   BAND_GRID_CLASS,
   OVERVIEW_GRID_CLASS,
@@ -18,13 +17,11 @@ import { cn } from "@/src/lib/utils";
  * They follow the real grids (grades-layout.ts), so nothing jumps when the grades arrive.
  */
 
-export function GradesTabsSkeleton() {
+export function GradesTabsSkeleton({ count = 2 }: { count?: number } = {}) {
   return (
-    <div aria-hidden className={cn(TAB_LIST_CLASS, "-mt-1")}>
-      {["w-16", "w-20"].map((width) => (
-        <span key={width} className="flex h-10 items-center">
-          <Skeleton className={cn("h-3.5", width)} />
-        </span>
+    <div aria-hidden className="flex min-w-0 gap-2 overflow-hidden xl:flex-col">
+      {Array.from({ length: count }, (_, index) => (
+        <Skeleton key={index} className="h-10 w-28 shrink-0 rounded-md xl:w-full" />
       ))}
     </div>
   );

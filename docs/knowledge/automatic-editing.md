@@ -2,7 +2,7 @@
 
 A Mac in the studio edits each show by itself. It picks the best take of every segment, cuts between the cameras, puts fresh graphics on, levels the sound and checks its own work. A producer watches the finished edit in the Portal, then approves it or sends it back. This page walks through it from recording to YouTube. It's also the **How to** view of the Editing tab (`/editing?view=howto`).
 
-Who can use it: associate producers and up. Everything happens on the **Editing** tab (`/editing`), under The Show.
+Associate producers and up can open **The Show → Editing** (`/editing`). The header switches between **Show**, **Machines**, **Settings** and **How to**. On Show, choose a date below the header. Check **Recordings** and then use **This show's edit** to add instructions and start. On wide screens these panels sit side by side. During review, the player and editor findings share the same workspace.
 
 ## The short version
 

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, Lock, ShieldCheck, UserCheck } from "lucide-react";
 import { InlineNote } from "@/components/kit/alert";
 import { IconTile } from "@/components/kit/avatar";
-import { Panel } from "@/components/kit/panel";
 import { PageHeader } from "@/components/page-header";
 import { MarketingPage } from "@/components/public-marketing/marketing-page";
 import { buttonVariants } from "@/components/ui/button";
@@ -38,20 +37,20 @@ export default function SecurityPage() {
           description="InFocus Portal limits who can see your media, lets you control guest links, and keeps a record of reviews."
           actions={
             <Link href="/dashboard" className={buttonVariants()}>
-              Go to Dashboard
+              Open InFocus Portal
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           }
         />
 
         <div className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="divide-y divide-border border border-border bg-card px-5 md:px-8">
             {points.map((point) => (
-              <Panel key={point.title} as="article">
+              <article key={point.title} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-5 md:grid-cols-[auto_16rem_minmax(0,1fr)]">
                 <IconTile icon={point.icon} tone="brand" size={36} />
-                <h2 className="mt-3 text-lg font-semibold leading-snug text-foreground">{point.title}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{point.description}</p>
-              </Panel>
+                <h2 className="text-lg font-semibold leading-snug">{point.title}</h2>
+                <p className="max-w-[60ch] text-[15px] leading-relaxed text-[var(--ink-text)] max-md:col-start-2">{point.description}</p>
+              </article>
             ))}
           </div>
 

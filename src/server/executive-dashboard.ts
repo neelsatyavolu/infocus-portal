@@ -26,7 +26,7 @@ import { orderNeeds, type NeedItem } from "@/components/home/executive-needs";
 import { buildGroupRowView, type CycleDates, type GroupRow } from "@/app/(app)/groups/group-row-model";
 import { buildBoardDeadlines } from "@/src/lib/class-board";
 import { pacificDateKey } from "@/src/lib/deadlines";
-import { remainingFromApproval } from "@/src/lib/package-approval";
+import { executiveApproverIds, remainingFromApproval } from "@/src/lib/package-approval";
 import { serializeProofs } from "@/src/lib/package-brainstorm";
 import { approvedExtensionDaysFor, extensionRequestAwaitsUser } from "@/src/lib/package-extensions";
 import { gradersDoneWithGroup } from "@/src/lib/package-final-cut-scores";
@@ -136,9 +136,9 @@ const GROUP_SELECT = {
     }
   },
   initialCutMediaItem: {
-    select: { currentVersion: { select: { id: true, createdAt: true, versionNumber: true, approvalStatus: true } } }
+    select: { currentVersion: { select: { id: true, createdAt: true, versionNumber: true, approvalStatus: true, durationSeconds: true } } }
   },
-  finalCutMediaItem: { select: { createdAt: true } },
+  finalCutMediaItem: { select: { createdAt: true, currentVersion: { select: { id: true, durationSeconds: true } } } },
   stageMedia: {
     where: { stage: "a-roll" },
     select: { createdAt: true, mediaItem: { select: { currentVersionId: true } } },
@@ -244,6 +244,7 @@ function toGroupRow(
     brainstormDocUrl: record.brainstormDocUrl,
     proofs: serializeProofs(record.proofOfContacts),
     approvalStage: record.approval?.stage ?? "DRAFT",
+    executiveApproverIds: executiveApproverIds(record.approval?.signoffs ?? []),
     remainingExecutiveSignoffs: remainingFromApproval(record.approval, policy.packages),
     awaitingRevisedInitialCut: record.awaitingRevisedInitialCut,
     initialCutVersionNumber: cutVersion?.versionNumber ?? null,
@@ -291,7 +292,11 @@ function toGroupRow(
     gradesPublishedAt: hasFinalCut && row.finalCutGradesPublished && publishedTimes.length > 0 ? new Date(Math.max(...publishedTimes)) : null
   };
   const assignedName = personName(record.assignedExecutiveProducer) ?? personName(record.assignedProducer);
-  return { row, readySince, activity, assignedName, finalCutSubmittedAt: iso(record.finalCutMediaItem?.createdAt) };
+  const final = row.approvalStage === "APPROVED";
+  const version = final ? record.finalCutMediaItem?.currentVersion : cutVersion;
+  const mediaId = final ? record.finalCutMediaItemId : record.initialCutMediaItemId;
+  const preview = mediaId && version ? { mediaId, versionId: version.id, duration: version.durationSeconds } : undefined;
+  return { row, readySince, activity, assignedName, preview, finalCutSubmittedAt: iso(record.finalCutMediaItem?.createdAt) };
 }
 
 export function cycleDatesOf(cycle: Cycle | undefined): CycleDates | null {
@@ -353,7 +358,9 @@ export function buildGroupsPart(
   const reviewQueue = orderReviewQueue(
     facts.flatMap((fact) => {
       const row = reviewQueueRow(fact, dates);
-      return row ? [row] : [];
+      if (!row) return [];
+      const preview = mapped.get(fact.view.row.id ?? "")?.preview;
+      return [preview ? { ...row, preview } : row];
     }),
     now
   );

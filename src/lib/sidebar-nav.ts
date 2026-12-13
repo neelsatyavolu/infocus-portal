@@ -217,7 +217,7 @@ export function buildSidebarNav(context: SidebarNavContext): SidebarNavSection[]
   return sections.filter((entry): entry is SidebarNavSection => Boolean(entry));
 }
 
-const TAB_ORDER: SidebarNavItemId[] = ["dashboard", "my-package", "groups", "show", "calendar", "grades"];
+const TAB_ORDER: SidebarNavItemId[] = ["dashboard", "my-package", "groups", "show", "calendar", "grade-editor", "grades"];
 
 /**
  * The phone tab bar (below 1024px): the first four of the person's own sidebar links in

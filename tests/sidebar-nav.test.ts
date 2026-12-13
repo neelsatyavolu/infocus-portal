@@ -304,7 +304,7 @@ describe("buildMainTabs", () => {
     expect(buildMainTabs({ ...associate, showCycleTabs: true }).map((tab) => tab.id)).toEqual([
       "dashboard", "my-package", "groups", "show", "calendar"
     ]);
-    expect(buildMainTabs(executive).map((tab) => tab.id)).toEqual(["dashboard", "groups", "show", "calendar"]);
+    expect(buildMainTabs(executive).map((tab) => tab.id)).toEqual(["dashboard", "groups", "show", "calendar", "grade-editor"]);
     expect(buildMainTabs({ ...student, sampleOnly: true })).toEqual([]);
   });
 });

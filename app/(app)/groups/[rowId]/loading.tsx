@@ -14,7 +14,7 @@ export default function GroupStageLoading() {
   const pathname = usePathname();
   const initial = /\/initial-stage-[123]$/.test(pathname ?? "");
   return (
-    <div className="mx-auto grid w-full max-w-[92.5rem] min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+    <div className="grid w-full min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
       <div aria-hidden className="min-w-0">
         <div className="grid grid-cols-5 divide-x divide-border border border-border bg-card xl:grid-cols-1">
           {Array.from({ length: 5 }, (_, index) => (

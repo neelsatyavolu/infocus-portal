@@ -250,6 +250,7 @@ export function AppShell({
                 showSearch={!sampleOnly}
                 onSearch={() => setPaletteOpen(true)}
                 hasSectionTabs={Boolean(nav.hubTabs)}
+                wide={wide}
                 notice={
                   christmas && seasonalDecor ? <ChristmasCountdown /> : thanksgiving && seasonalDecor ? <ContestCountdown /> : undefined
                 }
@@ -296,7 +297,7 @@ export function AppShell({
               {route.isClassBoard ? (
                 children
               ) : (
-                <div className={cn("mx-auto w-full min-w-0", sectionNav && !route.isProjectAssetsRoute ? "max-w-[96rem]" : !wide && "max-w-[96rem]")}>
+                <div className={cn("mx-auto w-full min-w-0", !wide && "max-w-[96rem]")}>
                   {chrome && viewingAs ? (
                     <ViewAsNotice name={viewedName} canSwitch={canViewAs} onSwitch={openViewAs} className="mb-5" />
                   ) : null}

@@ -82,7 +82,7 @@ export function GroupStageShell({
     <GroupStageStateContext.Provider value={stageState}>
       <DecisionLeadProvider value={lead.value}>
         {/* No entrance transform here: it would pin the phone decision dock to this div (template.tsx fades the page). */}
-        <div className="mx-auto grid w-full max-w-[92.5rem] min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
           <GroupStageBar cells={cells} changed={changed} />
           <div className="min-w-0 space-y-5">
             <PageHeader

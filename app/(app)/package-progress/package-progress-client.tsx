@@ -279,7 +279,7 @@ export default function PackageProgressClient({
   );
 
   return (
-    <div className={cn("route-enter mx-auto grid w-full min-w-0 max-w-[96rem] grid-cols-1 gap-6", cycles.length > 1 && "xl:grid-cols-[11rem_minmax(0,1fr)]")}>
+    <div className={cn("route-enter grid w-full min-w-0 grid-cols-1 gap-6", cycles.length > 1 && "xl:grid-cols-[11rem_minmax(0,1fr)]")}>
       {cycles.length > 1 && (
         <RosterCycles cycles={cycles} selected={activeCycleNumber} current={currentCycle} onChange={requestCycle} />
       )}

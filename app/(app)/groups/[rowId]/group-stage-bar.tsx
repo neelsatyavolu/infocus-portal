@@ -186,7 +186,7 @@ function StepMark({ step }: { step: ApprovalStep }) {
  */
 export function ApprovalPath({ steps }: { steps: ApprovalStep[] }) {
   return (
-    // Sized by its own width (container query): role names show from 34rem, dates from 52rem, so
+    // Sized by its own width (container query): role names show from 46rem, dates from 62rem, so
     // the steps never squeeze into each other beside the decision buttons.
     <nav aria-label="Initial Cut approval stages" className="@container flex w-full min-w-0">
       <ol className="flex h-10 max-w-full items-stretch gap-0.5 overflow-x-auto rounded-md border border-input p-0.5 [scrollbar-width:none] max-sm:w-full md:h-9 [&::-webkit-scrollbar]:hidden">
@@ -206,7 +206,7 @@ export function ApprovalPath({ steps }: { steps: ApprovalStep[] }) {
             >
               <StepMark step={step} />
               <span>Stage {step.number}</span>{" "}
-              <span className={cn("sr-only @[34rem]:not-sr-only", step.active ? "text-foreground" : "text-muted-foreground")}>
+              <span className={cn("sr-only @[46rem]:not-sr-only", step.active ? "text-foreground" : "text-muted-foreground")}>
                 {step.role}
               </span>
               <span className="sr-only">
@@ -214,7 +214,7 @@ export function ApprovalPath({ steps }: { steps: ApprovalStep[] }) {
                 {step.status ? `, ${CYCLE_STAGE_STATUS_LABELS[step.status].toLowerCase()}` : ""}
               </span>
               {step.meta ? (
-                <span className="hidden font-mono-broadcast text-xs font-normal tabular-nums text-muted-foreground @[52rem]:inline">
+                <span className="hidden font-mono-broadcast text-xs font-normal tabular-nums text-muted-foreground @[62rem]:inline">
                   {step.meta}
                 </span>
               ) : null}

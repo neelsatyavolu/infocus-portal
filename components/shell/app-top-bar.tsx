@@ -119,6 +119,7 @@ export function AppTopBar({
   showSearch,
   onSearch,
   hasSectionTabs,
+  wide,
   account,
   notice
 }: {
@@ -131,6 +132,8 @@ export function AppTopBar({
   onSearch: () => void;
   /** Section tabs in the page take the place of a breadcrumb trail. */
   hasSectionTabs?: boolean;
+  /** Wide pages use the full width, so the bar's edges line up with theirs. */
+  wide?: boolean;
   account: ReactNode;
   /** A full-width strip under the bar (the Thanksgiving contest countdown). */
   notice?: ReactNode;
@@ -142,7 +145,7 @@ export function AppTopBar({
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-card pt-[env(safe-area-inset-top)]">
         <div className="px-4 md:px-6">
-          <div className="mx-auto flex h-14 w-full max-w-[96rem] min-w-0 items-center gap-2 md:gap-3 lg:h-[72px]">
+          <div className={cn("mx-auto flex h-14 w-full min-w-0 items-center gap-2 md:gap-3 lg:h-[72px]", !wide && "max-w-[96rem]")}>
             <Link
               href="/dashboard"
               aria-label="InFocus Portal home"

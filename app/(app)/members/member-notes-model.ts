@@ -1,4 +1,5 @@
 import { MEMBER_GENERAL_CYCLE_NUMBER, memberNoteKey } from "@/src/lib/member-notes";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /** Pure data helpers for the Members page (no React), so they can be tested on their own. */
 
@@ -127,6 +128,6 @@ export function missingCyclesText(cycleNumbers: number[]) {
 /** Header context for the active tab (copy kept from the old page). */
 export function tabDescription(isGeneral: boolean, activeTab: number, activeCycle: CycleTab | null) {
   if (isGeneral) return "Standing notes on each reporter. Switch cycles for notes that stay with that package.";
-  if (activeCycle?.focus?.trim()) return `Cycle ${activeCycle.cycleNumber} · ${activeCycle.focus}`;
+  if (activeCycle?.focus?.trim()) return `Cycle ${cycleNumberInSemester(activeCycle.cycleNumber)} · ${activeCycle.focus}`;
   return `Notes for package cycle ${activeTab}.`;
 }

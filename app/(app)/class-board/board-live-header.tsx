@@ -17,6 +17,7 @@ import { clearBoardRetries } from "./board-retry";
 import { BOARD_TEXT, PLATE_GRID, PLATE_MARK } from "./board-scale";
 import { BoardTag } from "./board-tag";
 import { BoardWordmark } from "./board-wordmark";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /** Fresh board data (server re-render, no full page load). */
 const BOARD_REFRESH_MS = 30_000;
@@ -144,7 +145,7 @@ export function BoardLiveHeader({
             {laneCount} {laneCount === 1 ? "package" : "packages"}
           </span>
         </p>
-        <h1 className={cn(BOARD_TEXT.h1, "mt-1 truncate lg:row-start-2 lg:mt-0", identityColumn)}>Cycle {cycleNumber}</h1>
+        <h1 className={cn(BOARD_TEXT.h1, "mt-1 truncate lg:row-start-2 lg:mt-0", identityColumn)}>Cycle {cycleNumberInSemester(cycleNumber)}</h1>
         {/*
           The cycle's focus on its own Mist line under the title (plate row 3, beside "Updated"), so
           it gets the column's full width rather than what's left after "Cycle 3 · ". Phones show

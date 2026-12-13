@@ -10,6 +10,7 @@ import { cn } from "@/src/lib/utils";
 import { MembersCell, NotesCell, ProducerCell, StatusCell, TopicCell, type RosterCellContext } from "./roster-cells";
 import type { ProgressRow, RowStatus } from "./roster-model";
 import { RowMenu } from "./roster-row-menu";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 export type RosterEntry = {
   /** Stable React key (survives a new row getting its id). */
@@ -153,7 +154,7 @@ export function RosterList({
   const grid = context.canEdit ? GRID_EDITOR : GRID_VIEWER;
 
   if (loadError && !loading) {
-    return <ErrorState title={`Couldn't load Cycle ${cycleNumber}`} message={loadError} onRetry={onRetry} />;
+    return <ErrorState title={`Couldn't load Cycle ${cycleNumberInSemester(cycleNumber)}`} message={loadError} onRetry={onRetry} />;
   }
 
   if (!loading && totalCount === 0) {
@@ -161,7 +162,7 @@ export function RosterList({
       <EmptyState
         size="page"
         icon={ListChecks}
-        title={`No groups in Cycle ${cycleNumber} yet`}
+        title={`No groups in Cycle ${cycleNumberInSemester(cycleNumber)} yet`}
         description={context.canEdit ? "Add the first group to start this cycle's roster." : "Executives build the roster here."}
         action={emptyAction}
       />
@@ -187,7 +188,7 @@ export function RosterList({
           Loading groups…
         </p>
       ) : null}
-      <ul aria-label={`Groups in Cycle ${cycleNumber}`} aria-busy={loading || undefined}>
+      <ul aria-label={`Groups in Cycle ${cycleNumberInSemester(cycleNumber)}`} aria-busy={loading || undefined}>
         {loading
           ? Array.from({ length: 6 }, (_, index) => <SkeletonRow key={index} grid={grid} canEdit={context.canEdit} />)
           : entries.map((entry) => {

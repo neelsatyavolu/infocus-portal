@@ -8,7 +8,8 @@ const mocks = vi.hoisted(() => ({
   commentFindMany: vi.fn(),
   userFindUnique: vi.fn(),
   loadApprovalView: vi.fn(),
-  workTurnInClosedAfter: vi.fn(async (): Promise<string | null> => null)
+  workTurnInClosedAfter: vi.fn(async (): Promise<string | null> => null),
+  resolveChosenPosterUrl: vi.fn(async (): Promise<string | null> => "https://drive.example/chosen.poster.jpg")
 }));
 
 vi.mock("@/src/server/class-policy", async () => {
@@ -23,6 +24,7 @@ vi.mock("@/src/lib/prisma", () => ({
       findUnique: mocks.rowFindUnique
     },
     packageStageComment: { findMany: mocks.commentFindMany },
+    packageGrade: { findMany: async () => [] },
     user: { findUnique: mocks.userFindUnique }
   }
 }));
@@ -38,8 +40,9 @@ vi.mock("@/src/server/program-settings", () => ({
   getWorkTurnInClosedAfter: mocks.workTurnInClosedAfter
 }));
 vi.mock("@/src/lib/media-card-urls", () => ({
-  resolveCardMediaUrls: async () => ({ thumbnailUrl: null, playbackUrl: null })
+  resolveCardMediaUrls: async () => ({ thumbnailUrl: "https://drive.example/ffmpeg-frame.jpg", playbackUrl: null })
 }));
+vi.mock("@/src/lib/media-playback", () => ({ resolveChosenPosterUrl: mocks.resolveChosenPosterUrl }));
 
 import { loadCycleStageView } from "@/src/server/package-cycle-stage";
 
@@ -191,5 +194,39 @@ describe("loadCycleStageView: producers", () => {
     await expect(
       loadCycleStageView({ userId: "u-sage", role: Promise.resolve(null), slug: "a-roll", rowId: "row-2" })
     ).rejects.toThrow("FORBIDDEN");
+  });
+});
+
+describe("loadCycleStageView: Final Cut thumbnail", () => {
+  const finalCutItem = {
+    id: "m-cut",
+    title: "Lunch lines",
+    projectId: "p1",
+    currentVersion: { id: "v2", versionNumber: 2, status: "READY", approvalStatus: "IN_REVIEW", bunnyVideoId: "nas_1", storageProvider: "NAS", nasPath: "Final Cut/cut.mp4" }
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.commentFindMany.mockResolvedValue([]);
+    mocks.ensureDefaults.mockResolvedValue([{ cycleNumber: 1, finalCutDate: LATER }]);
+  });
+
+  async function finalCutThumbnail(chosenVersionId: string | null) {
+    mocks.rowFindFirst.mockResolvedValue(
+      row(1, { finalCutMediaItemId: "m-cut", finalCutMediaItem: finalCutItem, finalCutThumbnailVersionId: chosenVersionId })
+    );
+    const view = await loadCycleStageView({ userId: "u-abby", role: null, slug: "final-cut" });
+    return view.empty ? undefined : view.media[0]?.thumbnailUrl;
+  }
+
+  it("shows the frame the group picked for the current version", async () => {
+    expect(await finalCutThumbnail("v2")).toBe("https://drive.example/chosen.poster.jpg");
+    expect(mocks.resolveChosenPosterUrl).toHaveBeenCalledWith("Final Cut/cut.mp4");
+  });
+
+  it("keeps Drive's frame when nothing was picked, or the pick was for an older version", async () => {
+    expect(await finalCutThumbnail(null)).toBe("https://drive.example/ffmpeg-frame.jpg");
+    expect(await finalCutThumbnail("v1")).toBe("https://drive.example/ffmpeg-frame.jpg");
+    expect(mocks.resolveChosenPosterUrl).not.toHaveBeenCalled();
   });
 });

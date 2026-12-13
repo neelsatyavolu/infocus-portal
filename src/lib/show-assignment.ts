@@ -118,7 +118,7 @@ export function listUpcomingShowDates(
 ) {
   const startKey = searchStartDateKey(fromDateKey, policy);
   const dates: string[] = [];
-  for (let offset = 0; offset <= 120 && dates.length < count; offset += 1) {
+  for (let offset = 0; offset <= 200 && dates.length < count; offset += 1) {
     const dateKey = addDaysToDateKey(startKey, offset);
     if (resolveScheduleDay(dateKey, overrides, policy).kind === "SHOW") {
       dates.push(dateKey);

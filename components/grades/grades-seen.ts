@@ -1,5 +1,6 @@
 import { shortDateFromKey } from "@/components/grades/grade-math";
 import type { GradesMePayload } from "@/components/grades/grades-types";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /**
  * "What changed since your last visit" for the student Grades screen, from data the page already
@@ -64,7 +65,7 @@ function cycleSeenItems(data: GradesMePayload): SeenItem[] {
     const checkIn = data.estimated?.packages.checkInPoints[index] ?? null;
     if (!cycle.published && finalCut === null && checkIn === null) return [];
 
-    const name = `Cycle ${cycle.cycleNumber}`;
+    const name = `Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`;
     const feedback = cycle.published ? cycle.feedback?.trim() ?? "" : "";
     const published = cycle.revised ? `${name} revised` : `${name} published`;
     const updated = cycle.revised ? `${name} revised` : `${name} updated`;

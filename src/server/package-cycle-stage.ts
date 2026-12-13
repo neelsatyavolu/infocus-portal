@@ -1,4 +1,5 @@
 import { recordAssociateReviewHistory } from "@/src/server/associate-review-history";
+import { assertGradesUnlocked } from "@/src/server/semester-grades";
 import { MediaStatus, type PlatformRole, type Prisma } from "@prisma/client";
 import { cookies } from "next/headers";
 import { hasPlatformRole, isExecutiveProducer } from "@/src/lib/platform-admin";
@@ -49,6 +50,7 @@ import {
 } from "@/src/lib/package-revisions";
 import { afterResponse } from "@/src/lib/after-response";
 import { resolveCardMediaUrls } from "@/src/lib/media-card-urls";
+import { resolveChosenPosterUrl } from "@/src/lib/media-playback";
 import { buildCycleStageNasPath, isNasStorageEnabled, nasMintUploadSession } from "@/src/lib/nas-storage";
 import { parseClipComment } from "@/src/lib/package-clip-comments";
 import { finalCutTurnInDateKey, finalCutDeadlinePassed } from "@/src/lib/deadlines";
@@ -766,6 +768,12 @@ export async function loadCycleStageView(input: {
   const workTurnInClosedAfter =
     stageOpenForUpload && !input.ignoreTurnInCutoff ? await getWorkTurnInClosedAfter() : null;
   const canUpload = stageOpenForUpload && !workTurnInClosedAfter;
+  // Once the group picks a frame, the Final Cut tile shows it instead of Drive's first-second frame.
+  const finalCutCard = input.slug === "final-cut" ? media[0] : undefined;
+  if (finalCutCard?.versionId && finalCutCard.versionId === row.finalCutThumbnailVersionId) {
+    const chosenPoster = await resolveChosenPosterUrl(row.finalCutMediaItem?.currentVersion?.nasPath);
+    if (chosenPoster) finalCutCard.thumbnailUrl = chosenPoster;
+  }
   // Counts and "new" flags go on the hydrated cards (same order and ids as rawMedia).
   if (media.length > 0) {
     const countByClip = new Map<string, number>();
@@ -1239,6 +1247,7 @@ export async function saveFinalCutGrade(input: {
   if (!isExecutiveProducer(input.role)) {
     throw new Error("FORBIDDEN");
   }
+  await assertGradesUnlocked();
 
   const row = await prisma.packageProgressRow.findUniqueOrThrow({
     where: { id: input.rowId },
@@ -1441,6 +1450,7 @@ export async function savePackageCycleGradeFeedback(input: {
   feedback: string;
 }) {
   requireProducer(input.role);
+  await assertGradesUnlocked();
   const feedback = normalizeCycleGradeFeedback(input.feedback);
   const row = await loadProgressMembers(input.rowId, input);
 
@@ -1473,6 +1483,7 @@ export async function publishPackageCycleGrades(input: {
   feedback?: string;
 }) {
   requireProducer(input.role);
+  await assertGradesUnlocked();
   const row = await loadProgressMembers(input.rowId, input);
   const memberIds = row.members.map((member) => member.userId);
   const existing = await prisma.packageGrade.findMany({

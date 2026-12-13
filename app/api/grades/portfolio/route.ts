@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { handleRouteError } from "@/src/lib/api-errors";
+import { assertGradesUnlocked } from "@/src/server/semester-grades";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { ok } from "@/src/lib/http";
 import { getPlatformAccess, hasPlatformRole, seesStudentGrades } from "@/src/lib/platform-admin";
@@ -66,6 +67,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     await requireGrader();
+    await assertGradesUnlocked();
     const payload = payloadSchema.parse(await request.json());
     const policy = await getClassPolicy();
     const semester = payload.semester ?? currentPortfolioSemester(new Date(), policy);

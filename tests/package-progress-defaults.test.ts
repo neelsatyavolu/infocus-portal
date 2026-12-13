@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   queryRaw: vi.fn(),
@@ -16,7 +16,11 @@ vi.mock("@/src/lib/prisma", () => ({
     packageProgressRow: { groupBy: mocks.rowGroupBy, createMany: mocks.rowCreateMany }
   }
 }));
-vi.mock("@/src/server/program-settings", () => ({ getCycleNumbers: mocks.getCycleNumbers }));
+vi.mock("@/src/server/program-settings", async () => ({
+  activeCycleNumbersOf: (await vi.importActual<typeof import("@/src/server/program-settings")>("@/src/server/program-settings"))
+    .activeCycleNumbersOf,
+  getCycleNumbers: mocks.getCycleNumbers
+}));
 
 import {
   cyclesIfComplete,
@@ -42,11 +46,18 @@ describe("missingCycleNumbers", () => {
   });
 });
 
-const checkRow = (cycleNumber: number, cyclesPerSemester: number | null, hasRows = true): CycleCheckRow => ({
+const checkRow = (
+  cycleNumber: number,
+  cyclesPerSemester: number | null,
+  hasRows = true,
+  programConfig: unknown = {}
+): CycleCheckRow => ({
   ...cycle(cycleNumber),
   cyclesPerSemester,
+  programConfig,
   hasRows
 });
+
 
 describe("cyclesIfComplete", () => {
   it("returns the cycles, without the check columns, when every configured cycle has rows", () => {
@@ -66,6 +77,19 @@ describe("cyclesIfComplete", () => {
     expect(cyclesIfComplete([checkRow(1, 2), checkRow(2, 2, false)])).toBeNull();
   });
 
+  it("hides semester 2 until semester 1 is reset, even with leftover rows, then shows only semester 2", () => {
+    const config = { cycleCounts: { semester1: 3, semester2: 2 } };
+    const rows = [1, 2, 3].map((n) => checkRow(n, 3, true, config));
+    expect(cyclesIfComplete([...rows, checkRow(4, 3, true, config)])).toEqual([cycle(1), cycle(2), cycle(3)]);
+    const reset = { ...config, semesterOneResetAt: "2026-12-14T18:00:00.000Z" };
+    const resetRows = [1, 2, 3].map((n) => checkRow(n, 3, false, reset));
+    // Cycle 4 is turned on but has no rows yet, so the caller seeds.
+    expect(cyclesIfComplete([...resetRows, checkRow(4, 3, false, reset)])).toBeNull();
+    expect(
+      cyclesIfComplete([...resetRows, checkRow(4, 3, true, reset), checkRow(5, 3, true, reset)])
+    ).toEqual([cycle(4), cycle(5)]);
+  });
+
   it("is null with no cycles or no settings row", () => {
     expect(cyclesIfComplete([])).toBeNull();
     expect(cyclesIfComplete([checkRow(1, null)])).toBeNull();
@@ -73,6 +97,15 @@ describe("cyclesIfComplete", () => {
 });
 
 describe("ensurePackageProgressDefaults", () => {
+  // The read path checks the cycles turned on today; pin today to semester 1.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-01T12:00:00"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     // Default: the one-query check finds something missing, so the full path runs.

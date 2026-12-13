@@ -29,6 +29,7 @@ import { mayGrantExtensions } from "@/src/server/extension-requests";
 import { getHolidayContests } from "@/src/server/holiday-contests";
 import { seasonViewerFlag } from "@/src/server/seasonal-review";
 import { loadSeasonBoard, loadSeasonPastRanks } from "@/src/server/seasonal-scores";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 export const metadata: Metadata = { title: "Leaderboard" };
 
@@ -78,7 +79,7 @@ export default async function ChristmasLeaderboardPage() {
       <details className="border border-border bg-card px-5">
         <summary className="cursor-pointer py-4 text-sm font-medium">How to earn points</summary>
         <p className="max-w-[70ch] pb-5 text-sm leading-relaxed text-[var(--ink-text)]">
-          {`Catch falling presents, chase the gingerbread man, sip the cocoa and catch a shooting star. Everything counts one point, a shooting star counts five. First at ${contest.closesLabel} wins a pre-approved extension day for their Cycle ${cycle} group.`}
+          {`Catch falling presents, chase the gingerbread man, sip the cocoa and catch a shooting star. Everything counts one point, a shooting star counts five. First at ${contest.closesLabel} wins a pre-approved extension day for their Cycle ${cycleNumberInSemester(cycle)} group.`}
         </p>
       </details>
       <PrizePanel

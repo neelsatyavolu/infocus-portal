@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/kit/skeleton";
 import { SaveState, type SaveStateValue } from "@/components/kit/status-tag";
 import { NativeSelect } from "@/components/ui/native-select";
 import { SettingsCell } from "@/components/settings-layout";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 type Setting = {
   cycleNumber: number | null;
@@ -58,7 +59,7 @@ export function ClassBoardCycleSetting() {
       if (!response.ok) throw new Error(body.error?.message ?? "Could not save the Class Board cycle.");
       setSetting((current) => (current ? { ...current, cycleNumber } : current));
       setSaveState("saved");
-      toast.success(cycleNumber ? `Class Board shows Cycle ${cycleNumber}.` : "Class Board follows the current cycle.");
+      toast.success(cycleNumber ? `Class Board shows Cycle ${cycleNumberInSemester(cycleNumber)}.` : "Class Board follows the current cycle.");
     } catch (error) {
       setSaveState("error");
       toast.error(error instanceof Error ? error.message : "Could not save the Class Board cycle.");

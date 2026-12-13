@@ -3,11 +3,14 @@ import { ArrowRight, BookOpen, CalendarDays } from "lucide-react";
 import { HomeHero, heroOutline } from "@/components/home/home-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { ActivityPanel } from "@/components/home/activity-panel";
+import { FinalGradePanel } from "@/components/home/final-grade-panel";
 import { GradePanel } from "@/components/home/grade-panel";
 import { formatDueTagLabel, shortStageLabel } from "@/components/home/home-format";
 import { MyPackagePanel } from "@/components/home/my-package-panel";
 import { ThisWeekPanel } from "@/components/home/this-week-panel";
 import { homeStageSteps, stageAction } from "@/src/lib/home-stages";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
+import type { SemesterFinalGrade } from "@/src/lib/semester-grades";
 import type { DashboardActivityEntry, DashboardUpNext, StudentDashboardSnapshot } from "@/src/server/dashboard-data";
 
 export function StudentHome({
@@ -16,7 +19,8 @@ export function StudentHome({
   upNext,
   activity,
   snapshot,
-  peopleLine
+  peopleLine,
+  finalGrade = null
 }: {
   now: Date;
   firstName: string | null;
@@ -24,6 +28,8 @@ export function StudentHome({
   activity: DashboardActivityEntry[];
   snapshot: StudentDashboardSnapshot | null;
   peopleLine: string | null;
+  /** The semester's finalized grade (Grade Editor), while it is shown. */
+  finalGrade?: SemesterFinalGrade | null;
 }) {
   const steps = upNext ? homeStageSteps(upNext.stages) : [];
   const current = steps.find((step) => step.tone === "current") ?? null;
@@ -50,10 +56,11 @@ export function StudentHome({
         {upNext ? (
           <>
             <p>{current ? `${stage} · ${stageAction(current.status) ?? currentDue ?? "Submit when ready"}` : "All stages submitted"}</p>
-            <p className="mt-1 text-sm">Cycle {upNext.cycleNumber} · {upNext.groupTopic?.trim() || "Untitled package"}</p>
+            <p className="mt-1 text-sm">Cycle {cycleNumberInSemester(upNext.cycleNumber)} · {upNext.groupTopic?.trim() || "Untitled package"}</p>
           </>
         ) : "You aren’t on a package this cycle yet. Ask a producer to add you."}
       </HomeHero>
+      {finalGrade ? <FinalGradePanel grade={finalGrade} /> : null}
       {upNext ? (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           <MyPackagePanel

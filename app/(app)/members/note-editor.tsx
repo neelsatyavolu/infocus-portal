@@ -6,6 +6,7 @@ import { AutoGrowTextarea } from "@/components/people/auto-grow-textarea";
 import { MEMBER_GENERAL_CYCLE_NUMBER, MEMBER_NOTE_MAX } from "@/src/lib/member-notes";
 import { cn } from "@/src/lib/utils";
 import { cycleCode } from "./member-notes-model";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 export type EditorHandlers = {
   noteState: (key: string) => SaveStateValue;
@@ -20,7 +21,7 @@ const COUNT_FROM = MEMBER_NOTE_MAX * 0.8;
 const COUNT_WARN_FROM = MEMBER_NOTE_MAX * 0.9;
 
 export function notesLabel(cycleNumber: number, name: string) {
-  return cycleNumber === MEMBER_GENERAL_CYCLE_NUMBER ? `General notes for ${name}` : `Cycle ${cycleNumber} notes for ${name}`;
+  return cycleNumber === MEMBER_GENERAL_CYCLE_NUMBER ? `General notes for ${name}` : `Cycle ${cycleNumberInSemester(cycleNumber)} notes for ${name}`;
 }
 
 export function notesPlaceholder(cycleNumber: number) {

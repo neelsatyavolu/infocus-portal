@@ -20,6 +20,7 @@ import {
   rowLabel
 } from "./grade-editor-utils";
 import { LimitedTextarea, TextCounter } from "./limited-textarea";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /** Dialogs of the Grade Editor. Loaded on demand (next/dynamic) the first time one opens. */
 
@@ -47,7 +48,7 @@ export function FeedbackDialog({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit feedback</DialogTitle>
-          <DialogDescription>{`${rowLabel(row)} · Cycle ${cycleNumber}`}</DialogDescription>
+          <DialogDescription>{`${rowLabel(row)} · Cycle ${cycleNumberInSemester(cycleNumber)}`}</DialogDescription>
         </DialogHeader>
         <LimitedTextarea
           value={row.feedback}
@@ -86,7 +87,7 @@ export function PublishHistoryDialog({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>Publish history</DialogTitle>
-          <DialogDescription>{`${rowLabel(row)} · Cycle ${cycleNumber}`}</DialogDescription>
+          <DialogDescription>{`${rowLabel(row)} · Cycle ${cycleNumberInSemester(cycleNumber)}`}</DialogDescription>
         </DialogHeader>
         {row.publicationHistory.length > 0 ? (
           <ul className="divide-y divide-border rounded-md border border-border">
@@ -129,7 +130,7 @@ export function ExtensionExceptionDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Extension exception</DialogTitle>
-          <DialogDescription>{`${rowLabel(row)} · Cycle ${cycleNumber}`}</DialogDescription>
+          <DialogDescription>{`${rowLabel(row)} · Cycle ${cycleNumberInSemester(cycleNumber)}`}</DialogDescription>
         </DialogHeader>
         <KeyValueList
           columns={2}

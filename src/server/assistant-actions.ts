@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { PackageCategory } from "@prisma/client";
+import { assertGradesUnlocked } from "@/src/server/semester-grades";
 import { z } from "zod";
 import { parseAccountInviteInput } from "@/src/lib/account-invite";
 import { revokeNasUsers, syncNasRoleFolders } from "@/src/lib/drive-user-sync";
@@ -19,7 +20,8 @@ import {
   listAssistantGroups,
   listAssistantProducedGroups
 } from "@/src/server/assistant-lookups";
-import { assertValidCycleNumber, setCyclesPerSemester } from "@/src/server/program-settings";
+import { assertValidCycleNumber, getCycleCounts, setCycleCounts } from "@/src/server/program-settings";
+import { MAX_CYCLES_IN_SEMESTER, MIN_CYCLES_IN_SEMESTER } from "@/src/lib/cycle-counts";
 import { setQueuedForAir } from "@/src/server/publishing-queue";
 import { listUpcomingShows } from "@/src/server/show-schedule";
 import { FINAL_CUT_POINTS_LIMIT } from "@/src/lib/policy/grading-policy";
@@ -35,6 +37,7 @@ import {
 import { officialFinalCutPoints } from "@/src/lib/package-review-mail";
 import { capAwardedForRevision } from "@/src/lib/package-revisions";
 import { getClassPolicy } from "@/src/server/class-policy";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 const PROPOSAL_TTL_MS = 10 * 60 * 1000;
 const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -122,7 +125,9 @@ const queuePackagePayload = z.object({
 });
 
 const setCyclesCountPayload = z.object({
-  cyclesPerSemester: z.number().int().min(1).max(8)
+  /** Which semester; both when missing. */
+  semester: z.union([z.literal(1), z.literal(2)]).optional(),
+  count: z.number().int().min(MIN_CYCLES_IN_SEMESTER).max(MAX_CYCLES_IN_SEMESTER)
 });
 
 const decideAccessPayload = z.object({
@@ -672,7 +677,7 @@ export async function proposeAssistantAction(
         producerUserId: producer?.userId ?? null
       });
       return {
-        preview: createAssistantActionPreview(actorUserId, "add_package", parsed, `Add package to Cycle ${cycleNumber}`, [
+        preview: createAssistantActionPreview(actorUserId, "add_package", parsed, `Add package to Cycle ${cycleNumberInSemester(cycleNumber)}`, [
           { label: "Topic", value: parsed.topic },
           { label: "Category", value: categoryLabel(parsed.category) },
           { label: "Members", value: members.length ? members.map((member) => member.name).join(", ") : "None yet" },
@@ -755,7 +760,7 @@ export async function proposeAssistantAction(
           actorUserId,
           "set_cycle_dates",
           parsed,
-          `Update Cycle ${parsed.cycleNumber} dates`,
+          `Update Cycle ${cycleNumberInSemester(parsed.cycleNumber)} dates`,
           details
         ),
         result: { ok: true, waitingForApproval: true }
@@ -846,14 +851,20 @@ export async function proposeAssistantAction(
     }
 
     if (name === "propose_set_cycles_per_semester") {
-      const parsed = setCyclesCountPayload.parse({ cyclesPerSemester: Number(args.count ?? args.cyclesPerSemester) });
+      const parsed = setCyclesCountPayload.parse({
+        semester: args.semester === undefined || args.semester === null ? undefined : Number(args.semester),
+        count: Number(args.count)
+      });
       return {
         preview: createAssistantActionPreview(
           actorUserId,
           "set_cycles_per_semester",
           parsed,
           "Set cycles per semester",
-          [{ label: "Cycles", value: String(parsed.cyclesPerSemester) }]
+          [
+            { label: "Semester", value: parsed.semester ? `Semester ${parsed.semester}` : "Both semesters" },
+            { label: "Cycles", value: String(parsed.count) }
+          ]
         ),
         result: { ok: true, waitingForApproval: true }
       };
@@ -1143,7 +1154,7 @@ export async function executeAssistantAction(params: {
         skipDuplicates: true
       });
     }
-    return { message: `Added “${payload.topic}” to Cycle ${payload.cycleNumber}.` };
+    return { message: `Added “${payload.topic}” to Cycle ${cycleNumberInSemester(payload.cycleNumber)}.` };
   }
 
   if (verified.kind === "update_package") {
@@ -1219,7 +1230,7 @@ export async function executeAssistantAction(params: {
         ...(payload.finalCutDate !== undefined ? { finalCutDate: toDate(payload.finalCutDate) ?? null } : {})
       }
     });
-    return { message: `Cycle ${payload.cycleNumber} dates saved.` };
+    return { message: `Cycle ${cycleNumberInSemester(payload.cycleNumber)} dates saved.` };
   }
 
   if (verified.kind === "remove_package") {
@@ -1232,7 +1243,7 @@ export async function executeAssistantAction(params: {
       throw new Error("NOT_FOUND");
     }
     await prisma.packageProgressRow.delete({ where: { id: payload.rowId } });
-    return { message: `Removed “${row.groupTopic || "Untitled"}” from Cycle ${row.cycleNumber}.` };
+    return { message: `Removed “${row.groupTopic || "Untitled"}” from Cycle ${cycleNumberInSemester(row.cycleNumber)}.` };
   }
 
   if (verified.kind === "assign_role") {
@@ -1271,8 +1282,12 @@ export async function executeAssistantAction(params: {
 
   if (verified.kind === "set_cycles_per_semester") {
     const payload = setCyclesCountPayload.parse(verified.payload);
-    const settings = await setCyclesPerSemester(payload.cyclesPerSemester);
-    return { message: `Each semester now has ${settings.cyclesPerSemester} package cycles.` };
+    const current = await getCycleCounts();
+    const counts = await setCycleCounts({
+      semester1: payload.semester === 2 ? current.semester1 : payload.count,
+      semester2: payload.semester === 1 ? current.semester2 : payload.count
+    });
+    return { message: `Semester 1 now has ${counts.semester1} package cycles and semester 2 has ${counts.semester2}.` };
   }
 
   if (verified.kind === "decide_access") {
@@ -1364,6 +1379,7 @@ export async function executeAssistantAction(params: {
 
   if (verified.kind === "set_grade") {
     const payload = setGradePayload.parse(verified.payload);
+    await assertGradesUnlocked();
     const target = await prisma.user.findUnique({
       where: { id: payload.userId },
       select: { id: true, name: true, nickname: true, email: true }
@@ -1381,7 +1397,7 @@ export async function executeAssistantAction(params: {
         where: { cycleNumber: payload.cycleNumber, userId: payload.userId }
       });
       return {
-        message: `Cleared ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ungraded.`
+        message: `Cleared ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)} to ungraded.`
       };
     }
     const existing = await prisma.packageGrade.findUnique({
@@ -1458,13 +1474,14 @@ export async function executeAssistantAction(params: {
     });
     return {
       message: payload.publish
-        ? `Set ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ${cappedAwarded}/${grading.packages.finalCutPoints} and published it.`
-        : `Set ${userDisplayName(target)} Cycle ${payload.cycleNumber} to ${cappedAwarded}/${grading.packages.finalCutPoints}.`
+        ? `Set ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)} to ${cappedAwarded}/${grading.packages.finalCutPoints} and published it.`
+        : `Set ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)} to ${cappedAwarded}/${grading.packages.finalCutPoints}.`
     };
   }
 
   if (verified.kind === "set_portfolio") {
     const payload = setPortfolioPayload.parse(verified.payload);
+    await assertGradesUnlocked();
     const target = await prisma.user.findUnique({
       where: { id: payload.userId },
       select: { id: true, name: true, nickname: true, email: true }
@@ -1491,6 +1508,7 @@ export async function executeAssistantAction(params: {
 
   if (verified.kind === "publish_grade") {
     const payload = publishGradePayload.parse(verified.payload);
+    await assertGradesUnlocked();
     const target = await prisma.user.findUnique({
       where: { id: payload.userId },
       select: { id: true, name: true, nickname: true, email: true }
@@ -1511,8 +1529,8 @@ export async function executeAssistantAction(params: {
     });
     return {
       message: payload.published
-        ? `Published ${userDisplayName(target)} Cycle ${payload.cycleNumber}.`
-        : `Unpublished ${userDisplayName(target)} Cycle ${payload.cycleNumber}.`
+        ? `Published ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)}.`
+        : `Unpublished ${userDisplayName(target)} Cycle ${cycleNumberInSemester(payload.cycleNumber)}.`
     };
   }
 
@@ -1788,10 +1806,11 @@ export const ASSISTANT_ADMIN_TOOLS = [
     type: "function" as const,
     function: {
       name: "propose_set_cycles_per_semester",
-      description: "Propose how many package cycles run each semester.",
+      description:
+        "Propose how many package cycles (1–3) a semester runs. Give semester 1 or 2, or leave it out to set both.",
       parameters: {
         type: "object",
-        properties: { count: { type: "integer" } },
+        properties: { semester: { type: "integer", enum: [1, 2] }, count: { type: "integer", minimum: 1, maximum: 3 } },
         required: ["count"],
         additionalProperties: false
       }

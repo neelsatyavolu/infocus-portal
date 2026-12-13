@@ -150,11 +150,15 @@ describe("Package of the Cycle", () => {
 });
 
 describe("Semester strip", () => {
-  it("skips browser validation so Enter saves the clamped count", () => {
-    const html = renderToStaticMarkup(<SemesterStrip savedCount={3} onSaved={async () => undefined} />);
+  it("skips browser validation so Enter saves the clamped counts, one field per semester", () => {
+    const html = renderToStaticMarkup(
+      <SemesterStrip savedCounts={{ semester1: 3, semester2: 2 }} onSaved={async () => undefined} />
+    );
     expect(html.toLowerCase()).toContain("novalidate");
     expect(html).toContain('min="1"');
-    expect(html).toContain('max="8"');
-    expect(html).toContain("Save count");
+    expect(html).toContain('max="3"');
+    expect(html).toContain('aria-label="Semester 1 cycles"');
+    expect(html).toContain('aria-label="Semester 2 cycles"');
+    expect(html).toContain("Save counts");
   });
 });

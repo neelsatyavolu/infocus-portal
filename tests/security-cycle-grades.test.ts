@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   transaction: vi.fn()
 }));
 
+vi.mock("@/src/server/semester-grades", () => ({ assertGradesUnlocked: vi.fn(async () => undefined) }));
 vi.mock("@/src/server/class-policy", async () => {
   const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
   return { getClassPolicy: vi.fn().mockResolvedValue(DEFAULT_CLASS_POLICY) };

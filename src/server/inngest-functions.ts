@@ -1,3 +1,4 @@
+import { purgeExpiredSemesterGrades } from "@/src/server/semester-grades";
 import { refreshAssociateFeedbackDaily } from "@/src/server/associate-feedback-schedule";
 import { MediaStatus } from "@prisma/client";
 import { deleteBunnyVideo } from "@/src/lib/bunny";
@@ -28,7 +29,6 @@ import { runAnchorReminders, runPaAnnouncerReminders } from "@/src/server/anchor
 import { runStageDeadlineReminders } from "@/src/server/stage-deadline-reminders";
 import {
   runARollReviewReminders,
-  runFinalCutGradingReminders,
   runParticipationDockReminders
 } from "@/src/server/stage-review-reminders";
 import { selectLivestreamHoursReminders, sendLivestreamHoursReminders } from "@/src/server/livestream-hours-reminders";
@@ -163,6 +163,8 @@ export const purgeExpiredTrash = inngest.createFunction(
     cron: "0 4 * * *"
   },
   async () => {
+    // A reset semester's saved grades go 14 days after the reset (src/server/semester-grades.ts).
+    await purgeExpiredSemesterGrades().catch((error: unknown) => console.error("purge-expired-trash: semester grades", error));
     const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
     const staleMedia = await prisma.mediaItem.findMany({
@@ -409,7 +411,6 @@ export const packageReviewRemindersHourly = inngest.createFunction(
     return {
       initialCut: await step.run("initial-cut", () => runPackageReviewReminders()),
       aRoll: await step.run("a-roll", () => runARollReviewReminders()),
-      finalCut: await step.run("final-cut-grading", () => runFinalCutGradingReminders()),
       participation: await step.run("participation-docks", () => runParticipationDockReminders())
     };
   }

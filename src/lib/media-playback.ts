@@ -5,7 +5,8 @@ import {
   isNasVideoId,
   nasDeriveThumbnailUrl,
   nasDeriveWebPlaybackUrl,
-  nasMintDownloadUrl
+  nasMintDownloadUrl,
+  nasPosterPath
 } from "@/src/lib/nas-storage";
 
 type VersionLike = {
@@ -82,6 +83,23 @@ export async function resolveThumbnailUrls<V extends VersionLike & { id: string 
   const unique = [...new Map(versions.map((version) => [version.id, version])).values()];
   const urls = await mapWithConcurrency(unique, THUMBNAIL_MINT_CONCURRENCY, (version) => resolveThumbnailUrl(version));
   return new Map(unique.map((version, index) => [version.id, urls[index]]));
+}
+
+/**
+ * The frame a group picked for its Final Cut (the poster.jpg saved beside the video). Tiles otherwise show Drive's
+ * ffmpeg frame from the first second, which hides the pick. Null when the mint fails; callers keep that frame.
+ */
+export async function resolveChosenPosterUrl(nasPath: string | null | undefined): Promise<string | null> {
+  if (!nasPath) return null;
+  try {
+    return await nasMintDownloadUrl(nasPosterPath(nasPath), 60 * 60 * 6);
+  } catch (error) {
+    console.error("[media-playback] NAS chosen poster mint failed", {
+      nasPath,
+      error: error instanceof Error ? error.message : String(error)
+    });
+    return null;
+  }
 }
 
 export async function resolveOriginalDownloadUrl(version: VersionLike): Promise<string | null> {

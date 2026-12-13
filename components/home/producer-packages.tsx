@@ -14,6 +14,7 @@ import { ProjectGrid, type HomeProject } from "@/components/home/project-grid";
 import { ProjectList } from "@/components/home/project-list";
 import type { SortValue, ViewValue } from "@/components/home/home-format";
 import type { DashboardActivityEntry, DashboardUpNext } from "@/src/server/dashboard-data";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 function EmptyBox({ children }: { children: ReactNode }) {
   return <div className="flex min-h-48 items-center justify-center rounded-md border border-border bg-card">{children}</div>;
@@ -104,7 +105,7 @@ export function ProducerPackages({
       ) : (
         <PageHeader
           eyebrow={eyebrow}
-          status={upNext ? <StatusTag tone="neutral">{`Cycle ${upNext.cycleNumber}`}</StatusTag> : null}
+          status={upNext ? <StatusTag tone="neutral">{`Cycle ${cycleNumberInSemester(upNext.cycleNumber)}`}</StatusTag> : null}
           title={title}
           description={description}
           actions={canCreate && projects.length > 0 ? createButton : null}

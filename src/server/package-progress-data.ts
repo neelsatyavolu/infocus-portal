@@ -14,7 +14,7 @@ import { serializeProofs } from "@/src/lib/package-brainstorm";
 import { previousTeammatesByUserFromGroups } from "@/src/lib/consecutive-groupmates";
 import { normalizeEmail, PLATFORM_SUPER_ADMIN_EMAIL } from "@/src/lib/platform-admin";
 import { cycleSemesterTerm } from "@/src/lib/package-grades";
-import { getCycleNumbers } from "@/src/server/program-settings";
+import { activeCycleNumbersOf, getCycleNumbers } from "@/src/server/program-settings";
 import { getClassPolicy } from "@/src/server/class-policy";
 import { labeledUser, userDisplayName } from "@/src/lib/user-display";
 import { isExcludedFromGrading, loadNonGradableEmails } from "@/src/lib/gradable-roster";
@@ -221,15 +221,19 @@ async function ensureDefaultProgressRows(cycleNumbers: number[], existing: Set<n
 }
 
 /**
- * Cycles above the count stay listed (the count was lowered), except a semester 2 cycle with no
- * rows: that is dates planned ahead on Cycle Dates, hidden until the count reaches it.
+ * Turned-on cycles show, and so does a cycle of the same semester that still has rows (a count
+ * that was lowered) or, in semester 1, any semester 1 cycle. The other semester's cycles stay hidden: semester 2's until semester 1 is
+ * reset, even with leftover rows.
  */
-export function isShownCycle(cycleNumber: number, cyclesPerSemester: number, hasRows: boolean) {
-  return cycleNumber <= cyclesPerSemester || hasRows || cycleSemesterTerm(cycleNumber) === 1;
+export function isShownCycle(cycleNumber: number, activeCycleNumbers: readonly number[], hasRows: boolean) {
+  if (activeCycleNumbers.includes(cycleNumber)) return true;
+  const term = activeCycleNumbers.length > 0 ? cycleSemesterTerm(activeCycleNumbers[0]!) : 1;
+  // Semester 1's cycles always show in semester 1 (a lowered count keeps its tabs).
+  return cycleSemesterTerm(cycleNumber) === term && (hasRows || term === 1);
 }
 
 type CycleRow = Awaited<ReturnType<typeof loadCycles>>[number];
-export type CycleCheckRow = CycleRow & { cyclesPerSemester: number | null; hasRows: boolean };
+export type CycleCheckRow = CycleRow & { cyclesPerSemester: number | null; programConfig: unknown; hasRows: boolean };
 
 /**
  * The read path in one query: every cycle (as loadCycles returns it), each with the configured
@@ -241,6 +245,7 @@ function loadCycleCheck() {
     SELECT c."cycleNumber", c."focus", c."pitchingDate", c."proofOfContactDate", c."aRollBRollDate",
       c."initialCutDate", c."finalCutDate",
       (SELECT s."cyclesPerSemester" FROM "ProgramSetting" s WHERE s."id" = 'singleton') AS "cyclesPerSemester",
+      (SELECT s."config" FROM "ProgramSetting" s WHERE s."id" = 'singleton') AS "programConfig",
       EXISTS (SELECT 1 FROM "PackageProgressRow" r WHERE r."cycleNumber" = c."cycleNumber") AS "hasRows"
     FROM "PackageCycle" c
     ORDER BY c."cycleNumber" ASC
@@ -248,18 +253,17 @@ function loadCycleCheck() {
 }
 
 /**
- * The cycles when nothing needs seeding: the settings row exists and every configured cycle
- * (1..cyclesPerSemester, which setCyclesPerSemester can change) has a PackageCycle and rows.
- * Otherwise null, and the caller seeds.
+ * The cycles when nothing needs seeding: the settings row exists and every turned-on cycle
+ * (getCycleNumbers: semester 1's, or semester 2's once semester 1 is reset) has a PackageCycle
+ * and rows. Otherwise null, and the caller seeds.
  */
 export function cyclesIfComplete(rows: CycleCheckRow[]): CycleRow[] | null {
   const perSemester = rows[0]?.cyclesPerSemester;
   if (perSemester == null) return null;
+  const active = activeCycleNumbersOf({ cyclesPerSemester: perSemester, config: rows[0]?.programConfig });
   const seeded = new Set(rows.filter((row) => row.hasRows).map((row) => row.cycleNumber));
-  for (let cycleNumber = 1; cycleNumber <= perSemester; cycleNumber += 1) {
-    if (!seeded.has(cycleNumber)) return null;
-  }
-  return rows.filter((row) => isShownCycle(row.cycleNumber, perSemester, row.hasRows)).map((row) => ({
+  if (active.some((cycleNumber) => !seeded.has(cycleNumber))) return null;
+  return rows.filter((row) => isShownCycle(row.cycleNumber, active, row.hasRows)).map((row) => ({
     cycleNumber: row.cycleNumber,
     focus: row.focus,
     pitchingDate: row.pitchingDate,
@@ -292,7 +296,7 @@ export const ensurePackageProgressDefaults = cache(async function ensurePackageP
     ensureDefaultProgressRows(cycleNumbers, rowCycleNumbers)
   ]);
   return cycles.filter((cycle) =>
-    isShownCycle(cycle.cycleNumber, cycleNumbers.length, rowCycleNumbers.has(cycle.cycleNumber))
+    isShownCycle(cycle.cycleNumber, cycleNumbers, rowCycleNumbers.has(cycle.cycleNumber))
   );
 });
 

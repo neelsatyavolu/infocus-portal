@@ -10,6 +10,7 @@ import { ExecutiveShowsPanel } from "@/components/home/executive-shows-panel";
 import { ExecutiveLivestreamsPanel } from "@/components/home/executive-livestreams-panel";
 import { ExecutiveActivityPanel } from "@/components/home/executive-activity-panel";
 import type { ExecutiveDashboard, WeekDeadline } from "@/src/server/executive-dashboard";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 function nextDeadlineLine(deadlines: WeekDeadline[] | null) {
   const next = deadlines?.[0];
@@ -38,7 +39,7 @@ export function ExecutiveHome({
       <HomeHero firstName={firstName} now={now} actions={<ShowLinks />}>
         {show ? [broadcast, show.anchors.join(" and ") || "Anchors needed"].join(" · ") : nextDeadlineLine(dashboard.deadlines)}
         <p className="mt-1 text-sm">
-          {dashboard.cycleNumber !== null && `Cycle ${dashboard.cycleNumber} · `}
+          {dashboard.cycleNumber !== null && `Cycle ${cycleNumberInSemester(dashboard.cycleNumber)} · `}
           <a className="hover:underline" href="#home-needs">{dashboard.needs.length} awaiting your attention</a>
           {dashboard.overview?.behind ? ` · ${dashboard.overview.behind} behind schedule` : null}
         </p>

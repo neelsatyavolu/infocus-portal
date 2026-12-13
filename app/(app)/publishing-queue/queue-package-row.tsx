@@ -25,7 +25,7 @@ import { queuePackageSubtitle } from "@/src/lib/publishing-queue";
 import { cn } from "@/src/lib/utils";
 import type { QueueRow } from "./queue-types";
 import { queueRowTitle, youtubeStatusView } from "./queue-view-model";
-import type { RowDragProps } from "./use-queue-drag";
+import type { PackageDropProps, RowDragProps } from "./use-queue-drag";
 
 /** Same request as before the redesign: the server answers with a 302 to the original file. */
 function downloadFinalCut(rowId: string) {
@@ -66,6 +66,8 @@ export function QueuePackageRow({
   dragging = false,
   highlighted = false,
   dragProps,
+  dropProps,
+  dropTarget = false,
   onMove,
   onPublish,
   onCoReporters,
@@ -83,6 +85,10 @@ export function QueuePackageRow({
   highlighted?: boolean;
   /** Producers on the live rundown only. */
   dragProps?: RowDragProps;
+  /** Drop another package here to put it in this one's place (the rest shift a show). */
+  dropProps?: PackageDropProps;
+  /** A dragged package is over this one: a green bar above it marks where it lands. */
+  dropTarget?: boolean;
   onMove?: (row: QueueRow) => void;
   /** Only when YouTube publishing is configured. */
   onPublish?: (row: QueueRow) => void;
@@ -228,12 +234,15 @@ export function QueuePackageRow({
     <div
       id={anchorId}
       tabIndex={-1}
+      {...dropProps}
       className={cn(
         ROW_BOX,
         FOCUS_TARGET,
-        "grid h-full scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 transition-[opacity,box-shadow]",
+        "relative grid h-full scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 transition-[opacity,box-shadow]",
         dragging && "opacity-50",
-        highlighted && "ring-2 ring-[var(--brand-green)]"
+        highlighted && "ring-2 ring-[var(--brand-green)]",
+        dropTarget &&
+          "ring-2 ring-[var(--brand-green)] before:absolute before:inset-x-0 before:-top-2 before:h-1 before:rounded-full before:bg-[var(--brand-green)]"
       )}
     >
       {/* The drag source: grip, thumbnail and text. The ⋯ menu sits outside it, so pressing it never starts a drag. */}

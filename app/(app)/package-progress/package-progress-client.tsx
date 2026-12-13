@@ -33,6 +33,7 @@ import {
 import { DeleteGroupConfirm, rowMenuEntries, useRowMenus, type DeleteTarget, type RowMenuTarget } from "./roster-row-menu";
 import { CycleSwitchConfirm, RefreshConfirm, RosterCycles, RosterFilters, RosterToolbar, type RosterMode } from "./roster-toolbar";
 import { useRosterData } from "./use-roster-data";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 export type { PackageProgressPayload } from "./roster-model";
 
@@ -344,7 +345,7 @@ export default function PackageProgressClient({
           </Alert>
         ) : null}
 
-        <Panel padding="none" aria-label={`Cycle ${activeCycleNumber} roster`} className="h-auto overflow-hidden">
+        <Panel padding="none" aria-label={`Cycle ${cycleNumberInSemester(activeCycleNumber)} roster`} className="h-auto overflow-hidden">
           <RosterList
             entries={visibleEntries}
             totalCount={list.length}

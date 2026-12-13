@@ -24,6 +24,7 @@ import {
   type GroupStageFacts
 } from "./stage-bar-model";
 import { cellSignatures } from "./stage-changes";
+import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 type GroupStageShellProps = {
   rowId: string;
@@ -99,7 +100,7 @@ export function GroupStageShell({
                   <Link href="/groups" className="inline-flex min-h-10 items-center gap-2 hover:text-foreground">
                     <ArrowLeft aria-hidden className="size-4" /> Groups
                   </Link>
-                  <span className="text-muted-foreground">/ Cycle {cycleNumber}</span>
+                  <span className="text-muted-foreground">/ Cycle {cycleNumberInSemester(cycleNumber)}</span>
                 </>
               }
               title={groupTopic || "Untitled group"}

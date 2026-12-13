@@ -21,10 +21,11 @@ import { SchoolYearsPanel } from "./school-years-panel";
 import type { SchoolYearStepKey } from "./school-year-steps";
 import { SpiritWeekRuleGroup } from "./spirit-week-rule-group";
 import type { AdminConfiguration } from "./use-admin-configuration";
+import type { CycleCounts } from "@/src/lib/cycle-counts";
 
 export type SchoolYearStepProps = {
-  cyclesPerSemester: number;
-  onCyclesPerSemesterChange: (value: number) => void;
+  cycleCounts: CycleCounts;
+  onCycleCountsChange: (value: CycleCounts) => void;
   configuration: AdminConfiguration;
   calendarHealth: Health;
 };
@@ -102,8 +103,8 @@ export function SchoolYearStepBody({ step, ...props }: SchoolYearStepProps & { s
   if (step === "package-cycles") {
     return (
       <PackageCyclesPanel
-        cyclesPerSemester={props.cyclesPerSemester}
-        onCyclesPerSemesterChange={props.onCyclesPerSemesterChange}
+        cycleCounts={props.cycleCounts}
+        onCycleCountsChange={props.onCycleCountsChange}
       />
     );
   }

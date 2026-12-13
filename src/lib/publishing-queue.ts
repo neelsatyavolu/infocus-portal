@@ -9,7 +9,7 @@ export const CUSTOM_PACKAGE_TITLE_MAX_LENGTH = 150;
 export const MAX_PACKAGES_PER_SHOW = 2;
 export const UNASSIGNED_SHOW_KEY = "unassigned";
 /** How many upcoming show days the queue lists (and can hold). */
-export const QUEUE_UPCOMING_SHOW_COUNT = 13;
+export const QUEUE_UPCOMING_SHOW_COUNT = 30;
 /** Longest name for a held day (the calendar label). */
 export const QUEUE_HOLD_LABEL_MAX = 60;
 

@@ -19,35 +19,43 @@ export type ProjectionShowDay = { date: string; special: boolean };
 
 export type OverflowProjection = {
   overflow: number;
-  /** Packages the whole year is expected to make (cycles 1…N, rounded). */
+  /** Packages the whole year is expected to make (every planned cycle, rounded). */
   projectedPackages: number;
   /** Projected packages not aired yet, plus custom packages queued from today on. */
   packagesLeftToAir: number;
   /** Show days from today through the last day of school that can take a package. */
   slotsLeft: number;
-  averagePerCycle: number;
+  /** Packages each cycle still to come is expected to make: the newest cycle's count. */
+  estimatePerCycle: number;
+  /** The cycle that estimate comes from (stored number). */
+  basisCycleNumber: number;
+  /** Cycles the year plans (Admin → Package Cycles, both semesters). */
   cyclesInYear: number;
   lastDay: string;
 };
 
-function mean(values: number[]) {
-  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-}
-
-/** The average package count: finished cycles when there are any, else any cycle with packages. */
-export function averagePackagesPerCycle(cycles: readonly ProjectionCycle[]) {
+/**
+ * The estimate for cycles still to come: the newest cycle with packages, since class size and
+ * group sizes drift over the year and the latest roster is the best guess for the next ones.
+ */
+export function latestCycleEstimate(cycles: readonly ProjectionCycle[]) {
   const withPackages = cycles.filter((cycle) => cycle.packages > 0);
-  const finished = withPackages.filter((cycle) => cycle.finished);
-  return mean((finished.length ? finished : withPackages).map((cycle) => cycle.packages));
+  if (withPackages.length === 0) return null;
+  const latest = withPackages.reduce((newest, cycle) => (cycle.cycleNumber > newest.cycleNumber ? cycle : newest));
+  return { cycleNumber: latest.cycleNumber, packages: latest.packages };
 }
 
-/** Finished cycles count as made; a cycle still under way or not started counts as at least average. */
-export function projectYearPackages(cycles: readonly ProjectionCycle[], cyclesInYear: number, average: number) {
+/** Finished cycles count as made; a cycle still under way or not started counts as at least the estimate. */
+export function projectYearPackages(
+  cycles: readonly ProjectionCycle[],
+  cycleNumbersInYear: readonly number[],
+  estimate: number
+) {
   let total = 0;
-  for (let cycleNumber = 1; cycleNumber <= cyclesInYear; cycleNumber += 1) {
+  for (const cycleNumber of cycleNumbersInYear) {
     const cycle = cycles.find((entry) => entry.cycleNumber === cycleNumber);
     if (cycle?.finished) total += cycle.packages;
-    else total += Math.max(cycle?.packages ?? 0, average);
+    else total += Math.max(cycle?.packages ?? 0, estimate);
   }
   return Math.round(total);
 }
@@ -71,7 +79,8 @@ export function packageSlotsLeft(days: readonly ProjectionShowDay[], secondSemes
 
 export function projectOverflow(input: {
   cycles: readonly ProjectionCycle[];
-  cyclesInYear: number;
+  /** Stored numbers of every cycle the year plans (semester 2 starts at 4). */
+  cycleNumbersInYear: readonly number[];
   /** Roster packages (cycle 1+) queued for a show before today. */
   airedPackages: number;
   /** Custom packages queued for today or later, or with no show yet: they take slots too. */
@@ -81,9 +90,9 @@ export function projectOverflow(input: {
   secondSemesterStart: string | null;
   lastDay: string;
 }): OverflowProjection | null {
-  const average = averagePackagesPerCycle(input.cycles);
-  if (average === null) return null;
-  const projectedPackages = projectYearPackages(input.cycles, input.cyclesInYear, average);
+  const estimate = latestCycleEstimate(input.cycles);
+  if (estimate === null) return null;
+  const projectedPackages = projectYearPackages(input.cycles, input.cycleNumbersInYear, estimate.packages);
   const packagesLeftToAir = Math.max(0, projectedPackages - input.airedPackages) + input.upcomingCustomPackages;
   const slotsLeft = packageSlotsLeft(input.showDays, input.secondSemesterStart);
   return {
@@ -91,8 +100,9 @@ export function projectOverflow(input: {
     projectedPackages,
     packagesLeftToAir,
     slotsLeft,
-    averagePerCycle: Math.round(average * 10) / 10,
-    cyclesInYear: input.cyclesInYear,
+    estimatePerCycle: estimate.packages,
+    basisCycleNumber: estimate.cycleNumber,
+    cyclesInYear: input.cycleNumbersInYear.length,
     lastDay: input.lastDay
   };
 }

@@ -1,5 +1,7 @@
 import type { GradeScoreState } from "@prisma/client";
 import { z } from "zod";
+import { assertGradesUnlocked } from "@/src/server/semester-grades";
+import { getCycleTerm } from "@/src/server/program-settings";
 import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { afterResponse } from "@/src/lib/after-response";
@@ -12,9 +14,7 @@ import {
   cycleSemesterTerm,
   gradePercentage,
   gradeTotal,
-  semesterCycleNumberFilter
-} from "@/src/lib/package-grades";
-import { semesterForDate } from "@/src/lib/livestream";
+  semesterCycleNumberFilter, cycleNumberInSemester } from "@/src/lib/package-grades";
 import { FINAL_CUT_POINTS_LIMIT } from "@/src/lib/policy/grading-policy";
 import { getClassPolicy } from "@/src/server/class-policy";
 import {
@@ -236,7 +236,7 @@ async function notifyGradeUser(
     isWebPushConfigured()
   ) {
     const title = payload.mode === "published" ? "Grade published" : "Grade updated";
-    const body = `Package Cycle ${payload.cycleNumber}: ${payload.totalPoints}/${payload.maxPoints} (${payload.percentage.toFixed(1)}%)`;
+    const body = `Package Cycle ${cycleNumberInSemester(payload.cycleNumber)}: ${payload.totalPoints}/${payload.maxPoints} (${payload.percentage.toFixed(1)}%)`;
 
     const results = await Promise.all(
       recipient.pushSubscriptions.map((subscription) =>
@@ -302,10 +302,10 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const view = searchParams.get("view");
     const nonGradableEmails = await loadNonGradableEmails();
-    // Only the current semester's cycles: S2's stored 4–6 show up (as its Cycles 1–3) from Jan 5.
+    // Only the current semester's cycles: S2's stored 4–6 show up (as its Cycles 1–3) once S1 is reset.
     const classPolicy = await getClassPolicy();
     const finalCutMax = classPolicy.grading.packages.finalCutPoints;
-    const term = semesterForDate(new Date(), classPolicy).term;
+    const term = await getCycleTerm();
     const semesterCycles = { cycleNumber: semesterCycleNumberFilter(term) };
 
     if (view === "totals") {
@@ -696,6 +696,7 @@ export async function POST(request: Request) {
       throw new Error("FORBIDDEN");
     }
 
+    await assertGradesUnlocked();
     await ensureDefaultCycles();
 
     const payload = requestSchema.parse(await request.json());

@@ -45,7 +45,7 @@ Browser push goes only to devices registered with **Browser** on in Settings →
 | Stage 2 approves | Executive producers and super admin, not the adviser (Stage 3) | Email and push |
 | Final Cut uploaded | Assigned producer and every Final Cut grader | Email and push |
 | Stage due tomorrow and not turned in: pitch (not yet marked by a producer), proof of contact, A-roll/B-roll, Initial Cut, or Final Cut | Each group member whose own deadline (after their approved extension days) is tomorrow | Email and push at 7:30 AM Pacific, once per group, stage and due date (see **Deadline reminders** below) |
-| Initial Cut, A-roll/B-roll, Final Cut grading, or a participation dock waiting 12 hours | Whoever has to act | Email and push (see **Review reminders** below) |
+| Initial Cut, A-roll/B-roll, or a participation dock waiting 12 hours | Whoever has to act | Email and push (see **Review reminders** below) |
 | Anchoring a show: 9 PM the night before it's filmed, and 8 AM on the filming day (1st period on the school day before it airs) | Each anchor listed on The Show for that date | Email and app push, linking to The Show |
 | Reading the PA: 9 PM the night before the PA day, and 8 AM on the PA day (read at the start of 2nd period) | Each PA announcer on the master calendar for that day | Email and app push, linking to the PA script |
 | Show filmed, roles not confirmed | That show's show manager | Email once 1st period on the filming day ends, then every 3 hours until someone confirms on The Show (none 9 PM to 7 AM) |
@@ -76,10 +76,9 @@ An hourly job nags whoever is holding work up, 12 hours after it started waiting
 
 - **Initial Cut**: the assigned associate producer for Stage 1, the adviser for Stage 2, and every executive producer and super admin who hasn't approved yet for Stage 3. The clock starts at the latest upload or the previous stage's approval. Packages sent back for revisions (waiting on the students) are skipped.
 - **A-roll/B-roll**: the assigned producer, while footage waits for approval (it scores 0/5 until approved). The clock starts at the latest upload; producer feedback after that upload means the students owe the next move, so it stops.
-- **Final Cut grading**: each Final Cut grader (executive producers and super admin) who hasn't scored every member yet, counted from the latest Final Cut upload.
 - **Participation docks**: the adviser, the other executives, and super admin (not whoever submitted them), while docked scores wait for approval. Email only.
 
-Email and push, except participation (email only). Initial Cut and A-roll cover the active and later cycles; Final Cut grading also covers the cycle before the active one.
+Email and push, except participation (email only). Initial Cut and A-roll cover the active and later cycles. Final Cut grading has no reminder; graders get only the email when the Final Cut is uploaded.
 
 Review reminders stop over a break: any Monday-to-Friday week with no school on the school calendar (Thanksgiving, winter and spring break, summer), plus the weekends on either side. Thanksgiving 2026 paused them from Saturday, November 21 to Sunday, November 29. A single holiday or a finals week does not pause them.
 

@@ -33,11 +33,19 @@ function CountCell({ cell }: { cell: Cell }) {
  * are behind schedule and how many owe revisions. Every count opens Groups. `overview` is null
  * when the roster didn't load.
  */
-export function ExecutiveOverviewPanel({ overview, className }: { overview: ClassOverview | null; className?: string }) {
+export function ExecutiveOverviewPanel({
+  overview,
+  className,
+  title = "Class overview"
+}: {
+  overview: ClassOverview | null;
+  className?: string;
+  title?: string;
+}) {
   return (
     <Panel
       id="home-overview"
-      title="Class overview"
+      title={title}
       titleAs="h2"
       count={overview && overview.total > 0 ? overview.total : null}
       className={className}

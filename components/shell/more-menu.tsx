@@ -3,19 +3,19 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { ChevronDown, LayoutGrid } from "lucide-react";
 import { rovingIndex } from "@/components/kit/roving";
-import { SidebarCycleCard } from "@/components/shell/cycle-card";
 import { isNavItemActive } from "@/components/shell/nav-items";
 import { NavCornerDot, TabSignal } from "@/components/shell/nav-signal";
 import { SidebarNavLink } from "@/components/shell/sidebar-nav-link";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { moreSections, moreTabSignal, type CycleCard, type NavSignal, type NavSignals, type SidebarNavItem, type SidebarNavSection } from "@/src/lib/sidebar-nav";
+import { moreSections, moreTabSignal, type NavSignal, type NavSignals, type SidebarNavItem, type SidebarNavSection } from "@/src/lib/sidebar-nav";
 import { cn } from "@/src/lib/utils";
 
 export type PortalNavigation = {
   tabs: SidebarNavItem[];
+  /** Desktop only: more tabs the top bar shows while it has room (AppTopBar). */
+  overflowTabs?: SidebarNavItem[];
   sections: SidebarNavSection[];
   signals: NavSignals;
-  cycleCard: CycleCard | null;
   pathname: string;
   onMeetHost: boolean;
 };
@@ -35,7 +35,7 @@ export function MoreMenu({ navigation, phone = false, className }: {
   className: string;
 }) {
   const [open, setOpen] = useState(false);
-  const { tabs, sections, signals, cycleCard, pathname, onMeetHost } = navigation;
+  const { tabs, sections, signals, pathname, onMeetHost } = navigation;
   const groups = moreSections(sections, tabs);
   const remaining = groups.flatMap((group) => group.items);
   const { count, live } = moreTabSignal(signals, [], remaining.map((item) => item.id));
@@ -82,17 +82,17 @@ export function MoreMenu({ navigation, phone = false, className }: {
         side={phone ? "top" : "bottom"}
         sideOffset={8}
         collisionPadding={12}
-        className="z-[60] w-[min(32rem,calc(100vw-1.5rem))] max-h-[min(70dvh,var(--radix-popover-content-available-height))] overscroll-contain p-2"
+        className="z-[60] w-[min(28rem,calc(100vw-1.5rem))] max-h-[min(70dvh,var(--radix-popover-content-available-height))] overscroll-contain p-2"
         onKeyDown={moveFocus}
         onClick={(event) => {
           if ((event.target as Element).closest("a")) setOpen(false);
         }}
       >
-        <nav aria-label="More destinations" className="space-y-2">
+        <nav aria-label="More destinations" className="space-y-3">
           {groups.map(({ label, items }) => (
-            <div key={label ?? "other"} className="border-t border-border pt-2 first:border-0 first:pt-0">
+            <div key={label ?? "other"} className={cn(label === "footer" && "border-t border-border pt-2")}>
               {label && label !== "footer" && (
-                <p className="px-2 py-1 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">{label}</p>
+                <p className="px-2 pb-1 pt-0.5 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">{label}</p>
               )}
               <ul className="grid grid-cols-2 gap-x-2 max-[380px]:grid-cols-1">
                 {items.map((item) => (
@@ -104,7 +104,6 @@ export function MoreMenu({ navigation, phone = false, className }: {
             </div>
           ))}
         </nav>
-        {cycleCard && <SidebarCycleCard card={cycleCard} />}
       </PopoverContent>
     </Popover>
   );

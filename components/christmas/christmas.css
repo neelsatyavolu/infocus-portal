@@ -1,9 +1,10 @@
 /* Christmas decorations and visitors (components/christmas/christmas-goodies.tsx). Below dialogs (z-50). */
 
+/* Visitors fly in front of the garland (45), so a falling gift is never cut by the lights. */
 .xm-layer {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 46;
   pointer-events: none;
   overflow: hidden;
 }

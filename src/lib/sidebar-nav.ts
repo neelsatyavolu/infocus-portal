@@ -234,6 +234,19 @@ export function buildMainTabs(context: SidebarNavContext): SidebarNavItem[] {
   return TAB_ORDER.flatMap((id) => items.filter((item) => item.id === id)).slice(0, 5);
 }
 
+/**
+ * Desktop extras after the main tabs, in sidebar order: every in-app page except Admin and
+ * Settings. The top bar shows as many as fit and leaves the rest under More (AppTopBar).
+ */
+export function buildOverflowTabs(context: SidebarNavContext, mainTabs: SidebarNavItem[]): SidebarNavItem[] {
+  if (context.sampleOnly) return [];
+  const shown = new Set(mainTabs.map((tab) => tab.id));
+  return buildSidebarNav(context)
+    .filter((section) => section.label !== "footer")
+    .flatMap((section) => section.items)
+    .filter((item) => !item.external && !shown.has(item.id));
+}
+
 function pathSegments(pathname: string) {
   return pathname.split("/").filter(Boolean);
 }
@@ -256,8 +269,6 @@ export function sectionShortcuts(pathname: string, sections: SidebarNavSection[]
     ids = ["livestreams", "announcements", "class-board", "extension-requests"];
   } else if (isInHub("announcements", pathname)) {
     ids = ["ideas", "class-board", "teleprompter", "livestreams"];
-  } else if (pathname === "/groups") {
-    ids = ["package-progress", "people", "coverage", "extension-requests", "grade-editor"];
   } else if (isPackageRoute(pathname, { includeExtensionRequests: false })) {
     ids = ["ideas", "drive", "grades"];
   } else {
@@ -283,7 +294,7 @@ const WIDE_HUB_PAGES: HubPage[] = Object.values(HUBS).flatMap((hub) =>
 );
 
 /**
- * The shell's content column: standard pages sit in one centred column (`max-w-[80rem]`);
+ * The shell's content column: standard pages sit in one centred column (`max-w-[96rem]`);
  * these routes use the full main width. Compared by path segment, never by string prefix.
  */
 export function isWideRoute(pathname: string) {

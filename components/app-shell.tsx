@@ -103,7 +103,7 @@ type AppShellProps = {
 
 /**
  * Main navigation stays above the workspace. A section adds its own narrow column to the
- * standard 80rem content width. Only the project folder tree needs a wider sidebar.
+ * standard 96rem content width. Only the project folder tree needs a wider sidebar.
  */
 export function AppShell({
   children,
@@ -141,7 +141,7 @@ export function AppShell({
 
   const nav = useShellNav({ platformRole, sampleOnly, chrome, pathname, email: currentUser.email });
   const { isProducer, status, phoneTabs } = nav;
-  const navigation = { pathname, onMeetHost, signals: nav.signals, sections: nav.sections, cycleCard: nav.cycleCard };
+  const navigation = { pathname, onMeetHost, signals: nav.signals, sections: nav.sections };
   const wide = route.hideChrome || isWideRoute(pathname);
   useToastOffset(phoneTabs.length > 0);
 
@@ -243,7 +243,7 @@ export function AppShell({
           <div className={cn("flex min-w-0 flex-col", route.hideChrome ? "h-full min-h-0" : "min-h-screen")}>
             {chrome ? (
               <AppTopBar
-                navigation={{ ...navigation, tabs: nav.mainTabs }}
+                navigation={{ ...navigation, tabs: nav.mainTabs, overflowTabs: nav.overflowTabs }}
                 crumbs={crumbs}
                 onLinkClick={onLinkClick}
                 pending={pending}
@@ -296,7 +296,7 @@ export function AppShell({
               {route.isClassBoard ? (
                 children
               ) : (
-                <div className={cn("mx-auto w-full min-w-0", sectionNav && !route.isProjectAssetsRoute ? "max-w-[92.5rem]" : !wide && "max-w-[80rem]")}>
+                <div className={cn("mx-auto w-full min-w-0", sectionNav && !route.isProjectAssetsRoute ? "max-w-[96rem]" : !wide && "max-w-[96rem]")}>
                   {chrome && viewingAs ? (
                     <ViewAsNotice name={viewedName} canSwitch={canViewAs} onSwitch={openViewAs} className="mb-5" />
                   ) : null}

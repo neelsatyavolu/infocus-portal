@@ -2,7 +2,7 @@
 
 The Portal uses your device’s theme by default. Change it in Settings → Appearance & playback → Theme.
 
-Desktop navigation runs across the top. **Home** opens your own dashboard. Students get **My package**, **Calendar** and **Grades**. Producers get **Groups**, **The Show** and **Calendar**, plus **My package** when they are on a package roster. Associates without a package also have room for **Grades** in the desktop bar. **More** opens a dropdown below the button with your remaining destinations. Each main tab opens its own page.
+Desktop navigation runs across the top. **Home** opens your own dashboard. Students get **My package**, **Calendar** and **Grades**. Producers get **Groups**, **The Show** and **Calendar**, plus **My package** when they are on a package roster. Associates without a package also have room for **Grades** in the desktop bar. When the window is wide enough, more of your pages join the bar after those (for producers: Package Cycle, People, Extension Requests, Coverage and so on, in the order of the More menu), and they move back into More as the window narrows. **More** opens a dropdown below the button with your remaining destinations. Each main tab opens its own page.
 
 On phones and tablets under 1024px, the first four tabs appear along the bottom. **More** opens a menu above the button. Producers who have a My package tab can find Calendar in More. The iPhone app has its own navigation. Project pages keep the main navigation across the top and show a folder list on the left.
 
@@ -16,7 +16,7 @@ On phones and tablets under 1024px, the first four tabs appear along the bottom.
 
 ## Section shortcuts
 
-On wide screens, related pages appear directly below the section tabs. Groups links to Package Cycle, People, Coverage and Extension Requests. Executives and advisers also see Grade Editor. The Show includes Teleprompter, Livestream Tracker, Announcements, Class Board and InFocus Drive. Calendar links to livestreams, announcements, Class Board and extension requests. My package links to Ideas, Drive and Grades when available. Announcements includes Ideas, Class Board, Teleprompter and Livestream Tracker.
+On wide screens, related pages appear directly below the section tabs. The Show includes Teleprompter, Livestream Tracker, Announcements, Class Board and InFocus Drive. Calendar links to livestreams, announcements, Class Board and extension requests. My package links to Ideas, Drive and Grades when available. Announcements includes Ideas, Class Board, Teleprompter and Livestream Tracker.
 
 ## Main tabs and More
 
@@ -63,11 +63,11 @@ More leaves out destinations already on the main bar. Use the arrow keys to move
 
 **Section tabs** sit in a compact menu to the left of the work on wide screens. Below 1280px they sit above the page, where longer lists scroll sideways. In The Show, switch between **The Show**, **Editing** and **Publishing Queue**. In Calendar, switch between **Master Calendar** and **Cycle Dates**. The green tab marks the current page.
 
-**My package** puts the stage list on the left on wide screens and above the work on smaller screens. It shows each stage’s name, status or upcoming due date, and unread feedback count. On phones, the stages appear in two rows. The selected stage has a green underline. A green dot means the status changed since your last visit. Locked stages stay visible. Use the cycle switch above the stages when available. The stage menu also links to **Cycle guide** and, for students, **Extension requests**.
+**My package** puts the stage list on the left on wide screens and above the work on smaller screens. It shows each stage’s name, status or upcoming due date, and unread feedback count. On phones, the stages appear in two rows. The selected stage has a green underline. A green dot means the status changed since your last visit. Locked stages stay visible. Use the cycle switch above the stages when available; the cycle you pick resets when you sign out or start or stop View as. The stage menu also links to **Cycle guide** and, for students, **Extension requests**.
 
 **Menu updates** appear next to the relevant item in More.
 
-- **My package** shows the unread feedback count. The cycle card in More shows progress and upcoming due dates when space allows.
+- **My package** shows the unread feedback count.
 - **Groups** (executive producers, the adviser, and super admin): for executives and super admin, Initial Cuts at Stage 3 that you have not approved yet; for the adviser, groups that need you (Stage 2).
 - **Extension Requests**: requests waiting on you.
 - **Meetings** (producers): a red **Live** tag while a meeting you can see is live.

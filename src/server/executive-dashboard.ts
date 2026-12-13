@@ -102,7 +102,7 @@ const DEADLINE_DAYS = 14;
 
 const PERSON = { select: { name: true, nickname: true, email: true } } as const;
 
-const GROUP_SELECT = {
+export const GROUP_SELECT = {
   id: true,
   cycleNumber: true,
   groupTopic: true,
@@ -170,7 +170,7 @@ function iso(date: Date | null | undefined) {
 }
 
 /** Associate-review "ready" events, newest first per group and stage/version (the Groups loader's map). */
-async function loadReadyAt(rowIds: string[]) {
+export async function loadReadyAt(rowIds: string[]) {
   if (rowIds.length === 0) return new Map<string, Date>();
   const events = await prisma.auditLog.findMany({
     where: {

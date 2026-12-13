@@ -21,7 +21,7 @@ function SectionHeadSkeleton() {
 export default function Loading() {
   return (
     <LoadingRegion label="Loading settings" className="w-full">
-      <div className="grid items-start gap-6 xl:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 xl:grid-cols-[15rem_minmax(0,1fr)]">
         <div aria-hidden className="flex h-12 items-center gap-6 overflow-hidden rounded-md border border-border px-3 xl:hidden">
           {RAIL_WIDTHS.map((width, index) => (
             <Skeleton key={index} className={`h-3.5 shrink-0 ${width}`} />

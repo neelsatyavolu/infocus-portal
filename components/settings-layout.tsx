@@ -110,10 +110,10 @@ export function SectionLinks({ nav, label }: { nav: SettingsNavItem[]; label: st
             href={`#${item.id}`}
             onClick={() => setActive(item.id)}
             aria-current={current ? "location" : undefined}
-            className={cn(tabItemClass(current, "rail"), "xl:flex-wrap", item.tone === "danger" && !current && "text-danger")}
+            className={cn(tabItemClass(current, "rail"), item.tone === "danger" && !current && "text-danger")}
           >
             {Icon && <Icon className="hidden size-4 shrink-0 xl:block" aria-hidden />}
-            <span className="min-w-0 xl:grow">{item.label}</span>
+            <span className="min-w-0 xl:flex-1">{item.label}</span>
             {item.status ? <NavStatus status={item.status} active={current} /> : null}
             {item.badge ? <CountBadge count={item.badge} tone={current ? "onBrand" : "neutral"} /> : null}
           </a>
@@ -133,7 +133,7 @@ export function SettingsLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="route-enter grid w-full items-start gap-6 xl:grid-cols-[13rem_minmax(0,1fr)]">
+    <div className="route-enter grid w-full items-start gap-6 xl:grid-cols-[15rem_minmax(0,1fr)]">
       <SectionLinks nav={nav} label="Settings sections" />
       <div className="@container min-w-0 space-y-8">
         {header}

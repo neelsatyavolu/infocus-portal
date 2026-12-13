@@ -35,8 +35,7 @@ describe("Portal Home", () => {
           tabs: [{ id: "groups", href: "/groups", label: "Groups" }],
           pathname: "/dashboard", onMeetHost: false,
           signals: { groups: { count: 5, label: "5 groups need you", dotTone: "new" } },
-          sections: [{ label: "footer", items: [{ id: "settings", href: "/settings", label: "Settings" }] }],
-          cycleCard: null
+          sections: [{ label: "footer", items: [{ id: "settings", href: "/settings", label: "Settings" }] }]
         }}
         crumbs={[]} onLinkClick={() => {}} pending={false} showSearch onSearch={() => {}} account={null}
       />
@@ -54,7 +53,7 @@ describe("Portal Home", () => {
       <PhoneTabBar navigation={{
         tabs: [{ id: "dashboard", href: "/dashboard", label: "Home" }],
         sections: [{ label: "Class", items: [{ id: "announcements", href: "/announcements", label: "Announcements" }] }],
-        signals: {}, cycleCard: null, pathname: "/dashboard", onMeetHost: false
+        signals: {}, pathname: "/dashboard", onMeetHost: false
       }} />
     );
     expect(html).toContain('aria-haspopup="dialog"');

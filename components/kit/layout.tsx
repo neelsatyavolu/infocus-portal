@@ -5,7 +5,7 @@ import { cn } from "@/src/lib/utils";
 
 /**
  * Page layouts. The app shell already gives every page ONE content column
- * (`mx-auto w-full max-w-[80rem]`, or the full main width on wide routes, see isWideRoute in
+ * (`mx-auto w-full max-w-[96rem]`, or the full main width on wide routes, see isWideRoute in
  * src/lib/sidebar-nav.ts). These split that column; none of them adds its own max-width.
  */
 

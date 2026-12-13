@@ -10,6 +10,7 @@ import {
   buildHubTabs,
   buildNavSignals,
   buildMainTabs,
+  buildOverflowTabs,
   buildPhoneTabs,
   buildSidebarNav,
   currentPackageStage,
@@ -223,8 +224,8 @@ describe("More menu and section shortcuts", () => {
       sectionShortcuts(path, buildSidebarNav(viewer)).map((item) => item.id);
     expect(shortcuts("/editing", executive)).toContain("teleprompter");
     expect(shortcuts("/publishing-queue/story", executive)).toContain("livestreams");
-    expect(shortcuts("/groups", executive)).toContain("grade-editor");
-    expect(shortcuts("/groups", associate)).not.toContain("grade-editor");
+    // Groups has its own Tiles/Progress controls; related pages live in the top bar and More.
+    expect(shortcuts("/groups", executive)).toEqual([]);
     expect(shortcuts("/initial-cut", student)).toEqual(["ideas", "drive", "grades"]);
     expect(shortcuts("/dashboard", executive)).toEqual([]);
     expect(shortcuts("/master-calendar", { ...student, sampleOnly: true })).toEqual([]);
@@ -305,6 +306,19 @@ describe("buildMainTabs", () => {
     ]);
     expect(buildMainTabs(executive).map((tab) => tab.id)).toEqual(["dashboard", "groups", "show", "calendar"]);
     expect(buildMainTabs({ ...student, sampleOnly: true })).toEqual([]);
+  });
+});
+
+describe("buildOverflowTabs", () => {
+  it("offers every other in-app page after the main tabs, never Admin, Settings or other hosts", () => {
+    const main = buildMainTabs(executive);
+    const extra = buildOverflowTabs(executive, main).map((tab) => tab.id);
+    expect(extra.slice(0, 3)).toEqual(["package-progress", "people", "extension-requests"]);
+    expect(extra).not.toEqual(expect.arrayContaining(["admin"]));
+    for (const id of ["dashboard", "groups", "settings", "meetings", "drive", "teleprompter", "applications"]) {
+      expect(extra).not.toContain(id);
+    }
+    expect(buildOverflowTabs({ ...student, sampleOnly: true }, [])).toEqual([]);
   });
 });
 

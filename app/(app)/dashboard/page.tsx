@@ -4,6 +4,10 @@ import { HomeHero, ShowLinks } from "@/components/home/home-hero";
 import { ProducerPackages } from "@/components/home/producer-packages";
 import { ExecutiveHome } from "@/components/home/executive-home";
 import { StudentHome } from "@/components/home/student-home";
+import { GradePanel } from "@/components/home/grade-panel";
+import { ExecutiveReviewPanel } from "@/components/home/executive-review-panel";
+import { ExecutiveOverviewPanel } from "@/components/home/executive-overview-panel";
+import { loadProducerHomeGroups } from "@/src/server/producer-home";
 import { getSemesterFinalGrade } from "@/src/server/semester-grades";
 import { normalizeSort, normalizeView, packagePeopleLine, plural, type SortValue } from "@/components/home/home-format";
 import { isAppReviewEmail } from "@/src/lib/app-review";
@@ -142,13 +146,16 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const executive = hasPlatformRole(platformRole, "EXECUTIVE_PRODUCER")
     ? await loadExecutiveDashboard({ userId, role: platformRole }, now)
     : null;
+  // Associate producers: their own groups and, like students, their grade estimate.
+  const isAssociate = !executive && access.canManageWorkspaces && !isAppReviewEmail(user.email);
+  const associateGroupsPromise = isAssociate ? loadProducerHomeGroups({ userId, role: platformRole }, now) : Promise.resolve(null);
   // The student snapshot and up next don't depend on workspaces, so start everything at once.
   const viewer = { userId, platformRole, email: user.email };
   const workspacesPromise = loadWorkspaces(viewer);
   // Students see the snapshot instead of projects.
   const selectedProjectsPromise = isStudent ? Promise.resolve(null) : loadSelectedWorkspaceProjects(viewer, workspaceId);
   const viewerName = userDisplayName(user) || user.name;
-  const [workspaces, dashboardPanels, snapshot, selectedProjects, finalGrade] = await Promise.all([
+  const [workspaces, dashboardPanels, snapshot, selectedProjects, finalGrade, associateGroups] = await Promise.all([
     workspacesPromise,
     fetchDashboardPanels({
       userId,
@@ -157,9 +164,10 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       userEmail: user.email,
       workspaceIds: workspacesPromise.then((loaded) => loaded.map((workspace) => workspace.id))
     }),
-    isStudent ? loadSnapshotOrNull(userId, platformRole) : Promise.resolve(null),
+    isStudent || isAssociate ? loadSnapshotOrNull(userId, platformRole) : Promise.resolve(null),
     selectedProjectsPromise,
-    isStudent ? getSemesterFinalGrade(userId).catch(() => null) : Promise.resolve(null)
+    isStudent ? getSemesterFinalGrade(userId).catch(() => null) : Promise.resolve(null),
+    associateGroupsPromise
   ]);
   const { upNext, activity } = dashboardPanels;
   const peopleLine = upNext ? packagePeopleLine({ memberNames: upNext.memberNames, producerName: upNext.producerName }) : null;
@@ -210,6 +218,15 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       <HomeHero now={now} firstName={firstName} actions={<ShowLinks />}>
         {upNext ? `Your package this cycle is ${upNext.groupTopic?.trim() || "untitled"}.` : description}
       </HomeHero>
+      {isAssociate ? (
+        <>
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.86fr)_minmax(20rem,1fr)]">
+            <ExecutiveReviewPanel rows={associateGroups?.reviewQueue ?? null} now={now} />
+            <GradePanel snapshot={snapshot} />
+          </div>
+          <ExecutiveOverviewPanel title="Your groups" overview={associateGroups?.overview ?? null} />
+        </>
+      ) : null}
       {producerPackages}
     </div>
   ) : producerPackages;

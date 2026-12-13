@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAppSessionCookieMeta, getViewAsCookieMeta, sanitizeReturnTo } from "@/src/lib/auth";
 import { APP_SESSION_COOKIE_NAME } from "@/src/lib/auth-cookies";
 import { VIEW_AS_COOKIE_NAME } from "@/src/lib/view-as";
+import { STUDENT_CYCLE_COOKIE } from "@/src/lib/package-cycle-gates";
 
 function clearSessionCookie(response: NextResponse, host?: string | null) {
   response.cookies.set(APP_SESSION_COOKIE_NAME, "", {
@@ -12,6 +13,7 @@ function clearSessionCookie(response: NextResponse, host?: string | null) {
     ...getViewAsCookieMeta(host),
     maxAge: 0
   });
+  response.cookies.set(STUDENT_CYCLE_COOKIE, "", { path: "/", maxAge: 0 });
 
   return response;
 }

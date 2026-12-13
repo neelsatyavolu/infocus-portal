@@ -9,6 +9,7 @@ import {
 import { fail, ok } from "@/src/lib/http";
 import { prisma } from "@/src/lib/prisma";
 import { canControlViewAs, canViewAsTarget, VIEW_AS_COOKIE_NAME } from "@/src/lib/view-as";
+import { STUDENT_CYCLE_COOKIE } from "@/src/lib/package-cycle-gates";
 
 const schema = z.object({
   userId: z.string().min(1).nullable()
@@ -27,6 +28,8 @@ export async function POST(request: NextRequest) {
     const payload = schema.parse(await request.json());
     const host = request.headers.get("host");
     const response = ok({ ok: true });
+    // The picked cycle belongs to whoever picked it; the next person starts on their own cycle.
+    response.cookies.set(STUDENT_CYCLE_COOKIE, "", { path: "/", maxAge: 0 });
 
     if (!payload.userId || payload.userId === real.userId) {
       response.cookies.set(VIEW_AS_COOKIE_NAME, "", {

@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Search } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, Search } from "lucide-react";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { isNavItemActive, NAV_ICONS } from "@/components/shell/nav-items";
 import { NavCornerDot } from "@/components/shell/nav-signal";
 import { CountBadge } from "@/components/kit/status-tag";
 import { PREFETCH_PAGE_ON_HOVER } from "@/components/shell/nav-link-prefetch";
 import { MoreMenu, type PortalNavigation } from "@/components/shell/more-menu";
+import type { SidebarNavItem } from "@/src/lib/sidebar-nav";
 import { Kbd } from "@/components/kit/kbd";
 import type { AppBreadcrumb } from "@/src/lib/app-breadcrumbs";
 import { cn } from "@/src/lib/utils";
@@ -21,14 +22,70 @@ const SQUARE_BUTTON =
 const TAB = "flex h-10 shrink-0 items-center gap-2 rounded-md px-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring xl:px-4";
 const INACTIVE = "text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground";
 
-function MainTabs({ navigation }: { navigation: PortalNavigation }) {
-  const { tabs, pathname, onMeetHost, signals } = navigation;
+const TAB_GAP_PX = 4;
+
+function TabContent({ tab, active, navigation }: { tab: SidebarNavItem; active: boolean; navigation: PortalNavigation }) {
+  const Icon = NAV_ICONS[tab.id];
+  const signal = navigation.signals[tab.id];
   return (
-    <nav aria-label="Main tabs" className="mx-auto hidden min-w-0 items-center gap-1 lg:flex">
-      {tabs.map((tab) => {
-        const Icon = NAV_ICONS[tab.id];
+    <>
+      <Icon className="size-[17px]" aria-hidden />
+      {tab.label}
+      {signal?.count ? (
+        <CountBadge count={signal.count} tone={active ? "onBrand" : "brand"} srLabel={signal.label} />
+      ) : signal ? (
+        <>
+          {!active && <NavCornerDot signal={signal} />}
+          <span className="sr-only">{signal.label}</span>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** How many of `widths` fit in `available`, leaving room for More when some don't. */
+export function fittingTabCount(widths: number[], moreWidth: number, available: number) {
+  const total = (count: number) =>
+    widths.slice(0, count).reduce((sum, width) => sum + width + TAB_GAP_PX, 0);
+  if (total(widths.length) <= available) return widths.length;
+  let count = widths.length - 1;
+  while (count > 0 && total(count) + moreWidth > available) count -= 1;
+  return count;
+}
+
+/**
+ * The main tabs, then as many of the overflow tabs as the bar has room for; the rest stay under
+ * More. A hidden row of every candidate is measured, so the count follows the bar's width.
+ */
+function MainTabs({ navigation }: { navigation: PortalNavigation }) {
+  const { pathname, onMeetHost } = navigation;
+  const candidates = [...navigation.tabs, ...(navigation.overflowTabs ?? [])];
+  const [count, setCount] = useState(navigation.tabs.length);
+  const barRef = useRef<HTMLElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const candidateKey = candidates.map((tab) => tab.id).join(" ");
+
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    const measure = measureRef.current;
+    if (!bar || !measure) return;
+    const update = () => {
+      const items = Array.from(measure.children) as HTMLElement[];
+      const more = items.pop();
+      const fit = fittingTabCount(items.map((item) => item.offsetWidth), more?.offsetWidth ?? 0, bar.clientWidth);
+      setCount(fit);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [candidateKey]);
+
+  const visible = candidates.slice(0, count);
+  return (
+    <nav ref={barRef} aria-label="Main tabs" className="relative hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
+      {visible.map((tab) => {
         const active = isNavItemActive(tab, pathname, onMeetHost);
-        const signal = signals[tab.id];
         return (
           <Link
             key={tab.id}
@@ -37,20 +94,19 @@ function MainTabs({ navigation }: { navigation: PortalNavigation }) {
             aria-current={active ? "page" : undefined}
             className={cn(TAB, active ? "bg-primary text-primary-foreground" : INACTIVE)}
           >
-            <Icon className="size-[17px]" aria-hidden />
-            {tab.label}
-            {signal?.count ? (
-              <CountBadge count={signal.count} tone={active ? "onBrand" : "brand"} srLabel={signal.label} />
-            ) : signal ? (
-              <>
-                {!active && <NavCornerDot signal={signal} />}
-                <span className="sr-only">{signal.label}</span>
-              </>
-            ) : null}
+            <TabContent tab={tab} active={active} navigation={navigation} />
           </Link>
         );
       })}
-      <MoreMenu key={pathname} navigation={navigation} className={cn(TAB, INACTIVE)} />
+      <MoreMenu key={pathname} navigation={{ ...navigation, tabs: visible }} className={cn(TAB, INACTIVE)} />
+      <div ref={measureRef} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 flex w-max">
+        {candidates.map((tab) => (
+          <span key={tab.id} className={cn(TAB, INACTIVE)}>
+            <TabContent tab={tab} active={false} navigation={navigation} />
+          </span>
+        ))}
+        <span className={cn(TAB, INACTIVE)}>More<ChevronDown className="size-4" /></span>
+      </div>
     </nav>
   );
 }
@@ -86,7 +142,7 @@ export function AppTopBar({
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-card pt-[env(safe-area-inset-top)]">
         <div className="px-4 md:px-6">
-          <div className="mx-auto flex h-14 w-full max-w-[80rem] min-w-0 items-center gap-2 md:gap-3 lg:h-[72px]">
+          <div className="mx-auto flex h-14 w-full max-w-[96rem] min-w-0 items-center gap-2 md:gap-3 lg:h-[72px]">
             <Link
               href="/dashboard"
               aria-label="InFocus Portal home"

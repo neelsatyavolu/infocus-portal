@@ -99,13 +99,16 @@ function MainTabs({ navigation }: { navigation: PortalNavigation }) {
         );
       })}
       <MoreMenu key={pathname} navigation={{ ...navigation, tabs: visible }} className={cn(TAB, INACTIVE)} />
-      <div ref={measureRef} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 flex w-max">
-        {candidates.map((tab) => (
-          <span key={tab.id} className={cn(TAB, INACTIVE)}>
-            <TabContent tab={tab} active={false} navigation={navigation} />
-          </span>
-        ))}
-        <span className={cn(TAB, INACTIVE)}>More<ChevronDown className="size-4" /></span>
+      {/* Clipped: the full row is wider than the bar and would otherwise let the page scroll sideways. */}
+      <div aria-hidden className="pointer-events-none invisible absolute inset-0 overflow-hidden">
+        <div ref={measureRef} className="flex w-max">
+          {candidates.map((tab) => (
+            <span key={tab.id} className={cn(TAB, INACTIVE)}>
+              <TabContent tab={tab} active={false} navigation={navigation} />
+            </span>
+          ))}
+          <span className={cn(TAB, INACTIVE)}>More<ChevronDown className="size-4" /></span>
+        </div>
       </div>
     </nav>
   );

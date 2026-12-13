@@ -63,7 +63,7 @@ Executive producers, the adviser, and super admin enter scores in the Grade Edit
 
 Final portfolio out of 100, one grade per semester (S1 and S2 are separate). Executive producers, the adviser and the super admin save it in the Grade Editor **Total grade** tab's **Portfolio** column (in **Semester credits**, after **Participation**) for the current semester: type 0–100 and leave the box (or press Enter) to save; clear it or type `-` to set it back to ungraded. The row then reloads, so the total grade follows the saved score. The super admin or adviser can also set it through the Portal assistant (with **Approve**). An empty Portfolio counts as 100/100 in the total grade (student gradebook, Grade Editor and CSV percentage) until a grader saves a score; it still shows as empty.
 
-Students submit their portfolio link for the current semester on `/grades` (**Overview** → **Livestream & portfolio** → **Portfolio link**, then **Submit** / **Update**; clear the box and save to remove it). It must be a full `https://` link. Submitting a link does not grade anything. Graders see a link icon beside that student's Portfolio score in the Grade Editor that opens it.
+Students don't submit portfolio links in the Portal. Graders still see a link icon beside a student's Portfolio score in the Grade Editor when an earlier semester's link was saved.
 
 ## Who is on the roster
 

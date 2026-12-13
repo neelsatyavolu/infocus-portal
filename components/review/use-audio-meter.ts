@@ -54,26 +54,32 @@ function reloadWithCors(video: HTMLVideoElement): Promise<boolean> {
   });
 }
 
-function buildGraph(video: HTMLVideoElement): Graph {
+/** Exported for tests. */
+export function buildGraph(video: HTMLVideoElement): Graph {
   const context = new AudioContext();
-  const source = context.createMediaElementSource(video);
-  source.connect(context.destination);
-  // Up-mix to two channels so a mono file shows on both bars.
-  const splitter = new ChannelSplitterNode(context, {
-    numberOfOutputs: 2,
-    channelCount: 2,
-    channelCountMode: "explicit",
-    channelInterpretation: "speakers"
-  });
-  source.connect(splitter);
-  const tap = (channel: number) => {
-    const analyser = new AnalyserNode(context, { fftSize: 2048, smoothingTimeConstant: 0 });
-    splitter.connect(analyser, channel);
-    return analyser;
-  };
-  // Playing after a pause can leave the context suspended (autoplay rules); keep it running.
-  video.addEventListener("play", () => void context.resume());
-  return { context, taps: { left: tap(0), right: tap(1) } };
+  try {
+    // Up-mix to two channels first, so a mono file shows on both bars. A splitter itself only
+    // takes "discrete" (anything else throws), so the gain node does the "speakers" up-mix.
+    const stereo = new GainNode(context, { channelCount: 2, channelCountMode: "explicit", channelInterpretation: "speakers" });
+    const splitter = new ChannelSplitterNode(context, { numberOfOutputs: 2 });
+    stereo.connect(splitter);
+    const tap = (channel: number) => {
+      const analyser = new AnalyserNode(context, { fftSize: 2048, smoothingTimeConstant: 0 });
+      splitter.connect(analyser, channel);
+      return analyser;
+    };
+    const taps = { left: tap(0), right: tap(1) };
+    // Last: once the element feeds Web Audio it can never feed another context.
+    const source = context.createMediaElementSource(video);
+    source.connect(context.destination);
+    source.connect(stereo);
+    // Playing after a pause can leave the context suspended (autoplay rules); keep it running.
+    video.addEventListener("play", () => void context.resume());
+    return { context, taps };
+  } catch (error) {
+    void context.close();
+    throw error;
+  }
 }
 
 /**

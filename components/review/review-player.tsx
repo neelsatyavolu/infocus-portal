@@ -2,13 +2,15 @@
 
 import Image from "next/image";
 import type { MouseEvent, RefObject } from "react";
-import { AlertTriangle, Film, Image as ImageIcon, Loader2, Pause, Play, RotateCw, UploadCloud, Volume2, VolumeX } from "lucide-react";
+import { AlertTriangle, AudioLines, Film, Image as ImageIcon, Loader2, Pause, Play, RotateCw, UploadCloud, Volume2, VolumeX } from "lucide-react";
 import { EmptyState } from "@/components/kit/empty-state";
 import { MediaRange } from "@/components/media-range";
 import { PlayheadSeekRange, PlayheadTimecode } from "@/components/review-playhead";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PLAYBACK_RATES, type ReviewPlayback } from "@/components/review/use-review-playback";
+import { AudioMeter } from "@/components/review/audio-meter";
+import { useAudioMeter } from "@/components/review/use-audio-meter";
 import type { CommentThread, ReviewVersion } from "@/components/review/comment-utils";
 import { initialsFor } from "@/components/kit/avatar";
 import { formatTimecode } from "@/src/lib/timecode";
@@ -130,6 +132,8 @@ export function ReviewPlayer({
   const { isPlaying, isBuffering, playheadStore, bufferedStore, volume, setVolume, playbackRate, setPlaybackRate, seekTo, togglePlayback } =
     playback;
   const { card: cardRef, stage: stageRef, controls: controlsRef, video: videoRef, canvas: canvasRef } = refs;
+  const hasVideo = !isImageReview && Boolean(version?.playbackUrl);
+  const meter = useAudioMeter(videoRef, hasVideo ? version?.id ?? null : null);
 
   let stageContent;
   if (isImageReview && version?.imageUrl) {
@@ -204,6 +208,7 @@ export function ReviewPlayer({
             preload="auto"
             poster={version.thumbnailUrl ?? undefined}
           />
+          {meter.taps ? <AudioMeter taps={meter.taps} volume={volume} /> : null}
           {isBuffering ? (
             <div role="status" aria-label="Loading video" className={cn(OVERLAY_PLATE_CLASS, "pointer-events-none")}>
               <Loader2 className="h-7 w-7 motion-safe:animate-spin" aria-hidden />
@@ -283,6 +288,21 @@ export function ReviewPlayer({
               )}
               <MediaRange value={volume} max={1} step={0.01} label="Volume" onChange={setVolume} className="w-16 md:w-20" />
             </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={cn(
+                "h-8 w-8 shrink-0 pointer-coarse:h-10 pointer-coarse:w-10",
+                meter.on && !meter.unavailable && "bg-[var(--ink-3)] text-[var(--brand-green)]"
+              )}
+              onClick={meter.toggle}
+              aria-pressed={meter.on}
+              aria-label="Audio meter"
+              title={meter.unavailable ? "Audio levels can’t be read for this video" : meter.on ? "Hide audio meter" : "Show audio meter"}
+            >
+              <AudioLines aria-hidden />
+            </Button>
             <span className="ml-1 whitespace-nowrap font-mono-broadcast text-xs tabular-nums text-muted-foreground">
               <span className="text-foreground">
                 <PlayheadTimecode playhead={playheadStore} />

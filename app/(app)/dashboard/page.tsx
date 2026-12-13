@@ -23,6 +23,8 @@ import {
 import { loadHomePackage } from "@/src/server/nav-status";
 import { loadExecutiveDashboard } from "@/src/server/executive-dashboard";
 import { buildWorkspaceAccessWhere } from "@/src/server/workspace-access";
+import { getProgramConfig } from "@/src/server/program-settings";
+import { workTurnInClosingSoon } from "@/src/lib/work-turn-in";
 
 type DashboardPageProps = {
   searchParams: Promise<{ workspaceId?: string; sort?: string; view?: string }>;
@@ -155,7 +157,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   // Students see the snapshot instead of projects.
   const selectedProjectsPromise = isStudent ? Promise.resolve(null) : loadSelectedWorkspaceProjects(viewer, workspaceId);
   const viewerName = userDisplayName(user) || user.name;
-  const [workspaces, dashboardPanels, snapshot, selectedProjects, finalGrade, associateGroups] = await Promise.all([
+  const [workspaces, dashboardPanels, snapshot, selectedProjects, finalGrade, associateGroups, turnInClosing] = await Promise.all([
     workspacesPromise,
     fetchDashboardPanels({
       userId,
@@ -167,14 +169,19 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     isStudent || isAssociate ? loadSnapshotOrNull(userId, platformRole) : Promise.resolve(null),
     selectedProjectsPromise,
     isStudent ? getSemesterFinalGrade(userId).catch(() => null) : Promise.resolve(null),
-    associateGroupsPromise
+    associateGroupsPromise,
+    isStudent
+      ? getProgramConfig()
+          .then(({ schoolYears }) => workTurnInClosingSoon(schoolYears, now))
+          .catch(() => null)
+      : Promise.resolve(null)
   ]);
   const { upNext, activity } = dashboardPanels;
   const peopleLine = upNext ? packagePeopleLine({ memberNames: upNext.memberNames, producerName: upNext.producerName }) : null;
   const firstName = (viewerName || "").trim().split(/\s+/)[0] || null;
 
   if (isStudent) {
-    return <StudentHome now={now} firstName={firstName} upNext={upNext} activity={activity} snapshot={snapshot} peopleLine={peopleLine} finalGrade={finalGrade} />;
+    return <StudentHome now={now} firstName={firstName} upNext={upNext} activity={activity} snapshot={snapshot} peopleLine={peopleLine} finalGrade={finalGrade} turnInClosing={turnInClosing} />;
   }
 
   const selectedWorkspace = workspaces.find((workspace) => workspace.id === workspaceId) ?? workspaces[0] ?? null;

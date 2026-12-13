@@ -1,4 +1,4 @@
-import { pacificDateKey } from "@/src/lib/deadlines";
+import { deadlineClosesAt, pacificDateKey } from "@/src/lib/deadlines";
 import type { SchoolYear } from "@/src/lib/program-config";
 
 /**
@@ -20,6 +20,31 @@ export function workTurnInClosedAfter(years: readonly SchoolYear[], now: Date): 
   const secondCutoff = year.secondSemesterLastWorkDay;
   if (secondCutoff && today > secondCutoff) {
     return secondCutoff;
+  }
+  return null;
+}
+
+/** How long before turn-in closes Home starts counting down. */
+export const TURN_IN_COUNTDOWN_WINDOW_MS = 36 * 60 * 60 * 1000;
+
+/** Midnight Pacific after a last turn-in day: the moment turn-in closes. */
+export function workTurnInClosesAt(dateKey: string) {
+  return new Date(deadlineClosesAt(new Date(`${dateKey}T00:00:00.000Z`)).getTime() + 1);
+}
+
+/** The semester's last turn-in day and its close when that close is within the countdown window, else null. */
+export function workTurnInClosingSoon(
+  years: readonly SchoolYear[],
+  now: Date
+): { dateKey: string; closesAt: Date } | null {
+  const today = pacificDateKey(now);
+  const year = years.find((entry) => entry.firstDay <= today && today <= entry.lastDay);
+  if (!year) return null;
+  for (const dateKey of [year.firstSemesterLastWorkDay, year.secondSemesterLastWorkDay]) {
+    if (!dateKey) continue;
+    const closesAt = workTurnInClosesAt(dateKey);
+    const left = closesAt.getTime() - now.getTime();
+    if (left > 0 && left <= TURN_IN_COUNTDOWN_WINDOW_MS) return { dateKey, closesAt };
   }
   return null;
 }

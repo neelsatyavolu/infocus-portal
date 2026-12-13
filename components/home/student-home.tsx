@@ -8,6 +8,7 @@ import { GradePanel } from "@/components/home/grade-panel";
 import { formatDueTagLabel, shortStageLabel } from "@/components/home/home-format";
 import { MyPackagePanel } from "@/components/home/my-package-panel";
 import { ThisWeekPanel } from "@/components/home/this-week-panel";
+import { TurnInCountdown } from "@/components/home/turn-in-countdown";
 import { homeStageSteps, stageAction } from "@/src/lib/home-stages";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
 import type { SemesterFinalGrade } from "@/src/lib/semester-grades";
@@ -20,7 +21,8 @@ export function StudentHome({
   activity,
   snapshot,
   peopleLine,
-  finalGrade = null
+  finalGrade = null,
+  turnInClosing = null
 }: {
   now: Date;
   firstName: string | null;
@@ -30,6 +32,8 @@ export function StudentHome({
   peopleLine: string | null;
   /** The semester's finalized grade (Grade Editor), while it is shown. */
   finalGrade?: SemesterFinalGrade | null;
+  /** The semester's last turn-in day, while its close is under 36 hours away. */
+  turnInClosing?: { dateKey: string; closesAt: Date } | null;
 }) {
   const steps = upNext ? homeStageSteps(upNext.stages) : [];
   const current = steps.find((step) => step.tone === "current") ?? null;
@@ -60,6 +64,9 @@ export function StudentHome({
           </>
         ) : "You aren’t on a package this cycle yet. Ask a producer to add you."}
       </HomeHero>
+      {turnInClosing ? (
+        <TurnInCountdown dateKey={turnInClosing.dateKey} closesAt={turnInClosing.closesAt.toISOString()} now={now.toISOString()} />
+      ) : null}
       {finalGrade ? <FinalGradePanel grade={finalGrade} /> : null}
       {upNext ? (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

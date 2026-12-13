@@ -1,15 +1,11 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 import type { ProjectAssetView } from "@/components/shell/project-nav";
 import type { ShellRoute } from "@/components/shell/shell-route";
 import {
   buildGenericBreadcrumbs,
-  buildGroupsBreadcrumbs,
   buildProjectBreadcrumbs,
-  getGroupBreadcrumbTopic,
-  publishedGroupTopicForRow,
-  subscribeGroupBreadcrumbTopic,
   type AppBreadcrumb
 } from "@/src/lib/app-breadcrumbs";
 import type { ProjectShellData } from "@/src/lib/project-shell";
@@ -28,10 +24,9 @@ export function useShellCrumbs({
   project: ProjectShellData | null;
   assetView: ProjectAssetView;
 }): AppBreadcrumb[] {
-  const groupTopic = useSyncExternalStore(subscribeGroupBreadcrumbTopic, getGroupBreadcrumbTopic, () => null);
   return useMemo(() => {
-    const groups = buildGroupsBreadcrumbs(route.segments, publishedGroupTopicForRow(groupTopic, route.segments[1]));
-    if (groups) return groups;
+    // Group pages name the group and link back to Groups in their own header.
+    if (route.segments[0] === "groups") return [];
     if (route.projectId) {
       const openFolderId = assetView.scope === "active" ? assetView.folderId : "all";
       return buildProjectBreadcrumbs({
@@ -48,5 +43,5 @@ export function useShellCrumbs({
       });
     }
     return buildGenericBreadcrumbs(route.segments);
-  }, [route, groupTopic, project, assetView]);
+  }, [route, project, assetView]);
 }

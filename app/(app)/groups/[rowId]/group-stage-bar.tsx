@@ -186,10 +186,12 @@ function StepMark({ step }: { step: ApprovalStep }) {
  */
 export function ApprovalPath({ steps }: { steps: ApprovalStep[] }) {
   return (
-    <nav aria-label="Initial Cut approval stages" className="flex min-w-0">
+    // Sized by its own width (container query): role names show from 34rem, dates from 52rem, so
+    // the steps never squeeze into each other beside the decision buttons.
+    <nav aria-label="Initial Cut approval stages" className="@container flex w-full min-w-0">
       <ol className="flex h-10 max-w-full items-stretch gap-0.5 overflow-x-auto rounded-md border border-input p-0.5 [scrollbar-width:none] max-sm:w-full md:h-9 [&::-webkit-scrollbar]:hidden">
         {steps.map((step) => (
-          <li key={step.key} className="flex min-w-0 max-sm:flex-1">
+          <li key={step.key} className="flex shrink-0 max-sm:flex-1 max-sm:shrink">
             <Link
               href={step.href as never}
               aria-current={step.active ? "page" : undefined}
@@ -204,7 +206,7 @@ export function ApprovalPath({ steps }: { steps: ApprovalStep[] }) {
             >
               <StepMark step={step} />
               <span>Stage {step.number}</span>{" "}
-              <span className={cn("max-md:sr-only", step.active ? "text-foreground" : "text-muted-foreground")}>
+              <span className={cn("sr-only @[34rem]:not-sr-only", step.active ? "text-foreground" : "text-muted-foreground")}>
                 {step.role}
               </span>
               <span className="sr-only">
@@ -212,7 +214,7 @@ export function ApprovalPath({ steps }: { steps: ApprovalStep[] }) {
                 {step.status ? `, ${CYCLE_STAGE_STATUS_LABELS[step.status].toLowerCase()}` : ""}
               </span>
               {step.meta ? (
-                <span className="hidden font-mono-broadcast text-xs font-normal tabular-nums text-muted-foreground xl:inline">
+                <span className="hidden font-mono-broadcast text-xs font-normal tabular-nums text-muted-foreground @[52rem]:inline">
                   {step.meta}
                 </span>
               ) : null}

@@ -9,7 +9,7 @@ On phones and tablets under 1024px, the first four tabs appear along the bottom.
 ## Top bar
 
 - The InFocus logo returns you to Home.
-- Breadcrumbs (for example, workspace / project / video) show on pages two or more levels deep; each is a link back up. Top-level pages show none, since the page title says where you are. When the trail is too long (often on phones), it scrolls sideways.
+- Breadcrumbs (for example, workspace / project / video) show on pages two or more levels deep; each is a link back up. Top-level pages show none, since the page title says where you are, and neither do group pages, whose header links back to Groups. When the trail is too long (often on phones), it scrolls sideways.
 - **Search…** (a magnifier icon on phones; or ⌘K on a Mac, Ctrl+K on Windows) opens a command palette. Type a page name and press Enter to jump to any page you can open.
 - **Account menu** (your picture, top right): your name and email, **View as…** (super admin, the adviser, and anyone with a limited View as grant; see `accounts-and-admin.md`), **Passwords** (associate producers and up, or anyone an exec shared a login with; see `passwords.md`), and **Sign out**.
 - While viewing as someone, your picture in the top bar gets an amber ring, and a notice at the top of each page offers **Switch user** and **Stop viewing**.

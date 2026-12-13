@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { useLayoutEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { DecisionLeadProvider, useDecisionLeadHost } from "@/components/package-stages/decision-lead";
 import { PageHeader } from "@/components/page-header";
-import { publishGroupBreadcrumbTopic } from "@/src/lib/app-breadcrumbs";
 import type { GroupNavSlug } from "@/src/lib/package-stages";
 import { ApprovalPath, GroupStageBar } from "./group-stage-bar";
 import {
@@ -67,13 +66,6 @@ export function GroupStageShell({
   const stageState = useGroupStageOverrides(facts);
   const order = useGroupOrder(rowId);
   useRefreshAfterStageWrites(rowId, isWorkspaceSlug(stage));
-
-  useLayoutEffect(() => {
-    publishGroupBreadcrumbTopic(rowId, groupTopic);
-    return () => {
-      publishGroupBreadcrumbTopic(rowId, null);
-    };
-  }, [rowId, groupTopic]);
 
   const current = applyFlagOverrides(facts, stageState.overrides);
   const cells = groupStageCells(rowId, stage, current);

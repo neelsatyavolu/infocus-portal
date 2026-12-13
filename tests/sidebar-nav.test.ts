@@ -3,7 +3,7 @@ import { ACCESS_REQUESTS_CHANGED_EVENT } from "@/app/(app)/admin/admin-events";
 import { PARTICIPATION_REQUESTS_CHANGED_EVENT } from "@/app/(app)/grade-editor/participation/participation-week";
 import { isNavItemActive } from "@/components/shell/nav-items";
 import { showsBreadcrumbTrail } from "@/components/shell/shell-breadcrumbs";
-import { buildGenericBreadcrumbs, buildGroupsBreadcrumbs, buildProjectBreadcrumbs } from "@/src/lib/app-breadcrumbs";
+import { buildGenericBreadcrumbs, buildProjectBreadcrumbs } from "@/src/lib/app-breadcrumbs";
 import { deadlineClosesAt } from "@/src/lib/deadlines";
 import {
   buildCycleCard,
@@ -639,8 +639,6 @@ describe("shell breadcrumbs", () => {
 
   it("shows a trail only with two or more crumbs (one would repeat the page title)", () => {
     expect(showsBreadcrumbTrail(buildGenericBreadcrumbs(["dashboard"]))).toBe(false);
-    expect(showsBreadcrumbTrail(buildGroupsBreadcrumbs(["groups"]) ?? [])).toBe(false);
-    expect(showsBreadcrumbTrail(buildGroupsBreadcrumbs(["groups", "row1"], "Robotics") ?? [])).toBe(true);
     expect(showsBreadcrumbTrail(buildGenericBreadcrumbs(["announcements", "pa"]))).toBe(true);
   });
 

@@ -107,6 +107,8 @@ This is separate from Admin → System → Integrations → **YouTube channel** 
 - While it plays, notes pause (see Notes).
 - It takes the main stage like a screen share. It keeps going if the person who started it leaves, and it ends with the meeting.
 - If your browser blocks sound until you tap (iPhone), the video still plays in sync without sound; tap **Tap for sound**.
+- While it plays, the title bar and the controls (progress bar, play, volume) fade away so the picture is clear. Point at the video (or tap it on a phone or iPad) to bring them back; they stay up while it's paused.
+- When an **Initial Cut** is on the main stage, a comment box sits under the player, the same one as on the review page. A comment is pinned to where the video is at the moment you send it and lands on that version's review page like any other comment (same rules: an associate producer who isn't on the package can't comment after Stage 1).
 - Any producer can watch any group's cut here, the same as in Groups. The call itself only passes which version is playing and where; the title comes from the Portal.
 
 ### Grading session (execs-only meetings)

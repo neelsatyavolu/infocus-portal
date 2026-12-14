@@ -1,13 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Loader2, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/src/lib/utils";
 import { diagEvent, errorText } from "@/src/lib/meetings/client/diagnostics";
 import { watchCountingDown } from "@/src/lib/meetings/client/watch-sync";
 import type { WatchParty } from "./use-watch-party";
 import { useWatchSync } from "./use-watch-sync";
+import { WatchCommentBox } from "./watch-comment-box";
 import { WatchControls, WatchHeader } from "./watch-controls";
+
+/** After a tap on a touch screen, the plates stay up this long while the video plays. */
+const TAP_REVEAL_MS = 3000;
+/** While playing, the plates only show on hover or keyboard focus (they stay up when paused). */
+const PLATES_ON_HOVER =
+  "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100";
 
 /** Scrubbing sends one seek once the thumb rests this long (dragging would flood the room). */
 const SCRUB_COMMIT_MS = 250;
@@ -50,6 +58,8 @@ export function WatchTile({
   const holdRef = useRef(false);
   const scrubTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastReload = useRef(0);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [tapped, setTapped] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(cut?.durationSeconds ?? Number.NaN);
   const [scrub, setScrub] = useState<number | null>(null);
@@ -61,6 +71,7 @@ export function WatchTile({
 
   useEffect(() => () => {
     if (scrubTimer.current) clearTimeout(scrubTimer.current);
+    if (tapTimer.current) clearTimeout(tapTimer.current);
   }, []);
 
   useEffect(() => {
@@ -81,6 +92,15 @@ export function WatchTile({
   // The room still says "playing" once the video runs out; show Play, and play again from the top.
   const ended = Number.isFinite(duration) && duration > 0 && time >= duration - 0.25;
   const playing = watch.playing && !ended;
+  const plates = cn("transition-opacity duration-200", playing && !tapped && scrub === null && PLATES_ON_HOVER);
+
+  // Touch screens have no hover: a tap brings the plates up for a moment.
+  const revealOnTap = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse") return;
+    setTapped(true);
+    if (tapTimer.current) clearTimeout(tapTimer.current);
+    tapTimer.current = setTimeout(() => setTapped(false), TAP_REVEAL_MS);
+  };
 
   const onVideoError = () => {
     const now = Date.now();
@@ -126,11 +146,12 @@ export function WatchTile({
     else el?.webkitEnterFullscreen?.();
   };
 
-  return (
+  const player = (
     <div
       ref={containerRef}
+      onPointerUp={revealOnTap}
       aria-label={cut ? `Watching together: ${cut.topic}, ${cut.label}` : "Watching together"}
-      className="@container group relative h-full w-full overflow-hidden rounded-md bg-[#0F110F] outline outline-1 outline-[var(--ink-4)]"
+      className="@container group relative h-full min-h-0 w-full overflow-hidden rounded-md bg-[#0F110F] outline outline-1 outline-[var(--ink-4)]"
     >
       {src ? (
         <video
@@ -187,6 +208,7 @@ export function WatchTile({
         title={cut ? `${cut.topic} · ${cut.label}` : "Watch together"}
         cycle={cut && !small ? cut.cycleNumber : null}
         small={small}
+        className={small ? undefined : plates}
         onChange={cut && !small ? onChange : undefined}
         onStop={cut && !small ? party.stop : undefined}
       />
@@ -205,6 +227,7 @@ export function WatchTile({
           volume={volume}
           muted={muted}
           compact={placement !== "main"}
+          className={plates}
           onPlayPause={playPause}
           onScrub={scrubTo}
           onVolume={(next) => {
@@ -215,6 +238,15 @@ export function WatchTile({
           onFullscreen={fullscreen}
         />
       ) : null}
+    </div>
+  );
+
+  // On the main stage, an Initial Cut gets the review page's comment box under the picture.
+  if (placement !== "main" || cut?.kind !== "initial") return player;
+  return (
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-md bg-card">
+      <div className="min-h-0 flex-1">{player}</div>
+      <WatchCommentBox versionId={cut.versionId} time={scrub ?? time} />
     </div>
   );
 }

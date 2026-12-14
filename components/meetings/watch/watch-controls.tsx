@@ -83,12 +83,14 @@ export function WatchHeader({
   title,
   cycle,
   small,
+  className,
   onChange,
   onStop
 }: {
   title: string;
   cycle: number | null;
   small: boolean;
+  className?: string;
   /** Shared actions; left out in the strip and while the cut loads. */
   onChange?: () => void;
   onStop?: () => void;
@@ -98,7 +100,8 @@ export function WatchHeader({
       className={cn(
         "absolute inset-x-0 top-0 flex items-center gap-2 pl-3",
         OVERLAY_PLATE,
-        small ? "pointer-events-none h-8 pr-3" : "h-11 pr-1"
+        small ? "pointer-events-none h-8 pr-3" : "h-11 pr-1",
+        className
       )}
     >
       <Clapperboard className="h-4 w-4 shrink-0" aria-hidden />
@@ -153,6 +156,7 @@ export function WatchControls(props: {
   volume: number;
   muted: boolean;
   compact: boolean;
+  className?: string;
   onPlayPause: () => void;
   onScrub: (seconds: number) => void;
   onVolume: (volume: number) => void;
@@ -184,7 +188,7 @@ export function WatchControls(props: {
     </span>
   );
   return (
-    <div className={cn("absolute inset-x-0 bottom-0 px-2", !props.compact && "pt-1", OVERLAY_PLATE)}>
+    <div className={cn("absolute inset-x-0 bottom-0 px-2", !props.compact && "pt-1", OVERLAY_PLATE, props.className)}>
       {!props.compact ? seek : null}
       <div className="flex h-11 items-center gap-1">
         <ControlButton label={props.playing ? "Pause for everyone" : "Play for everyone"} onClick={props.onPlayPause}>

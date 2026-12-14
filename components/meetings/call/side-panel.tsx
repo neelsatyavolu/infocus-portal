@@ -18,13 +18,16 @@ export function SidePanel({
   onClose,
   mobile,
   children,
-  footer
+  footer,
+  wide = false
 }: {
   title: string;
   onClose: () => void;
   mobile: boolean;
   children: ReactNode;
   footer?: ReactNode;
+  /** 416px on desktop instead of 360 (the grading panel's score table). */
+  wide?: boolean;
 }) {
   const viewport = useVisualViewport();
   const tabs = usePanelTabs();
@@ -42,7 +45,7 @@ export function SidePanel({
         "flex flex-col border-[var(--ink-4)] bg-[var(--ink-2)]",
         mobile
           ? "fixed inset-x-0 top-0 z-40 h-dvh overscroll-contain pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
-          : "w-[360px] shrink-0 border-l"
+          : cn("shrink-0 border-l", wide ? "w-[26rem]" : "w-[360px]")
       )}
     >
       <header className="flex h-12 shrink-0 items-stretch justify-between gap-2 border-b border-[var(--ink-4)] pl-2 pr-1.5">

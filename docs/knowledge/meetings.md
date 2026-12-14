@@ -96,7 +96,7 @@ This is separate from Admin → System → Integrations → **YouTube channel** 
 
 ## Sharing
 
-- On a computer, **Share** opens a menu: **Share screen, window or tab**, or **Watch a package cut**. Where the browser can't share a screen (an iPad), the button is **Watch a package cut** itself. On a phone, **Watch a package cut** is in the More menu (iPhones can't share their screen, but they can watch along).
+- On a computer, **Share** opens a menu: **Share screen, window or tab**, or **Watch a package cut** (and **Grading session** in an execs-only meeting). Where the browser can't share a screen (an iPad), the button is **Watch a package cut** itself. On a phone, **Watch a package cut** is in the More menu (iPhones can't share their screen, but they can watch along).
 - **Share sound** (on by default, remembered on this device) sends the tab's or screen's sound with your share. Your browser's own picker then has a "share audio" checkbox. Sound works best when you share a Chrome tab. Sharing the whole screen carries sound on Windows. A single window carries no sound, and Safari and Firefox don't share sound at all.
 
 ### Watch together
@@ -108,6 +108,18 @@ This is separate from Admin → System → Integrations → **YouTube channel** 
 - It takes the main stage like a screen share. It keeps going if the person who started it leaves, and it ends with the meeting.
 - If your browser blocks sound until you tap (iPhone), the video still plays in sync without sound; tap **Tap for sound**.
 - Any producer can watch any group's cut here, the same as in Groups. The call itself only passes which version is playing and where; the title comes from the Portal.
+
+### Grading session (execs-only meetings)
+
+- In an **Execs only** meeting, **Share** has a third choice, **Grading session** (on a phone it's in the More menu). It lists every Final Cut, from any cycle, that at least one executive producer hasn't finished scoring: oldest cycle first, then roster order. Each row shows the cycle, the version, the members, how many execs are done, and whether you've scored it. The first one is picked; press **Start grading** (or pick another, or double-click one).
+- Starting plays that package's newest Final Cut for everyone, the same as Watch together, and opens the **Grading** panel beside the video. In an execs-only meeting, any Final Cut that plays opens that panel, however it was started.
+- The panel shows the package, then **Group feedback**, then **Member grades**, the same scoring card as the Final Cut tab in Groups. Each exec enters their own quality and effort scores for every member, with a rubric if they want one, and presses **Save my scores**. Who has finished shows under Graders.
+- **Group feedback** is one note for the whole group, and anyone in the call can type it. Before grades are published it saves itself a moment after you stop typing, and the others see it within about two seconds. Students can't see it until grades are published. If two people type at the same time, the last save wins. Once grades are published, typing no longer saves itself: press **Save feedback**, because that changes what students see.
+- **Publish grades** works the same as on the Final Cut tab. It's the filled button once every member has an official grade.
+- **Previous** and **Next** at the bottom of the panel play the package before or after this one in the queue for everyone. A package everyone has finished leaves the queue, and Next still goes to the one after it. The count between the buttons opens the queue.
+- The **Grading** button (desktop, beside People) or **Show grading** / **Hide grading** (phone More menu) opens and closes the panel. Closing it keeps scores you've typed but not saved. On a phone the panel covers the video, so it starts closed. In a window narrower than 1280px, the Grading panel and People / Chat / Agenda take turns: opening one closes the other.
+- If someone moves to another package while you're mid-sentence in the feedback, what you typed is still saved to the package you were on. Scores you typed but didn't save are lost, so press **Save my scores** before pressing Next.
+- Scores, feedback and publishing follow the same rules as the Final Cut tab: only executive producers enter scores, and locked semesters can't be changed.
 
 ## Host controls
 

@@ -5,6 +5,7 @@ import { useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import {
   Clapperboard,
+  ClipboardCheck,
   Eye,
   EyeOff,
   Hand,
@@ -72,6 +73,10 @@ export type ControlsProps = {
   onShareSound: (on: boolean) => void;
   /** Open the watch-together picker. */
   onWatch: () => void;
+  /** Execs-only meetings: open the grading session queue. */
+  onGrade?: () => void;
+  /** A grading session is running: whether its panel is open, and the toggle. */
+  grading?: { open: boolean; onToggle: () => void } | null;
   onHand: () => void;
   onReact: (emoji: MeetingReaction) => void;
   onChat: () => void;
@@ -214,6 +219,15 @@ function phoneTiles(props: ControlsProps): MoreTile[] {
         }
       : null,
     { id: "watch", label: "Watch a package cut", icon: <Clapperboard />, onSelect: props.onWatch },
+    props.onGrade ? { id: "grade", label: "Grading session", icon: <ClipboardCheck />, onSelect: props.onGrade } : null,
+    props.grading
+      ? {
+          id: "grading",
+          label: props.grading.open ? "Hide grading" : "Show grading",
+          icon: <ClipboardCheck />,
+          onSelect: props.grading.onToggle
+        }
+      : null,
     { id: "details", label: "Meeting details", icon: <Info />, onSelect: props.onDetails },
     props.isHost ? { id: "host", label: "Host settings", icon: <ShieldCheck />, onSelect: props.onHostSettings } : null,
     { id: "devices", label: "Audio and video settings", icon: <Settings />, onSelect: props.onDevices },
@@ -333,6 +347,7 @@ export function ControlsBar(props: ControlsProps) {
             onShareSound={props.onShareSound}
             onShare={props.onShare}
             onWatch={props.onWatch}
+            onGrade={props.onGrade}
           />
           <HandButton props={props} compact={false} side="top" />
           <ReactionPicker onReact={props.onReact} />
@@ -356,6 +371,11 @@ export function ControlsBar(props: ControlsProps) {
           </LeaveButton>
         </div>
         <div role="group" aria-label="Panels" className="flex items-center justify-end gap-1.5 lg:flex-1">
+          {props.grading ? (
+            <PanelToggle label="Grading" open={props.grading.open} onClick={props.grading.onToggle}>
+              <ClipboardCheck />
+            </PanelToggle>
+          ) : null}
           <PanelToggle
             label={`People (${props.peopleCount})`}
             open={open === "people"}

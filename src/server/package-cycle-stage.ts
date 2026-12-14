@@ -360,7 +360,7 @@ export type FinalCutGradePanel = {
   }>;
 };
 
-async function loadFinalCutGradePanel(input: {
+export async function loadFinalCutGradePanel(input: {
   rowId: string;
   role: PlatformRole | null;
   userId: string;
@@ -1448,11 +1448,23 @@ export async function savePackageCycleGradeFeedback(input: {
   role: PlatformRole | null;
   userId: string;
   feedback: string;
+  /** Grading session autosave: refuse (CONFLICT) once any member's grade is published. */
+  onlyIfUnpublished?: boolean;
 }) {
   requireProducer(input.role);
   await assertGradesUnlocked();
   const feedback = normalizeCycleGradeFeedback(input.feedback);
   const row = await loadProgressMembers(input.rowId, input);
+  if (input.onlyIfUnpublished) {
+    const published = await prisma.packageGrade.count({
+      where: {
+        cycleNumber: row.cycleNumber,
+        userId: { in: row.members.map((member) => member.userId) },
+        publishedAt: { not: null }
+      }
+    });
+    if (published > 0) throw new Error("CONFLICT");
+  }
 
   await prisma.$transaction(
     row.members.map((member) =>

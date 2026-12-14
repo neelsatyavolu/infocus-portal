@@ -167,7 +167,8 @@ export function FinalCutGradeCard({
   onPenaltyChanged,
   message,
   savePrimary = true,
-  compact = false
+  compact = false,
+  stickySave = true
 }: {
   rowId: string;
   grade: FinalCutGradeCardData;
@@ -178,6 +179,8 @@ export function FinalCutGradeCard({
   savePrimary?: boolean;
   /** Narrow column: short member rows and a tighter timing strip on every screen size. */
   compact?: boolean;
+  /** False inside a panel of its own (a call's grading panel): Save stays in the flow, never pinned to the screen. */
+  stickySave?: boolean;
 }) {
   const { grading } = useClassPolicy();
   const partMax = finalCutPartMax(grading);
@@ -320,7 +323,7 @@ export function FinalCutGradeCard({
         </div>
       ) : null}
 
-      {canSave && dirty ? (
+      {canSave && dirty && stickySave ? (
         <StickyActionBar status={footerStatus} inlineFrom="lg">
           {saveButton}
         </StickyActionBar>

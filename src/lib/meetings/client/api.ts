@@ -4,6 +4,8 @@ import type {
   MeetingAccessValue,
   MeetingCut,
   MeetingCutCatalog,
+  MeetingGradingPackage,
+  MeetingGradingQueue,
   MeetingDetail,
   MeetingInviteListResponse,
   MeetingListResponse,
@@ -82,7 +84,12 @@ export const meetingsApi = {
   resendInvites: () => request<unknown>("/api/meetings/invites/send-all", { method: "POST", json: {} }),
   /** Watch together: package cuts by cycle (omit `cycle` for the newest). */
   cuts: (cycle?: number) => request<MeetingCutCatalog>(`/api/meetings/cuts${cycle === undefined ? "" : `?cycle=${cycle}`}`),
-  cut: (versionId: string) => request<MeetingCut>(`/api/meetings/cuts/${encodeURIComponent(versionId)}`)
+  cut: (versionId: string) => request<MeetingCut>(`/api/meetings/cuts/${encodeURIComponent(versionId)}`),
+  /** Grading session (execs only): Final Cuts still waiting on a grader. */
+  gradingQueue: () => request<MeetingGradingQueue>("/api/meetings/grading"),
+  /** Grading session: the package whose Final Cut item is `mediaId`, with its grade panel. */
+  gradingPackage: (mediaId: string) =>
+    request<MeetingGradingPackage>(`/api/meetings/grading/${encodeURIComponent(mediaId)}`)
 };
 
 export function errorMessage(error: unknown, fallback = "Something went wrong. Try again.") {

@@ -1,3 +1,5 @@
+import type { FinalCutGradePanel } from "@/src/server/package-cycle-stage";
+
 /**
  * Meetings API response shapes (Portal backend → Meetings tab, call UI and Scribe page).
  * All dates are ISO strings. Every response is wrapped in the usual `{ data }` envelope.
@@ -163,4 +165,37 @@ export type MeetingCut = {
   durationSeconds: number | null;
   /** Signed for about 30 minutes; fetch again when playback fails. */
   playbackUrl: string;
+};
+
+/** Grading session (execs-only meetings): a Final Cut some required grader hasn't finished. */
+export type MeetingGradingItem = {
+  rowId: string;
+  cycleNumber: number;
+  rowOrder: number;
+  topic: string;
+  /** Member display names (nickname first). */
+  members: string[];
+  /** The newest playable Final Cut version (what the session plays). */
+  mediaId: string;
+  versionId: string;
+  versionNumber: number;
+  durationSeconds: number | null;
+  /** Required graders who scored every member, out of `gradersTotal`. */
+  gradersDone: number;
+  gradersTotal: number;
+  /** The viewer scored every member. */
+  mineDone: boolean;
+};
+
+/** GET /api/meetings/grading: oldest cycle first, then roster order. */
+export type MeetingGradingQueue = { items: MeetingGradingItem[] };
+
+/** GET /api/meetings/grading/<mediaId>: the package whose Final Cut is playing, with its grade panel. */
+export type MeetingGradingPackage = {
+  rowId: string;
+  cycleNumber: number;
+  rowOrder: number;
+  topic: string;
+  members: string[];
+  grade: FinalCutGradePanel;
 };

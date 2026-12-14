@@ -59,7 +59,8 @@ export function Stage({
   mirrorSelf,
   onOpenPeople,
   watch,
-  selfPip
+  selfPip,
+  stripBelow = false
 }: {
   tiles: TileModel[];
   mode: LayoutMode;
@@ -81,6 +82,8 @@ export function Stage({
   watch?: (placement: "main" | "grid" | "strip") => ReactNode;
   /** Phone self view, told whether a participant strip is showing so it can sit clear of it. */
   selfPip?: (strip: boolean) => ReactNode;
+  /** Participants in a row under the main tile (the grading panel takes the right-hand side). */
+  stripBelow?: boolean;
 }) {
   const peopleTiles: StageTile[] = tiles.map((t) => ({
     id: t.id,
@@ -94,9 +97,11 @@ export function Stage({
   const byId = new Map(tiles.map((t) => [t.id, t]));
   const stage = resolveStage({ mode, tiles: stageTiles, pinnedId, activeSpeakerUid });
   const portraitPhone = mobile && !landscape;
+  // Portrait phones always stack; desktop does while the grading panel is open.
+  const stacked = portraitPhone || (stripBelow && !mobile);
 
   // Strip tiles are fixed sizes (CSS below); their heights pick the simulcast layer.
-  const stripHeight = portraitPhone ? 112 : mobile ? 90 : 135;
+  const stripHeight = stacked ? 112 : mobile ? 90 : 135;
   const renderTile = (id: string, placement: "main" | "grid" | "strip", style?: { width: number; height: number }) => {
     if (id === WATCH_TILE_ID && watch) {
       return (
@@ -163,7 +168,7 @@ export function Stage({
 
   return (
     <>
-      <div className={cn("flex h-full w-full", portraitPhone ? "flex-col" : "flex-row")}>
+      <div className={cn("flex h-full w-full", stacked ? "flex-col" : "flex-row")}>
         <div className="min-h-0 min-w-0 flex-1">
           <FittedGrid count={1} aspect={mainAspect}>
             {(size) => renderTile(mainId, "main", size)}
@@ -174,20 +179,20 @@ export function Stage({
             aria-label="Other participants"
             className={cn(
               "flex shrink-0 gap-2 overscroll-contain p-2",
-              portraitPhone
-                ? "h-28 flex-row overflow-x-auto pt-0"
+              stacked
+                ? cn("h-28 flex-row overflow-x-auto pt-0.5", !portraitPhone && "justify-center-safe")
                 : // Safe centering: a strip taller than the stage starts at the top and scrolls (plain
                   // justify-center pushed the first tiles above the scroll origin, out of reach).
                   cn("flex-col justify-center-safe overflow-y-auto pl-0", mobile ? "w-40" : "w-60")
             )}
           >
             {visible.map((t) => (
-              <div key={t.id} className={cn("aspect-video shrink-0", portraitPhone ? "h-full" : "w-full")}>
+              <div key={t.id} className={cn("aspect-video shrink-0", stacked ? "h-full" : "w-full")}>
                 {renderTile(t.id, "strip")}
               </div>
             ))}
             {overflow > 0 ? (
-              <div className={cn("aspect-video shrink-0", portraitPhone ? "h-full" : "w-full")}>
+              <div className={cn("aspect-video shrink-0", stacked ? "h-full" : "w-full")}>
                 <OverflowTile count={overflow} onClick={onOpenPeople} />
               </div>
             ) : null}

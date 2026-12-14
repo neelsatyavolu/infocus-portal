@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { ClassPolicyProvider } from "@/components/class-policy-provider";
 import { StatusTag } from "@/components/kit/status-tag";
 import { buttonVariants } from "@/components/ui/button";
 import { MeetCallLoader } from "@/components/meetings/call/meet-call-loader";
 import { CallPlate } from "@/components/meetings/call/status-plate";
 import { EMBEDDED_APP_COOKIE } from "@/src/lib/embedded-app";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { requireMeetingViewer } from "@/src/server/meetings-access";
 import { resolveProducerSeriesMeetingId } from "@/src/server/meetings-schedule";
 
@@ -83,5 +85,11 @@ export default async function MeetPage({
     redirect(`/meet/${encodeURIComponent(meetingId)}${search ? `?${search}` : ""}` as never);
   }
 
-  return <MeetCallLoader meetingId={id} userName={viewer.name} embedded={embedded} autoJoin={autoJoin} />;
+  // The grading session's score limits and late rules (the call sits outside the app layout).
+  const classPolicy = await getClassPolicy();
+  return (
+    <ClassPolicyProvider value={classPolicy}>
+      <MeetCallLoader meetingId={id} userName={viewer.name} embedded={embedded} autoJoin={autoJoin} />
+    </ClassPolicyProvider>
+  );
 }

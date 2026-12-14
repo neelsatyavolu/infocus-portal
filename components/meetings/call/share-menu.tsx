@@ -3,7 +3,7 @@
 import { pointerSafeAutoFocus } from "@/components/meetings/focus-modality";
 import { useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { Clapperboard, MonitorUp, MonitorX } from "lucide-react";
+import { ClipboardCheck, Clapperboard, MonitorUp, MonitorX } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/src/lib/utils";
 import { CallButton } from "./call-button";
@@ -12,7 +12,8 @@ import { MENU_SURFACE, MenuDivider, MenuRow } from "./menu-row";
 /**
  * Desktop Share control: share a screen, window or tab (with or without its sound), or watch a
  * package cut together. Where the browser can't share a screen (iPad), watching is the only thing
- * left, so the button is "Watch a package cut" itself, with no menu.
+ * left, so the button is "Watch a package cut" itself, with no menu (unless a grading session is
+ * offered too). Execs-only meetings add Grading session: Final Cuts still to score, in order.
  */
 export function ShareMenu(props: {
   canShare: boolean;
@@ -21,13 +22,15 @@ export function ShareMenu(props: {
   onShareSound: (on: boolean) => void;
   onShare: () => void;
   onWatch: () => void;
+  /** Execs-only meetings: open the grading session queue. */
+  onGrade?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const run = (action: () => void) => () => {
     setOpen(false);
     action();
   };
-  if (!props.canShare && !props.sharing) {
+  if (!props.canShare && !props.sharing && !props.onGrade) {
     return (
       <CallButton label="Watch a package cut" onClick={props.onWatch}>
         <Clapperboard />
@@ -65,6 +68,14 @@ export function ShareMenu(props: {
             detail="An Initial or Final Cut, in sync for everyone"
             onSelect={run(props.onWatch)}
           />
+          {props.onGrade ? (
+            <MenuRow
+              icon={<ClipboardCheck />}
+              title="Grading session"
+              detail="Final Cuts still to score, in order"
+              onSelect={run(props.onGrade)}
+            />
+          ) : null}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

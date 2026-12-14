@@ -26,9 +26,13 @@ export function CallToastOffset({ bottom, right }: { bottom: string; right: stri
   return null;
 }
 
-/** Offsets for each layout: 16px above the bar (or beside the rail / an open desktop panel). */
-export function callToastOffsets(form: "desktop" | "phone" | "rail", panelOpen: boolean) {
+/**
+ * Offsets for each layout: 16px above the bar (or beside the rail / the open desktop panels: the
+ * 360px side panel and the 416px grading panel).
+ */
+export function callToastOffsets(form: "desktop" | "phone" | "rail", panelOpen: boolean, gradingOpen = false) {
   if (form === "rail") return { bottom: "16px", right: "calc(88px + env(safe-area-inset-right))" };
   if (form === "phone") return { bottom: "calc(80px + env(safe-area-inset-bottom))", right: "16px" };
-  return { bottom: "calc(88px + env(safe-area-inset-bottom))", right: panelOpen ? "384px" : "24px" };
+  const right = 24 + (panelOpen ? 360 : 0) + (gradingOpen ? 416 : 0);
+  return { bottom: "calc(88px + env(safe-area-inset-bottom))", right: `${right}px` };
 }

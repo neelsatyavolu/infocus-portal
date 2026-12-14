@@ -12,6 +12,7 @@ import { shouldMonitorMic } from "@/src/lib/meetings/client/mic-monitor";
 import { resumeAudio } from "@/src/lib/meetings/client/audio-level";
 import { holdUploadWakeLock as holdScreenWakeLock } from "@/src/lib/upload-wake-lock";
 import { cn } from "@/src/lib/utils";
+import { useMediaQuery } from "@/components/kit/remembered-state";
 import { DevicesDialog, MeetingDialog } from "./call-dialogs";
 import { SelfLevel, buildTiles } from "./call-room-parts";
 import { CallRailStatus, CallStatusBar, ReconnectingNotice } from "./call-status";
@@ -48,13 +49,16 @@ import { usePublish } from "./use-publish";
 import { CutPickerDialog } from "../watch/cut-picker-dialog";
 import { useWatchParty } from "../watch/use-watch-party";
 import { WatchTile } from "../watch/watch-tile";
+import { GradingPanel } from "../grading/grading-panel";
+import { GradingQueueDialog } from "../grading/grading-queue-dialog";
+import { useGradingSession } from "../grading/use-grading-session";
 
 type Call = ReturnType<typeof useMeetingCall>;
 
 /** Shared screen sound never drives the speaking ring. */
 const ignoreLevel = () => undefined;
 type Panel = "chat" | "people" | "agenda" | null;
-type DialogName = "info" | "devices" | "host" | "leave" | "watch" | null;
+type DialogName = "info" | "devices" | "host" | "leave" | "watch" | "grade" | null;
 
 export function CallRoom({
   meetingId,
@@ -105,6 +109,18 @@ export function CallRoom({
   useChimes(room, call.welcomeCount, media.settings.chimes, media.speakerId);
   const { screenOn } = usePublish({ session, media, hand, send, welcomeCount: call.welcomeCount });
   const watchParty = useWatchParty({ watch: room.watch, selfUid, send, serverOffset: call.serverOffset });
+  // Execs-only meetings: a Final Cut on screen is a grading session (panel beside the stage).
+  const execsOnly = call.joinInfo?.meeting?.access === "EXECS_ONLY";
+  const grading = useGradingSession({ execsOnly, watch: room.watch, cutKind: watchParty.cut?.kind ?? null });
+  // Closed until a video starts on a computer (phones: until asked; `mobile` settles after mount).
+  const [gradingHidden, setGradingHidden] = useState(true);
+  const [prevMobile, setPrevMobile] = useState(mobile);
+  if (mobile !== prevMobile) {
+    setPrevMobile(mobile);
+    if (mobile) setGradingHidden(true);
+  }
+  // Room for the video beside both the grading panel (416px) and a side panel (360px).
+  const roomForBoth = useMediaQuery("(min-width: 1280px)", true);
 
   const camera$ = useMemo(() => (media.videoOn ? media.camera.localMonitorTrack$ : NEVER), [media.videoOn, media.camera]);
   // Self level (speaking ring, hand auto-lower) only while unmuted; the settings dialog monitors on its own.
@@ -142,7 +158,12 @@ export function CallRoom({
   if (watchId !== prevWatchId) {
     setPrevWatchId(watchId);
     if (watchId) setPinnedId(WATCH_TILE_ID);
+    // Each new video opens the grading panel on desktop; a phone keeps the picture until asked.
+    if (watchId && !mobile) setGradingHidden(false);
   }
+  // Phones and narrower windows: the grading panel and People / Chat / Agenda take turns (the
+  // side panel wins while open), so the video keeps its room and sheets never stack.
+  const gradingShown = grading.active && !gradingHidden && (panel === null || (roomForBoth && !mobile));
 
   // Coming back (screen unlocked, a phone call or Siri ended, bfcache): iOS leaves remote <audio>
   // paused without a play() rejection, so the room looks connected but is silent. Restart them.
@@ -207,7 +228,7 @@ export function CallRoom({
     quality
   });
   const openPeople = () => setPanel("people");
-  const toastOffsets = callToastOffsets(form, !mobile && panel !== null);
+  const toastOffsets = callToastOffsets(form, !mobile && panel !== null, !mobile && gradingShown);
   const title = meeting?.title ?? "Meeting";
 
   // The one primary area in the view; on a phone on its side it sits over the top of the stage.
@@ -258,6 +279,16 @@ export function CallRoom({
     onShare: toggleShare,
     onShareSound: (on) => media.updateSettings({ shareSound: on }),
     onWatch: () => setDialog("watch"),
+    onGrade: execsOnly ? () => setDialog("grade") : undefined,
+    grading: grading.active
+      ? {
+          open: gradingShown,
+          onToggle: () => {
+            if (!gradingShown && (mobile || !roomForBoth)) setPanel(null);
+            setGradingHidden(gradingShown);
+          }
+        }
+      : null,
     onHand: toggleHand,
     onReact: (emoji) => {
       if (!call.sendReaction(emoji)) toast.error("You're offline. Try again in a moment.");
@@ -323,6 +354,7 @@ export function CallRoom({
             receive={media.settings.receiveQuality}
             mirrorSelf={media.settings.mirror}
             onOpenPeople={openPeople}
+            stripBelow={gradingShown}
             watch={
               room.watch
                 ? (placement) => (
@@ -349,6 +381,18 @@ export function CallRoom({
           />
           <ReactionsOverlay reactions={call.reactions} />
         </div>
+        {grading.active ? (
+          // Hidden, not unmounted, so scores typed but not saved survive closing the panel.
+          <div className={gradingShown ? "contents" : "hidden"}>
+            <GradingPanel
+              session={grading}
+              mobile={mobile}
+              onClose={() => setGradingHidden(true)}
+              onGo={(item) => watchParty.start(item.mediaId, item.versionId)}
+              onOpenQueue={() => setDialog("grade")}
+            />
+          </div>
+        ) : null}
         <PanelTabsProvider
           active={panel}
           onSelect={setPanel}
@@ -433,6 +477,19 @@ export function CallRoom({
         replacing={Boolean(room.watch)}
         onWatch={watchParty.start}
       />
+      {execsOnly ? (
+        <GradingQueueDialog
+          open={dialog === "grade"}
+          onOpenChange={(o) => setDialog(o ? "grade" : null)}
+          replacing={Boolean(room.watch)}
+          playingRowId={grading.load?.pkg.rowId ?? null}
+          onStart={(item) => {
+            watchParty.start(item.mediaId, item.versionId);
+            if (mobile || !roomForBoth) setPanel(null);
+            setGradingHidden(false);
+          }}
+        />
+      ) : null}
       <LeaveDialog
         open={dialog === "leave"}
         onOpenChange={(o) => setDialog(o ? "leave" : null)}

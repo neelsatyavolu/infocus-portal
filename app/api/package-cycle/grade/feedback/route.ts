@@ -8,7 +8,9 @@ import { savePackageCycleGradeFeedback } from "@/src/server/package-cycle-stage"
 
 const schema = z.object({
   rowId: z.string().min(1),
-  feedback: z.string().max(MAX_CYCLE_GRADE_FEEDBACK)
+  feedback: z.string().max(MAX_CYCLE_GRADE_FEEDBACK),
+  /** Grading session autosave: never change feedback students can already see. */
+  onlyIfUnpublished: z.boolean().optional()
 });
 
 export async function POST(request: Request) {
@@ -21,7 +23,8 @@ export async function POST(request: Request) {
       rowId: payload.rowId,
       role: access.role,
       userId,
-      feedback: payload.feedback
+      feedback: payload.feedback,
+      onlyIfUnpublished: payload.onlyIfUnpublished
     });
     return ok(result);
   } catch (error) {

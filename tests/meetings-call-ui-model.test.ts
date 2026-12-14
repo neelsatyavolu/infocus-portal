@@ -132,6 +132,8 @@ describe("callToastOffsets", () => {
   it("lifts toasts above the bottom bar, beside the rail, and clear of an open panel", () => {
     expect(callToastOffsets("desktop", false)).toEqual({ bottom: "calc(88px + env(safe-area-inset-bottom))", right: "24px" });
     expect(callToastOffsets("desktop", true).right).toBe("384px");
+    expect(callToastOffsets("desktop", false, true).right).toBe("440px");
+    expect(callToastOffsets("desktop", true, true).right).toBe("800px");
     expect(callToastOffsets("phone", false).bottom).toBe("calc(80px + env(safe-area-inset-bottom))");
     expect(callToastOffsets("rail", false)).toEqual({ bottom: "16px", right: "calc(88px + env(safe-area-inset-right))" });
   });

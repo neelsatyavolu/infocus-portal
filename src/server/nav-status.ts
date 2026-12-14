@@ -108,6 +108,7 @@ async function loadPackagePart(userId: string): Promise<NavPackageStatus> {
       where: { cycleNumber: base.cycleNumber, members: { some: { userId } } },
       select: {
         extension: true,
+        rejectedAt: true,
         extensionRequests: {
           where: { status: "APPROVED" },
           select: { requestedDays: true, grantedDays: true, grantedUserIds: true }
@@ -121,7 +122,9 @@ async function loadPackagePart(userId: string): Promise<NavPackageStatus> {
     PACKAGE_STAGE_SLUGS.map((stage) => [stage, stageClosesAt(stage, cycle, extensionDays)?.toISOString() ?? null])
   ) as Record<PackageStageSlug, string | null>;
   // The My package line's due date only matters while the current stage still owes work.
-  const dueAt = base.statuses?.[base.currentStage] === "pending" ? dueDates[base.currentStage] : null;
+  // A rejected package owes nothing.
+  const dueAt =
+    !row?.rejectedAt && base.statuses?.[base.currentStage] === "pending" ? dueDates[base.currentStage] : null;
   return { ...base, dueAt, dueDates };
 }
 
@@ -143,6 +146,7 @@ export const GROUP_ATTENTION_SELECT = {
   brainstormDocUrl: true,
   finalCutMediaItemId: true,
   queuedForAirAt: true,
+  rejectedAt: true,
   approval: {
     select: { stage: true, signoffs: { where: { stage: "EXECUTIVE_REVIEW", approved: true }, select: { userId: true } } }
   },
@@ -191,6 +195,7 @@ function toAttentionRow(
     initialCutNeedsRevisions: row.initialCutMediaItem?.currentVersion?.approvalStatus === "NEEDS_CHANGES",
     finalCutMediaItemId: row.finalCutMediaItemId,
     queuedForAir: Boolean(row.queuedForAirAt),
+    rejected: Boolean(row.rejectedAt),
     finalCutGraded:
       Boolean(row.finalCutMediaItemId) && memberIds.length > 0 && memberIds.every((id) => officiallyGraded.has(id)),
     finalCutScoredByUserIds: gradersDoneWithGroup(

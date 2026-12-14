@@ -43,6 +43,8 @@ export type StageRow = {
   queuedForAirAt: string | null;
   /** Set when a producer marked the Final Cut "Don't queue". Missing in older replies. */
   notForAirAt?: string | null;
+  /** Set when an executive rejected the package. Missing in older replies. */
+  rejectedAt?: string | null;
   approvalStage: string;
   remainingExecutiveSignoffs?: number;
   assignedProducer?: { id: string; name: string | null; email: string | null } | null;
@@ -72,6 +74,8 @@ export type StageView = {
   /** An executive reopened the Final Cut: the next upload is a new version of it. */
   finalCutReopened?: boolean;
   canReopenFinalCut?: boolean;
+  /** Executives, the adviser and super admin on the Groups stage page: Reject / Un-reject. */
+  canReject?: boolean;
   canComment?: boolean;
   canApproveAroll?: boolean;
   cutApproval?: StageCutApproval | null;

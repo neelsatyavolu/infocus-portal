@@ -6,6 +6,7 @@ import type { AdminHealth } from "./admin-status";
 import type { PlatformAccessRequest, PlatformStats, ReportMessage } from "./admin-types";
 import { HealthStrip, type HealthItem } from "./health-strip";
 import { PlatformTotals } from "./platform-totals";
+import { TurnInReopenSection } from "./turn-in-reopen-section";
 
 function healthItems(health: AdminHealth): HealthItem[] {
   const system: HealthItem[] = [
@@ -20,7 +21,7 @@ function healthItems(health: AdminHealth): HealthItem[] {
 
 /**
  * Admin → Overview: the status strip (does anything need fixing?), the access-request queue,
- * then the platform totals. Strip / panel / strip, so the edges match whether the queue is
+ * Reopen turn-in (only after the semester's last turn-in day), then the platform totals. Strip / panel / strip, so the edges match whether the queue is
  * empty or long. A waiting queue moves to the top, since it is the work here.
  */
 export function OverviewView({
@@ -47,6 +48,7 @@ export function OverviewView({
       <div className={cn("min-w-0", waiting && "order-first")}>
         <AccessRequestsSection requests={requests} onChanged={onChanged} onMessage={onMessage} />
       </div>
+      <TurnInReopenSection />
       <PlatformTotals stats={stats} error={statsError} />
     </div>
   );

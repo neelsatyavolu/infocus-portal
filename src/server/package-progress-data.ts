@@ -490,6 +490,7 @@ export async function loadPackageProgressData(requestedCycleNumber?: number | nu
       ...earlyStageNeedsChanges(row),
       queuedForAir: Boolean(row.queuedForAirAt),
       notForAir: Boolean(row.notForAirAt),
+      rejected: Boolean(row.rejectedAt),
       // Every member has an official Final Cut grade.
       finalCutGraded:
         Boolean(row.finalCutMediaItemId) &&

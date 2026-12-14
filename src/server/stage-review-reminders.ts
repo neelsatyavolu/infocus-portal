@@ -61,7 +61,7 @@ export function aRollReminderKey(mediaLinkId: string, reminderNumber: number) {
 export async function runARollReviewReminders(now = new Date()) {
   const activeCycle = await resolveActiveCycleNumber(null);
   const rows = await prisma.packageProgressRow.findMany({
-    where: { cycleNumber: { gte: activeCycle }, aRollBRoll: false, stageMedia: { some: { stage: "a-roll" } } },
+    where: { cycleNumber: { gte: activeCycle }, rejectedAt: null, aRollBRoll: false, stageMedia: { some: { stage: "a-roll" } } },
     select: {
       id: true,
       stageMedia: { where: { stage: "a-roll" }, select: { id: true, createdAt: true } },

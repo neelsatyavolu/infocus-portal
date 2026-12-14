@@ -88,6 +88,8 @@ export type GroupRow = {
   queuedForAir?: boolean;
   /** A producer marked the Final Cut "Don't queue". */
   notForAir?: boolean;
+  /** An executive rejected the package. */
+  rejected?: boolean;
   finalCutGraded?: boolean;
   finalCutGradesPublished?: boolean;
   finalCutSubmittedAt?: string | null;
@@ -168,6 +170,8 @@ function dateOrNull(value: string | null) {
 }
 
 function isRowComplete(row: GroupRow) {
+  // A rejected package is finished: nothing is left to do on it.
+  if (row.rejected) return true;
   return PACKAGE_STAGES.every((stage) => Boolean(row[stage]));
 }
 
@@ -227,6 +231,7 @@ function tileStatusFor(row: GroupRow, ctx: RowViewContext) {
     finalCutHasMedia: Boolean(row.finalCutMediaItemId),
     queuedForAir: Boolean(row.queuedForAir),
     notForAir: Boolean(row.notForAir),
+    rejected: Boolean(row.rejected),
     finalCutGraded: Boolean(row.finalCutGraded)
   });
 }

@@ -134,6 +134,7 @@ function reviewStep(facts: GroupFacts): ReviewStep | null {
   const { view, readySince, assignedName } = facts;
   const row = view.row;
   const producer = assignedName ?? "Producer";
+  if (row.rejected) return null;
   // A turned-in Final Cut marks the group complete, but it still waits to be queued for air
   // (unless a producer marked it "Don't queue").
   if (row.approvalStage === "APPROVED" && row.finalCutMediaItemId && !row.queuedForAir && !row.notForAir) {

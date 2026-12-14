@@ -52,20 +52,24 @@ type PrimaryGroupRow = {
   approvalStage?: string | null;
   queuedForAir?: boolean;
   notForAir?: boolean;
+  /** An executive rejected the package. */
+  rejected?: boolean;
   finalCutGraded?: boolean;
   finalCutGradesPublished?: boolean;
 };
 
 /**
  * A package is wrapped up once its Final Cut is graded, those grades are published, and it is
- * queued to air (or a producer marked it "Don't queue").
+ * queued to air (or a producer marked it "Don't queue"). A rejected package is wrapped up too.
  */
 export function isPackageWrappedUp(row: {
   queuedForAir?: boolean;
   notForAir?: boolean;
+  rejected?: boolean;
   finalCutGraded?: boolean;
   finalCutGradesPublished?: boolean;
 }) {
+  if (row.rejected) return true;
   return Boolean((row.queuedForAir || row.notForAir) && row.finalCutGraded && row.finalCutGradesPublished);
 }
 
@@ -80,6 +84,8 @@ export function isPrimaryGroupForViewer(
   row: PrimaryGroupRow,
   viewer: { currentUserId: string; platformRole: PlatformRole | null }
 ) {
+  // Rejected packages wait on no one, so they always sit in Other groups.
+  if (row.rejected) return false;
   if (isGroupAssignedToViewer(row, viewer.currentUserId)) return true;
 
   const role = viewer.platformRole;

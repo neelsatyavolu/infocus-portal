@@ -35,6 +35,8 @@ export type GroupTileStatusInput = {
   queuedForAir: boolean;
   /** A producer marked the Final Cut "Don't queue". */
   notForAir?: boolean;
+  /** An executive rejected the package: nothing is pending on it any more. */
+  rejected?: boolean;
   /** Every member has an official Final Cut grade. */
   finalCutGraded?: boolean;
 };
@@ -63,6 +65,10 @@ export function groupTileStatus(input: GroupTileStatusInput, now = Date.now()): 
       ? ` for ${Math.max(0, Math.floor((now - timestamp) / 3_600_000))}h`
       : "";
     return { label: `${label} Pending Review${suffix}`, tone: "warn" };
+  }
+
+  if (input.rejected) {
+    return { label: "Rejected", tone: "danger" };
   }
 
   if (!input.pitching) {
@@ -148,6 +154,8 @@ export type GroupViewerAttentionInput = {
   initialCutNeedsRevisions?: boolean;
   /** The viewer already approved this cut in Stage 3. */
   viewerApprovedStage3?: boolean;
+  /** An executive rejected the package: it waits on no one. */
+  rejected?: boolean;
 };
 
 export function approvalStageToReviewStage(stage?: string | null): 1 | 2 | 3 | null {
@@ -195,6 +203,7 @@ export function groupViewerAttention(
   approvalStage: string | null | undefined,
   extra: GroupViewerAttentionInput = {}
 ): "needed" | "waiting" | null {
+  if (extra.rejected) return null;
   if (role === "ADVISER") {
     return approvalStage === "ADVISER_REVIEW" && !extra.initialCutNeedsRevisions ? "needed" : "waiting";
   }

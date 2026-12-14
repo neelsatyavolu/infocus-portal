@@ -52,7 +52,7 @@ export async function runPackageReviewReminders(now = new Date()) {
   const approvals = await prisma.packageApproval.findMany({
     where: {
       stage: { in: ["ASSOCIATE_REVIEW", "ADVISER_REVIEW", "EXECUTIVE_REVIEW"] },
-      progressRow: { cycleNumber: { gte: activeCycle } }
+      progressRow: { cycleNumber: { gte: activeCycle }, rejectedAt: null }
     },
     select: {
       stage: true,

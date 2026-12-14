@@ -76,6 +76,7 @@ import { ensureCycleMediaFolder } from "@/src/server/cycle-project-folders";
 import { getWorkTurnInClosedAfter } from "@/src/server/program-settings";
 import { getClassPolicy } from "@/src/server/class-policy";
 import { workTurnInClosedMessage } from "@/src/lib/work-turn-in";
+import { mayRejectPackage, turnInReopenedFor } from "@/src/lib/package-rejection";
 
 export function lastName(name: string | null | undefined) {
   const parts = (name ?? "").trim().split(/\s+/);
@@ -762,13 +763,18 @@ export async function loadCycleStageView(input: {
       secondRevision
     });
   const allowSecondFinalCut = secondRevision || reopened;
+  const rejected = Boolean(row.rejectedAt);
   const stageOpenForUpload =
+    !rejected &&
     isMember &&
     studentCanUpload(input.slug, row, { stage: approvalStage }, { allowSecondFinalCut }) &&
     (input.slug !== "initial-cut" || approvalStage !== "APPROVED");
-  // Admin → School years: after the semester's last turn-in day, members cannot start new uploads.
+  // Admin → School years: after the semester's last turn-in day, members cannot start new uploads,
+  // unless Admin → Overview reopened turn-in for this package.
   const workTurnInClosedAfter =
-    stageOpenForUpload && !input.ignoreTurnInCutoff ? await getWorkTurnInClosedAfter() : null;
+    stageOpenForUpload && !input.ignoreTurnInCutoff && !turnInReopenedFor(row, new Date())
+      ? await getWorkTurnInClosedAfter()
+      : null;
   const canUpload = stageOpenForUpload && !workTurnInClosedAfter;
   // Once the group picks a frame, the Final Cut tile shows it instead of Drive's first-second frame.
   const finalCutCard = input.slug === "final-cut" ? media[0] : undefined;
@@ -848,7 +854,8 @@ export async function loadCycleStageView(input: {
       isProducer && !(input.slug === "initial-cut" && associateReviewClosed(role, approvalStage)),
     cutApproval,
     canApproveAroll: isProducer && input.slug === "a-roll" && !row.aRollBRoll,
-    canGradeFinalCut: canGradeFinalCut(role),
+    canGradeFinalCut: canGradeFinalCut(role) && !rejected,
+    canReject: isProducer && mayRejectPackage(role),
     finalCutGrade,
     packageOfCycle,
     canEditToss: input.slug === "final-cut" && Boolean(row.finalCutMediaItemId) && (isMember || isProducer),
@@ -872,6 +879,7 @@ export async function loadCycleStageView(input: {
         row.initialCutMediaItem?.currentVersion?.approvalStatus === "NEEDS_CHANGES",
       queuedForAirAt: row.queuedForAirAt?.toISOString() ?? null,
       notForAirAt: row.notForAirAt?.toISOString() ?? null,
+      rejectedAt: row.rejectedAt?.toISOString() ?? null,
       approvalStage,
       remainingExecutiveSignoffs: remainingFromApproval(row.approval, grading.packages),
       assignedProducer: row.assignedProducer
@@ -1260,6 +1268,9 @@ export async function saveFinalCutGrade(input: {
       extensionRequests: { where: { status: "APPROVED" }, select: { requestedDays: true, grantedDays: true, grantedUserIds: true } }
     }
   });
+  if (row.rejectedAt) {
+    throw new Error("This package was rejected, so its Final Cut is 0. Un-reject it to grade it.");
+  }
   const memberIds = row.members.map((member) => member.userId);
   if (input.scores.some((score) => !memberIds.includes(score.memberUserId))) {
     throw new Error("BAD_REQUEST");

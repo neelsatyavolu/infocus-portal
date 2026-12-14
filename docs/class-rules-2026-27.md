@@ -54,6 +54,8 @@ cut's chain stuck at `DRAFT`.
 ### How students upload
 
 - **Last turn-in day** — set per semester in Admin → School years (2026–27 S1: **December 13, 11:59:59 PM Pacific**). After it, members cannot start stage uploads or change brainstorm material until the S2 first show (`src/lib/work-turn-in.ts`); an upload already started may finish.
+- **Reopen turn-in for one package** — while turn-in is closed, Admin → Overview → **Reopen turn-in** lets the adviser or super admin reopen one package for 12 h, 24 h, 48 h, 3 days, 7 days or until a chosen time (at most 30 days; `PackageProgressRow.turnInReopenedUntil`). That group can upload and change brainstorm material until then; **End now** closes it early. A rejected package can't be reopened.
+- **Rejected packages** — an executive producer, the adviser or the super admin can **Reject** a package on Groups (`PackageProgressRow.rejectedAt`). It leaves every pending list, members can't upload, and each member's Final Cut becomes 0/50. Un-reject clears the mark but leaves the 0s for re-grading.
 - **Initial Cut folder** — one media item per package. `v1` is the first initial cut;
   each revision after producer or adviser feedback adds a version.
   Using versions here keeps that feedback threaded across revisions.

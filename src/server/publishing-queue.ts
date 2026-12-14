@@ -16,9 +16,13 @@ export async function setQueuedForAir(rowId: string, queued: boolean, showDate?:
     select: {
       queuedForAirAt: true,
       queuedForShowDate: true,
+      rejectedAt: true,
       finalCutMediaItem: { select: { deletedAt: true, currentVersion: { select: { id: true, status: true } } } }
     }
   });
+  if (queued && row.rejectedAt) {
+    throw new Error("This package was rejected. Un-reject it before sending it to the queue.");
+  }
   if (!queued) {
     return prisma.packageProgressRow.update({
       where: { id: rowId },

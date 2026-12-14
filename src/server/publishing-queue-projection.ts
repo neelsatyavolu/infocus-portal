@@ -45,7 +45,7 @@ export async function loadOverflowProjection(now = new Date()) {
     // "Don't queue" packages never need a show day.
     prisma.packageProgressRow.groupBy({
       by: ["cycleNumber"],
-      where: { ...ROSTER_PACKAGE, notForAirAt: null },
+      where: { ...ROSTER_PACKAGE, notForAirAt: null, rejectedAt: null },
       _count: { _all: true }
     }),
     prisma.packageProgressRow.count({

@@ -1049,6 +1049,13 @@ model PackageProgressRow {
   /// Set when a producer marks the Final Cut "Don't queue": it stays a Final Cut but never goes on the
   /// publishing queue, and nothing asks producers to queue it. Sending it to the queue clears this.
   notForAirAt                     DateTime?
+  /// An executive, the adviser or the super admin rejected the package (usually past the semester's last
+  /// turn-in day): it leaves every pending list, members can't upload, and each member's Final Cut is 0.
+  rejectedAt                      DateTime?
+  rejectedByUserId                String?
+  /// Admin → Overview reopened turn-in for this package after the semester's last turn-in day closed,
+  /// until this moment. Null or past = the semester close applies.
+  turnInReopenedUntil             DateTime?
   /// Anchor toss the group writes with its Final Cut. Feeds the show teleprompter.
   finalCutToss                    String                    @default("")
   /// Final Cut version whose poster.jpg is the frame the group picked: the YouTube thumbnail and infocusnews.tv featured image.

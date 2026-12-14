@@ -25,6 +25,8 @@ export type AttentionRow = {
   initialCutNeedsRevisions?: boolean;
   finalCutMediaItemId?: string | null;
   queuedForAir?: boolean;
+  /** An executive rejected the package. */
+  rejected?: boolean;
   finalCutGraded?: boolean;
   finalCutScoredByUserIds?: string[];
   /** Executives who approved the current cut in Stage 3. */
@@ -69,6 +71,7 @@ export function viewerAttention(
   return groupViewerAttention(platformRole, row.approvalStage, {
     finalCutHasMedia: Boolean(row.finalCutMediaItemId),
     queuedForAir: Boolean(row.queuedForAir),
+    rejected: Boolean(row.rejected),
     finalCutGraded: Boolean(row.finalCutGraded),
     currentUserId,
     scoredByUserIds: row.finalCutScoredByUserIds,

@@ -1,3 +1,4 @@
+import { REJECTED_PACKAGE_MESSAGE } from "@/src/lib/package-rejection";
 import { approvalProgressLabel, executiveWaitPill } from "@/src/lib/package-approval";
 import type { CycleStageSlug } from "@/src/lib/package-cycle-gates";
 import {
@@ -116,6 +117,7 @@ export function producerProgressLine(
   view: StageView,
   progressLabel: string | null
 ) {
+  if (view.row?.rejectedAt) return REJECTED_PACKAGE_MESSAGE;
   if ((view.media ?? []).length === 0) return null;
   if (slug === "initial-cut") return progressLabel;
   if (slug === "final-cut") {

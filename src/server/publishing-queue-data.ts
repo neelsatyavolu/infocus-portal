@@ -120,6 +120,7 @@ export async function loadPublishingQueue({
           where: {
             queuedForAirAt: null,
             notForAirAt: null,
+            rejectedAt: null,
             groupTopic: { not: "" }
           },
           include: {

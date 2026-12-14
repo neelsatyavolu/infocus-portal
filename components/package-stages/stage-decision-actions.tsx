@@ -37,6 +37,8 @@ export type DecisionAction = { key: string; node: ReactNode; dock?: boolean };
  *   (three executive approvals instead of two) until the cut is approved.
  * - Final Cut: Send to queue / Remove from queue once a Final Cut exists, and Don't queue (or
  *   Undo Don't queue) while it is off the queue.
+ * - Any stage, executives / adviser / super admin: Reject (confirm first; every member's Final Cut
+ *   becomes 0). A rejected package shows only Un-reject.
  * On phones only the main decision pair docks (Submit review + Approve, or the one approve).
  */
 export function useStageDecisions({
@@ -65,7 +67,33 @@ export function useStageDecisions({
   const [approveAnywayOpen, setApproveAnywayOpen] = useState(false);
   const [queueing, setQueueing] = useState(false);
   const [settingControversial, setSettingControversial] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejecting, setRejecting] = useState(false);
   const row = view?.row;
+  const rejected = Boolean(row?.rejectedAt);
+
+  /** Reject the package (or undo that). Throws on failure so the confirm dialog stays open. */
+  async function setRejected(next: boolean) {
+    if (!row) return;
+    setRejecting(true);
+    try {
+      const response = await postJson("/api/package-cycle/reject", { rowId: row.id, rejected: next });
+      const payload = (await response.json()) as { error?: { message?: string } };
+      if (!response.ok) {
+        const message = payload.error?.message ?? "Could not update the package.";
+        toast.error(message);
+        throw new Error(message);
+      }
+      toast.success(
+        next
+          ? "Package rejected. Each member's Final Cut is now 0."
+          : "Rejection undone. Final Cut grades stay at 0 until you grade it again."
+      );
+      await reload();
+    } finally {
+      setRejecting(false);
+    }
+  }
 
   async function approveAroll(feedback: string) {
     if (!row) return;
@@ -184,8 +212,10 @@ export function useStageDecisions({
 
   const actions: DecisionAction[] = [];
   const media = view?.media ?? [];
+  // A rejected package takes no decisions; its only control is Un-reject.
+  const deciding = enabled && !rejected;
 
-  if (enabled && row && slug === "a-roll" && view?.canApproveAroll) {
+  if (deciding && row && slug === "a-roll" && view?.canApproveAroll) {
     actions.push({
       key: "approve-aroll",
       dock: true,
@@ -197,7 +227,7 @@ export function useStageDecisions({
     });
   }
 
-  if (enabled && row && slug === "initial-cut") {
+  if (deciding && row && slug === "initial-cut") {
     const approval = view?.cutApproval;
     const onCurrentTab = !reviewStage || reviewStage === approvalStageToReviewStage(approval?.stage);
     const canDecide = Boolean(approval?.canAct && onCurrentTab);
@@ -285,7 +315,7 @@ export function useStageDecisions({
     }
   }
 
-  if (enabled && row && slug === "final-cut" && media.length > 0) {
+  if (deciding && row && slug === "final-cut" && media.length > 0) {
     const queued = Boolean(row.queuedForAirAt);
     actions.push({
       key: "queue",
@@ -314,8 +344,34 @@ export function useStageDecisions({
     }
   }
 
+  if (enabled && row && view?.canReject) {
+    actions.push({
+      key: "reject",
+      node: rejected ? (
+        <Button type="button" variant="outline" disabled={rejecting} onClick={() => void setRejected(false).catch(() => {})}>
+          {rejecting ? <Spinner /> : null}
+          Un-reject
+        </Button>
+      ) : (
+        <Button type="button" variant="destructive-quiet" disabled={rejecting} onClick={() => setRejectOpen(true)}>
+          Reject
+        </Button>
+      )
+    });
+  }
+
   const dialogs = (
     <>
+      <ConfirmDialog
+        open={rejectOpen}
+        onOpenChange={setRejectOpen}
+        title="Reject this package?"
+        description="It leaves every pending list and the publishing queue, the group can't upload anything more, and every member's Final Cut becomes 0/50. You can undo this, but the 0s stay until you grade the Final Cut again."
+        confirmLabel="Reject package"
+        busyLabel="Rejecting…"
+        cancelLabel="Cancel"
+        onConfirm={() => setRejected(true)}
+      />
       <ApproveFeedbackDialog
         open={Boolean(approveKind)}
         saving={approving}

@@ -7,6 +7,7 @@ import { APPROVAL_COMMENT_PREFIX } from "@/src/lib/package-stage-comments";
 import { brainstormNeedsChanges } from "@/src/lib/package-stage-status";
 import { labeledUser } from "@/src/lib/user-display";
 import { assertWorkTurnInOpen } from "@/src/server/program-settings";
+import { turnInReopenedFor } from "@/src/lib/package-rejection";
 
 export const brainstormRowInclude = {
   members: {
@@ -94,7 +95,12 @@ export async function requireBrainstormMember(rowId: string, userId: string, ema
   if (!result.isMember) {
     throw new Error("FORBIDDEN");
   }
-  await assertWorkTurnInOpen();
+  if (result.row.rejectedAt) {
+    throw new Error("This package was rejected, so it can't be changed.");
+  }
+  if (!turnInReopenedFor(result.row, new Date())) {
+    await assertWorkTurnInOpen();
+  }
   return result;
 }
 

@@ -124,6 +124,7 @@ export const GROUP_SELECT = {
   finalCutMediaItemId: true,
   queuedForAirAt: true,
   notForAirAt: true,
+  rejectedAt: true,
   awaitingRevisedInitialCut: true,
   members: { select: { userId: true, user: PERSON } },
   proofOfContacts: { select: { id: true, slot: true, fileName: true, mimeType: true, updatedAt: true } },
@@ -260,6 +261,7 @@ function toGroupRow(
     ...earlyStageNeedsChanges(record),
     queuedForAir: Boolean(record.queuedForAirAt),
     notForAir: Boolean(record.notForAirAt),
+    rejected: Boolean(record.rejectedAt),
     finalCutGraded: hasFinalCut && memberIds.every((id) => officiallyGraded.has(id)),
     finalCutGradesPublished: hasFinalCut && memberIds.every((id) => published.has(id)),
     finalCutScoredByUserIds: gradersDoneWithGroup(

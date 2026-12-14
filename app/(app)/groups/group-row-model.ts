@@ -86,6 +86,8 @@ export type GroupRow = {
   aRollHasMedia?: boolean;
   aRollNeedsChanges?: boolean;
   queuedForAir?: boolean;
+  /** A producer marked the Final Cut "Don't queue". */
+  notForAir?: boolean;
   finalCutGraded?: boolean;
   finalCutGradesPublished?: boolean;
   finalCutSubmittedAt?: string | null;
@@ -224,6 +226,7 @@ function tileStatusFor(row: GroupRow, ctx: RowViewContext) {
     viewerStage3: viewerStage3For(row, ctx),
     finalCutHasMedia: Boolean(row.finalCutMediaItemId),
     queuedForAir: Boolean(row.queuedForAir),
+    notForAir: Boolean(row.notForAir),
     finalCutGraded: Boolean(row.finalCutGraded)
   });
 }

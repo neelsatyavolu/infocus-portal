@@ -35,7 +35,8 @@ export type DecisionAction = { key: string; node: ReactNode; dock?: boolean };
  *   Shown only on the tab for the package's current review stage.
  *   On the Stage 3 tab, executive producers and the super admin also get a Controversial switch
  *   (three executive approvals instead of two) until the cut is approved.
- * - Final Cut: Send to queue / Remove from queue once a Final Cut exists.
+ * - Final Cut: Send to queue / Remove from queue once a Final Cut exists, and Don't queue (or
+ *   Undo Don't queue) while it is off the queue.
  * On phones only the main decision pair docks (Submit review + Approve, or the one approve).
  */
 export function useStageDecisions({
@@ -163,6 +164,24 @@ export function useStageDecisions({
     }
   }
 
+  /** "Don't queue": keep this Final Cut off the publishing queue on purpose (or undo that). */
+  async function markNotForAir(notForAir: boolean) {
+    if (!row) return;
+    setQueueing(true);
+    try {
+      const response = await postJson("/api/package-cycle/queue", { rowId: row.id, notForAir });
+      const payload = (await response.json()) as { error?: { message?: string } };
+      if (!response.ok) {
+        toast.error(payload.error?.message ?? "Could not update the publishing queue.");
+        return;
+      }
+      toast.success(notForAir ? "Marked Don't queue. It stays off the publishing queue." : "Don't queue cleared.");
+      await reload();
+    } finally {
+      setQueueing(false);
+    }
+  }
+
   const actions: DecisionAction[] = [];
   const media = view?.media ?? [];
 
@@ -273,7 +292,7 @@ export function useStageDecisions({
       node: (
         <Button
           type="button"
-          variant={!queued && queuePrimary ? "default" : "outline"}
+          variant={!queued && !row.notForAirAt && queuePrimary ? "default" : "outline"}
           disabled={queueing}
           onClick={() => void queue(!queued)}
         >
@@ -282,6 +301,17 @@ export function useStageDecisions({
         </Button>
       )
     });
+    if (!queued) {
+      const notForAir = Boolean(row.notForAirAt);
+      actions.push({
+        key: "not-for-air",
+        node: (
+          <Button type="button" variant="outline" disabled={queueing} onClick={() => void markNotForAir(!notForAir)}>
+            {notForAir ? "Undo Don't queue" : "Don't queue"}
+          </Button>
+        )
+      });
+    }
   }
 
   const dialogs = (

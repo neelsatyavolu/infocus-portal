@@ -41,6 +41,8 @@ export type StageRow = {
   awaitingRevisedInitialCut: boolean;
   initialCutNeedsRevisions?: boolean;
   queuedForAirAt: string | null;
+  /** Set when a producer marked the Final Cut "Don't queue". Missing in older replies. */
+  notForAirAt?: string | null;
   approvalStage: string;
   remainingExecutiveSignoffs?: number;
   assignedProducer?: { id: string; name: string | null; email: string | null } | null;

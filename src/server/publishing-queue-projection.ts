@@ -42,7 +42,12 @@ export async function loadOverflowProjection(now = new Date()) {
 
   const [cycles, counts, airedPackages, upcomingCustomPackages, showDays] = await Promise.all([
     prisma.packageCycle.findMany({ select: { cycleNumber: true, finalCutDate: true } }),
-    prisma.packageProgressRow.groupBy({ by: ["cycleNumber"], where: ROSTER_PACKAGE, _count: { _all: true } }),
+    // "Don't queue" packages never need a show day.
+    prisma.packageProgressRow.groupBy({
+      by: ["cycleNumber"],
+      where: { ...ROSTER_PACKAGE, notForAirAt: null },
+      _count: { _all: true }
+    }),
     prisma.packageProgressRow.count({
       where: { ...ROSTER_PACKAGE, queuedForAirAt: { not: null }, queuedForShowDate: { lt: today } }
     }),

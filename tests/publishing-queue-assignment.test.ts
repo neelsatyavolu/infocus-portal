@@ -12,7 +12,7 @@ import {
   pickAutomaticShowDate,
   resolveQueuedShowDate
 } from "@/src/lib/publishing-queue";
-import { setQueuedForAir } from "@/src/server/publishing-queue";
+import { setNotForAir, setQueuedForAir } from "@/src/server/publishing-queue";
 
 const upcoming = ["2026-09-04", "2026-09-09", "2026-09-11"];
 
@@ -193,6 +193,7 @@ describe("publishing queue occupancy", () => {
 
 const mocks = vi.hoisted(() => ({
   findUniqueOrThrow: vi.fn(),
+  findUnique: vi.fn(),
   findMany: vi.fn(),
   update: vi.fn(),
   listUpcomingShowDays: vi.fn()
@@ -202,6 +203,7 @@ vi.mock("@/src/lib/prisma", () => ({
   prisma: {
     packageProgressRow: {
       findUniqueOrThrow: mocks.findUniqueOrThrow,
+      findUnique: mocks.findUnique,
       findMany: mocks.findMany,
       update: mocks.update
     }
@@ -239,7 +241,8 @@ describe("setQueuedForAir", () => {
       data: {
         queuedForAirAt: expect.any(Date),
         queuedForShowDate: "2026-09-09",
-        queuedMediaVersionId: null
+        queuedMediaVersionId: null,
+        notForAirAt: null
       }
     });
   });
@@ -358,5 +361,34 @@ describe("setQueuedForAir", () => {
       data: { queuedForAirAt: null, queuedForShowDate: null, queuedMediaVersionId: null }
     });
     expect(mocks.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("setNotForAir", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.update.mockImplementation(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ id: "row_1", ...data })
+    );
+  });
+
+  it("marks a Final Cut Don't queue and takes it off the queue", async () => {
+    mocks.findUnique.mockResolvedValue({ notForAirAt: null });
+    await setNotForAir("row_1", true);
+    expect(mocks.update).toHaveBeenCalledWith({
+      where: { id: "row_1" },
+      data: { notForAirAt: expect.any(Date), queuedForAirAt: null, queuedForShowDate: null, queuedMediaVersionId: null }
+    });
+  });
+
+  it("clears the mark without queueing", async () => {
+    mocks.findUnique.mockResolvedValue({ notForAirAt: new Date("2026-10-01T12:00:00.000Z") });
+    await setNotForAir("row_1", false);
+    expect(mocks.update).toHaveBeenCalledWith({ where: { id: "row_1" }, data: { notForAirAt: null } });
+  });
+
+  it("rejects an unknown package", async () => {
+    mocks.findUnique.mockResolvedValue(null);
+    await expect(setNotForAir("missing", true)).rejects.toThrow("NOT_FOUND");
   });
 });

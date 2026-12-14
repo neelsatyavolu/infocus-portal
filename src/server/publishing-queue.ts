@@ -56,8 +56,29 @@ export async function setQueuedForAir(rowId: string, queued: boolean, showDate?:
     data: {
       queuedForAirAt: row.queuedForAirAt ?? new Date(),
       queuedForShowDate: nextShow,
-      queuedMediaVersionId
+      queuedMediaVersionId,
+      notForAirAt: null
     }
+  });
+}
+
+/**
+ * "Don't queue": the Final Cut stays a Final Cut but is kept off the publishing queue (and off
+ * producers' to-queue list). Marking it takes the package off the queue if it was on it.
+ */
+export async function setNotForAir(rowId: string, notForAir: boolean) {
+  const row = await prisma.packageProgressRow.findUnique({ where: { id: rowId }, select: { notForAirAt: true } });
+  if (!row) throw new Error("NOT_FOUND");
+  return prisma.packageProgressRow.update({
+    where: { id: rowId },
+    data: notForAir
+      ? {
+          notForAirAt: row.notForAirAt ?? new Date(),
+          queuedForAirAt: null,
+          queuedForShowDate: null,
+          queuedMediaVersionId: null
+        }
+      : { notForAirAt: null }
   });
 }
 

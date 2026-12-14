@@ -119,6 +119,7 @@ export async function loadPublishingQueue({
       ? prisma.packageProgressRow.findMany({
           where: {
             queuedForAirAt: null,
+            notForAirAt: null,
             groupTopic: { not: "" }
           },
           include: {

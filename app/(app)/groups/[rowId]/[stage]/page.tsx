@@ -156,6 +156,7 @@ export default async function GroupStagePage({
     initialCutNeedsRevisions: row.initialCutMediaItem?.currentVersion?.approvalStatus === "NEEDS_CHANGES",
     finalCutHasMedia: Boolean(row.finalCutMediaItemId),
     queuedForAir: Boolean(row.queuedForAirAt),
+    notForAir: Boolean(row.notForAirAt),
     queuedForShowDate: row.queuedForShowDate,
     proofsUpdatedAt,
     brainstormFeedbackAt,

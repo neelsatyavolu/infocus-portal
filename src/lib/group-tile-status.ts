@@ -33,6 +33,8 @@ export type GroupTileStatusInput = {
   viewerStage3?: "approved" | "pending" | null;
   finalCutHasMedia: boolean;
   queuedForAir: boolean;
+  /** A producer marked the Final Cut "Don't queue". */
+  notForAir?: boolean;
   /** Every member has an official Final Cut grade. */
   finalCutGraded?: boolean;
 };
@@ -118,6 +120,9 @@ export function groupTileStatus(input: GroupTileStatusInput, now = Date.now()): 
   }
   if (input.queuedForAir) {
     return { label: "Final Cut Queued", tone: "approved" };
+  }
+  if (input.notForAir && input.finalCutHasMedia) {
+    return { label: "Final Cut Not Queued", tone: "approved" };
   }
   if (input.finalCutHasMedia) {
     return { label: "Final Cut Submitted", tone: "warn" };

@@ -4,6 +4,8 @@ Route: `/publishing-queue`. Producers manage it; they open it as the **Publishin
 
 A Final Cut upload does **not** auto-queue. A producer clicks **Send to queue** in the decision bar at the top of the package's Final Cut tab (`/groups/<package>/final-cut`). The same button reads **Remove from queue** once it is queued. The Final Cut stage in the group's stage bar then reads **QUEUED**, with **Airs** and the show date on a wide screen.
 
+To keep a Final Cut off the queue on purpose, a producer clicks **Don't queue** beside **Send to queue**. The package stays a Final Cut (grading works as usual) but never goes on the queue: it leaves the home page's **Final Cut to queue** list and the queue's **Add package** list, the overflow tile stops counting it, and its Groups tile reads **Final Cut Not Queued**. If it was on the queue, Don't queue takes it off. **Undo Don't queue** clears the mark, and **Send to queue** still works and clears it too.
+
 **Auto-assign** fills the next upcoming show that currently has no package. It skips **special shows** (a show day with a calendar name, like "Spirit Week Day 1 Recap"). Their names appear under the date, with a star. Producers can still drag a package onto one.
 
 **Hold** (EP, adviser, super admin): each upcoming show has a **Hold** button. Hold a show you will air without its file yet (a recap, say): give it a name (default "Recap") and it becomes a special show, so auto-assign skips it, and the name also appears on the master calendar. Packages already on it stay. Drag the package (or a custom upload) onto it once you have the file. **Release** on a special show clears its calendar name, so auto-assign can fill it again. It is the same calendar name as Admin → Calendar days.

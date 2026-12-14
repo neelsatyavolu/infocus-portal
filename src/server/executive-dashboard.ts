@@ -123,6 +123,7 @@ export const GROUP_SELECT = {
   initialCutMediaItemId: true,
   finalCutMediaItemId: true,
   queuedForAirAt: true,
+  notForAirAt: true,
   awaitingRevisedInitialCut: true,
   members: { select: { userId: true, user: PERSON } },
   proofOfContacts: { select: { id: true, slot: true, fileName: true, mimeType: true, updatedAt: true } },
@@ -258,6 +259,7 @@ function toGroupRow(
     aRollHasMedia: record.stageMedia.length > 0,
     ...earlyStageNeedsChanges(record),
     queuedForAir: Boolean(record.queuedForAirAt),
+    notForAir: Boolean(record.notForAirAt),
     finalCutGraded: hasFinalCut && memberIds.every((id) => officiallyGraded.has(id)),
     finalCutGradesPublished: hasFinalCut && memberIds.every((id) => published.has(id)),
     finalCutScoredByUserIds: gradersDoneWithGroup(

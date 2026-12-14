@@ -33,7 +33,8 @@ export function stageStatusFor(slug: CycleStageSlug, view: StageView): CycleStag
       initialCutNeedsRevisions: Boolean(row.initialCutNeedsRevisions),
       approvalStage: row.approvalStage,
       finalCutHasMedia: slug === "final-cut" && mediaCount > 0,
-      queuedForAir: Boolean(row.queuedForAirAt)
+      queuedForAir: Boolean(row.queuedForAirAt),
+      notForAir: Boolean(row.notForAirAt)
     },
     { showQueued: view.isProducer }
   );
@@ -118,7 +119,9 @@ export function producerProgressLine(
   if ((view.media ?? []).length === 0) return null;
   if (slug === "initial-cut") return progressLabel;
   if (slug === "final-cut") {
-    return view.row?.queuedForAirAt ? "Queued for an upcoming show." : "Send it when it is ready to air.";
+    if (view.row?.queuedForAirAt) return "Queued for an upcoming show.";
+    if (view.row?.notForAirAt) return "Marked Don't queue. It stays off the publishing queue.";
+    return "Send it when it is ready to air.";
   }
   if (status === "needs-revisions") return "Changes requested. Waiting for new footage from the group.";
   if (status === "submitted") return "Footage is in. Watch the clips, then approve or request changes.";

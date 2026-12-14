@@ -134,8 +134,9 @@ function reviewStep(facts: GroupFacts): ReviewStep | null {
   const { view, readySince, assignedName } = facts;
   const row = view.row;
   const producer = assignedName ?? "Producer";
-  // A turned-in Final Cut marks the group complete, but it still waits to be queued for air.
-  if (row.approvalStage === "APPROVED" && row.finalCutMediaItemId && !row.queuedForAir) {
+  // A turned-in Final Cut marks the group complete, but it still waits to be queued for air
+  // (unless a producer marked it "Don't queue").
+  if (row.approvalStage === "APPROVED" && row.finalCutMediaItemId && !row.queuedForAir && !row.notForAir) {
     return { stage: "Final Cut to queue", waitingOn: "Producers", since: facts.finalCutSubmittedAt, withDeadline: false };
   }
   if (view.complete) return null;

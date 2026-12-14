@@ -54,6 +54,8 @@ export type CycleStageStatusInput = {
   approvalStage: string | null;
   finalCutHasMedia: boolean;
   queuedForAir: boolean;
+  /** A producer marked the Final Cut "Don't queue": the stage is done without airing. */
+  notForAir?: boolean;
 };
 
 function instantMs(value: Date | string | number | null | undefined) {
@@ -211,6 +213,7 @@ export function cycleStageStatus(
 
   if (!unlocked("final-cut", input)) return "locked";
   if (input.queuedForAir) return options?.showQueued ? "queued" : "approved";
+  if (input.notForAir && input.finalCutHasMedia) return "approved";
   if (input.finalCutHasMedia) return "submitted";
   return "pending";
 }

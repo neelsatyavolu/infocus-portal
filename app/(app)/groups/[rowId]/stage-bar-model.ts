@@ -33,6 +33,7 @@ export type GroupStageFacts = {
   initialCutNeedsRevisions: boolean;
   finalCutHasMedia: boolean;
   queuedForAir: boolean;
+  notForAir?: boolean;
   /** YYYY-MM-DD show a queued package is assigned to. */
   queuedForShowDate: string | null;
   /** ISO times for "when did that happen" lines. */
@@ -96,7 +97,8 @@ function statusInput(facts: GroupStageFacts): CycleStageStatusInput {
     initialCutNeedsRevisions: facts.initialCutNeedsRevisions,
     approvalStage: facts.rawApprovalStage,
     finalCutHasMedia: facts.finalCutHasMedia,
-    queuedForAir: facts.queuedForAir
+    queuedForAir: facts.queuedForAir,
+    notForAir: facts.notForAir
   };
 }
 

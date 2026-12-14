@@ -5,14 +5,18 @@ import { ok } from "@/src/lib/http";
 import { getPlatformAccess, hasPlatformRole } from "@/src/lib/platform-admin";
 import { DATE_KEY_PATTERN } from "@/src/lib/show-assignment";
 import { requirePublishingViewer } from "@/src/server/publishing-access";
-import { setQueuedForAir } from "@/src/server/publishing-queue";
+import { setNotForAir, setQueuedForAir } from "@/src/server/publishing-queue";
 import { loadPublishingQueue } from "@/src/server/publishing-queue-data";
 
-const schema = z.object({
-  rowId: z.string().min(1),
-  queued: z.boolean(),
-  showDate: z.string().regex(DATE_KEY_PATTERN).nullable().optional()
-});
+const schema = z.union([
+  z.object({
+    rowId: z.string().min(1),
+    queued: z.boolean(),
+    showDate: z.string().regex(DATE_KEY_PATTERN).nullable().optional()
+  }),
+  // "Don't queue": keep the Final Cut off the queue on purpose (or clear that).
+  z.object({ rowId: z.string().min(1), notForAir: z.boolean() })
+]);
 
 export async function GET(request: Request) {
   try {
@@ -41,9 +45,13 @@ export async function POST(request: Request) {
     }
 
     const payload = schema.parse(await request.json());
-    const row = await setQueuedForAir(payload.rowId, payload.queued, payload.showDate);
+    const row =
+      "notForAir" in payload
+        ? await setNotForAir(payload.rowId, payload.notForAir)
+        : await setQueuedForAir(payload.rowId, payload.queued, payload.showDate);
     return ok({
       ok: true,
+      notForAir: Boolean(row.notForAirAt),
       queuedForShowDate: row.queuedForShowDate,
       queuedForAirAt: row.queuedForAirAt?.toISOString() ?? null
     });

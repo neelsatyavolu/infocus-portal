@@ -135,6 +135,9 @@ describe("groupTileStatus", () => {
       groupTileStatus(base({ approvalStage: "APPROVED", finalCutHasMedia: true }))
     ).toEqual({ label: "Final Cut Submitted", tone: "warn" });
     expect(
+      groupTileStatus(base({ approvalStage: "APPROVED", finalCutHasMedia: true, notForAir: true }))
+    ).toEqual({ label: "Final Cut Not Queued", tone: "approved" });
+    expect(
       groupTileStatus(base({ approvalStage: "APPROVED", finalCutHasMedia: true, queuedForAir: true, finalCutGraded: true }))
     ).toEqual({ label: "Final Cut Graded", tone: "approved" });
   });

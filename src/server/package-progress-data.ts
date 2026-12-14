@@ -489,6 +489,7 @@ export async function loadPackageProgressData(requestedCycleNumber?: number | nu
       aRollHasMedia: row.stageMedia.length > 0,
       ...earlyStageNeedsChanges(row),
       queuedForAir: Boolean(row.queuedForAirAt),
+      notForAir: Boolean(row.notForAirAt),
       // Every member has an official Final Cut grade.
       finalCutGraded:
         Boolean(row.finalCutMediaItemId) &&

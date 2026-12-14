@@ -51,17 +51,22 @@ type PrimaryGroupRow = {
   assignedExecutiveProducerUserId?: string | null;
   approvalStage?: string | null;
   queuedForAir?: boolean;
+  notForAir?: boolean;
   finalCutGraded?: boolean;
   finalCutGradesPublished?: boolean;
 };
 
-/** A package is wrapped up once its Final Cut is graded, those grades are published, and it is queued to air. */
+/**
+ * A package is wrapped up once its Final Cut is graded, those grades are published, and it is
+ * queued to air (or a producer marked it "Don't queue").
+ */
 export function isPackageWrappedUp(row: {
   queuedForAir?: boolean;
+  notForAir?: boolean;
   finalCutGraded?: boolean;
   finalCutGradesPublished?: boolean;
 }) {
-  return Boolean(row.queuedForAir && row.finalCutGraded && row.finalCutGradesPublished);
+  return Boolean((row.queuedForAir || row.notForAir) && row.finalCutGraded && row.finalCutGradesPublished);
 }
 
 /**

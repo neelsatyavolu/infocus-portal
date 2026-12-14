@@ -425,6 +425,9 @@ describe("class queues", () => {
       ["Robotics", "Initial Cut · Stage 3"]
     ]);
     const garden = reviewQueue.find((row) => row.topic === "Garden");
+    const kept = { ...done, notForAirAt: utc("2026-10-13") };
+    const { reviewQueue: withoutQueueing } = buildGroupsPart([kept] as never, GRADES, READY, EXEC, CYCLE_DATES, NOW, graders);
+    expect(withoutQueueing.map((row) => row.topic)).not.toContain("Bakery");
     expect(garden).toMatchObject({ waitingOn: "Rowan", forViewer: true, href: "/groups/Garden/brainstorming" });
     expect(garden?.members).toBe("Abby");
     expect(garden?.preview).toBeUndefined();

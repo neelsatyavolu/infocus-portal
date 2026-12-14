@@ -136,6 +136,18 @@ describe("cycleStageStatus", () => {
     expect(cycleStageStatus("initial-cut", { ...unlocked, approvalStage: "EXECUTIVE_REVIEW" })).toBe("stage-3");
   });
 
+  it("counts a Don't queue final cut as done", () => {
+    const row = {
+      ...emptyCycleStageStatusInput(),
+      proofOfContact: true,
+      aRollBRoll: true,
+      approvalStage: "APPROVED",
+      finalCutHasMedia: true,
+      notForAir: true
+    };
+    expect(cycleStageStatus("final-cut", row, { showQueued: true })).toBe("approved");
+  });
+
   it("keeps student final-cut pills approved after send-to-queue", () => {
     const row = {
       ...emptyCycleStageStatusInput(),

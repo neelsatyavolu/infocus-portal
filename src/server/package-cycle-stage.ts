@@ -569,6 +569,7 @@ export async function loadStudentNavGates(userId: string) {
         finalCutMediaItemId: true,
         brainstormDocUrl: true,
         queuedForAirAt: true,
+        notForAirAt: true,
         approval: {
           select: {
             stage: true,
@@ -622,7 +623,8 @@ export async function loadStudentNavGates(userId: string) {
     initialCutNeedsRevisions: row.initialCutMediaItem?.currentVersion?.approvalStatus === "NEEDS_CHANGES",
     approvalStage,
     finalCutHasMedia: Boolean(row.finalCutMediaItemId),
-    queuedForAir: Boolean(row.queuedForAirAt)
+    queuedForAir: Boolean(row.queuedForAirAt),
+    notForAir: Boolean(row.notForAirAt)
   };
   return {
     cycleNumber,
@@ -869,6 +871,7 @@ export async function loadCycleStageView(input: {
       initialCutNeedsRevisions:
         row.initialCutMediaItem?.currentVersion?.approvalStatus === "NEEDS_CHANGES",
       queuedForAirAt: row.queuedForAirAt?.toISOString() ?? null,
+      notForAirAt: row.notForAirAt?.toISOString() ?? null,
       approvalStage,
       remainingExecutiveSignoffs: remainingFromApproval(row.approval, grading.packages),
       assignedProducer: row.assignedProducer

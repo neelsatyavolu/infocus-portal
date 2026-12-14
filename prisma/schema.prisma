@@ -1046,6 +1046,9 @@ model PackageProgressRow {
   /// Final Cut version that was current (and READY) when a producer queued the package. YouTube publishes
   /// only this version; null when the package was queued before its Final Cut was in.
   queuedMediaVersionId            String?
+  /// Set when a producer marks the Final Cut "Don't queue": it stays a Final Cut but never goes on the
+  /// publishing queue, and nothing asks producers to queue it. Sending it to the queue clears this.
+  notForAirAt                     DateTime?
   /// Anchor toss the group writes with its Final Cut. Feeds the show teleprompter.
   finalCutToss                    String                    @default("")
   /// Final Cut version whose poster.jpg is the frame the group picked: the YouTube thumbnail and infocusnews.tv featured image.

@@ -145,8 +145,8 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
   },
   video: {
     prompt:
-      "Film a video of yourself, 60 seconds or less. What you talk about is up to you: who you are, what you make, what you care about. Make it something you'd be proud to put in a portfolio or send with a college or job application. We'll watch it as producers, so we care how it's made as much as what you say: framing, lighting, focus, audio and editing.",
-    maxSeconds: 60
+      "Film a video of yourself, 90 seconds or less. What you talk about is up to you: who you are, what you make, what you care about. Some colleges ask for a short video like this with your application, so feel free to make it one you could send them too. We'll watch it as producers, so we care how it's made as much as what you say: framing, lighting, focus, audio and editing.",
+    maxSeconds: 90
   },
   rubric: [
     { key: "vision", label: "Vision", description: "Short answer 1: a specific, realistic change with a concrete plan" },

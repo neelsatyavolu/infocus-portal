@@ -63,9 +63,9 @@ describe("applicant answers", () => {
 
   it("requires the video and holds it to the length limit", () => {
     expect(validateForSubmit({ ...complete(), video: null }, config, true).map((p) => p.field)).toEqual(["video"]);
-    const long = { ...complete().video!, seconds: 60.4 };
+    const long = { ...complete().video!, seconds: 90.4 };
     expect(validateForSubmit({ ...complete(), video: long }, config, true)).toEqual([]);
-    expect(validateForSubmit({ ...complete(), video: { ...long, seconds: 61 } }, config, true).map((p) => p.field)).toEqual(["video"]);
+    expect(validateForSubmit({ ...complete(), video: { ...long, seconds: 91 } }, config, true).map((p) => p.field)).toEqual(["video"]);
   });
 
   it("keeps old saved answers without a video readable", () => {

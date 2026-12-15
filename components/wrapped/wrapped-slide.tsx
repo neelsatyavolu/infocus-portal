@@ -45,40 +45,12 @@ function Rise({ d, className, children }: { d: number; className?: string; child
 }
 
 /** Background shapes; the variant rotates with the slide so the deck never repeats itself twice in a row. */
-function Shapes({ variant }: { variant: number }) {
-  if (variant === 0) {
-    return (
-      <div className="wr-shapes" aria-hidden="true">
-        <div className="wr-shape wr-band" style={{ ...delay(150), bottom: "16%", width: "62%" }} />
-        <div className="wr-shape wr-shape-b wr-band" style={{ ...delay(260), bottom: "calc(16% + 11cqw)", width: "38%" }} />
-        <div className="wr-shape wr-band" style={{ ...delay(370), bottom: "calc(16% + 22cqw)", width: "20%" }} />
-      </div>
-    );
-  }
-  if (variant === 1) {
-    return (
-      <div className="wr-shapes" aria-hidden="true">
-        <div className="wr-shape wr-block" style={{ ...delay(100), right: "-12cqw", top: "9%", width: "46cqw", height: "46cqw" }} />
-        <div className="wr-shape wr-shape-b wr-block" style={{ ...delay(250), right: "26cqw", top: "calc(9% + 30cqw)", width: "16cqw", height: "16cqw" }} />
-      </div>
-    );
-  }
-  if (variant === 2) {
-    return (
-      <div className="wr-shapes" aria-hidden="true">
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <div
-            key={i}
-            className={`wr-shape wr-meter ${i % 2 ? "wr-shape-b" : ""}`}
-            style={{ ...delay(i * 140), right: `${4 + i * 6}cqw`, height: `${18 + ((i * 37) % 30)}%` }}
-          />
-        ))}
-      </div>
-    );
-  }
+/** Viewfinder corners at the card's edges that pull in like a lens finding focus. They frame the
+ *  slide and never sit behind words. */
+function Finder({ tight }: { tight: boolean }) {
   return (
     <div className="wr-shapes" aria-hidden="true">
-      <div className="wr-finder" style={delay(150)}>
+      <div className={`wr-finder ${tight ? "wr-finder-tight" : ""}`} style={delay(150)}>
         <span className="wr-corner" />
         <span className="wr-corner" />
         <span className="wr-corner" />
@@ -133,7 +105,7 @@ export function WrappedSlideView({
   return (
     <div className="wr-slide">
       <div className="wr-field" aria-hidden="true" />
-      {slide.kind !== "summary" ? <Shapes variant={slide.kind === "archetype" ? 3 : index % 3} /> : null}
+      {slide.kind !== "summary" ? <Finder tight={slide.kind !== "archetype" && index % 2 === 1} /> : null}
 
       {slide.kind === "intro" ? (
         <>

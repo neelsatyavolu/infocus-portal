@@ -2,6 +2,7 @@
 
 import "./wrapped.css";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Link2, RotateCcw, X, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -22,7 +23,7 @@ type Props = {
   slides: WrappedSlide[];
   shareUrl: string | null;
   imageUrl: string;
-  closeHref: string;
+  closeHref: Route;
 };
 
 export function WrappedStory({ slides, shareUrl, imageUrl, closeHref }: Props) {

@@ -25,8 +25,9 @@ import { loadExecutiveDashboard } from "@/src/server/executive-dashboard";
 import { buildWorkspaceAccessWhere } from "@/src/server/workspace-access";
 import { getProgramConfig } from "@/src/server/program-settings";
 import { workTurnInClosingSoon } from "@/src/lib/work-turn-in";
-import { isWrappedReleased } from "@/src/lib/wrapped";
+import { canOpenWrapped } from "@/src/lib/wrapped";
 import { WrappedHomeCard } from "@/components/wrapped/wrapped-home-card";
+import { WrappedHomePopup } from "@/components/wrapped/wrapped-home-popup";
 
 type DashboardPageProps = {
   searchParams: Promise<{ workspaceId?: string; sort?: string; view?: string }>;
@@ -182,7 +183,14 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const peopleLine = upNext ? packagePeopleLine({ memberNames: upNext.memberNames, producerName: upNext.producerName }) : null;
   const firstName = (viewerName || "").trim().split(/\s+/)[0] || null;
 
-  const wrappedCard = isWrappedReleased(now) ? <WrappedHomeCard /> : null;
+  // Out for everyone from 12 PM Pacific Dec 15 (the super admin sees it early). The popup shows
+  // once per browser; the card stays so it's one tap to rewatch.
+  const wrappedCard = canOpenWrapped(platformRole, now) ? (
+    <>
+      <WrappedHomeCard />
+      <WrappedHomePopup />
+    </>
+  ) : null;
 
   if (isStudent) {
     return (

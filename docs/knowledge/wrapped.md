@@ -8,6 +8,7 @@
 - Before then only the **super admin** can open it, as a preview, with a "Preview" bar on top. Everyone else, the adviser included, sees a countdown.
 - At 12 PM everyone with notifications on gets a push: "Your InFocus Wrapped is here". It goes to browser notifications and to the iPhone and Mac apps, and tapping it opens `/wrapped`.
 - For those two weeks, Home has a "Your InFocus Wrapped is here" card at the top, on the web and in the iPhone app, even after you've watched it. Tap it to watch again. Closing the story brings you back to Home.
+- On the web, the first time you open Home after it comes out, a popup announces it with a **Watch it** button. It shows once per browser; choose **Later** and the Home card is still there.
 - The numbers are a snapshot taken at release, so everyone's screenshots match. The summary card says "as of Dec 15".
 
 ## Who gets which slides

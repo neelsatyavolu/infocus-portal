@@ -4,7 +4,10 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { WRAPPED_DAY_LETTERS } from "@/src/lib/wrapped";
 import type { WrappedSlide } from "@/src/lib/wrapped-slides";
 
-const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+/** Every stagger runs at this fraction of its written delay: quick enough that nothing waits on the
+ *  slide's seven seconds, slow enough to read one piece at a time. */
+const TEMPO = 0.6;
+const delay = (ms: number) => ({ "--d": `${Math.round(ms * TEMPO)}ms` }) as CSSProperties;
 
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,7 +19,7 @@ function CountUp({ to, decimals = 0, startAfter = 250 }: { to: number; decimals?
   useEffect(() => {
     if (prefersReducedMotion()) return;
     let frame = 0;
-    const duration = Math.min(1800, 700 + Math.log10(Math.max(to, 1)) * 450);
+    const duration = Math.min(1300, 600 + Math.log10(Math.max(to, 1)) * 300);
     const timer = window.setTimeout(() => {
       const start = performance.now();
       const tick = (now: number) => {
@@ -25,7 +28,7 @@ function CountUp({ to, decimals = 0, startAfter = 250 }: { to: number; decimals?
         if (t < 1) frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
-    }, startAfter);
+    }, startAfter * TEMPO);
     return () => {
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
@@ -44,7 +47,6 @@ function Rise({ d, className, children }: { d: number; className?: string; child
   );
 }
 
-/** Background shapes; the variant rotates with the slide so the deck never repeats itself twice in a row. */
 /** Viewfinder corners at the card's edges that pull in like a lens finding focus. They frame the
  *  slide and never sit behind words. */
 function Finder({ tight }: { tight: boolean }) {

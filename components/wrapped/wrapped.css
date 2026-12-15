@@ -181,6 +181,57 @@
 .wr-corner:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; }
 @keyframes wr-focus { from { transform: scale(1.06); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
+/* The picture above a number. In the layout, so it never sits behind words. Final state is the
+   base style; animations only bring it in, so reduced motion shows it complete. */
+.wr-visual { height: 30cqw; display: flex; align-items: flex-end; margin-bottom: 2cqw; }
+.wr-visual-compact { height: 18cqw; }
+.wr-visual > * { width: 100%; }
+
+/* One frame per item, 16:9 like a thumbnail, dropping in one after another. */
+.wr-v-frames { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2cqw; align-content: end; }
+.wr-visual-compact .wr-v-frames { grid-template-columns: repeat(8, 1fr); gap: 1.6cqw; }
+.wr-v-frame {
+  position: relative; aspect-ratio: 16 / 9; background: var(--wr-rule); border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  animation: wr-v-drop 450ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(80ms + var(--i, 0) * 70ms);
+}
+@keyframes wr-v-drop { from { opacity: 0; transform: translateY(-40%) scale(0.85); } to { opacity: 1; transform: none; } }
+.wr-v-more { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 3cqw; font-weight: 500; color: var(--wr-fg); }
+.wr-v-check { width: 55%; height: 55%; fill: none; stroke: var(--wr-kick); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; animation: wr-v-draw 400ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(380ms + var(--i, 0) * 70ms); }
+@keyframes wr-v-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.wr-v-rec { position: absolute; top: 18%; left: 10%; width: 1.8cqw; height: 1.8cqw; border-radius: 50%; background: #ee3a2a; animation: wr-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(400ms + var(--i, 0) * 70ms); }
+
+/* Film strip with sprocket holes, gliding past like a reel. */
+.wr-v-film { height: 100%; overflow: hidden; background: var(--wr-a); padding: 3.2cqw 0; box-sizing: border-box; position: relative; border-radius: 3px; animation: wr-fade 500ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: 80ms; }
+.wr-v-film::before, .wr-v-film::after { content: ""; position: absolute; left: 0; right: 0; height: 1.4cqw; background: repeating-linear-gradient(90deg, rgba(236, 239, 234, 0.55) 0 2.2cqw, transparent 2.2cqw 4.4cqw); }
+.wr-v-film::before { top: 0.9cqw; }
+.wr-v-film::after { bottom: 0.9cqw; }
+.wr-v-film-track { display: flex; gap: 2cqw; height: 100%; width: max-content; animation: wr-v-reel 14s linear infinite; will-change: transform; }
+.wr-v-film-frame { height: 100%; aspect-ratio: 16 / 10; background: rgba(236, 239, 234, 0.14); border-radius: 2px; display: flex; align-items: flex-end; padding: 1.4cqw; box-sizing: border-box; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 2.6cqw; color: rgba(236, 239, 234, 0.75); }
+@keyframes wr-v-reel { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 1cqw)); } }
+
+/* Notes being written: a mark, then a line that draws itself out. */
+.wr-v-lines { display: flex; flex-direction: column; justify-content: flex-end; gap: 2.2cqw; height: 100%; }
+.wr-visual-compact .wr-v-lines { gap: 1.4cqw; }
+.wr-v-line { display: flex; align-items: center; gap: 2.4cqw; }
+.wr-v-line-dot { flex: none; width: 3cqw; height: 3cqw; border-radius: 50%; background: var(--wr-kick); animation: wr-pop 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(80ms + var(--i, 0) * 130ms); }
+.wr-visual-compact .wr-v-line-dot { width: 2.2cqw; height: 2.2cqw; }
+.wr-v-line-bar { height: 1.6cqw; border-radius: 1cqw; background: var(--wr-rule); transform-origin: left center; animation: wr-v-write 600ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(160ms + var(--i, 0) * 130ms); }
+@keyframes wr-v-write { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Live audio meters, the one picture that keeps moving. */
+.wr-v-meters { display: flex; flex-direction: column; gap: 2cqw; height: 100%; }
+.wr-v-live { display: inline-flex; align-items: center; gap: 1.6cqw; font-size: 3cqw; font-weight: 500; letter-spacing: 0.18em; color: var(--wr-fg); animation: wr-fade 400ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: 80ms; }
+.wr-v-live-dot { width: 2cqw; height: 2cqw; border-radius: 50%; background: #ee3a2a; animation: wr-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: 120ms; }
+.wr-v-meter-row { flex: 1; display: flex; align-items: flex-end; gap: 1.4cqw; }
+.wr-v-meter { flex: 1; height: 100%; background: var(--wr-rule); border-radius: 2px; transform-origin: bottom; transform: scaleY(var(--h, 0.5)); will-change: transform; animation: wr-v-level var(--t, 900ms) ease-in-out calc(var(--i, 0) * -97ms) infinite alternate; }
+.wr-v-meter-hot { background: var(--wr-kick); }
+@keyframes wr-v-level { from { transform: scaleY(0.18); } to { transform: scaleY(1); } }
+
+/* One dot per member, rippling in on a diagonal. */
+.wr-v-dots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.6cqw; align-content: end; height: 100%; }
+.wr-v-dot { aspect-ratio: 1; border-radius: 50%; background: var(--wr-kick); animation: wr-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(80ms + var(--i, 0) * 45ms); }
+
 /* The record dot: the one thing allowed to pop (DESIGN.md §5). */
 .wr-rec { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; color: var(--wr-sub); }
 .wr-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #ee3a2a; animation: wr-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0ms); }

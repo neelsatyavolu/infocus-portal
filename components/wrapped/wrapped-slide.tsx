@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { WRAPPED_DAY_LETTERS } from "@/src/lib/wrapped";
 import type { WrappedSlide } from "@/src/lib/wrapped-slides";
+import { WrappedVisualView } from "@/components/wrapped/wrapped-visual";
 
 /** Every stagger runs at this fraction of its written delay: quick enough that nothing waits on the
  *  slide's seven seconds, slow enough to read one piece at a time. */
@@ -64,8 +65,11 @@ function Finder({ tight }: { tight: boolean }) {
 
 function StatSlide({ slide }: { slide: Extract<WrappedSlide, { kind: "stat" }> }) {
   const numeric = typeof slide.value === "number";
+  // Slides already carrying a list or two lines of text get a shorter picture so everything fits.
+  const compact = (slide.list?.length ?? 0) >= 2 || Boolean(slide.line && slide.foot);
   return (
     <>
+      {slide.visual ? <WrappedVisualView visual={slide.visual} compact={compact} /> : null}
       <Rise d={150} className="wr-kicker">{slide.kicker}</Rise>
       <Rise d={300} className={numeric ? "wr-big" : "wr-big-text"}>
         {numeric ? <CountUp to={slide.value as number} decimals={slide.decimals} startAfter={450} /> : slide.value}

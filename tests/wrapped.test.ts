@@ -116,6 +116,10 @@ describe("buildWrappedSlides", () => {
     for (const deck of [producer, exec]) {
       deck.slice(1).forEach((slide, i) => expect(slide.theme).not.toBe(deck[i]!.theme));
     }
+    // No slide is just a number: every stat slide carries a picture.
+    for (const slide of [...producer, ...exec].filter((x) => x.kind === "stat")) {
+      expect(slide.kind === "stat" && slide.visual, slide.id).toBeTruthy();
+    }
   });
 
   it("never compares livestream hours with the requirement", () => {

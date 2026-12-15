@@ -15,6 +15,14 @@ export type WrappedTheme = "ink" | "green" | "light";
 
 type Base = { id: string; theme: WrappedTheme; kicker: string };
 
+/** The picture above a number, drawn from the number itself (one frame per package, and so on). */
+export type WrappedVisual =
+  | { kind: "frames"; count: number; mark?: "rec" | "check" }
+  | { kind: "film"; count: number }
+  | { kind: "lines"; count: number }
+  | { kind: "meters" }
+  | { kind: "dots"; count: number };
+
 export type WrappedSlide =
   | (Base & { kind: "intro"; title: string; line: string })
   | (Base & {
@@ -26,6 +34,7 @@ export type WrappedSlide =
       line?: string;
       foot?: string;
       list?: { label: string; value: string }[];
+      visual?: WrappedVisual;
     })
   | (Base & { kind: "bars"; big: string; line: string; byDay: number[]; peak: number })
   | (Base & { kind: "ranks"; items: { name: string; value: string; detail: string }[] })
@@ -65,6 +74,7 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
     kind: "stat",
     kicker: data.track === "reporter" ? "YOUR PACKAGES" : "YOUR OWN PACKAGES",
     value: packages.count,
+    visual: { kind: "frames", count: packages.count },
     unit: packages.aired > 0 ? `${plural(packages.count, "package")}, ${packages.aired} aired` : plural(packages.count, "package"),
     list: packages.items.slice(0, 4).map((p) => ({ label: `Cycle ${p.cycle}`, value: p.topic }))
   };
@@ -76,6 +86,7 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
         kind: "stat",
         kicker: "YOUR CLASS",
         value: exec.members,
+        visual: { kind: "dots", count: exec.members },
         unit: "members",
         list: [
           { label: "Packages made", value: String(exec.packagesMade) },
@@ -89,6 +100,7 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
         kind: "stat",
         kicker: "YOU GRADED",
         value: exec.finalCutsGraded,
+        visual: { kind: "frames", count: exec.finalCutsGraded, mark: "check" },
         unit: plural(exec.finalCutsGraded, "Final Cut"),
         line: exec.potcCrowned > 0 ? `And crowned ${exec.potcCrowned} ${plural(exec.potcCrowned, "Package")} of the Cycle.` : undefined
       }
@@ -99,6 +111,7 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
         kind: "stat",
         kicker: "ON AIR",
         value: exec.showsPublished,
+        visual: { kind: "frames", count: exec.showsPublished, mark: "rec" },
         unit: `${plural(exec.showsPublished, "show")} published`,
         line: "From the Publishing Queue to YouTube."
       }
@@ -112,6 +125,7 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
         kind: "stat",
         kicker: "YOUR GROUPS",
         value: notes.stagesReviewed,
+        visual: { kind: "frames", count: notes.stagesReviewed, mark: "check" },
         unit: `${plural(notes.stagesReviewed, "stage")} reviewed`,
         line: notes.groups > 0 ? `Across ${notes.groups} ${plural(notes.groups, "group")}. Pitch to Final Cut.` : undefined
       }
@@ -125,6 +139,7 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
         kind: "stat",
         kicker: "NOTES YOU LEFT",
         value: notes.count,
+        visual: { kind: "lines", count: notes.count },
         unit: plural(notes.count, "note"),
         line: kindTopWord(notes.topWord) ? `Your word: ${quoted(kindTopWord(notes.topWord))}` : undefined,
         foot: notes.fastestApprovalMinutes !== null ? `Fastest approval: ${notes.fastestApprovalMinutes} min` : undefined
@@ -141,6 +156,7 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
         kind: "stat",
         kicker: "THE GRIND",
         value: uploads.count,
+        visual: { kind: "film", count: uploads.count },
         unit: plural(uploads.count, "upload"),
         line:
           uploads.mostVersions && uploads.mostVersions.versions > 1
@@ -154,6 +170,7 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
         kind: "stat",
         kicker: "FEEDBACK",
         value: fb.count,
+        visual: { kind: "lines", count: fb.count },
         unit: `${plural(fb.count, "note")} on your work`,
         line: kindTopWord(fb.topWord) ? `The word that came up most: ${quoted(kindTopWord(fb.topWord))}` : undefined,
         foot: fb.mentions > 0 ? `@-mentioned ${fb.mentions} ${plural(fb.mentions, "time")}` : undefined
@@ -167,6 +184,7 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
       kind: "stat",
       kicker: "ON AIR",
       value: shows.crewed,
+      visual: { kind: "frames", count: shows.crewed, mark: "rec" },
       unit: `${plural(shows.crewed, "show")} crewed`,
       list: [
         shows.topRole ? { label: "Top role", value: shows.topRole } : null,
@@ -176,13 +194,14 @@ export function buildWrappedSlides(data: WrappedData): WrappedSlide[] {
   );
 
   if (ls.isManager && ls.managed > 0) {
-    push({ id: "livestreams", kind: "stat", kicker: "LIVESTREAMS", value: ls.managed, unit: `${plural(ls.managed, "livestream")} run`, line: "You ran the board. Everyone else just showed up." });
+    push({ id: "livestreams", kind: "stat", kicker: "LIVESTREAMS", value: ls.managed, visual: { kind: "meters" }, unit: `${plural(ls.managed, "livestream")} run`, line: "You ran the board. Everyone else just showed up." });
   } else if (ls.hours > 0) {
     push({
       id: "livestreams",
       kind: "stat",
       kicker: "LIVESTREAMS",
       value: Number(formatHours(ls.hours)),
+      visual: { kind: "meters" },
       decimals: Number.isInteger(Number(formatHours(ls.hours))) ? 0 : 1,
       unit: plural(ls.hours, "hour"),
       line: "Behind the camera, live, for the whole school."

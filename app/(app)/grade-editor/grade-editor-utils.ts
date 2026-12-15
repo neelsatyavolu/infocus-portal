@@ -299,7 +299,7 @@ export function cycleFilterCounts(rows: GradeRow[], notEnteredIds: ReadonlySet<s
 /* ---------- Total view maths ---------- */
 
 /** A typed credit's earned/possible, or null when it is ungraded or exempt. */
-function creditPoints(score: TotalsAdjustments["checkIns"], possible: number) {
+export function creditPoints(score: TotalsAdjustments["checkIns"], possible: number) {
   return typeof score === "number" ? { earned: score, possible } : null;
 }
 

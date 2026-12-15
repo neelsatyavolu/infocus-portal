@@ -6,10 +6,11 @@ import { Spinner } from "@/components/kit/spinner";
 import { CountBadge, SaveState, StatusTag, type SaveStateValue } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { useClassPolicy } from "@/components/class-policy-provider";
-import type { CycleTab, ViewMode } from "./grade-editor-types";
+import type { CycleTab, TotalsRow, ViewMode } from "./grade-editor-types";
 import { formatLongDate, formatPercent } from "./grade-editor-utils";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
 import { SemesterGradesButton } from "./semester-grades-dialog";
+import { GradeStatsButton } from "./grade-stats-dialog";
 
 /** The cycle's numbers for the context line. Null while another cycle is still loading. */
 export type CycleStats = {
@@ -46,7 +47,8 @@ export function GradeEditorHeader({
   publishAllCount,
   publishingAll,
   publishAllDisabled,
-  onPublishAll
+  onPublishAll,
+  statsSource
 }: {
   viewMode: ViewMode;
   /** The cycle on screen (or loading), so the title follows the tab at once. */
@@ -66,6 +68,8 @@ export function GradeEditorHeader({
   publishingAll: boolean;
   publishAllDisabled: boolean;
   onPublishAll: () => void;
+  /** The class's totals, for Grade stats. */
+  statsSource: { rows: readonly TotalsRow[]; cycles: readonly CycleTab[]; checkInPossible: number; loading: boolean };
 }) {
   const grading = useClassPolicy().grading;
   const focus = cycle?.focus?.trim();
@@ -143,6 +147,7 @@ export function GradeEditorHeader({
       description={description}
       actions={
         <>
+          <GradeStatsButton {...statsSource} />
           <SemesterGradesButton />
           <Button type="button" variant="outline" onClick={onOpenMissing}>
             <ClipboardList aria-hidden />

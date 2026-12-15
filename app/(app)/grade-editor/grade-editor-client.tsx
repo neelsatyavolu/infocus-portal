@@ -625,6 +625,12 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
               publishingAll={grades.publishingAll}
               publishAllDisabled={filterCounts["to-publish"] === 0 || grades.loading || grades.busy || cycleLoading}
               onPublishAll={() => void publishAll()}
+              statsSource={{
+                rows: totals.totalsRows,
+                cycles,
+                checkInPossible: totals.checkInPossible,
+                loading: !totals.totalsSettled && totals.totalsRows.length === 0
+              }}
             />
 
             {viewMode === "student" ? (

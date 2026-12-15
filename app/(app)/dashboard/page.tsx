@@ -25,6 +25,8 @@ import { loadExecutiveDashboard } from "@/src/server/executive-dashboard";
 import { buildWorkspaceAccessWhere } from "@/src/server/workspace-access";
 import { getProgramConfig } from "@/src/server/program-settings";
 import { workTurnInClosingSoon } from "@/src/lib/work-turn-in";
+import { isWrappedReleased } from "@/src/lib/wrapped";
+import { WrappedHomeCard } from "@/components/wrapped/wrapped-home-card";
 
 type DashboardPageProps = {
   searchParams: Promise<{ workspaceId?: string; sort?: string; view?: string }>;
@@ -180,8 +182,15 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const peopleLine = upNext ? packagePeopleLine({ memberNames: upNext.memberNames, producerName: upNext.producerName }) : null;
   const firstName = (viewerName || "").trim().split(/\s+/)[0] || null;
 
+  const wrappedCard = isWrappedReleased(now) ? <WrappedHomeCard /> : null;
+
   if (isStudent) {
-    return <StudentHome now={now} firstName={firstName} upNext={upNext} activity={activity} snapshot={snapshot} peopleLine={peopleLine} finalGrade={finalGrade} turnInClosing={turnInClosing} />;
+    return (
+      <>
+        {wrappedCard}
+        <StudentHome now={now} firstName={firstName} upNext={upNext} activity={activity} snapshot={snapshot} peopleLine={peopleLine} finalGrade={finalGrade} turnInClosing={turnInClosing} />
+      </>
+    );
   }
 
   const selectedWorkspace = workspaces.find((workspace) => workspace.id === workspaceId) ?? workspaces[0] ?? null;
@@ -218,7 +227,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     />
   );
 
-  return executive ? (
+  const home = executive ? (
     <ExecutiveHome firstName={firstName} dashboard={executive} now={now} projects={producerPackages} />
   ) : access.canManageWorkspaces ? (
     <div className="space-y-8">
@@ -236,5 +245,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       ) : null}
       {producerPackages}
     </div>
-  ) : producerPackages;
+  ) : (
+    producerPackages
+  );
+  return (
+    <>
+      {wrappedCard}
+      {home}
+    </>
+  );
 }

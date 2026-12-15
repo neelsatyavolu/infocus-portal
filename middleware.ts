@@ -34,6 +34,9 @@ const publicRoutePatterns = [
   /^\/access-denied$/,
   /^\/maintenance$/,
   /^\/g\/.+/,
+  // Shared InFocus Wrapped: the signed token in the path is the credential (src/server/wrapped-share-token.ts);
+  // the page and its link-preview image show only first name, type and headline numbers.
+  /^\/w\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?:\/opengraph-image(?:-[A-Za-z0-9]+)?(?:\.png)?)?$/,
   /^\/equipment(?:\/.*)?$/,
   /^\/api\/equipment\/kiosk(?:\/.*)?$/,
   /^\/api\/equipment\/public(?:\/.*)?$/,

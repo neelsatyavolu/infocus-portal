@@ -37,6 +37,7 @@ import { findTodaysBirthdays, postBirthdayGif } from "@/src/server/birthday-slac
 import { renderBirthdayGif } from "@/src/server/birthday-slack-gif";
 import { runClassBoardSlackPost } from "@/src/server/class-board-slack";
 import { runChristmasSlackPost } from "@/src/server/christmas-slack";
+import { sendWrappedLaunchNotifications } from "@/src/server/wrapped-notify";
 import { runHarvestSlackPost } from "@/src/server/thanksgiving-slack";
 import { christmasSlackPostTimes } from "@/src/lib/christmas-slack";
 import { pacificDateKey } from "@/src/lib/meetings/schedule";
@@ -606,6 +607,21 @@ export const christmasSlackStandings = inngest.createFunction(
   }
 );
 
+/**
+ * 12:00 PM Pacific on Dec 15: "Your InFocus Wrapped is here" to everyone (browser push + iPhone/Mac
+ * apps). The sender checks the Wrapped window itself, so later years' cron runs do nothing.
+ */
+export const wrappedLaunchNotify = inngest.createFunction(
+  { id: "wrapped-launch-notify", concurrency: 1 },
+  { cron: "TZ=America/Los_Angeles 0 12 15 12 *" },
+  async ({ step }) => {
+    // Separate steps, so a retry of one channel never sends the other twice.
+    const web = await step.run("send-web", () => sendWrappedLaunchNotifications("web"));
+    const native = await step.run("send-native", () => sendWrappedLaunchNotifications("native"));
+    return { web, native };
+  }
+);
+
 /** 00:00 Pacific: happy birthday in Slack #announcements for everyone born today. The event posts today's now (for testing). */
 export const birthdaySlackDaily = inngest.createFunction(
   {
@@ -755,6 +771,7 @@ export const inngestFunctions = [
   classBoardSlackStandings,
   thanksgivingSlackStandings,
   christmasSlackStandings,
+  wrappedLaunchNotify,
   birthdaySlackDaily,
   producerMeetingScheduleDaily,
   meetingInvitesSend,

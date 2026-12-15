@@ -8,6 +8,7 @@ export function shellRoute(pathname: string, bare: boolean) {
   const isReviewRoute = isProjectRoute && segments[2] === "review";
   const isBareReview = isReviewRoute && bare;
   const isClassBoard = pathname === "/class-board";
+  const isWrapped = pathname === "/wrapped";
   return {
     segments,
     isDashboardRoute: segments[0] === "dashboard",
@@ -16,8 +17,8 @@ export function shellRoute(pathname: string, bare: boolean) {
     isProjectAssetsRoute: isProjectRoute && !isReviewRoute,
     isBareReview,
     isClassBoard,
-    /** Bare review and the class board fill the screen: no sidebar, top bar, tabs or assistant. */
-    hideChrome: isBareReview || isClassBoard,
+    /** Bare review, the class board and Wrapped fill the screen: no sidebar, top bar, tabs or assistant. */
+    hideChrome: isBareReview || isClassBoard || isWrapped,
     projectId: isProjectRoute ? segments[1]! : null,
     mediaId: isReviewRoute ? segments[3] ?? null : null
   };

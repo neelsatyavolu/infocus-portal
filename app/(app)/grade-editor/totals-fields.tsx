@@ -12,7 +12,7 @@ import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 /**
  * Total-view inputs shared by the desktop table and the phone sheet. Every edit here is
- * temporary: it changes this page and the CSV, never a saved grade.
+ * temporary (this page and the CSV only), except Livestream, which saves to the real grade.
  */
 
 type Size = "sm" | "touch";
@@ -115,16 +115,21 @@ export function CheckInsTotalField({
   );
 }
 
-/** "x/8 hrs" completed, then the livestream score (max 40 by default; can be set higher). */
+/**
+ * "x/8 hrs" completed, then the livestream score. Saved on blur to the student's real grade for
+ * this semester (may exceed the max, 40 by default); clearing it goes back to the hours-based score.
+ */
 export function LivestreamField({
   row,
   adjustments,
   update,
+  onSave,
   size = "sm"
 }: {
   row: TotalsRow;
   adjustments: TotalsAdjustments;
   update: Update;
+  onSave: () => void;
   size?: Size;
 }) {
   const policy = useClassPolicy();
@@ -143,10 +148,12 @@ export function LivestreamField({
         max={null}
         size={size}
         navKey="total-livestream"
+        title="Saves to the student's grade when you leave the box. Can be above the max. Clear it to go back to the hours-based score"
+        onBlur={onSave}
         onChange={(raw) => {
           // No cap: producers can award more than the max (e.g. for extra hours).
           const score = parseGradeScore(raw, Number.MAX_SAFE_INTEGER);
-          if (score !== undefined) update({ livestream: score });
+          if (score !== undefined && score !== "EXEMPT") update({ livestream: score });
         }}
       />
     </span>

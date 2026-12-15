@@ -10,6 +10,7 @@ import {
 } from "@/src/lib/livestream";
 import { prisma } from "@/src/lib/prisma";
 import { getClassPolicy } from "@/src/server/class-policy";
+import { loadLivestreamOverrides } from "@/src/server/livestream-grade-override";
 
 /** The semester `at` falls in, by the configured school years. */
 async function currentSemester(at: Date = new Date()) {
@@ -47,7 +48,8 @@ export async function completedLivestreamHoursForUser(
 }
 
 /**
- * Livestream points for the weighted grade. A student who has met the requirement (8 hours, or
+ * Livestream points for the weighted grade. A score typed in the Grade Editor for the semester
+ * replaces all of this (see livestream-grade-override.ts). Otherwise, a student who has met the requirement (8 hours, or
  * 4 managed livestreams for appointed managers) is graded right away; everyone else stays null
  * until two weeks before the semester ends, then gets whatever they have. Null while the semester
  * has no COMPLETED livestream (so an empty tracker is not a silent 0%).
@@ -74,14 +76,22 @@ export async function resolveLivestreamPointsByUserIds(
 
   const policy = await getClassPolicy();
   const semester = semesterForDate(at, policy);
-  const completedCount = await prisma.livestreamEvent.count({
-    where: {
-      status: "COMPLETED",
-      startsAt: { gte: semester.start, lte: semester.end }
-    }
-  });
-  if (completedCount === 0) {
+  const [completedCount, overrides] = await Promise.all([
+    prisma.livestreamEvent.count({
+      where: {
+        status: "COMPLETED",
+        startsAt: { gte: semester.start, lte: semester.end }
+      }
+    }),
+    loadLivestreamOverrides(userIds, semester.label)
+  ]);
+  // A score typed in the Grade Editor wins.
+  const withOverrides = () => {
+    for (const [userId, points] of overrides) result.set(userId, points);
     return result;
+  };
+  if (completedCount === 0) {
+    return withOverrides();
   }
 
   const released = livestreamGradesReleased(at, semester);
@@ -99,7 +109,7 @@ export async function resolveLivestreamPointsByUserIds(
       result.set(userId, points);
     }
   }
-  return result;
+  return withOverrides();
 }
 
 /**

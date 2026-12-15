@@ -126,6 +126,7 @@ model User {
   packageGrades                       PackageGrade[]
   packageTotalNote                    PackageTotalNote?
   associateGradedCycles               AssociateGradedCycles?
+  livestreamGradeOverrides            LivestreamGradeOverride[]
   packageProgressMemberships          PackageProgressMember[]
   packageProgressAssignments          PackageProgressRow[]            @relation("AssignedPackageProducer")
   packageProgressExecutiveAssignments PackageProgressRow[]            @relation("AssignedPackageExecutive")
@@ -1541,6 +1542,20 @@ model PackageTotalNote {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// A livestream score typed in the Grade Editor for one semester ("2026-27 S1"). It replaces the
+/// hours-based score everywhere and can exceed the max.
+model LivestreamGradeOverride {
+  id        String   @id @default(cuid())
+  userId    String
+  semester  String
+  points    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, semester])
 }
 
 /// Cycles an executive picked for an associate producer's grade (stored cycle numbers, both

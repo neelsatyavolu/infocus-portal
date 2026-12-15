@@ -137,6 +137,36 @@ export function useGradeTotals({
     scheduleNotesSave(userId, notes);
   }
 
+  /**
+   * Saves the Livestream box when it loses focus, if it differs from the saved score. A number
+   * replaces the hours-based score in the student's real grade; an empty box goes back to it.
+   */
+  async function saveLivestream(userId: string) {
+    const row = totalsRows.find((entry) => entry.userId === userId);
+    const typed = totalsAdjustments.get(userId)?.livestream ?? null;
+    const points = typeof typed === "number" ? typed : null;
+    if (!row || typed === "EXEMPT" || points === (row.livestreamPoints ?? null)) return;
+    try {
+      const response = await fetch(`/api/grades/admin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "setLivestream", userId, points })
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        data?: { livestreamPoints: number | null };
+        error?: { message?: string };
+      };
+      if (!response.ok || !payload.data) throw new Error(payload.error?.message ?? "Failed to save the livestream score.");
+      const livestreamPoints = payload.data.livestreamPoints;
+      const saved = { ...row, livestreamPoints };
+      seedRowsRef.current.set(userId, saved);
+      setTotalsRows((rows) => rows.map((entry) => (entry.userId === userId ? { ...entry, livestreamPoints } : entry)));
+      updateAdjustment(userId, { livestream: livestreamPoints });
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Failed to save the livestream score.");
+    }
+  }
+
   function markCheckInStale(userId: string) {
     staleCheckInTotalsRef.current.add(userId);
   }
@@ -154,6 +184,7 @@ export function useGradeTotals({
     getAdjustments,
     updateAdjustment,
     updateNotes,
+    saveLivestream,
     markCheckInStale
   };
 }

@@ -469,6 +469,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
   const totalsHandlers: TotalsRowHandlers = {
     onOpenStudent: (userId) => goToStudentView(userId),
     onUpdateAdjustment: totals.updateAdjustment,
+    onSaveLivestream: (userId) => void totals.saveLivestream(userId),
     onOpenNotes: setTotalsNotesUserId,
     onSaveGradedCycles: async (userId, cycleNumbers) => {
       try {
@@ -788,6 +789,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
           view={sheetTotalsView}
           notesState={totals.notesState[sheetTotalsView.row.userId] ?? "idle"}
           onUpdateAdjustment={totals.updateAdjustment}
+          onSaveLivestream={(userId) => void totals.saveLivestream(userId)}
           onUpdateNotes={totals.updateNotes}
           onClose={() => setSheetUserId(null)}
           onPrevious={stepSheet(sheetNeighbors.previous)}

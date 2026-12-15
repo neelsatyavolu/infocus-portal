@@ -76,6 +76,8 @@ function totalsGroups(
 export type TotalsRowHandlers = {
   onOpenStudent: (userId: string) => void;
   onUpdateAdjustment: (userId: string, patch: Partial<TotalsAdjustments>) => void;
+  /** Saves the typed livestream score to the student's real grade. */
+  onSaveLivestream: (userId: string) => void;
   onOpenNotes: (userId: string) => void;
   /** Executive picks of an associate producer's graded cycles (stored numbers; [] = automatic). */
   onSaveGradedCycles: (userId: string, cycleNumbers: number[]) => Promise<void>;
@@ -228,7 +230,7 @@ function TotalsGradeRow({
         <CheckInsTotalField row={row} adjustments={adjustments} checkInMax={summary.checkInMax} update={update} />
       </td>
       <td className={NUM_CELL}>
-        <LivestreamField row={row} adjustments={adjustments} update={update} />
+        <LivestreamField row={row} adjustments={adjustments} update={update} onSave={() => handlers.onSaveLivestream(row.userId)} />
       </td>
       <td className={NUM_CELL}>
         <PointsReadout stacked earned={row.participationEarned} possible={row.participationPossible} title={PARTICIPATION_HINT} />

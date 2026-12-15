@@ -4,6 +4,7 @@ const db = vi.hoisted(() => ({
   livestreamEvent: { count: vi.fn(), findMany: vi.fn() },
   livestreamAttendee: { findMany: vi.fn() },
   livestreamManager: { findMany: vi.fn() },
+  livestreamGradeOverride: { findMany: vi.fn() },
   platformRoleAssignment: { findMany: vi.fn() },
   user: { findMany: vi.fn() }
 }));
@@ -41,6 +42,7 @@ beforeEach(() => {
   db.livestreamEvent.count.mockResolvedValue(4);
   db.livestreamAttendee.findMany.mockResolvedValue(rows);
   db.livestreamManager.findMany.mockResolvedValue([]);
+  db.livestreamGradeOverride.findMany.mockResolvedValue([]);
   db.livestreamEvent.findMany.mockResolvedValue([]);
   db.platformRoleAssignment.findMany.mockResolvedValue([]);
 });
@@ -59,6 +61,15 @@ describe("adjusted livestream credit", () => {
     expect((await resolveLivestreamPointsByUserIds(["student"], now)).get("student")).toBeNull();
     expect(await completedLivestreamHoursForUser("student", semesterForDate(now))).toBe(4.25);
     expect((await completedLivestreamHoursByUserIds(["student"], semesterForDate(now))).get("student")).toBe(4.25);
+  });
+  it("uses a score typed in the Grade Editor, even above the max and before release", async () => {
+    db.livestreamGradeOverride.findMany.mockResolvedValue([{ userId: "student", points: 55 }]);
+    expect(await resolveLivestreamPointsForUser("student", at)).toBe(55);
+    expect(db.livestreamGradeOverride.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: { in: ["student"] }, semester: semesterForDate(at).label } })
+    );
+    db.livestreamEvent.count.mockResolvedValue(0);
+    expect(await resolveLivestreamPointsByUserIds(["student", "otto"], at)).toEqual(new Map([["student", 55], ["otto", null]]));
   });
   it("grades students who finished their hours right away", async () => {
     db.livestreamAttendee.findMany.mockResolvedValue([

@@ -33,6 +33,7 @@ export function TotalsRowSheet({
   view,
   notesState,
   onUpdateAdjustment,
+  onSaveLivestream,
   onUpdateNotes,
   onClose,
   onPrevious,
@@ -43,6 +44,7 @@ export function TotalsRowSheet({
   view: TotalsRowView;
   notesState: SaveStateValue;
   onUpdateAdjustment: (userId: string, patch: Partial<TotalsAdjustments>) => void;
+  onSaveLivestream: (userId: string) => void;
   onUpdateNotes: (userId: string, notes: string) => void;
   onClose: () => void;
   onPrevious: (() => void) | null;
@@ -112,7 +114,7 @@ export function TotalsRowSheet({
             <CheckInsTotalField row={row} adjustments={adjustments} checkInMax={summary.checkInMax} update={update} size="touch" />
           </Line>
           <Line label={`Livestream (out of ${livestreamMaxPoints(policy)})`}>
-            <LivestreamField row={row} adjustments={adjustments} update={update} size="touch" />
+            <LivestreamField row={row} adjustments={adjustments} update={update} onSave={() => onSaveLivestream(row.userId)} size="touch" />
           </Line>
           <Line label="Participation" title={PARTICIPATION_HINT}>
             <PointsReadout earned={row.participationEarned} possible={row.participationPossible} />

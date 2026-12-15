@@ -42,6 +42,9 @@ import { loadGradeEditorParticipation } from "@/src/server/grade-editor-particip
 import { loadGradeEditorCredits } from "@/src/server/grade-editor-credits";
 import { loadAssociateGradedCycles, saveAssociateGradedCycles } from "@/src/server/associate-graded-cycles";
 import { loadStudentGradebookView } from "@/src/server/student-grades-view";
+import { notifyLivestreamGrade, saveLivestreamOverride } from "@/src/server/livestream-grade-override";
+import { resolveLivestreamPointsForUser } from "@/src/server/livestream-credit";
+import { livestreamMaxPoints, semesterForDate } from "@/src/lib/livestream";
 
 const gradeHistorySelect = {
   eventType: true,
@@ -96,8 +99,16 @@ const setCheckInSchema = z.object({
   points: z.union([z.number().int().min(0).max(100), z.enum(["UNGRADED", "EXEMPT"])]).nullable()
 });
 
+const setLivestreamSchema = z.object({
+  action: z.literal("setLivestream"),
+  userId: z.string().min(1),
+  // Replaces the hours-based score for this semester (may exceed the max); null goes back to it.
+  points: z.number().int().min(0).max(1000).nullable()
+});
+
 const requestSchema = z.discriminatedUnion("action", [
   saveGradeSchema,
+  setLivestreamSchema,
   setPublishSchema,
   setTurnedInDateSchema,
   setTotalNotesSchema,
@@ -744,6 +755,20 @@ export async function POST(request: Request) {
     const nonGradableEmails = await loadNonGradableEmails();
     if (isExcludedFromGrading({ name: null, email: targetUser.email }, nonGradableEmails)) {
       return fail("Advisers, executive producers, and the super admin are not included in the gradebook.", 400);
+    }
+
+    if (payload.action === "setLivestream") {
+      const policy = await getClassPolicy();
+      const now = new Date();
+      const before = await resolveLivestreamPointsForUser(payload.userId, now);
+      await saveLivestreamOverride(payload.userId, semesterForDate(now, policy).label, payload.points);
+      const livestreamPoints = await resolveLivestreamPointsForUser(payload.userId, now);
+      if (livestreamPoints !== before) {
+        afterResponse("notifyLivestreamGrade", () =>
+          notifyLivestreamGrade(targetUser, livestreamPoints, livestreamMaxPoints(policy))
+        );
+      }
+      return ok({ livestreamPoints });
     }
 
     if (payload.action === "setCheckIn") {

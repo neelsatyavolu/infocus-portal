@@ -3,7 +3,7 @@
 import type { TotalsAdjustments } from "@/src/lib/grade-editor-csv";
 import { gradeScoreInput, parseGradeScore } from "@/src/lib/grade-score";
 import { useClassPolicy } from "@/components/class-policy-provider";
-import { livestreamMaxPoints, livestreamRequiredHours } from "@/src/lib/livestream";
+import { livestreamRequiredHours } from "@/src/lib/livestream";
 import { cn } from "@/src/lib/utils";
 import type { TotalsCycleEntry, TotalsRow } from "./grade-editor-types";
 import { clampNonNegative, nextCycleOverrides } from "./grade-editor-utils";
@@ -115,7 +115,7 @@ export function CheckInsTotalField({
   );
 }
 
-/** "x/8 hrs" completed, then the livestream score out of the configured max (40). */
+/** "x/8 hrs" completed, then the livestream score (max 40 by default; can be set higher). */
 export function LivestreamField({
   row,
   adjustments,
@@ -144,7 +144,8 @@ export function LivestreamField({
         size={size}
         navKey="total-livestream"
         onChange={(raw) => {
-          const score = parseGradeScore(raw, livestreamMaxPoints(policy));
+          // No cap: producers can award more than the max (e.g. for extra hours).
+          const score = parseGradeScore(raw, Number.MAX_SAFE_INTEGER);
           if (score !== undefined) update({ livestream: score });
         }}
       />

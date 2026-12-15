@@ -70,6 +70,7 @@ export function GradesOverview({
           livestreamPoints={estimated?.packages.livestreamPoints ?? null}
           livestreamHours={livestreamHours}
           requiredHours={requiredHours}
+          managedLivestreams={gradebook?.managedLivestreams ?? null}
           portfolioPoints={estimated?.portfolio.points ?? null}
           portfolioFeedback={gradebook?.portfolioFeedback ?? ""}
           newKeys={newKeys}

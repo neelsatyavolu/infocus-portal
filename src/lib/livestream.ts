@@ -172,6 +172,21 @@ export function livestreamPointsFromManagedCount(managedCount: number, policy: L
   return (counted * livestreamMaxPoints(policy)) / REQUIRED_MANAGED_LIVESTREAMS;
 }
 
+/**
+ * What a student's livestream progress counts: managed livestreams for appointed managers
+ * (`managedCount` is null for everyone else), completed hours otherwise.
+ */
+export function livestreamProgress(input: {
+  hours: number;
+  requiredHours: number;
+  managedCount: number | null | undefined;
+}): { done: number; required: number; unit: "managed" | "hours" } {
+  if (input.managedCount !== null && input.managedCount !== undefined) {
+    return { done: input.managedCount, required: REQUIRED_MANAGED_LIVESTREAMS, unit: "managed" };
+  }
+  return { done: input.hours, required: input.requiredHours, unit: "hours" };
+}
+
 /** Schedule order: today and later first, then events from earlier days (each by date). */
 export function upcomingLivestreamsFirst<T extends { startsAt: string | Date }>(events: T[], now: Date = new Date()): T[] {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();

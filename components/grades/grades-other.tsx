@@ -9,7 +9,7 @@ import { OTHER_BODY_CLASS, OTHER_LIVESTREAM_CLASS, OTHER_PORTFOLIO_CLASS } from 
 import { LIVESTREAM_SEEN_KEY, PORTFOLIO_SEEN_KEY } from "@/components/grades/grades-seen";
 import { useClassPolicy } from "@/components/class-policy-provider";
 import { gradeWeights } from "@/src/lib/grading";
-import { livestreamMaxPoints } from "@/src/lib/livestream";
+import { livestreamMaxPoints, livestreamProgress } from "@/src/lib/livestream";
 import { cn } from "@/src/lib/utils";
 
 /**
@@ -21,6 +21,7 @@ export function GradesOther({
   livestreamPoints,
   livestreamHours,
   requiredHours,
+  managedLivestreams,
   portfolioPoints,
   portfolioFeedback,
   newKeys,
@@ -29,6 +30,8 @@ export function GradesOther({
   livestreamPoints: number | null;
   livestreamHours: number;
   requiredHours: number;
+  /** Appointed livestream managers are graded on managed livestreams; null for everyone else. */
+  managedLivestreams?: number | null;
   portfolioPoints: number | null;
   portfolioFeedback: string;
   newKeys: ReadonlySet<string>;
@@ -37,8 +40,9 @@ export function GradesOther({
 }) {
   const policy = useClassPolicy();
   const livestreamMax = livestreamMaxPoints(policy);
-  const hours = formatHours(livestreamHours);
-  const required = formatHours(requiredHours);
+  const progress = livestreamProgress({ hours: livestreamHours, requiredHours, managedCount: managedLivestreams });
+  const done = formatHours(progress.done);
+  const required = formatHours(progress.required);
   const weights = gradeWeights(policy.grading);
   const portfolioWeight = weightLabel(weights.portfolio);
   const packagesWeight = weightLabel(weights.packages);
@@ -58,14 +62,15 @@ export function GradesOther({
           points={<Points value={livestreamPoints} max={livestreamMax} />}
         />
         <ProgressBar
-          value={livestreamHours}
-          max={Math.max(requiredHours, 1)}
-          label="Livestream hours completed"
+          value={progress.done}
+          max={Math.max(progress.required, 1)}
+          label={progress.unit === "managed" ? "Managed livestreams completed" : "Livestream hours completed"}
           className="mt-3"
         />
         <p className="mt-2 text-xs leading-snug text-muted-foreground">
-          {hours}/{required} hours completed, counted in Packages ({packagesWeight}). Full credit is {required}{" "}
-          hours ({livestreamMax} points, {policy.grading.livestream.pointsPerHour} per hour). Partial hours scale linearly.
+          {progress.unit === "managed"
+            ? `${done}/${required} managed livestreams completed, counted in Packages (${packagesWeight}). As a livestream manager, full credit is ${required} managed livestreams (${livestreamMax} points, ${livestreamMax / progress.required} each).`
+            : `${done}/${required} hours completed, counted in Packages (${packagesWeight}). Full credit is ${required} hours (${livestreamMax} points, ${policy.grading.livestream.pointsPerHour} per hour). Partial hours scale linearly.`}
         </p>
       </section>
 

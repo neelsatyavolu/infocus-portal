@@ -2,7 +2,7 @@ import { livestreamRequiredHours, semesterForDate } from "@/src/lib/livestream";
 import { buildParticipationWeeks, type GradebookCheckIn, type GradebookWeek } from "@/src/lib/student-gradebook";
 import { prisma } from "@/src/lib/prisma";
 import { getClassPolicy } from "@/src/server/class-policy";
-import { completedLivestreamHoursForUser } from "@/src/server/livestream-credit";
+import { completedLivestreamHoursForUser, managedLivestreamCountsByUserIds } from "@/src/server/livestream-credit";
 import { loadScheduleOverrides } from "@/src/server/school-calendar-overrides";
 
 export type StudentGradebookExtras = {
@@ -14,6 +14,8 @@ export type StudentGradebookExtras = {
   weeks: GradebookWeek[];
   livestreamHours: number;
   requiredLivestreamHours: number;
+  /** Managed livestreams this semester for an appointed livestream manager; null for everyone else. */
+  managedLivestreams: number | null;
   portfolioFeedback: string;
   portfolioLink: string | null;
   checkIns: GradebookCheckIn[];
@@ -27,7 +29,7 @@ export async function loadGradebookExtras(
   const policy = await getClassPolicy();
   const semester = semesterForDate(new Date(), policy);
 
-  const [participation, portfolio, livestreamHours, overrides] = await Promise.all([
+  const [participation, portfolio, livestreamHours, managedByUser, overrides] = await Promise.all([
     prisma.participationEntry.findMany({
       where: {
         userId,
@@ -40,6 +42,7 @@ export async function loadGradebookExtras(
       select: { feedback: true, link: true }
     }),
     completedLivestreamHoursForUser(userId, semester),
+    managedLivestreamCountsByUserIds([userId], semester),
     loadScheduleOverrides()
   ]);
 
@@ -59,6 +62,7 @@ export async function loadGradebookExtras(
     }),
     livestreamHours,
     requiredLivestreamHours: livestreamRequiredHours(policy),
+    managedLivestreams: managedByUser.get(userId) ?? null,
     portfolioFeedback: portfolio?.feedback ?? "",
     portfolioLink: portfolio?.link ?? null,
     checkIns:

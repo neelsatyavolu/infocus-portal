@@ -292,6 +292,7 @@ export default function GradesClient({
                     weeks={weeks}
                     livestreamHours={gradebook?.livestreamHours ?? 0}
                     requiredHours={gradebook?.requiredLivestreamHours ?? livestreamRequiredHours(policy)}
+                    managedLivestreams={gradebook?.managedLivestreams ?? null}
                   />
                 )
               : null}

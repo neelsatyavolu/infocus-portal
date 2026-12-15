@@ -38,6 +38,7 @@ type StudentGradebookPayload = {
     weeks: GradebookWeek[];
     livestreamHours: number;
     requiredLivestreamHours: number;
+    managedLivestreams?: number | null;
   };
 };
 
@@ -242,6 +243,7 @@ export function StudentGradebookPanel({
           weeks={payload?.gradebook.weeks ?? []}
           livestreamHours={payload?.gradebook.livestreamHours ?? 0}
           requiredHours={payload?.gradebook.requiredLivestreamHours ?? livestreamRequiredHours(policy)}
+          managedLivestreams={payload?.gradebook.managedLivestreams ?? null}
           intro={false}
         />
       )}

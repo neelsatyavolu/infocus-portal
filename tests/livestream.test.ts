@@ -5,6 +5,7 @@ import {
   livestreamMaxPoints,
   livestreamPointsFromHours,
   livestreamPointsFromManagedCount,
+  livestreamProgress,
   livestreamRequiredHours,
   REQUIRED_LIVESTREAM_HOURS,
   semesterBounds,
@@ -176,6 +177,25 @@ describe("livestream hour credit", () => {
     expect(livestreamPointsFromHours(5, policy)).toBe(15);
     expect(livestreamPointsFromHours(20, policy)).toBe(30);
     expect(livestreamPointsFromManagedCount(2, policy)).toBe(15);
+  });
+});
+
+describe("livestreamProgress", () => {
+  it("counts managed livestreams for an appointed manager, not hours", () => {
+    expect(livestreamProgress({ hours: 3, requiredHours: 8, managedCount: 5 })).toEqual({
+      done: 5,
+      required: 4,
+      unit: "managed"
+    });
+  });
+
+  it("counts hours for everyone else", () => {
+    expect(livestreamProgress({ hours: 3, requiredHours: 8, managedCount: null })).toEqual({
+      done: 3,
+      required: 8,
+      unit: "hours"
+    });
+    expect(livestreamProgress({ hours: 3, requiredHours: 8, managedCount: undefined }).unit).toBe("hours");
   });
 });
 

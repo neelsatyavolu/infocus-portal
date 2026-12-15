@@ -31,7 +31,7 @@ import { formatHours, pctOf, weightLabel } from "@/components/grades/grade-math"
 import { WhatIfRail, type WeightedCategory } from "@/components/grades/what-if-rail";
 import type { GradeScore } from "@/src/lib/grade-score";
 import { gradeWeights } from "@/src/lib/grading";
-import { livestreamMaxPoints } from "@/src/lib/livestream";
+import { livestreamMaxPoints, livestreamProgress } from "@/src/lib/livestream";
 import { useClassPolicy } from "@/components/class-policy-provider";
 import { cycleSemesterTerm, parseSemesterTerm, cycleNumberInSemester } from "@/src/lib/package-grades";
 import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
@@ -46,6 +46,11 @@ type GroupKey = "semester" | "packages" | "participation" | "other";
 type OpenGroups = Record<GroupKey, boolean>;
 
 const DEFAULT_OPEN: OpenGroups = { semester: true, packages: true, participation: true, other: true };
+
+function livestreamSub(progress: ReturnType<typeof livestreamProgress>) {
+  const counted = `${formatHours(progress.done)}/${formatHours(progress.required)}`;
+  return progress.unit === "managed" ? `${counted} managed livestreams completed` : `${counted} hours completed`;
+}
 
 function isOpenGroups(value: unknown): value is OpenGroups {
   if (typeof value !== "object" || value === null) return false;
@@ -70,6 +75,7 @@ export function AllGradesView({
   weeks,
   livestreamHours,
   requiredHours,
+  managedLivestreams = null,
   title = "All Grades",
   description = "Schoology-style gradebook. Edit any score to try a what-if. Ungraded stays N/A until you fill it in.",
   semesterTerm,
@@ -82,6 +88,8 @@ export function AllGradesView({
   weeks: GradebookWeek[];
   livestreamHours: number;
   requiredHours: number;
+  /** Appointed livestream managers are graded on managed livestreams; null for everyone else. */
+  managedLivestreams?: number | null;
   title?: string;
   description?: string;
   semesterTerm?: 1 | 2;
@@ -202,7 +210,7 @@ export function AllGradesView({
     {
       id: "livestream",
       name: "Livestream",
-      sub: `${formatHours(livestreamHours)}/${formatHours(requiredHours)} hours completed`,
+      sub: livestreamSub(livestreamProgress({ hours: livestreamHours, requiredHours, managedCount: managedLivestreams })),
       official: livestreamOfficial,
       max: livestreamMax,
       value: overrides.livestream !== undefined ? overrides.livestream : livestreamOfficial,

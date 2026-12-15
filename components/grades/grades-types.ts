@@ -45,6 +45,8 @@ export type GradebookPayload = {
   weeks: GradebookWeek[];
   livestreamHours: number;
   requiredLivestreamHours: number;
+  /** Managed livestreams for an appointed livestream manager (null otherwise). Older payloads omit it. */
+  managedLivestreams?: number | null;
   portfolioFeedback: string;
   /** The student's own link for this semester (null when none). Older payloads omit it. */
   portfolioLink?: string | null;

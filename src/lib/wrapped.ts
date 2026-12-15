@@ -3,8 +3,11 @@ import type { WrappedArchetype, WrappedStats, WrappedTrack } from "@/src/lib/wra
 
 /** Wrapped unlocks for everyone at 12:00 PM Pacific on Tuesday, Dec 15, 2026 (PST = UTC−8). */
 export const WRAPPED_RELEASE_AT = new Date("2026-12-15T20:00:00.000Z");
-/** After this, /wrapped and shared links stop working (semester 2 is well under way). */
-export const WRAPPED_CLOSES_AT = new Date("2027-02-01T08:00:00.000Z");
+/**
+ * Two weeks to come back and rewatch (the Home card stays up the whole time): 12:00 PM Pacific,
+ * Tuesday Dec 29. After this, /wrapped and shared links stop working.
+ */
+export const WRAPPED_CLOSES_AT = new Date("2026-12-29T20:00:00.000Z");
 
 export const WRAPPED_PATH = "/wrapped";
 

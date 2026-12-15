@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { WRAPPED_PATH } from "@/src/lib/wrapped";
 
-/** Top of Home once Wrapped is out: an Ink plate with the green strip (DESIGN.md §14) and one way in. */
+/** Top of Home for the two weeks Wrapped is out (watched or not): an Ink plate with the green strip (DESIGN.md §14). */
 export function WrappedHomeCard() {
   return (
     <Link
@@ -14,7 +14,7 @@ export function WrappedHomeCard() {
           NEW · SEMESTER 1
         </span>
         <span className="text-xl font-semibold tracking-tight sm:text-2xl">Your InFocus Wrapped is here</span>
-        <span className="text-sm text-[#DCE2DE]">Your packages, shows, notes and holiday leaderboards.</span>
+        <span className="text-sm text-[#DCE2DE]">Your packages, shows and holiday leaderboards. Rewatch it anytime until Dec 29.</span>
       </span>
       <span className="shrink-0 rounded-md bg-[var(--brand-fill)] px-4 py-2.5 text-sm font-medium text-[var(--on-brand)] group-hover:bg-[var(--brand-fill-hover)]">
         Watch it

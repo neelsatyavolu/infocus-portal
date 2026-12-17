@@ -54,5 +54,11 @@ describe("collectPublicTableDump", () => {
     expect(out).not.toContain("_prisma_migrations");
     expect(queries).toContain("FETCH 1 FROM hub_backup_rows");
     expect(queries).toContain("FETCH 200 FROM hub_backup_rows");
+    // Floats cast to text keep every digit only with extra_float_digits above 0.
+    expect(queries).toContain("SET LOCAL extra_float_digits = 3");
+    // Postgres renders each value as text, the form COPY reads back (arrays as {a,b}, not JSON).
+    expect(queries).toContain(
+      'DECLARE hub_backup_rows NO SCROLL CURSOR FOR SELECT "id"::text AS "id", "name"::text AS "name" FROM "Alpha"'
+    );
   });
 });

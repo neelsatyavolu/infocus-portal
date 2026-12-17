@@ -160,7 +160,8 @@ export function csvEscape(value: unknown): string {
     text = String(value);
   }
 
-  if (/[",\n\r\\]/.test(text)) {
+  // COPY csv reads an unquoted empty field as NULL, so an empty string must be quoted.
+  if (text === "" || /[",\n\r\\]/.test(text)) {
     return `"${text.replaceAll('"', '""')}"`;
   }
   return text;
@@ -492,6 +493,8 @@ export async function collectPublicTableDump(
   await client.connect();
   try {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
+    // Values are read as text (streamTableRows); without this a double loses digits (200.9566362926671 -> 200.956636292667).
+    await client.query("SET LOCAL extra_float_digits = 3");
     const tables = await client.query<{ table_name: string }>(
       `SELECT table_name
        FROM information_schema.tables
@@ -556,7 +559,10 @@ export async function collectPublicTableDump(
 
 async function streamTableRows(client: Client, table: string, columns: string[], batchRows: number, write: DumpWriter) {
   const cursor = "hub_backup_rows";
-  await client.query(`DECLARE ${cursor} NO SCROLL CURSOR FOR SELECT ${columns.map(quoteIdent).join(", ")} FROM ${quoteIdent(table)}`);
+  // Each value comes back as Postgres's own text form, which COPY reads back exactly
+  // (text[] as {a,b}; the pg driver would turn it into a JS array and the dump into JSON).
+  const select = columns.map((column) => `${quoteIdent(column)}::text AS ${quoteIdent(column)}`).join(", ");
+  await client.query(`DECLARE ${cursor} NO SCROLL CURSOR FOR SELECT ${select} FROM ${quoteIdent(table)}`);
   for (;;) {
     const batch = await client.query<Record<string, unknown>>(`FETCH ${batchRows} FROM ${cursor}`);
     if (batch.rows.length > 0) {

@@ -122,6 +122,12 @@ describe("sql dump", () => {
     expect(csvEscape("\\.")).toBe('"\\."');
   });
 
+  it("keeps an empty string distinct from NULL", () => {
+    // COPY csv reads an unquoted empty field as NULL and a quoted one as ''.
+    expect(csvEscape("")).toBe('""');
+    expect(csvEscape(null)).toBe("");
+  });
+
   it("builds COPY sql for public tables and skips _prisma_migrations", () => {
     const sql = buildSqlDump({
       at: new Date("2026-09-02T15:00:12.000Z"),

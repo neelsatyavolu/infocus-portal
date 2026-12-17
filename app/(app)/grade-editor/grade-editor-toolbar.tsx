@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { ArrowUpDown, Download, RotateCw, Save } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Download, FileCode, FileSpreadsheet, RotateCw, Save } from "lucide-react";
 import { ActionBar, CONTROL_HEIGHT, type ControlSize } from "@/components/kit/action-bar";
 import { FilterChips } from "@/components/kit/filter-chips";
 import { IconButton } from "@/components/kit/icon-button";
@@ -15,6 +15,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/src/lib/utils";
 import { useClassPolicy } from "@/components/class-policy-provider";
 import { latePolicyHint, latePolicyShort, type CycleFilter, type SortBy, type ViewMode } from "./grade-editor-types";
+import { downloadGradebook } from "./download-gradebook";
 import { STATUS_TONE } from "./grade-editor-utils";
 
 const SORT_LABELS: Record<SortBy, string> = { firstName: "First name", lastName: "Last name" };
@@ -48,11 +49,28 @@ export function SortSelect({
   );
 }
 
-const CSV_TITLE = "Every reporter, in the current sort (search and filters don't apply)";
+const GRADEBOOK_CSV_HINT = "Every student: each cycle, check-in and day of participation";
+const VIEWER_HINT = "A backup grade viewer that opens offline";
+
+/** Download: the full gradebook CSV, the backup grade viewer (HTML), or this table as shown. */
+function downloadEntries(viewMode: "cycle" | "total", onDownloadCsv: () => void, csvDisabled: boolean): MenuEntry[] {
+  return [
+    { key: "gradebook-csv", label: "Full gradebook (CSV)", icon: FileSpreadsheet, hint: GRADEBOOK_CSV_HINT, onSelect: () => downloadGradebook("csv") },
+    { key: "gradebook-html", label: "Backup grade viewer (HTML)", icon: FileCode, hint: VIEWER_HINT, onSelect: () => downloadGradebook("html") },
+    {
+      key: "csv",
+      label: viewMode === "cycle" ? "This cycle's table (CSV)" : "Totals table (CSV)",
+      icon: Download,
+      hint: "Every reporter, in the current sort",
+      disabled: csvDisabled,
+      onSelect: onDownloadCsv
+    }
+  ];
+}
 const SAVE_ALL_TITLE = "Save every unsaved row now (rows also save on their own)";
 
 /**
- * Row 1 of the work panel. From md: search and sort at the start; Refresh, Download CSV and
+ * Row 1 of the work panel. From md: search and sort at the start; Refresh, Download (menu) and
  * (cycle view) Save all at the end. On phones it is one 40px row: search, then a ⋯ menu with the
  * sort and the same three actions. Search only narrows what's shown: Save all, Publish all and
  * the CSV always cover every reporter.
@@ -100,7 +118,9 @@ export function GradeEditorToolbar({
     })),
     "separator",
     { key: "refresh", label: refreshing ? "Refreshing…" : "Refresh", icon: RotateCw, disabled: refreshDisabled || refreshing, onSelect: onRefresh },
-    { key: "csv", label: "Download CSV", icon: Download, hint: "Every reporter, in the current sort", disabled: csvDisabled, onSelect: onDownloadCsv },
+    { type: "label", label: "Download" },
+    ...downloadEntries(viewMode, onDownloadCsv, csvDisabled),
+    "separator",
     {
       key: "save-all",
       label: savingAll ? "Saving…" : dirtyCount > 0 ? `Save all · ${dirtyCount}` : "Save all",
@@ -137,10 +157,17 @@ export function GradeEditorToolbar({
           disabled={refreshDisabled}
           onClick={onRefresh}
         />
-        <Button type="button" variant="outline" onClick={onDownloadCsv} disabled={csvDisabled} title={CSV_TITLE} className="shrink-0">
-          <Download aria-hidden />
-          Download CSV
-        </Button>
+        <ActionMenu
+          label="Download grades"
+          items={downloadEntries(viewMode, onDownloadCsv, csvDisabled)}
+          trigger={
+            <Button type="button" variant="outline" className="shrink-0">
+              <Download aria-hidden />
+              Download
+              <ChevronDown aria-hidden />
+            </Button>
+          }
+        />
         {viewMode === "cycle" ? (
           <Button type="button" variant="outline" onClick={onSaveAll} disabled={saveAllDisabled} title={SAVE_ALL_TITLE} className="shrink-0">
             {savingAll ? <Spinner /> : <Save aria-hidden />}

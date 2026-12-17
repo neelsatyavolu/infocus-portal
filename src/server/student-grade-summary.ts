@@ -11,7 +11,13 @@ import { loadAssociateGradedCycles } from "@/src/server/associate-graded-cycles"
 import { approvedExtensionDaysFor, effectiveDeadline } from "@/src/lib/package-extensions";
 import { getPlatformRoleForEmail } from "@/src/lib/platform-admin";
 import { unresolvedFinalCutPoints } from "@/src/lib/package-revisions";
-import { checkInGradeForProgress, checkInOverrides, cycleCheckInDates } from "@/src/lib/package-stages";
+import {
+  checkInGradeForProgress,
+  checkInOverrides,
+  cycleCheckInDates,
+  releasedCheckInScores,
+  type CheckInScores
+} from "@/src/lib/package-stages";
 import { prisma } from "@/src/lib/prisma";
 import { semesterForDate } from "@/src/lib/livestream";
 import { getClassPolicy } from "@/src/server/class-policy";
@@ -110,16 +116,22 @@ export async function buildGradeSummary(
     });
   });
 
+  // Each stage's own score too (null = not released yet), for the detailed grade export.
+  const checkInScores: CheckInScores[] = [];
   const checkInGrades = cycleNumbers.map((cycleNumber) => {
     const cycle = cycleByNumber.get(cycleNumber);
     const row = rowByCycle.get(cycleNumber);
     if (associate && !row) {
-      return checkInGradeForProgress({ now, dates: {}, row: null, pointsPerCheckIn: grading.packages.checkInPoints });
+      const grade = checkInGradeForProgress({ now, dates: {}, row: null, pointsPerCheckIn: grading.packages.checkInPoints });
+      checkInScores.push(releasedCheckInScores(grade, {}, now, {}, grading.packages.checkInPoints));
+      return grade;
     }
-    return checkInGradeForProgress({
+    const dates = cycle ? cycleCheckInDates(cycle, approvedExtensionDaysFor(row, userId)) : {};
+    const overrides = checkInOverrides(gradeByCycle.get(cycleNumber));
+    const grade = checkInGradeForProgress({
       now,
-      dates: cycle ? cycleCheckInDates(cycle, approvedExtensionDaysFor(row, userId)) : {},
-      overrides: checkInOverrides(gradeByCycle.get(cycleNumber)),
+      dates,
+      overrides,
       pointsPerCheckIn: grading.packages.checkInPoints,
       row: row
         ? {
@@ -134,6 +146,8 @@ export async function buildGradeSummary(
           }
         : null
     });
+    checkInScores.push(releasedCheckInScores(grade, dates, now, overrides, grading.packages.checkInPoints));
+    return grade;
   });
   const quota = applyCycleRequirementQuota(
     cycleNumbers.map((cycleNumber, index) => {
@@ -199,6 +213,9 @@ export async function buildGradeSummary(
     countedCheckInPoints: quota.countedCheckInPoints,
     countedCheckInPossible: quota.countedCheckInPossible,
     checkInStages,
+    checkInScores,
+    /** EXEMPT / UNGRADED per cycle (its final cut leaves the grade); null otherwise. */
+    finalCutStates: cycleNumbers.map((cycleNumber) => gradeByCycle.get(cycleNumber)?.finalCutState ?? null),
     livestreamPoints: effectiveLivestream,
     participationEarned,
     participationPossible,

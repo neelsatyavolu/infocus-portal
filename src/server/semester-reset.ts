@@ -5,6 +5,11 @@ import { prisma } from "@/src/lib/prisma";
 import { CUSTOM_QUEUE_CYCLE_NUMBER } from "@/src/lib/publishing-queue";
 import { todayDateKey } from "@/src/lib/show-assignment";
 import { semesterGradesForReset } from "@/src/server/semester-grades";
+import {
+  SEMESTER_RESET_CATEGORIES,
+  type SemesterResetCategory,
+  withImpliedSemesterCategories
+} from "@/src/lib/semester-reset";
 
 export type SemesterTerm = 1 | 2;
 
@@ -56,6 +61,8 @@ export type SemesterResetSummary = {
   grades: number;
   extensionRequests: number;
   producerNotes: number;
+  /** Cycles whose focus and dates are cleared. */
+  cycles: number;
   /** Set when this semester can't be reset yet (it is the current one). Preview only. */
   blockedReason?: string | null;
 };
@@ -93,13 +100,14 @@ async function currentSemesterReason(term: SemesterTerm) {
 /** What a reset of `term` would remove, for the confirm dialog. */
 export async function previewSemesterReset(term: SemesterTerm): Promise<SemesterResetSummary> {
   const cycleNumber = cycleRange(term);
-  const [packagesKept, packagesTotal, mediaRemoved, grades, extensionRequests, producerNotes, blockedReason] = await Promise.all([
+  const [packagesKept, packagesTotal, mediaRemoved, grades, extensionRequests, producerNotes, cycles, blockedReason] = await Promise.all([
     prisma.packageProgressRow.count({ where: { cycleNumber, ...QUEUE_PACKAGE } }),
     prisma.packageProgressRow.count({ where: { cycleNumber } }),
     prisma.mediaItem.count({ where: semesterMediaWhere(cycleNumber) }),
     prisma.packageGrade.count({ where: { cycleNumber } }),
     prisma.packageExtensionRequest.count({ where: { cycleNumber } }),
     prisma.memberProducerNote.count({ where: { cycleNumber } }),
+    prisma.packageCycle.count({ where: { cycleNumber } }),
     currentSemesterReason(term)
   ]);
   return {
@@ -110,6 +118,7 @@ export async function previewSemesterReset(term: SemesterTerm): Promise<Semester
     grades,
     extensionRequests,
     producerNotes,
+    cycles,
     blockedReason
   };
 }
@@ -129,18 +138,89 @@ export async function previewSemesterReset(term: SemesterTerm): Promise<Semester
  * - Resetting semester 1 turns on semester 2's cycles; resetting semester 2 goes back to semester 1.
  * Members, general producer notes, the publishing queue and everything outside package cycles stay.
  */
-export async function resetSemester(input: { term: SemesterTerm; actorUserId: string }): Promise<SemesterResetSummary> {
+type ResetOp = { count?: Exclude<keyof SemesterResetSummary, "term" | "packagesKept" | "blockedReason">; op: Prisma.PrismaPromise<unknown> };
+
+/** The package work: queue packages keep their row (moved to cycle 0), every other package is deleted. */
+function packageOps(cycleNumber: Prisma.IntFilter, keptIds: string[]): ResetOp[] {
+  const keptRows = { rowId: { in: keptIds } };
+  return [
+    { op: prisma.packageStageMedia.deleteMany({ where: keptRows }) },
+    { op: prisma.packageStageComment.deleteMany({ where: keptRows }) },
+    { op: prisma.packageStageCommentRead.deleteMany({ where: keptRows }) },
+    { op: prisma.packageProofOfContact.deleteMany({ where: keptRows }) },
+    { op: prisma.packageFinalCutScore.deleteMany({ where: keptRows }) },
+    { op: prisma.packageOfCycleVote.deleteMany({ where: keptRows }) },
+    { op: prisma.packageReviewNotice.deleteMany({ where: { progressRowId: { in: keptIds } } }) },
+    { op: prisma.packageApproval.deleteMany({ where: { progressRowId: { in: keptIds } } }) },
+    { op: prisma.hubChat.deleteMany({ where: { packageRowId: { in: keptIds } } }) },
+    {
+      op: prisma.packageProgressRow.updateMany({
+        where: { id: { in: keptIds } },
+        data: { cycleNumber: CUSTOM_QUEUE_CYCLE_NUMBER, initialCutMediaItemId: null, stageNotes: Prisma.DbNull }
+      })
+    },
+    // Cascades to members and the rest of each package's stage work.
+    { count: "packagesDeleted", op: prisma.packageProgressRow.deleteMany({ where: { cycleNumber } }) }
+  ];
+}
+
+function cycleOps(cycleNumber: Prisma.IntFilter): ResetOp[] {
+  return [
+    {
+      count: "cycles",
+      op: prisma.packageCycle.updateMany({
+        where: { cycleNumber },
+        data: {
+          focus: "",
+          pitchingDate: null,
+          proofOfContactDate: null,
+          aRollBRollDate: null,
+          initialCutDate: null,
+          finalCutDate: null,
+          packageOfCycleReleasedAt: null
+        }
+      })
+    },
+    {
+      op: prisma.programSetting.updateMany({
+        where: { classBoardCycleNumber: cycleNumber },
+        data: { classBoardCycleNumber: null }
+      })
+    }
+  ];
+}
+
+/**
+ * Clears a finished semester, in one transaction, removing only the picked `categories` (all when
+ * left out; see src/lib/semester-reset.ts, packages always bring videos and extension requests):
+ * - videos: A-roll/B-roll clips and Initial Cuts go to Recently deleted (the nightly purge removes
+ *   the files from Drive 7 days later, so a mistake can still be restored). Never a Final Cut.
+ * - packages: packages the publishing queue needs move to cycle 0 with their members, Final Cut,
+ *   toss, bylines, show date and YouTube record; their stage work (comments, approvals, proofs of
+ *   contact, scores, votes, chats) is deleted. Every other package of the semester is deleted,
+ *   with its roster.
+ * - grades (with history), extensions, notes (per-cycle producer notes), cycles (focus and dates).
+ * Always: every student's final grade is saved first (or the finalized ones kept) for 14 days
+ * (src/server/semester-grades.ts), and resetting semester 1 turns on semester 2's cycles;
+ * resetting semester 2 goes back to semester 1.
+ * Members, general producer notes, the publishing queue and everything outside package cycles stay.
+ */
+export async function resetSemester(input: {
+  term: SemesterTerm;
+  actorUserId: string;
+  categories?: readonly SemesterResetCategory[];
+}): Promise<SemesterResetSummary> {
   const blockedReason = await currentSemesterReason(input.term);
   if (blockedReason) {
     throw new SemesterResetError(blockedReason);
   }
+  const picked = new Set(withImpliedSemesterCategories(input.categories ?? SEMESTER_RESET_CATEGORIES));
   const cycleNumber = cycleRange(input.term);
-  const kept = await prisma.packageProgressRow.findMany({
-    where: { cycleNumber, ...QUEUE_PACKAGE },
-    select: { id: true }
-  });
-  const keptIds = kept.map((row) => row.id);
-  const keptRows = { rowId: { in: keptIds } };
+  const keptIds = picked.has("packages")
+    ? (await prisma.packageProgressRow.findMany({ where: { cycleNumber, ...QUEUE_PACKAGE }, select: { id: true } })).map(
+        (row) => row.id
+      )
+    : [];
   const resetAt = new Date();
   const savedGrades = await semesterGradesForReset(input.term, resetAt);
   const nextConfig: ProgramConfig = {
@@ -149,60 +229,53 @@ export async function resetSemester(input: { term: SemesterTerm; actorUserId: st
     semesterGrades: savedGrades
   };
 
-  const [media, , , , , , , , , , , deletedRows, extensionRequests, grades, producerNotes] = await prisma.$transaction([
+  const ops: ResetOp[] = [
     // First, while the rows still link the media.
-    prisma.mediaItem.updateMany({
-      where: semesterMediaWhere(cycleNumber),
-      data: { deletedAt: new Date(), deletedById: input.actorUserId }
-    }),
-    prisma.packageStageMedia.deleteMany({ where: keptRows }),
-    prisma.packageStageComment.deleteMany({ where: keptRows }),
-    prisma.packageStageCommentRead.deleteMany({ where: keptRows }),
-    prisma.packageProofOfContact.deleteMany({ where: keptRows }),
-    prisma.packageFinalCutScore.deleteMany({ where: keptRows }),
-    prisma.packageOfCycleVote.deleteMany({ where: keptRows }),
-    prisma.packageReviewNotice.deleteMany({ where: { progressRowId: { in: keptIds } } }),
-    prisma.packageApproval.deleteMany({ where: { progressRowId: { in: keptIds } } }),
-    prisma.hubChat.deleteMany({ where: { packageRowId: { in: keptIds } } }),
-    prisma.packageProgressRow.updateMany({
-      where: { id: { in: keptIds } },
-      data: { cycleNumber: CUSTOM_QUEUE_CYCLE_NUMBER, initialCutMediaItemId: null, stageNotes: Prisma.DbNull }
-    }),
-    // Cascades to members and the rest of each package's stage work.
-    prisma.packageProgressRow.deleteMany({ where: { cycleNumber } }),
-    prisma.packageExtensionRequest.deleteMany({ where: { cycleNumber } }),
+    ...(picked.has("videos")
+      ? [
+          {
+            count: "mediaRemoved",
+            op: prisma.mediaItem.updateMany({
+              where: semesterMediaWhere(cycleNumber),
+              data: { deletedAt: new Date(), deletedById: input.actorUserId }
+            })
+          } satisfies ResetOp
+        ]
+      : []),
+    ...(picked.has("packages") ? packageOps(cycleNumber, keptIds) : []),
+    ...(picked.has("extensions")
+      ? [{ count: "extensionRequests", op: prisma.packageExtensionRequest.deleteMany({ where: { cycleNumber } }) } satisfies ResetOp]
+      : []),
     // Cascades to grade history.
-    prisma.packageGrade.deleteMany({ where: { cycleNumber } }),
-    prisma.memberProducerNote.deleteMany({ where: { cycleNumber } }),
-    prisma.packageCycle.updateMany({
-      where: { cycleNumber },
-      data: {
-        focus: "",
-        pitchingDate: null,
-        proofOfContactDate: null,
-        aRollBRollDate: null,
-        initialCutDate: null,
-        finalCutDate: null,
-        packageOfCycleReleasedAt: null
-      }
-    }),
-    prisma.programSetting.updateMany({
-      where: { classBoardCycleNumber: cycleNumber },
-      data: { classBoardCycleNumber: null }
-    }),
-    prisma.programSetting.update({
-      where: { id: "singleton" },
-      data: { config: nextConfig as unknown as Prisma.InputJsonValue }
-    })
-  ]);
+    ...(picked.has("grades")
+      ? [{ count: "grades", op: prisma.packageGrade.deleteMany({ where: { cycleNumber } }) } satisfies ResetOp]
+      : []),
+    ...(picked.has("notes")
+      ? [{ count: "producerNotes", op: prisma.memberProducerNote.deleteMany({ where: { cycleNumber } }) } satisfies ResetOp]
+      : []),
+    ...(picked.has("cycles") ? cycleOps(cycleNumber) : []),
+    {
+      op: prisma.programSetting.update({
+        where: { id: "singleton" },
+        data: { config: nextConfig as unknown as Prisma.InputJsonValue }
+      })
+    }
+  ];
 
-  return {
+  const results = await prisma.$transaction(ops.map((entry) => entry.op));
+  const summary: SemesterResetSummary = {
     term: input.term,
     packagesKept: keptIds.length,
-    packagesDeleted: deletedRows.count,
-    mediaRemoved: media.count,
-    grades: grades.count,
-    extensionRequests: extensionRequests.count,
-    producerNotes: producerNotes.count
+    packagesDeleted: 0,
+    mediaRemoved: 0,
+    grades: 0,
+    extensionRequests: 0,
+    producerNotes: 0,
+    cycles: 0
   };
+  return ops.reduce<SemesterResetSummary>((acc, entry, index) => {
+    if (!entry.count) return acc;
+    const { count } = results[index] as { count: number };
+    return { ...acc, [entry.count]: count };
+  }, summary);
 }

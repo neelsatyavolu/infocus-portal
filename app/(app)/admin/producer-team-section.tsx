@@ -100,6 +100,9 @@ export function ProducerTeamSection({
         throw new Error(payload?.error?.message ?? "Failed to update role.");
       }
 
+      if (payload?.data?.emailed) {
+        toast.success(`Sent ${email.trim()} an invite to InFocus Portal.`);
+      }
       setEmail("");
       await onChanged();
     } catch (error) {

@@ -3,6 +3,7 @@ import { handleRouteError } from "@/src/lib/api-errors";
 import { requireUserId, syncUserProfile } from "@/src/lib/auth";
 import { fail, ok } from "@/src/lib/http";
 import { getPlatformAccess } from "@/src/lib/platform-admin";
+import { SEMESTER_RESET_CATEGORIES } from "@/src/lib/semester-reset";
 import {
   SEMESTER_RESET_CONFIRM,
   SemesterResetError,
@@ -15,7 +16,12 @@ export const maxDuration = 60;
 const termSchema = z.coerce.number().pipe(z.union([z.literal(1), z.literal(2)]));
 
 const resetSchema = z
-  .object({ term: termSchema, confirm: z.string() })
+  .object({
+    term: termSchema,
+    confirm: z.string(),
+    /** What to remove; all when left out. Packages always bring videos and extension requests. */
+    categories: z.array(z.enum(SEMESTER_RESET_CATEGORIES)).max(SEMESTER_RESET_CATEGORIES.length).optional()
+  })
   .refine((body) => body.confirm === SEMESTER_RESET_CONFIRM[body.term], { message: "Confirmation text does not match." });
 
 async function requireResetAccess() {
@@ -42,7 +48,7 @@ export async function GET(request: Request) {
   }
 }
 
-/** POST { term, confirm: "RESET S1" | "RESET S2" } — super admin and adviser only. */
+/** POST { term, confirm: "RESET S1" | "RESET S2", categories? } — super admin and adviser only. */
 export async function POST(request: Request) {
   try {
     const userId = await requireResetAccess();
@@ -50,7 +56,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       throw new Error("BAD_REQUEST");
     }
-    return ok(await resetSemester({ term: parsed.data.term, actorUserId: userId }));
+    return ok(await resetSemester({ term: parsed.data.term, actorUserId: userId, categories: parsed.data.categories }));
   } catch (error) {
     if (error instanceof SemesterResetError) {
       return fail(error.message, error.status);

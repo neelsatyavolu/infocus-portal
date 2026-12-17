@@ -30,6 +30,7 @@ const mocks = vi.hoisted(() => {
     gradeDeleteMany: op(40),
     noteDeleteMany: op(4),
     cycleUpdateMany: op(3),
+    cycleCount: vi.fn(),
     settingUpdateMany: op()
   };
 });
@@ -59,7 +60,7 @@ vi.mock("@/src/lib/prisma", () => ({
     packageReviewNotice: { deleteMany: mocks.noticeDeleteMany },
     packageApproval: { deleteMany: mocks.approvalDeleteMany },
     hubChat: { deleteMany: mocks.chatDeleteMany },
-    packageCycle: { updateMany: mocks.cycleUpdateMany },
+    packageCycle: { updateMany: mocks.cycleUpdateMany, count: mocks.cycleCount },
     programSetting: {
       updateMany: mocks.settingUpdateMany,
       update: mocks.settingUpdate,
@@ -116,7 +117,8 @@ describe("semester reset", () => {
       mediaRemoved: 12,
       grades: 40,
       extensionRequests: 3,
-      producerNotes: 4
+      producerNotes: 4,
+      cycles: 3
     });
   });
 
@@ -188,14 +190,45 @@ describe("semester reset", () => {
     expect(mocks.chatDeleteMany).toHaveBeenCalledWith({ where: { packageRowId: { in: ["kept_1", "kept_2"] } } });
   });
 
+  it("removes only the picked categories, and packages bring videos and extension requests", async () => {
+    const summary = await resetSemester({ term: 1, actorUserId: "admin", categories: ["grades"] });
+    expect(mocks.gradeDeleteMany).toHaveBeenCalledWith({ where: { cycleNumber: S1 } });
+    for (const fn of [
+      mocks.rowFindMany,
+      mocks.rowDeleteMany,
+      mocks.rowUpdateMany,
+      mocks.mediaUpdateMany,
+      mocks.extensionDeleteMany,
+      mocks.noteDeleteMany,
+      mocks.cycleUpdateMany,
+      mocks.settingUpdateMany
+    ]) {
+      expect(fn).not.toHaveBeenCalled();
+    }
+    // Semester 2 still turns on and the final grades are still saved.
+    const { data } = mocks.settingUpdate.mock.calls[0][0] as { data: { config: Record<string, unknown> } };
+    expect(data.config.semesterOneResetAt).toEqual(expect.any(String));
+    expect(summary).toMatchObject({ packagesKept: 0, packagesDeleted: 0, mediaRemoved: 0, grades: 40, producerNotes: 0 });
+
+    vi.clearAllMocks();
+    mocks.rowFindMany.mockResolvedValue([]);
+    await resetSemester({ term: 1, actorUserId: "admin", categories: ["packages"] });
+    expect(mocks.rowDeleteMany).toHaveBeenCalled();
+    expect(mocks.mediaUpdateMany).toHaveBeenCalled();
+    expect(mocks.extensionDeleteMany).toHaveBeenCalled();
+    expect(mocks.gradeDeleteMany).not.toHaveBeenCalled();
+    expect(mocks.cycleUpdateMany).not.toHaveBeenCalled();
+  });
+
   it("previews the counts and says when the semester can't be reset yet", async () => {
     mocks.rowCount.mockImplementation(({ where }: { where: Record<string, unknown> }) => ("OR" in where ? 2 : 9));
     mocks.mediaCount.mockResolvedValue(30);
     mocks.gradeCount.mockResolvedValue(20);
     mocks.extensionCount.mockResolvedValue(1);
     mocks.noteCount.mockResolvedValue(0);
+    mocks.cycleCount.mockResolvedValue(3);
     const summary = await previewSemesterReset(2);
-    expect(summary).toMatchObject({ packagesKept: 2, packagesDeleted: 7, mediaRemoved: 30, grades: 20 });
+    expect(summary).toMatchObject({ packagesKept: 2, packagesDeleted: 7, mediaRemoved: 30, grades: 20, cycles: 3 });
     expect(summary.blockedReason).toMatch(/Reset semester 1 first/);
     mocks.config.mockReturnValue({ semesterOneResetAt: "2026-12-14T00:00:00.000Z" });
     expect((await previewSemesterReset(2)).blockedReason).toBeNull();

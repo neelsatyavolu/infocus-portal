@@ -1,6 +1,6 @@
 # Moving the Portal database from PlanetScale to Supabase (free plan)
 
-**Status: rehearsed December 16, 2026; cutover not done.** PlanetScale (HA PS-10, $30/month) is still production. The target is a new Supabase project on the free plan (Postgres 17, AWS us-west-2), used as plain Postgres, the same way the Portal used Supabase before November 12 (`DATABASE-MOVE-PLANETSCALE.md`). No app code changes: Prisma keeps the `pg` adapter, and Workers keep connecting through Hyperdrive.
+**Status: done on December 17, 2026.** Writes froze on PlanetScale at 06:39:48 UTC and Hyperdrive switched to Supabase at 06:42:40 UTC (under 3 minutes). The final copy was checked row by row: 136 tables, 34,634 rows, every row identical. PlanetScale (HA PS-10, $30/month) is read-only as the fallback until it is deleted (section 6). The target is a new Supabase project on the free plan (Postgres 17, AWS us-west-2), used as plain Postgres, the same way the Portal used Supabase before November 12 (`DATABASE-MOVE-PLANETSCALE.md`). No app code changes: Prisma keeps the `pg` adapter, and Workers keep connecting through Hyperdrive.
 
 Why: the free plan costs $0 and fits easily (49 MB of a 500 MB cap; about 5.4M rows read and 7.7k written a day). It has no automatic backups and no replica; the hourly Hub backup to R2 (`src/server/hub-backup.ts`, 7 days kept) is the backup. Cloudflare D1 was ruled out: Prisma's D1 adapter runs every transaction, including nested writes, as separate queries, so grades and approvals could be half-saved.
 
@@ -30,6 +30,8 @@ Run as `postgres` through the session pooler. Order matters: lock the API roles 
    alter role postgres set extra_float_digits = 1;
    ```
    Pooled connections opened before this keep 0 until they close; Hyperdrive opens new ones at the cutover. Check from a new connection: `show extra_float_digits` is 1.
+
+Comparing the two databases: sort row lists the same way locally (`LC_ALL=C sort`), not with `ORDER BY` in each database. PlanetScale sorted text with libc and Supabase sorts with ICU, so the same rows come back in a different order.
 
 ## 2. Rehearsal results (Dec 16)
 

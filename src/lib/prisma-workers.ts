@@ -34,7 +34,7 @@ export function pgAdapter(connectionString: string) {
 /**
  * Every other host (local dev, scripts, the retired Vercel copy). Prisma's TypeScript engine
  * (`engineType = "client"`) always needs an adapter. A small pool: local scripts share the production
- * database (PlanetScale Postgres) with the Worker's Hyperdrive, which holds up to 20 connections.
+ * database (Supabase Postgres, free plan, ~15 pooler clients) with the Worker's Hyperdrive, which holds up to 10.
  */
 export function nodePgAdapter() {
   const connectionString = process.env.DATABASE_URL;

@@ -28,6 +28,9 @@ type Summary = {
   cycles: number;
   livestreams: number;
   participation: number;
+  shows: number | null;
+  driveRecycled?: number;
+  driveFailed?: string[];
   blockedReason?: string | null;
 };
 
@@ -57,6 +60,8 @@ function countLabel(category: SemesterResetCategory, summary: Summary) {
       return plural(summary.livestreams, "livestream");
     case "participation":
       return plural(summary.participation, "day", "days");
+    case "shows":
+      return summary.shows === null ? "Drive unavailable" : plural(summary.shows, "show file");
   }
 }
 
@@ -199,6 +204,11 @@ function SemesterResetBody({
         countLabel(category, done)
       );
       toast.success(`Semester ${term} reset.${parts.length ? ` Removed ${parts.join(", ")}.` : ""}`);
+      if (done.driveFailed?.length) {
+        toast.warning(
+          `${plural(done.driveFailed.length, "item")} on InFocus Drive couldn't be moved to the Recycle bin. Remove ${done.driveFailed.length === 1 ? "it" : "them"} from Drive by hand.`
+        );
+      }
       onClose();
       await onReset();
     } catch (caught) {
@@ -252,7 +262,7 @@ function SemesterResetBody({
           <ul className="mt-2 space-y-1.5">
             {[
               summary && effective.has("packages")
-                ? `${plural(summary.packagesKept, "package")} with a Final Cut, on the Publishing Queue`
+                ? `${plural(summary.packagesKept, "package")} with an unaired Final Cut, on the Publishing Queue`
                 : "Packages with a Final Cut, on the Publishing Queue",
               `Each student's final grade, saved for 14 days (Grade Editor → S${term} grades; students see theirs on Home)`,
               "Members, general producer notes, the calendar and upcoming livestreams"

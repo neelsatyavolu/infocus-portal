@@ -1,6 +1,6 @@
 /** Admin → Danger zone → Reset a semester: what the dialog lets you pick. Client-safe. */
 
-export const SEMESTER_RESET_CATEGORIES = ["packages", "videos", "grades", "extensions", "notes", "cycles", "livestreams", "participation"] as const;
+export const SEMESTER_RESET_CATEGORIES = ["packages", "videos", "grades", "extensions", "notes", "cycles", "livestreams", "participation", "shows"] as const;
 
 export type SemesterResetCategory = (typeof SEMESTER_RESET_CATEGORIES)[number];
 
@@ -8,12 +8,12 @@ export const SEMESTER_RESET_CATEGORY_INFO: Record<SemesterResetCategory, { label
   packages: {
     label: "Packages",
     detail:
-      "Packages without a Final Cut, with their rosters, comments, approvals, proofs of contact and chats. Packages with a Final Cut stay on the Publishing Queue (as Earlier semester) and lose only their stage work."
+      "Every package except those with an unaired Final Cut, with their rosters, comments, approvals, proofs of contact and chats; aired packages leave the Publishing Queue. Packages with an unaired Final Cut stay on the Publishing Queue (as Earlier semester) and lose only their stage work."
   },
   videos: {
-    label: "A-roll/B-roll and Initial Cuts",
+    label: "Videos",
     detail:
-      "Every upload in the semester's cycle folders on InFocus Drive goes to Recently deleted and leaves Drive after 7 days. Final Cuts always stay."
+      "Everything in the semester's cycle folders on InFocus Drive goes to the Drive Recycle bin (emptied after 30 days), including files put there outside the Portal. Unaired Final Cuts stay; with Packages unchecked, every Final Cut stays."
   },
   grades: {
     label: "Grades",
@@ -39,6 +39,10 @@ export const SEMESTER_RESET_CATEGORY_INFO: Record<SemesterResetCategory, { label
   participation: {
     label: "Participation",
     detail: "Participation points for the semester's days, and participation grade requests for them."
+  },
+  shows: {
+    label: "Shows",
+    detail: "The semester's show recordings in Shows and edited shows in Package Storage/Shows go to the Drive Recycle bin (emptied after 30 days)."
   }
 };
 
@@ -69,4 +73,34 @@ export function semesterCategoryImpliedBy(
       (other) => picked.has(other) && (SEMESTER_RESET_IMPLIES[other] ?? []).includes(category)
     ) ?? null
   );
+}
+
+/** "2026-12-04" for a date in the reset's range checks. */
+export function dateKeyOf(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * The show date of a Drive `Shows/` item: from its name ("InFocus Show 10-28-2026 Center.mov",
+ * "2026-10-23"), else the day it was last changed.
+ */
+export function showItemDateKey(name: string, mtime: string): string | null {
+  const iso = name.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const us = name.match(/(\d{1,2})-(\d{1,2})-(\d{4})/);
+  if (us) return `${us[3]}-${us[1].padStart(2, "0")}-${us[2].padStart(2, "0")}`;
+  const modified = new Date(mtime);
+  return Number.isNaN(modified.getTime()) ? null : dateKeyOf(modified);
+}
+
+/**
+ * What to do with one Drive path under a cycle folder: keep it (a kept Final Cut folder), open it
+ * (it holds one), or recycle it whole.
+ */
+export function cycleFolderAction(path: string, keepDirs: ReadonlySet<string>): "keep" | "open" | "recycle" {
+  if (keepDirs.has(path)) return "keep";
+  for (const dir of keepDirs) {
+    if (dir.startsWith(`${path}/`)) return "open";
+  }
+  return "recycle";
 }

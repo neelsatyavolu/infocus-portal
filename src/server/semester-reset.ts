@@ -7,8 +7,10 @@ import { parseCycleProjectNumber } from "@/src/lib/project-folders";
 import { CUSTOM_QUEUE_CYCLE_NUMBER } from "@/src/lib/publishing-queue";
 import { todayDateKey } from "@/src/lib/show-assignment";
 import { getClassPolicy } from "@/src/server/class-policy";
+import { cleanUpSemesterDrive, countSemesterShows } from "@/src/server/semester-reset-drive";
 import { semesterGradesForReset } from "@/src/server/semester-grades";
 import {
+  dateKeyOf,
   SEMESTER_RESET_CATEGORIES,
   type SemesterResetCategory,
   withImpliedSemesterCategories
@@ -33,45 +35,71 @@ function cycleRange(term: SemesterTerm): Prisma.IntFilter {
 }
 
 /**
- * A package the publishing queue still needs: it has a Final Cut, is queued, or has a YouTube
- * upload. These stay (moved to the queue's cycle 0) with their members, Final Cut and queue data.
+ * A package with an unaired Final Cut: not on the queue yet, or queued for a show that hasn't
+ * happened. It stays (moved to the queue's cycle 0) with its members, Final Cut and queue data.
+ * "Don't queue" and rejected Final Cuts never air, so they go.
  */
-const QUEUE_PACKAGE = {
-  OR: [
-    { finalCutMediaItemId: { not: null } },
-    { queuedForAirAt: { not: null } },
-    { youtubePublication: { isNot: null } }
-  ]
-} satisfies Prisma.PackageProgressRowWhereInput;
+function unairedFinalCutWhere(today: string): Prisma.PackageProgressRowWhereInput {
+  return {
+    finalCutMediaItemId: { not: null },
+    notForAirAt: null,
+    rejectedAt: null,
+    OR: [{ queuedForAirAt: null }, { queuedForShowDate: null }, { queuedForShowDate: { gte: today } }]
+  };
+}
 
 /** The semester's "Cycle N" Drive projects, where package uploads live. */
-async function semesterCycleProjectIds(term: SemesterTerm) {
+async function semesterCycleProjects(term: SemesterTerm) {
   const projects = await prisma.project.findMany({ where: { name: { startsWith: "Cycle " } }, select: { id: true, name: true } });
-  return projects
-    .filter((project) => {
-      const cycleNumber = parseCycleProjectNumber(project.name);
-      return cycleNumber !== null && cycleSemesterTerm(cycleNumber) === term;
-    })
-    .map((project) => project.id);
+  return projects.flatMap((project) => {
+    const cycleNumber = parseCycleProjectNumber(project.name);
+    return cycleNumber !== null && cycleSemesterTerm(cycleNumber) === term ? [{ id: project.id, cycleNumber }] : [];
+  });
 }
 
 /**
- * A-roll/B-roll clips and Initial Cuts of the semester: linked to its packages, or anywhere in its
- * cycle projects (uploads that were never linked to a stage, replaced clips). Never a Final Cut:
- * one a package points at, or a file in a package's Final Cut folder.
+ * The Final Cuts a reset keeps: with packages picked, only unaired ones (their rows stay); without,
+ * every package's. Returns the rows and the Drive folders their Final Cut files sit in.
  */
-function semesterMediaWhere(cycleNumber: Prisma.IntFilter, cycleProjectIds: string[]): Prisma.MediaItemWhereInput {
+async function protectedFinalCuts(cycleNumber: Prisma.IntFilter, packagesPicked: boolean, today: string) {
+  const rows = await prisma.packageProgressRow.findMany({
+    where: { cycleNumber, ...(packagesPicked ? unairedFinalCutWhere(today) : { finalCutMediaItemId: { not: null } }) },
+    select: { id: true, finalCutMediaItem: { select: { versions: { select: { nasPath: true } } } } }
+  });
+  const keepDirs = new Set(
+    rows.flatMap((row) =>
+      (row.finalCutMediaItem?.versions ?? []).flatMap((version) =>
+        version.nasPath ? [version.nasPath.replace(/^\/+/, "").split("/").slice(0, -1).join("/")] : []
+      )
+    )
+  );
+  return { rowIds: rows.map((row) => row.id), keepDirs };
+}
+
+/**
+ * Every upload of the semester: linked to its packages, or anywhere in its cycle projects (uploads
+ * never linked to a stage, replaced clips, aired Final Cuts), except the kept Final Cuts and the
+ * other files in their folders.
+ */
+function semesterMediaWhere(
+  cycleNumber: Prisma.IntFilter,
+  cycleProjectIds: string[],
+  kept: { rowIds: string[]; keepDirs: ReadonlySet<string> }
+): Prisma.MediaItemWhereInput {
   return {
     deletedAt: null,
-    finalCutForRows: { none: {} },
     OR: [
       { cycleStageLinks: { some: { row: { cycleNumber } } } },
       { initialCutForRows: { some: { cycleNumber } } },
-      {
-        projectId: { in: cycleProjectIds },
-        OR: [{ folderId: null }, { folder: { NOT: { name: { endsWith: "Final Cut" } } } }]
-      }
-    ]
+      { finalCutForRows: { some: { cycleNumber } } },
+      { projectId: { in: cycleProjectIds } }
+    ],
+    NOT: {
+      OR: [
+        { finalCutForRows: { some: { id: { in: kept.rowIds } } } },
+        ...[...kept.keepDirs].map((dir) => ({ versions: { some: { nasPath: { startsWith: `${dir}/` } } } }))
+      ]
+    }
   };
 }
 
@@ -104,6 +132,11 @@ export type SemesterResetSummary = {
   livestreams: number;
   /** Participation days (one per student and day). */
   participation: number;
+  /** Show recordings and edited shows to recycle; null when Drive couldn't be read (preview). */
+  shows: number | null;
+  /** Drive files and folders moved to the Recycle bin, and the paths that couldn't be. */
+  driveRecycled?: number;
+  driveFailed?: string[];
   /** Set when this semester can't be reset yet (it is the current one). Preview only. */
   blockedReason?: string | null;
 };
@@ -142,17 +175,24 @@ async function currentSemesterReason(term: SemesterTerm) {
 export async function previewSemesterReset(term: SemesterTerm): Promise<SemesterResetSummary> {
   const cycleNumber = cycleRange(term);
   const now = new Date();
-  const [cycleProjectIds, dates] = await Promise.all([semesterCycleProjectIds(term), semesterDates(term, now)]);
-  const [packagesKept, packagesTotal, mediaRemoved, grades, extensionRequests, producerNotes, cycles, livestreams, participation, blockedReason] = await Promise.all([
-    prisma.packageProgressRow.count({ where: { cycleNumber, ...QUEUE_PACKAGE } }),
+  const today = todayDateKey();
+  const [cycleProjects, dates, kept] = await Promise.all([
+    semesterCycleProjects(term),
+    semesterDates(term, now),
+    protectedFinalCuts(cycleNumber, true, today)
+  ]);
+  const cycleProjectIds = cycleProjects.map((project) => project.id);
+  const [packagesKept, packagesTotal, mediaRemoved, grades, extensionRequests, producerNotes, cycles, livestreams, participation, shows, blockedReason] = await Promise.all([
+    Promise.resolve(kept.rowIds.length),
     prisma.packageProgressRow.count({ where: { cycleNumber } }),
-    prisma.mediaItem.count({ where: semesterMediaWhere(cycleNumber, cycleProjectIds) }),
+    prisma.mediaItem.count({ where: semesterMediaWhere(cycleNumber, cycleProjectIds, kept) }),
     prisma.packageGrade.count({ where: { cycleNumber } }),
     prisma.packageExtensionRequest.count({ where: { cycleNumber } }),
     prisma.memberProducerNote.count({ where: { cycleNumber } }),
     prisma.packageCycle.count({ where: { cycleNumber } }),
     prisma.livestreamEvent.count({ where: semesterLivestreamWhere(dates, now) }),
     prisma.participationEntry.count({ where: participationDateWhere(dates) }),
+    countSemesterShows(dateKeyOf(dates.start), dateKeyOf(dates.end)),
     currentSemesterReason(term)
   ]);
   return {
@@ -166,28 +206,15 @@ export async function previewSemesterReset(term: SemesterTerm): Promise<Semester
     cycles,
     livestreams,
     participation,
+    shows,
     blockedReason
   };
 }
 
-/**
- * Clears a finished semester so its cycle numbers start fresh, in one transaction:
- * - A-roll/B-roll clips and Initial Cuts go to Recently deleted (the nightly purge removes the
- *   files from Drive 7 days later, so a mistake can still be restored).
- * - Packages the publishing queue needs move to cycle 0 with their members, Final Cut, toss,
- *   bylines, show date and YouTube record; their stage work (comments, approvals, proofs of
- *   contact, scores, votes, chats) is deleted.
- * - Every other package of the semester is deleted, with its roster.
- * - Grades, grade history, extension requests and per-cycle producer notes are deleted, and the
- *   cycles' focus and dates are cleared.
- * - Every student's final grade is saved first (or the finalized ones kept) for 14 days
- *   (src/server/semester-grades.ts), so the Grade Editor and students can still see them.
- * - Resetting semester 1 turns on semester 2's cycles; resetting semester 2 goes back to semester 1.
- * Members, general producer notes, the publishing queue and everything outside package cycles stay.
- */
-type ResetOp = { count?: Exclude<keyof SemesterResetSummary, "term" | "packagesKept" | "blockedReason">; op: Prisma.PrismaPromise<unknown> };
+type ResetOp = {
+  count?: Exclude<keyof SemesterResetSummary, "term" | "packagesKept" | "blockedReason" | "shows" | "driveRecycled" | "driveFailed">; op: Prisma.PrismaPromise<unknown> };
 
-/** The package work: queue packages keep their row (moved to cycle 0), every other package is deleted. */
+/** The package work: unaired Final Cuts keep their row (moved to cycle 0), every other package is deleted. */
 function packageOps(cycleNumber: Prisma.IntFilter, keptIds: string[]): ResetOp[] {
   const keptRows = { rowId: { in: keptIds } };
   return [
@@ -256,12 +283,14 @@ function cycleOps(cycleNumber: Prisma.IntFilter): ResetOp[] {
 /**
  * Clears a finished semester, in one transaction, removing only the picked `categories` (all when
  * left out; see src/lib/semester-reset.ts, packages always bring videos and extension requests):
- * - videos: A-roll/B-roll clips and Initial Cuts go to Recently deleted (the nightly purge removes
- *   the files from Drive 7 days later, so a mistake can still be restored). Never a Final Cut.
- * - packages: packages the publishing queue needs move to cycle 0 with their members, Final Cut,
+ * - videos: every upload of the semester leaves the Portal, and everything in its Drive cycle
+ *   folders goes to the Drive Recycle bin (30 days), except the kept Final Cut folders.
+ * - packages: packages with an unaired Final Cut move to cycle 0 with their members, Final Cut,
  *   toss, bylines, show date and YouTube record; their stage work (comments, approvals, proofs of
- *   contact, scores, votes, chats) is deleted. Every other package of the semester is deleted,
- *   with its roster.
+ *   contact, scores, votes, chats) is deleted. Every other package of the semester (aired ones
+ *   too) is deleted, with its roster, and its Final Cut goes with the videos.
+ * - shows: the semester's recordings in Drive Shows/ and edited shows in Package Storage/Shows go
+ *   to the Drive Recycle bin.
  * - grades (with history), extensions, notes (per-cycle producer notes), cycles (focus and dates).
  * - livestreams: the semester's started livestreams (crews, sign-ups, hours) and Grade Editor
  *   livestream scores; participation: participation days and grade requests in the semester's dates.
@@ -281,13 +310,13 @@ export async function resetSemester(input: {
   }
   const picked = new Set(withImpliedSemesterCategories(input.categories ?? SEMESTER_RESET_CATEGORIES));
   const cycleNumber = cycleRange(input.term);
-  const keptIds = picked.has("packages")
-    ? (await prisma.packageProgressRow.findMany({ where: { cycleNumber, ...QUEUE_PACKAGE }, select: { id: true } })).map(
-        (row) => row.id
-      )
-    : [];
   const resetAt = new Date();
-  const [cycleProjectIds, dates] = await Promise.all([semesterCycleProjectIds(input.term), semesterDates(input.term, resetAt)]);
+  const [cycleProjects, dates, kept] = await Promise.all([
+    semesterCycleProjects(input.term),
+    semesterDates(input.term, resetAt),
+    protectedFinalCuts(cycleNumber, picked.has("packages"), todayDateKey())
+  ]);
+  const keptIds = picked.has("packages") ? kept.rowIds : [];
   const savedGrades = await semesterGradesForReset(input.term, resetAt);
   const nextConfig: ProgramConfig = {
     ...(await loadConfig()),
@@ -302,7 +331,7 @@ export async function resetSemester(input: {
           {
             count: "mediaRemoved",
             op: prisma.mediaItem.updateMany({
-              where: semesterMediaWhere(cycleNumber, cycleProjectIds),
+              where: semesterMediaWhere(cycleNumber, cycleProjects.map((project) => project.id), kept),
               data: { deletedAt: resetAt, deletedById: input.actorUserId }
             })
           } satisfies ResetOp
@@ -341,11 +370,23 @@ export async function resetSemester(input: {
     producerNotes: 0,
     cycles: 0,
     livestreams: 0,
-    participation: 0
+    participation: 0,
+    shows: 0
   };
-  return ops.reduce<SemesterResetSummary>((acc, entry, index) => {
+  const counted = ops.reduce<SemesterResetSummary>((acc, entry, index) => {
     if (!entry.count) return acc;
     const { count } = results[index] as { count: number };
     return { ...acc, [entry.count]: count };
   }, summary);
+  if (!picked.has("videos") && !picked.has("shows")) return counted;
+  // After the database: a Drive failure leaves files behind but never undoes the reset.
+  const drive = await cleanUpSemesterDrive({
+    cycleNumbers: picked.has("videos") ? cycleProjects.map((project) => project.cycleNumber) : [],
+    keepDirs: kept.keepDirs,
+    shows: picked.has("shows") ? { start: dateKeyOf(dates.start), end: dateKeyOf(dates.end) } : null
+  }).catch((error: unknown) => {
+    console.error("semester reset: Drive cleanup failed", error);
+    return { recycled: 0, failed: ["InFocus Drive"], shows: 0 };
+  });
+  return { ...counted, shows: drive.shows, driveRecycled: drive.recycled, driveFailed: drive.failed };
 }

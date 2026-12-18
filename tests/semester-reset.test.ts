@@ -44,12 +44,18 @@ const mocks = vi.hoisted(() => {
     participationCount: vi.fn(),
     participationDeleteMany: op(80),
     requestItemDeleteMany: op(),
-    requestDeleteMany: op()
+    requestDeleteMany: op(),
+    driveCleanup: vi.fn(async () => ({ recycled: 7, failed: [] as string[], shows: 2 })),
+    countShows: vi.fn(async () => 3)
   };
 });
 
 vi.mock("@/src/lib/show-assignment", () => ({ todayDateKey: mocks.today }));
 vi.mock("@/src/server/semester-grades", () => ({ semesterGradesForReset: mocks.savedGrades }));
+vi.mock("@/src/server/semester-reset-drive", () => ({
+  cleanUpSemesterDrive: mocks.driveCleanup,
+  countSemesterShows: mocks.countShows
+}));
 vi.mock("@/src/server/class-policy", async () => {
   const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
   return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
@@ -102,7 +108,10 @@ describe("semester reset", () => {
     vi.clearAllMocks();
     mocks.today.mockReturnValue("2026-12-14");
     mocks.config.mockReturnValue({});
-    mocks.rowFindMany.mockResolvedValue([{ id: "kept_1" }, { id: "kept_2" }]);
+    mocks.rowFindMany.mockResolvedValue([
+      { id: "kept_1", finalCutMediaItem: { versions: [{ nasPath: "Package Storage/Cycle 1/Airport Day/Final Cut/a.mp4" }] } },
+      { id: "kept_2", finalCutMediaItem: null }
+    ]);
   });
 
   it("refuses semester 1 until its last turn-in day has passed, before touching anything", async () => {
@@ -143,7 +152,10 @@ describe("semester reset", () => {
       producerNotes: 4,
       cycles: 3,
       livestreams: 6,
-      participation: 80
+      participation: 80,
+      shows: 2,
+      driveRecycled: 7,
+      driveFailed: []
     });
   });
 
@@ -157,18 +169,17 @@ describe("semester reset", () => {
     expect(mocks.cycleUpdateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { cycleNumber: S2 } }));
   });
 
-  it("keeps packages the publishing queue needs, moved to cycle 0 before the semester's rows are deleted", async () => {
+  it("keeps only unaired Final Cuts, moved to cycle 0 before the semester's rows are deleted", async () => {
     await resetSemester({ term: 1, actorUserId: "admin" });
     expect(mocks.rowFindMany).toHaveBeenCalledWith({
       where: {
         cycleNumber: S1,
-        OR: [
-          { finalCutMediaItemId: { not: null } },
-          { queuedForAirAt: { not: null } },
-          { youtubePublication: { isNot: null } }
-        ]
+        finalCutMediaItemId: { not: null },
+        notForAirAt: null,
+        rejectedAt: null,
+        OR: [{ queuedForAirAt: null }, { queuedForShowDate: null }, { queuedForShowDate: { gte: "2026-12-14" } }]
       },
-      select: { id: true }
+      select: { id: true, finalCutMediaItem: { select: { versions: { select: { nasPath: true } } } } }
     });
     expect(mocks.rowUpdateMany).toHaveBeenCalledWith({
       where: { id: { in: ["kept_1", "kept_2"] } },
@@ -181,7 +192,7 @@ describe("semester reset", () => {
     expect(order(mocks.mediaUpdateMany)).toBe(0);
   });
 
-  it("sends A-roll/B-roll and Initial Cuts to Recently deleted, never a Final Cut", async () => {
+  it("removes every upload of the semester except the kept Final Cuts and their folders", async () => {
     await resetSemester({ term: 1, actorUserId: "admin" });
     const { where, data } = mocks.mediaUpdateMany.mock.calls[0][0] as {
       where: Record<string, unknown>;
@@ -189,16 +200,18 @@ describe("semester reset", () => {
     };
     expect(where).toEqual({
       deletedAt: null,
-      finalCutForRows: { none: {} },
       OR: [
         { cycleStageLinks: { some: { row: { cycleNumber: S1 } } } },
         { initialCutForRows: { some: { cycleNumber: S1 } } },
-        // Unlinked uploads in S1's cycle projects, outside Final Cut folders.
-        {
-          projectId: { in: ["proj_c1", "proj_c3"] },
-          OR: [{ folderId: null }, { folder: { NOT: { name: { endsWith: "Final Cut" } } } }]
-        }
-      ]
+        { finalCutForRows: { some: { cycleNumber: S1 } } },
+        { projectId: { in: ["proj_c1", "proj_c3"] } }
+      ],
+      NOT: {
+        OR: [
+          { finalCutForRows: { some: { id: { in: ["kept_1", "kept_2"] } } } },
+          { versions: { some: { nasPath: { startsWith: "Package Storage/Cycle 1/Airport Day/Final Cut/" } } } }
+        ]
+      }
     });
     expect(data).toEqual({ deletedAt: expect.any(Date), deletedById: "admin" });
   });
@@ -244,7 +257,7 @@ describe("semester reset", () => {
     const summary = await resetSemester({ term: 1, actorUserId: "admin", categories: ["grades"] });
     expect(mocks.gradeDeleteMany).toHaveBeenCalledWith({ where: { cycleNumber: S1 } });
     for (const fn of [
-      mocks.rowFindMany,
+      mocks.driveCleanup,
       mocks.rowDeleteMany,
       mocks.rowUpdateMany,
       mocks.mediaUpdateMany,
@@ -272,6 +285,22 @@ describe("semester reset", () => {
     expect(mocks.cycleUpdateMany).not.toHaveBeenCalled();
   });
 
+  it("sends the semester's cycle folders and shows to the Drive Recycle bin after the database", async () => {
+    await resetSemester({ term: 1, actorUserId: "admin" });
+    expect(mocks.driveCleanup).toHaveBeenCalledWith({
+      cycleNumbers: [1, 3],
+      keepDirs: new Set(["Package Storage/Cycle 1/Airport Day/Final Cut"]),
+      shows: { start: expect.stringMatching(/^2026-/), end: expect.stringMatching(/^2026-12-/) }
+    });
+    expect(mocks.transaction.mock.invocationCallOrder[0]).toBeLessThan(mocks.driveCleanup.mock.invocationCallOrder[0]);
+
+    // A Drive failure is reported, never thrown: the database reset already happened.
+    mocks.driveCleanup.mockRejectedValueOnce(new Error("offline"));
+    mocks.config.mockReturnValue({});
+    const summary = await resetSemester({ term: 1, actorUserId: "admin" });
+    expect(summary.driveFailed).toEqual(["InFocus Drive"]);
+  });
+
   it("previews the counts and says when the semester can't be reset yet", async () => {
     mocks.rowCount.mockImplementation(({ where }: { where: Record<string, unknown> }) => ("OR" in where ? 2 : 9));
     mocks.mediaCount.mockResolvedValue(30);
@@ -282,7 +311,7 @@ describe("semester reset", () => {
     mocks.livestreamCount.mockResolvedValue(4);
     mocks.participationCount.mockResolvedValue(55);
     const summary = await previewSemesterReset(2);
-    expect(summary).toMatchObject({ packagesKept: 2, packagesDeleted: 7, mediaRemoved: 30, grades: 20, cycles: 3, livestreams: 4, participation: 55 });
+    expect(summary).toMatchObject({ packagesKept: 2, packagesDeleted: 7, mediaRemoved: 30, grades: 20, cycles: 3, livestreams: 4, participation: 55, shows: 3 });
     expect(summary.blockedReason).toMatch(/Reset semester 1 first/);
     mocks.config.mockReturnValue({ semesterOneResetAt: "2026-12-14T00:00:00.000Z" });
     expect((await previewSemesterReset(2)).blockedReason).toBeNull();

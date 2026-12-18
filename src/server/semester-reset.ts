@@ -1,9 +1,12 @@
 import { Prisma } from "@prisma/client";
-import { semesterCycleNumberFilter } from "@/src/lib/package-grades";
+import { semesterBounds, semesterForDate, type AcademicSemester } from "@/src/lib/livestream";
+import { cycleSemesterTerm, semesterCycleNumberFilter } from "@/src/lib/package-grades";
 import { parseProgramConfig, type ProgramConfig } from "@/src/lib/program-config";
 import { prisma } from "@/src/lib/prisma";
+import { parseCycleProjectNumber } from "@/src/lib/project-folders";
 import { CUSTOM_QUEUE_CYCLE_NUMBER } from "@/src/lib/publishing-queue";
 import { todayDateKey } from "@/src/lib/show-assignment";
+import { getClassPolicy } from "@/src/server/class-policy";
 import { semesterGradesForReset } from "@/src/server/semester-grades";
 import {
   SEMESTER_RESET_CATEGORIES,
@@ -41,16 +44,51 @@ const QUEUE_PACKAGE = {
   ]
 } satisfies Prisma.PackageProgressRowWhereInput;
 
-/** A-roll/B-roll clips and Initial Cuts of the semester's packages; never a Final Cut. */
-function semesterMediaWhere(cycleNumber: Prisma.IntFilter): Prisma.MediaItemWhereInput {
+/** The semester's "Cycle N" Drive projects, where package uploads live. */
+async function semesterCycleProjectIds(term: SemesterTerm) {
+  const projects = await prisma.project.findMany({ where: { name: { startsWith: "Cycle " } }, select: { id: true, name: true } });
+  return projects
+    .filter((project) => {
+      const cycleNumber = parseCycleProjectNumber(project.name);
+      return cycleNumber !== null && cycleSemesterTerm(cycleNumber) === term;
+    })
+    .map((project) => project.id);
+}
+
+/**
+ * A-roll/B-roll clips and Initial Cuts of the semester: linked to its packages, or anywhere in its
+ * cycle projects (uploads that were never linked to a stage, replaced clips). Never a Final Cut:
+ * one a package points at, or a file in a package's Final Cut folder.
+ */
+function semesterMediaWhere(cycleNumber: Prisma.IntFilter, cycleProjectIds: string[]): Prisma.MediaItemWhereInput {
   return {
     deletedAt: null,
     finalCutForRows: { none: {} },
     OR: [
       { cycleStageLinks: { some: { row: { cycleNumber } } } },
-      { initialCutForRows: { some: { cycleNumber } } }
+      { initialCutForRows: { some: { cycleNumber } } },
+      {
+        projectId: { in: cycleProjectIds },
+        OR: [{ folderId: null }, { folder: { NOT: { name: { endsWith: "Final Cut" } } } }]
+      }
     ]
   };
+}
+
+/** The dates of `term` in the school year the reset happens in. */
+async function semesterDates(term: SemesterTerm, now: Date): Promise<AcademicSemester> {
+  const policy = await getClassPolicy();
+  return semesterBounds(semesterForDate(now, policy).academicYearStart, term, policy);
+}
+
+/** Livestreams of the semester that have started; upcoming ones stay. Deleting one takes its crew, sign-ups and graphics. */
+function semesterLivestreamWhere(dates: AcademicSemester, now: Date): Prisma.LivestreamEventWhereInput {
+  const end = dates.end.getTime() < now.getTime() ? dates.end : now;
+  return { startsAt: { gte: dates.start, lte: end } };
+}
+
+function participationDateWhere(dates: AcademicSemester) {
+  return { date: { gte: dates.start, lte: dates.end } };
 }
 
 export type SemesterResetSummary = {
@@ -63,6 +101,9 @@ export type SemesterResetSummary = {
   producerNotes: number;
   /** Cycles whose focus and dates are cleared. */
   cycles: number;
+  livestreams: number;
+  /** Participation days (one per student and day). */
+  participation: number;
   /** Set when this semester can't be reset yet (it is the current one). Preview only. */
   blockedReason?: string | null;
 };
@@ -100,14 +141,18 @@ async function currentSemesterReason(term: SemesterTerm) {
 /** What a reset of `term` would remove, for the confirm dialog. */
 export async function previewSemesterReset(term: SemesterTerm): Promise<SemesterResetSummary> {
   const cycleNumber = cycleRange(term);
-  const [packagesKept, packagesTotal, mediaRemoved, grades, extensionRequests, producerNotes, cycles, blockedReason] = await Promise.all([
+  const now = new Date();
+  const [cycleProjectIds, dates] = await Promise.all([semesterCycleProjectIds(term), semesterDates(term, now)]);
+  const [packagesKept, packagesTotal, mediaRemoved, grades, extensionRequests, producerNotes, cycles, livestreams, participation, blockedReason] = await Promise.all([
     prisma.packageProgressRow.count({ where: { cycleNumber, ...QUEUE_PACKAGE } }),
     prisma.packageProgressRow.count({ where: { cycleNumber } }),
-    prisma.mediaItem.count({ where: semesterMediaWhere(cycleNumber) }),
+    prisma.mediaItem.count({ where: semesterMediaWhere(cycleNumber, cycleProjectIds) }),
     prisma.packageGrade.count({ where: { cycleNumber } }),
     prisma.packageExtensionRequest.count({ where: { cycleNumber } }),
     prisma.memberProducerNote.count({ where: { cycleNumber } }),
     prisma.packageCycle.count({ where: { cycleNumber } }),
+    prisma.livestreamEvent.count({ where: semesterLivestreamWhere(dates, now) }),
+    prisma.participationEntry.count({ where: participationDateWhere(dates) }),
     currentSemesterReason(term)
   ]);
   return {
@@ -119,6 +164,8 @@ export async function previewSemesterReset(term: SemesterTerm): Promise<Semester
     extensionRequests,
     producerNotes,
     cycles,
+    livestreams,
+    participation,
     blockedReason
   };
 }
@@ -164,6 +211,22 @@ function packageOps(cycleNumber: Prisma.IntFilter, keptIds: string[]): ResetOp[]
   ];
 }
 
+function livestreamOps(dates: AcademicSemester, now: Date): ResetOp[] {
+  return [
+    { count: "livestreams", op: prisma.livestreamEvent.deleteMany({ where: semesterLivestreamWhere(dates, now) }) },
+    { op: prisma.livestreamGradeOverride.deleteMany({ where: { semester: dates.label } }) }
+  ];
+}
+
+function participationOps(dates: AcademicSemester): ResetOp[] {
+  return [
+    { count: "participation", op: prisma.participationEntry.deleteMany({ where: participationDateWhere(dates) }) },
+    { op: prisma.participationGradeRequestItem.deleteMany({ where: participationDateWhere(dates) }) },
+    // Requests left with no days.
+    { op: prisma.participationGradeRequest.deleteMany({ where: { items: { none: {} } } }) }
+  ];
+}
+
 function cycleOps(cycleNumber: Prisma.IntFilter): ResetOp[] {
   return [
     {
@@ -200,10 +263,12 @@ function cycleOps(cycleNumber: Prisma.IntFilter): ResetOp[] {
  *   contact, scores, votes, chats) is deleted. Every other package of the semester is deleted,
  *   with its roster.
  * - grades (with history), extensions, notes (per-cycle producer notes), cycles (focus and dates).
+ * - livestreams: the semester's started livestreams (crews, sign-ups, hours) and Grade Editor
+ *   livestream scores; participation: participation days and grade requests in the semester's dates.
  * Always: every student's final grade is saved first (or the finalized ones kept) for 14 days
  * (src/server/semester-grades.ts), and resetting semester 1 turns on semester 2's cycles;
  * resetting semester 2 goes back to semester 1.
- * Members, general producer notes, the publishing queue and everything outside package cycles stay.
+ * Members, general producer notes and the publishing queue stay.
  */
 export async function resetSemester(input: {
   term: SemesterTerm;
@@ -222,6 +287,7 @@ export async function resetSemester(input: {
       )
     : [];
   const resetAt = new Date();
+  const [cycleProjectIds, dates] = await Promise.all([semesterCycleProjectIds(input.term), semesterDates(input.term, resetAt)]);
   const savedGrades = await semesterGradesForReset(input.term, resetAt);
   const nextConfig: ProgramConfig = {
     ...(await loadConfig()),
@@ -236,8 +302,8 @@ export async function resetSemester(input: {
           {
             count: "mediaRemoved",
             op: prisma.mediaItem.updateMany({
-              where: semesterMediaWhere(cycleNumber),
-              data: { deletedAt: new Date(), deletedById: input.actorUserId }
+              where: semesterMediaWhere(cycleNumber, cycleProjectIds),
+              data: { deletedAt: resetAt, deletedById: input.actorUserId }
             })
           } satisfies ResetOp
         ]
@@ -254,6 +320,8 @@ export async function resetSemester(input: {
       ? [{ count: "producerNotes", op: prisma.memberProducerNote.deleteMany({ where: { cycleNumber } }) } satisfies ResetOp]
       : []),
     ...(picked.has("cycles") ? cycleOps(cycleNumber) : []),
+    ...(picked.has("livestreams") ? livestreamOps(dates, resetAt) : []),
+    ...(picked.has("participation") ? participationOps(dates) : []),
     {
       op: prisma.programSetting.update({
         where: { id: "singleton" },
@@ -271,7 +339,9 @@ export async function resetSemester(input: {
     grades: 0,
     extensionRequests: 0,
     producerNotes: 0,
-    cycles: 0
+    cycles: 0,
+    livestreams: 0,
+    participation: 0
   };
   return ops.reduce<SemesterResetSummary>((acc, entry, index) => {
     if (!entry.count) return acc;

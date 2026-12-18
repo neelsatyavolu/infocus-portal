@@ -26,6 +26,8 @@ type Summary = {
   extensionRequests: number;
   producerNotes: number;
   cycles: number;
+  livestreams: number;
+  participation: number;
   blockedReason?: string | null;
 };
 
@@ -51,6 +53,10 @@ function countLabel(category: SemesterResetCategory, summary: Summary) {
       return plural(summary.producerNotes, "note");
     case "cycles":
       return plural(summary.cycles, "cycle");
+    case "livestreams":
+      return plural(summary.livestreams, "livestream");
+    case "participation":
+      return plural(summary.participation, "day", "days");
   }
 }
 
@@ -249,7 +255,7 @@ function SemesterResetBody({
                 ? `${plural(summary.packagesKept, "package")} with a Final Cut, on the Publishing Queue`
                 : "Packages with a Final Cut, on the Publishing Queue",
               `Each student's final grade, saved for 14 days (Grade Editor → S${term} grades; students see theirs on Home)`,
-              "Members, general producer notes, the calendar, livestreams and participation"
+              "Members, general producer notes, the calendar and upcoming livestreams"
             ].map((item) => (
               <li key={item} className="flex gap-2 text-xs text-muted-foreground">
                 <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-primary" />

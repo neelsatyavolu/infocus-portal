@@ -1,6 +1,6 @@
 /** Admin → Danger zone → Reset a semester: what the dialog lets you pick. Client-safe. */
 
-export const SEMESTER_RESET_CATEGORIES = ["packages", "videos", "grades", "extensions", "notes", "cycles"] as const;
+export const SEMESTER_RESET_CATEGORIES = ["packages", "videos", "grades", "extensions", "notes", "cycles", "livestreams", "participation"] as const;
 
 export type SemesterResetCategory = (typeof SEMESTER_RESET_CATEGORIES)[number];
 
@@ -12,7 +12,8 @@ export const SEMESTER_RESET_CATEGORY_INFO: Record<SemesterResetCategory, { label
   },
   videos: {
     label: "A-roll/B-roll and Initial Cuts",
-    detail: "Go to Recently deleted and leave InFocus Drive after 7 days. Final Cuts always stay."
+    detail:
+      "Every upload in the semester's cycle folders on InFocus Drive goes to Recently deleted and leaves Drive after 7 days. Final Cuts always stay."
   },
   grades: {
     label: "Grades",
@@ -29,6 +30,15 @@ export const SEMESTER_RESET_CATEGORY_INFO: Record<SemesterResetCategory, { label
   cycles: {
     label: "Cycle dates and focus",
     detail: "Each cycle's focus and stage dates, and the class board's cycle."
+  },
+  livestreams: {
+    label: "Livestreams",
+    detail:
+      "The semester's past livestreams with their crews, sign-ups and hours, and livestream scores typed in the Grade Editor. Upcoming livestreams stay."
+  },
+  participation: {
+    label: "Participation",
+    detail: "Participation points for the semester's days, and participation grade requests for them."
   }
 };
 

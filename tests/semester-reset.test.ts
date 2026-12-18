@@ -31,12 +31,29 @@ const mocks = vi.hoisted(() => {
     noteDeleteMany: op(4),
     cycleUpdateMany: op(3),
     cycleCount: vi.fn(),
-    settingUpdateMany: op()
+    settingUpdateMany: op(),
+    projectFindMany: vi.fn(async () => [
+      { id: "proj_c1", name: "Cycle 1" },
+      { id: "proj_c3", name: "Cycle 3" },
+      { id: "proj_c4", name: "Cycle 4" },
+      { id: "proj_other", name: "Cycle 1 extras" }
+    ]),
+    livestreamCount: vi.fn(),
+    livestreamDeleteMany: op(6),
+    overrideDeleteMany: op(),
+    participationCount: vi.fn(),
+    participationDeleteMany: op(80),
+    requestItemDeleteMany: op(),
+    requestDeleteMany: op()
   };
 });
 
 vi.mock("@/src/lib/show-assignment", () => ({ todayDateKey: mocks.today }));
 vi.mock("@/src/server/semester-grades", () => ({ semesterGradesForReset: mocks.savedGrades }));
+vi.mock("@/src/server/class-policy", async () => {
+  const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
+  return { getClassPolicy: vi.fn(async () => DEFAULT_CLASS_POLICY) };
+});
 
 vi.mock("@/src/lib/prisma", () => ({
   prisma: {
@@ -61,6 +78,12 @@ vi.mock("@/src/lib/prisma", () => ({
     packageApproval: { deleteMany: mocks.approvalDeleteMany },
     hubChat: { deleteMany: mocks.chatDeleteMany },
     packageCycle: { updateMany: mocks.cycleUpdateMany, count: mocks.cycleCount },
+    project: { findMany: mocks.projectFindMany },
+    livestreamEvent: { count: mocks.livestreamCount, deleteMany: mocks.livestreamDeleteMany },
+    livestreamGradeOverride: { deleteMany: mocks.overrideDeleteMany },
+    participationEntry: { count: mocks.participationCount, deleteMany: mocks.participationDeleteMany },
+    participationGradeRequestItem: { deleteMany: mocks.requestItemDeleteMany },
+    participationGradeRequest: { deleteMany: mocks.requestDeleteMany },
     programSetting: {
       updateMany: mocks.settingUpdateMany,
       update: mocks.settingUpdate,
@@ -118,7 +141,9 @@ describe("semester reset", () => {
       grades: 40,
       extensionRequests: 3,
       producerNotes: 4,
-      cycles: 3
+      cycles: 3,
+      livestreams: 6,
+      participation: 80
     });
   });
 
@@ -167,10 +192,35 @@ describe("semester reset", () => {
       finalCutForRows: { none: {} },
       OR: [
         { cycleStageLinks: { some: { row: { cycleNumber: S1 } } } },
-        { initialCutForRows: { some: { cycleNumber: S1 } } }
+        { initialCutForRows: { some: { cycleNumber: S1 } } },
+        // Unlinked uploads in S1's cycle projects, outside Final Cut folders.
+        {
+          projectId: { in: ["proj_c1", "proj_c3"] },
+          OR: [{ folderId: null }, { folder: { NOT: { name: { endsWith: "Final Cut" } } } }]
+        }
       ]
     });
     expect(data).toEqual({ deletedAt: expect.any(Date), deletedById: "admin" });
+  });
+
+  it("clears the semester's past livestreams, livestream scores and participation", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T12:00:00Z"));
+    try {
+      const summary = await resetSemester({ term: 1, actorUserId: "admin" });
+      const { where } = mocks.livestreamDeleteMany.mock.calls[0][0] as { where: { startsAt: { gte: Date; lte: Date } } };
+      // Upcoming livestreams stay: the window ends now, not at the end of the semester.
+      expect(where.startsAt.lte.toISOString()).toBe("2026-12-17T12:00:00.000Z");
+      expect(where.startsAt.gte.getUTCFullYear()).toBe(2026);
+      expect(mocks.overrideDeleteMany).toHaveBeenCalledWith({ where: { semester: "2026-27 S1" } });
+      const participation = mocks.participationDeleteMany.mock.calls[0][0] as { where: { date: { gte: Date; lte: Date } } };
+      expect(participation.where.date.gte).toEqual(where.startsAt.gte);
+      expect(mocks.requestItemDeleteMany).toHaveBeenCalledWith(participation);
+      expect(mocks.requestDeleteMany).toHaveBeenCalledWith({ where: { items: { none: {} } } });
+      expect(summary).toMatchObject({ livestreams: 6, participation: 80 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("drops the kept packages' stage work but not their members or YouTube record", async () => {
@@ -201,7 +251,9 @@ describe("semester reset", () => {
       mocks.extensionDeleteMany,
       mocks.noteDeleteMany,
       mocks.cycleUpdateMany,
-      mocks.settingUpdateMany
+      mocks.settingUpdateMany,
+      mocks.livestreamDeleteMany,
+      mocks.participationDeleteMany
     ]) {
       expect(fn).not.toHaveBeenCalled();
     }
@@ -227,8 +279,10 @@ describe("semester reset", () => {
     mocks.extensionCount.mockResolvedValue(1);
     mocks.noteCount.mockResolvedValue(0);
     mocks.cycleCount.mockResolvedValue(3);
+    mocks.livestreamCount.mockResolvedValue(4);
+    mocks.participationCount.mockResolvedValue(55);
     const summary = await previewSemesterReset(2);
-    expect(summary).toMatchObject({ packagesKept: 2, packagesDeleted: 7, mediaRemoved: 30, grades: 20, cycles: 3 });
+    expect(summary).toMatchObject({ packagesKept: 2, packagesDeleted: 7, mediaRemoved: 30, grades: 20, cycles: 3, livestreams: 4, participation: 55 });
     expect(summary.blockedReason).toMatch(/Reset semester 1 first/);
     mocks.config.mockReturnValue({ semesterOneResetAt: "2026-12-14T00:00:00.000Z" });
     expect((await previewSemesterReset(2)).blockedReason).toBeNull();

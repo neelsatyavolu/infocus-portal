@@ -203,7 +203,7 @@ function packageOps(cycleNumber: Prisma.IntFilter, keptIds: string[]): ResetOp[]
     {
       op: prisma.packageProgressRow.updateMany({
         where: { id: { in: keptIds } },
-        data: { cycleNumber: CUSTOM_QUEUE_CYCLE_NUMBER, initialCutMediaItemId: null, stageNotes: Prisma.DbNull }
+        data: { cycleNumber: CUSTOM_QUEUE_CYCLE_NUMBER, initialCutMediaItemId: null, stageNotes: Prisma.DbNull, packageOfCycleAt: null }
       })
     },
     // Cascades to members and the rest of each package's stage work.

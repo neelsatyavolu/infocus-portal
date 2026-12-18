@@ -33,6 +33,7 @@ import {
   withStageDate,
   type Deadline,
   type EditLayout,
+  type OrderedCycle,
   type PackageCycle,
   type PackageCyclesResponse,
   type Schedule,
@@ -186,7 +187,16 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
   const todayTime = startOfToday().getTime();
   const today = useMemo(() => new Date(todayTime), [todayTime]);
   const saved = useMemo(() => schedule?.saved ?? [], [schedule]);
-  const ordered = useMemo(() => orderCycles(saved, today), [saved, today]);
+  // Once semester 1 is reset, semester 2 is the one running: its cycles come first and hold the
+  // Active cycle; semester 1's wait for the next school year.
+  const ordered = useMemo(() => {
+    if (!semesterTwoStarted) return orderCycles(saved, today);
+    const byNumber = (cycle: PackageCycle) => cycle.cycleNumber;
+    const nextYear = orderCycles(inTerm(saved, byNumber, 1), today).map((entry): OrderedCycle =>
+      entry.section === "current" ? { ...entry, section: "upcoming" } : entry
+    );
+    return [...orderCycles(inTerm(saved, byNumber, 2), today), ...nextYear];
+  }, [saved, today, semesterTwoStarted]);
   const soonest = useMemo(() => soonestDeadline(saved, today), [saved, today]);
   const sections = useMemo(() => new Map(ordered.map((entry) => [entry.cycle.cycleNumber, entry.section])), [ordered]);
   const unsaved = schedule ? dirtyCycleNumbers(schedule.drafts, schedule.saved) : [];
@@ -250,6 +260,55 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
     body = termBody(schedule, 1);
   }
 
+
+  /** A link to the other semester's section, pointing the way it sits on the page. */
+  function jumpLink(target: "semester-one" | "semester-two", label: string, below: boolean) {
+    const Arrow = below ? ArrowDown : ArrowUp;
+    return (
+      <a className="inline-flex min-h-10 items-center gap-2 text-sm text-brand-green hover:underline" href={`#${target}`}>
+        {label} <Arrow className="size-4" aria-hidden />
+      </a>
+    );
+  }
+
+  // Once semester 1 is reset, semester 2 is on and comes first; semester 1 waits for next year.
+  const semesterOneSection = (
+    <section id="semester-one" aria-labelledby="stage-dates-title" className="scroll-mt-28 space-y-3">
+      <SectionHeader
+        as="h2"
+        id="stage-dates-title"
+        title="Semester 1"
+        actions={schedule ? jumpLink("semester-two", "Semester 2", !semesterTwoStarted) : null}
+        // While the semester strip shows the counts, the line doesn't repeat them.
+        description={
+          semesterTwoStarted
+            ? "Next school year. The rest of the Portal shows these cycles once semester 2 is reset."
+            : schedule && !stripShown
+              ? `${pluralCycles(cycleCounts.semester1)} · ${CLOSE_NOTE}`
+              : CLOSE_NOTE
+        }
+      />
+      {body}
+    </section>
+  );
+  const semesterTwoSection = schedule ? (
+    <section id="semester-two" aria-labelledby="semester-two-title" className="scroll-mt-28 space-y-3">
+      <SectionHeader
+        as="h2"
+        id="semester-two-title"
+        title="Semester 2"
+        actions={jumpLink("semester-one", "Semester 1", semesterTwoStarted)}
+        description={
+          semesterTwoStarted
+            ? stripShown
+              ? CLOSE_NOTE
+              : `${pluralCycles(cycleCounts.semester2)} · ${CLOSE_NOTE}`
+            : `Planned ahead. The rest of the Portal shows these cycles once semester 1 is reset.`
+        }
+      />
+      {termBody(schedule, 2)}
+    </section>
+  ) : null;
 
   return (
     <div className="route-enter min-w-0 space-y-6">
@@ -321,35 +380,17 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
         strip={stripShown ? <SemesterStrip savedCounts={cycleCounts} onSaved={handleCountSaved} /> : null}
         dates={
           <div className="space-y-8">
-            <section id="semester-one" aria-labelledby="stage-dates-title" className="scroll-mt-28 space-y-3">
-              <SectionHeader
-                as="h2"
-                id="stage-dates-title"
-                title="Semester 1"
-                actions={schedule ? <a className="inline-flex min-h-10 items-center gap-2 text-sm text-brand-green hover:underline" href="#semester-two">Semester 2 <ArrowDown className="size-4" aria-hidden /></a> : null}
-                // While the semester strip shows the counts, the line doesn't repeat them.
-                description={schedule && !stripShown ? `${pluralCycles(cycleCounts.semester1)} · ${CLOSE_NOTE}` : CLOSE_NOTE}
-              />
-              {body}
-            </section>
-            {schedule ? (
-              <section id="semester-two" aria-labelledby="semester-two-title" className="scroll-mt-28 space-y-3">
-                <SectionHeader
-                  as="h2"
-                  id="semester-two-title"
-                  title="Semester 2"
-                  actions={<a className="inline-flex min-h-10 items-center gap-2 text-sm text-brand-green hover:underline" href="#semester-one">Semester 1 <ArrowUp className="size-4" aria-hidden /></a>}
-                  description={
-                    semesterTwoStarted
-                      ? stripShown
-                        ? CLOSE_NOTE
-                        : `${pluralCycles(cycleCounts.semester2)} · ${CLOSE_NOTE}`
-                      : `Planned ahead. The rest of the Portal shows these cycles once semester 1 is reset.`
-                  }
-                />
-                {termBody(schedule, 2)}
-              </section>
-            ) : null}
+            {semesterTwoStarted ? (
+              <>
+                {semesterTwoSection}
+                {semesterOneSection}
+              </>
+            ) : (
+              <>
+                {semesterOneSection}
+                {semesterTwoSection}
+              </>
+            )}
           </div>
         }
         winners={hasWinners(winners) ? <CycleWinners data={winners} /> : null}

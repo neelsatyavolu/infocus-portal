@@ -42,7 +42,7 @@ describe("Package of the Cycle release", () => {
 
   it("shows executives every winner, marking which are released", async () => {
     const winners = await loadPackageOfCycleWinners("EXECUTIVE_PRODUCER");
-    expect(mocks.rowFindMany.mock.calls[0][0].where).toEqual({ packageOfCycleAt: { not: null } });
+    expect(mocks.rowFindMany.mock.calls[0][0].where).toEqual({ packageOfCycleAt: { not: null }, cycleNumber: { gt: 0 } });
     expect(winners.map((winner) => [winner.cycleNumber, winner.released])).toEqual([
       [2, false],
       [1, true]

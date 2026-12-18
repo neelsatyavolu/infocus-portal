@@ -172,7 +172,7 @@ describe("semester reset", () => {
     });
     expect(mocks.rowUpdateMany).toHaveBeenCalledWith({
       where: { id: { in: ["kept_1", "kept_2"] } },
-      data: expect.objectContaining({ cycleNumber: 0, initialCutMediaItemId: null })
+      data: expect.objectContaining({ cycleNumber: 0, initialCutMediaItemId: null, packageOfCycleAt: null })
     });
     const ops = mocks.transaction.mock.calls[0][0] as Array<{ args: unknown }>;
     const order = (fn: { mock: { results: Array<{ value: unknown }> } }) => ops.indexOf(fn.mock.results[0].value as never);

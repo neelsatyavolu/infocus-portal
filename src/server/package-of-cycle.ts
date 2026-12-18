@@ -165,6 +165,8 @@ export async function loadPackageOfCycleWinners(role: PlatformRole | null): Prom
   const rows = await prisma.packageProgressRow.findMany({
     where: {
       packageOfCycleAt: { not: null },
+      // Packages a semester reset kept for the Publishing Queue sit in cycle 0.
+      cycleNumber: { gt: 0 },
       ...(seesUnreleased ? {} : { cycleNumber: { in: [...released] } })
     },
     orderBy: [{ cycleNumber: "desc" }, { packageOfCycleAt: "asc" }],

@@ -272,7 +272,7 @@ export async function runShowEditAutoStart(now: Date, autoStart = true) {
   for (const group of groups) {
     if (!group.ready || byHand.has(group.showDate) || (!autoStart && !autoStartFallbackDue(group.showDate, now))) continue;
     const [existing, publication] = await Promise.all([
-      prisma.showEditJob.findMany({ where: { showDate: group.showDate }, select: { id: true, status: true } }),
+      prisma.showEditJob.findMany({ where: { showDate: group.showDate, isTest: false }, select: { id: true, status: true } }),
       prisma.showPublication.findUnique({ where: { showDate: group.showDate } })
     ]);
     if (existing.length > 0 || (publication && publication.status !== "DRAFT")) continue;
@@ -320,7 +320,7 @@ export async function runShowEditReminders(now = new Date()) {
   const showDate = nextUpcomingShowDate(today, overrides, { includeToday: false });
   if (!showDate || showDate !== addDaysToDateKey(today, 1)) return { sent: 0, reason: "no show tomorrow" };
   const [job, publication] = await Promise.all([
-    prisma.showEditJob.findFirst({ where: { showDate }, orderBy: { createdAt: "desc" } }),
+    prisma.showEditJob.findFirst({ where: { showDate, isTest: false }, orderBy: { createdAt: "desc" } }),
     prisma.showPublication.findUnique({ where: { showDate } })
   ]);
   if (!job) return { sent: 0, date: showDate, reason: "no automatic edit" };

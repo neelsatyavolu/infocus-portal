@@ -8,7 +8,7 @@ import type { ShowEditSummary } from "@/src/lib/show-editor-views";
  */
 export async function showEditSummary(showDate: string): Promise<ShowEditSummary> {
   const [job, publication] = await Promise.all([
-    prisma.showEditJob.findFirst({ where: { showDate }, orderBy: { createdAt: "desc" }, select: { status: true, stage: true } }),
+    prisma.showEditJob.findFirst({ where: { showDate, isTest: false }, orderBy: { createdAt: "desc" }, select: { status: true, stage: true } }),
     prisma.showPublication.findUnique({ where: { showDate }, select: { status: true } })
   ]);
   return {

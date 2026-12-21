@@ -50,7 +50,7 @@ describe("pastShowCards", () => {
   it("asks for other shows' finished edits, newest show first, latest edit first within a show", async () => {
     await pastShowCards("2026-10-21");
     expect(mocks.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { status: { in: ["REVIEW", "PUBLISHED"] }, showDate: { not: "2026-10-21" } },
+      where: { status: { in: ["REVIEW", "PUBLISHED"] }, showDate: { not: "2026-10-21" }, isTest: false },
       orderBy: [{ showDate: "desc" }, { createdAt: "desc" }],
       select: { showDate: true, checks: true }
     }));

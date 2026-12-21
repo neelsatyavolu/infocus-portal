@@ -39,11 +39,14 @@ import {
 export { ShowEditError };
 
 const PREVIEW_TTL_SECONDS = 3 * 3600;
+/** Test jobs' output folder under `Package Storage/Shows/`. */
+const TEST_SHOW_FOLDER = "_test";
 const MACHINE_UNLINKED = "The machine that made this edit is no longer linked; use Redo";
 const SENT_TO_YOUTUBE = "This show was already sent to YouTube. Make changes in YouTube Studio.";
 const NO_SEASON = "Pick a season first: use Change details.";
 const TIME_PASSED = "The publish time has already passed. Pick a new time: use Change details.";
 const PUBLISH_TIME_CHANGED = "The publish time changed since this page loaded. Check it and approve again.";
+const TEST_NOT_SCHEDULED = "A test edit can't be scheduled.";
 
 export type ShowEditBrief = {
   jobId: string;
@@ -102,6 +105,7 @@ export function showEditView(job: ShowEditJob): ShowEditView {
     note: job.note,
     recomposite: job.recomposite ?? false,
     publishAt: job.publishAt?.toISOString() ?? null,
+    isTest: job.isTest ?? false,
     outputNasPath: job.outputNasPath,
     decisions: Array.isArray(job.decisions) ? (job.decisions as unknown as ShowEditDecision[]) : [],
     checks: job.checks && typeof job.checks === "object" && !Array.isArray(job.checks)
@@ -141,9 +145,10 @@ async function requireShowStillDraft(showDate: string) {
   return publication;
 }
 
+/** Test jobs never count: a developer's test run doesn't block the real edit. */
 async function refuseUnfinishedJob(showDate: string, exceptId?: string) {
   const unfinished = await prisma.showEditJob.findFirst({
-    where: { showDate, status: { in: [...UNFINISHED_SHOW_EDIT_STATUSES] }, ...(exceptId ? { id: { not: exceptId } } : {}) }
+    where: { showDate, isTest: false, status: { in: [...UNFINISHED_SHOW_EDIT_STATUSES] }, ...(exceptId ? { id: { not: exceptId } } : {}) }
   });
   if (unfinished) throw new ShowEditError("This show already has an automatic edit. Cancel it or use Redo.", 409);
 }
@@ -174,11 +179,12 @@ export async function startShowEdit(
 
 /**
  * Data that ends a run that didn't finish. A failed or cancelled fix goes back to REVIEW on the
- * version the show's draft still points at; anything else ends FAILED or CANCELLED.
+ * version the show's draft still points at; anything else ends FAILED or CANCELLED. A test job's
+ * fix has no draft to fall back on (the claim already replaced its paths), so it ends like a first run.
  */
 async function endedRunData(job: ShowEditJob, error: string, cancelled: boolean, now: Date): Promise<Prisma.ShowEditJobUpdateInput> {
   const common = { stage: null, message: null, cancelRequested: false, finishedAt: now };
-  if (job.pendingFix) {
+  if (job.pendingFix && !job.isTest) {
     const publication = await prisma.showPublication.findUnique({ where: { showDate: job.showDate } });
     const current = publication?.nasPath ?? job.outputNasPath;
     const reply: ShowEditMessage = {
@@ -216,8 +222,11 @@ export async function redoShowEdit(
   if (!["REVIEW", "FAILED", "CANCELLED"].includes(old.status)) {
     throw new ShowEditError("Redo is for an edit that finished, failed or was cancelled.", 409);
   }
-  await requireShowStillDraft(old.showDate);
-  await refuseUnfinishedJob(old.showDate, old.id);
+  // A test job never touches the real show, so the real show's state doesn't hold it up.
+  if (!old.isTest) {
+    await requireShowStillDraft(old.showDate);
+    await refuseUnfinishedJob(old.showDate, old.id);
+  }
   if (old.status === "REVIEW") {
     await prisma.showEditJob.updateMany({
       where: { id: old.id, status: "REVIEW" }, data: { status: "CANCELLED", message: "Replaced by a redo.", finishedAt: now }
@@ -227,7 +236,8 @@ export async function redoShowEdit(
     // A publish time picked with the first start carries over, and so does the re-composite choice unless changed.
     data: {
       showDate: old.showDate, sourcePaths: normalizeSources(old.sourcePaths), note: input.note?.trim() || null,
-      publishAt: old.publishAt, createdById: input.userId, recomposite: input.recomposite ?? old.recomposite
+      publishAt: old.publishAt, createdById: input.userId, recomposite: input.recomposite ?? old.recomposite,
+      ...(old.isTest ? { isTest: true } : {})
     }
   });
   return showEditView(job);
@@ -241,7 +251,7 @@ export async function requestShowFix(
   if (!text || text.length > 1000) throw new ShowEditError("Describe the fix in 1–1000 characters.", 400);
   const job = await requireJob(input.id);
   if (job.status !== "REVIEW") throw new ShowEditError("Fixes can be asked for once the edit is ready for review.", 409);
-  await requireShowStillDraft(job.showDate);
+  if (!job.isTest) await requireShowStillDraft(job.showDate);
   // A fix runs where the edit's files are; once that machine is unlinked only Redo can help.
   if (job.deviceId && !(await prisma.showEditorDevice.findFirst({ where: { id: job.deviceId, revokedAt: null }, select: { id: true } }))) {
     throw new ShowEditError(MACHINE_UNLINKED, 409);
@@ -341,7 +351,7 @@ async function requeueStaleJobs(now: Date) {
     if (job.attempt >= SHOW_EDIT_MAX_ATTEMPT) {
       const data = await endedRunData(job, "The editing machine stopped responding.", false, now);
       const ended = await prisma.showEditJob.updateMany({ where: { id: job.id, status: "RUNNING" }, data: data as Prisma.ShowEditJobUpdateManyMutationInput });
-      if (ended.count > 0 && data.status === "FAILED") await notifyShowEdit({ ...job, status: "FAILED", error: "The editing machine stopped responding." }, "failed");
+      if (ended.count > 0 && data.status === "FAILED" && !job.isTest) await notifyShowEdit({ ...job, status: "FAILED", error: "The editing machine stopped responding." }, "failed");
     } else {
       await prisma.showEditJob.updateMany({
         where: { id: job.id, status: "RUNNING" },
@@ -372,8 +382,11 @@ export async function unlinkEditorDevice(deviceId: string, now = new Date()) {
   return result;
 }
 
-function outputPaths(showDate: string, now: Date) {
-  const outputNasPath = buildShowNasPath({ showDate, fileName: `InFocus Show ${showDate}.mp4`, stamp: now.getTime().toString(36) });
+/** Where a run's video goes; a test job's goes under `Shows/_test/<date>/`, away from the real show folder. */
+function outputPaths(job: Pick<ShowEditJob, "showDate" | "isTest">, now: Date) {
+  const { showDate } = job;
+  const folder = job.isTest ? `${TEST_SHOW_FOLDER}/${showDate}` : showDate;
+  const outputNasPath = buildShowNasPath({ showDate: folder, fileName: `InFocus Show ${showDate}.mp4`, stamp: now.getTime().toString(36) });
   return { outputNasPath, posterNasPath: nasPosterPath(outputNasPath) };
 }
 
@@ -486,7 +499,7 @@ export async function claimNextShowEdit(deviceId: string, now = new Date()): Pro
   for (let tries = 0; tries < CLAIM_TRIES; tries += 1) {
     const job = await prisma.showEditJob.findFirst({ where, orderBy: { createdAt: "asc" } });
     if (!job) return null;
-    const paths = outputPaths(job.showDate, now);
+    const paths = outputPaths(job, now);
     // Built before the claim, so a Drive or database hiccup leaves the job queued instead of stuck RUNNING.
     const claim = await buildClaim(job, paths, now);
     const won = await prisma.showEditJob.updateMany({
@@ -608,11 +621,14 @@ export async function completeShowEdit(input: {
   const isFix = Boolean(job.pendingFix);
   if (isFix && !input.reply?.trim()) throw new ShowEditError("A fix needs a reply saying what changed.", 400);
   const debugLog = debugLogEntry(job, input.debugLogPath, now);
-  try {
-    await attachEditedShow({ userId: job.createdById, showDate: job.showDate, nasPath: input.outputNasPath });
-  } catch (error) {
-    if (error instanceof ShowUploadError) throw new ShowEditError(error.message, error.status);
-    throw error;
+  // A test job never becomes the show's draft.
+  if (!job.isTest) {
+    try {
+      await attachEditedShow({ userId: job.createdById, showDate: job.showDate, nasPath: input.outputNasPath });
+    } catch (error) {
+      if (error instanceof ShowUploadError) throw new ShowEditError(error.message, error.status);
+      throw error;
+    }
   }
   const version = isFix ? job.version + 1 : job.version;
   const data: Prisma.ShowEditJobUpdateInput = {
@@ -630,6 +646,8 @@ export async function completeShowEdit(input: {
       : {})
   };
   const updated = await prisma.showEditJob.update({ where: { id: job.id }, data });
+  // A test job stops here: no house rules, no scheduling, no notices.
+  if (job.isTest) return { ok: true as const };
   if (input.houseRules?.trim()) await saveEditorSettings({ houseRules: input.houseRules }, null);
   const reviewed = { ...job, ...updated, needsReview: input.needsReview };
   if (await autoPublish(job, input, now)) {
@@ -658,7 +676,7 @@ export async function failShowEdit(
     ...(debugLog ? { checks: checks() } : {})
   };
   const updated = await prisma.showEditJob.update({ where: { id: job.id }, data });
-  if (data.status === "FAILED") await notifyShowEdit({ ...job, ...updated, status: "FAILED", error: input.error }, "failed");
+  if (data.status === "FAILED" && !job.isTest) await notifyShowEdit({ ...job, ...updated, status: "FAILED", error: input.error }, "failed");
   return { ok: true as const };
 }
 
@@ -684,6 +702,7 @@ export function isReviewedDraft(job: ShowEditJob | null, publication: DraftPubli
  */
 export async function approveShowEdit(input: { id: string; userId: string; publishAt: Date }, now = new Date()): Promise<ShowEditView> {
   const job = await requireJob(input.id);
+  if (job.isTest) throw new ShowEditError(TEST_NOT_SCHEDULED, 409);
   if (job.status === "PUBLISHED") throw new ShowEditError("This edit was already scheduled.", 409);
   if (job.status !== "REVIEW") throw new ShowEditError("An edit can be approved once it's ready for review.", 409);
   const publication = await requireShowStillDraft(job.showDate);
@@ -762,7 +781,7 @@ async function debugLogLinks(job: ShowEditJob): Promise<ShowEditDebugLog[]> {
 export async function showEditState(showDate: string, now = new Date()): Promise<ShowEditState> {
   const [devices, job, publication, settings, pairings, packageRows, announcements] = await Promise.all([
     listEditorDevices(now),
-    prisma.showEditJob.findFirst({ where: { showDate }, orderBy: { createdAt: "desc" } }),
+    prisma.showEditJob.findFirst({ where: { showDate, isTest: false }, orderBy: { createdAt: "desc" } }),
     prisma.showPublication.findUnique({ where: { showDate } }),
     loadEditorSettings(),
     pairingStatuses(now),

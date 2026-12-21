@@ -5,7 +5,7 @@ vi.mock("pg", () => ({ Client: class {} }));
 import {
   autoStartFallbackDue, escalationOf, escalationStep, isAutoStarted, portalChecks, publishSlotNotBefore, reviewDeadline, withEscalation
 } from "@/src/lib/show-editor-escalation";
-import { showEditTickWindow } from "@/src/lib/show-editor-tick-precheck";
+import { SHOW_EDIT_TICK_SQL, showEditTickWindow } from "@/src/lib/show-editor-tick-precheck";
 
 // Friday 2026-10-23 airs; Pacific is UTC−7 (PDT), so the 7:00 AM deadline is 14:00Z.
 const SHOW = "2026-10-23";
@@ -123,5 +123,9 @@ describe("showEditTickWindow (Worker pre-check)", () => {
   it("is today and tomorrow (Pacific)", () => {
     expect(showEditTickWindow(at("2026-10-22T18:00:00Z"))).toEqual(["2026-10-22", SHOW]);
     expect(showEditTickWindow(at("2026-10-23T14:00:00Z"))).toEqual([SHOW, "2026-10-24"]);
+  });
+
+  it("like the escalation run, ignores test jobs", () => {
+    expect(SHOW_EDIT_TICK_SQL).toContain(`"isTest" = false`);
   });
 });

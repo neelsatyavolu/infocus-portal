@@ -30,7 +30,7 @@ async function semesterLabelFor(dateKey: string) {
  */
 async function latestEditDetails(showDate: string): Promise<{ tosses: (string | null)[]; chapters: ShowChapter[] }> {
   const job = await prisma.showEditJob.findFirst({
-    where: { showDate, status: { in: ["REVIEW", "PUBLISHED"] } }, orderBy: { updatedAt: "desc" }, select: { checks: true }
+    where: { showDate, status: { in: ["REVIEW", "PUBLISHED"] }, isTest: false }, orderBy: { updatedAt: "desc" }, select: { checks: true }
   });
   const tosses = (job?.checks as { tosses?: unknown } | null)?.tosses;
   return {
@@ -115,7 +115,7 @@ export async function showPublicationState(showDate: string) {
     showCredits(showDate),
     seasonSuggestion(showDate),
     // A publish time picked with the latest automatic edit's instructions replaces the usual one.
-    prisma.showEditJob.findFirst({ where: { showDate }, orderBy: { createdAt: "desc" }, select: { publishAt: true } })
+    prisma.showEditJob.findFirst({ where: { showDate, isTest: false }, orderBy: { createdAt: "desc" }, select: { publishAt: true } })
   ]);
   return {
     ...base,

@@ -179,13 +179,13 @@ export async function startShowEdit(
 
 /**
  * Data that ends a run that didn't finish. A failed or cancelled fix goes back to REVIEW on the
- * version the show's draft still points at; anything else ends FAILED or CANCELLED.
+ * version the show's draft still points at; anything else ends FAILED or CANCELLED. A test job's
+ * fix has no draft to fall back on (the claim already replaced its paths), so it ends like a first run.
  */
 async function endedRunData(job: ShowEditJob, error: string, cancelled: boolean, now: Date): Promise<Prisma.ShowEditJobUpdateInput> {
   const common = { stage: null, message: null, cancelRequested: false, finishedAt: now };
-  if (job.pendingFix) {
-    // A test job's file is never the show's draft, so it keeps its own.
-    const publication = job.isTest ? null : await prisma.showPublication.findUnique({ where: { showDate: job.showDate } });
+  if (job.pendingFix && !job.isTest) {
+    const publication = await prisma.showPublication.findUnique({ where: { showDate: job.showDate } });
     const current = publication?.nasPath ?? job.outputNasPath;
     const reply: ShowEditMessage = {
       from: "editor",
@@ -222,8 +222,11 @@ export async function redoShowEdit(
   if (!["REVIEW", "FAILED", "CANCELLED"].includes(old.status)) {
     throw new ShowEditError("Redo is for an edit that finished, failed or was cancelled.", 409);
   }
-  await requireShowStillDraft(old.showDate);
-  await refuseUnfinishedJob(old.showDate, old.id);
+  // A test job never touches the real show, so the real show's state doesn't hold it up.
+  if (!old.isTest) {
+    await requireShowStillDraft(old.showDate);
+    await refuseUnfinishedJob(old.showDate, old.id);
+  }
   if (old.status === "REVIEW") {
     await prisma.showEditJob.updateMany({
       where: { id: old.id, status: "REVIEW" }, data: { status: "CANCELLED", message: "Replaced by a redo.", finishedAt: now }
@@ -248,7 +251,7 @@ export async function requestShowFix(
   if (!text || text.length > 1000) throw new ShowEditError("Describe the fix in 1–1000 characters.", 400);
   const job = await requireJob(input.id);
   if (job.status !== "REVIEW") throw new ShowEditError("Fixes can be asked for once the edit is ready for review.", 409);
-  await requireShowStillDraft(job.showDate);
+  if (!job.isTest) await requireShowStillDraft(job.showDate);
   // A fix runs where the edit's files are; once that machine is unlinked only Redo can help.
   if (job.deviceId && !(await prisma.showEditorDevice.findFirst({ where: { id: job.deviceId, revokedAt: null }, select: { id: true } }))) {
     throw new ShowEditError(MACHINE_UNLINKED, 409);

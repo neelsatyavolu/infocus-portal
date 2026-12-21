@@ -1114,12 +1114,36 @@ describe("show editor jobs", () => {
       expect(mocks.notify).not.toHaveBeenCalled();
     });
 
-    it("a failed test fix stays on its own file, never the show's draft", async () => {
+    it("a failed test fix ends FAILED, never pointing a reviewed version at a video that wasn't made", async () => {
+      // The claim already replaced outputNasPath with the fix's own path; a test job keeps no other copy of the last good one.
       mocks.job.findUnique.mockResolvedValueOnce(job({ status: "RUNNING", pendingFix: "Fix it", outputNasPath: out, isTest: true }));
       mocks.publication.findUnique.mockResolvedValue({ status: "DRAFT", nasPath: "Package Storage/Shows/2026-10-21/real.mp4" });
       await failShowEdit({ id: "job1", deviceId: "dev1", error: "The render failed", cancelled: false }, NOW);
-      expect(mocks.job.update).toHaveBeenCalledWith({ where: { id: "job1" }, data: expect.objectContaining({ status: "REVIEW", outputNasPath: out }) });
+      const data = mocks.job.update.mock.calls.at(-1)![0].data;
+      expect(data).toMatchObject({ status: "FAILED", error: "The render failed" });
+      expect(data.outputNasPath).toBeUndefined();
+      expect(mocks.publication.findUnique).not.toHaveBeenCalled();
       expect(mocks.notify).not.toHaveBeenCalled();
+    });
+
+    it("a test job can be redone or fixed after the real show went to YouTube, and a real job's run doesn't block it", async () => {
+      mocks.publication.findUnique.mockResolvedValue({ status: "SCHEDULED", nasPath: "Package Storage/Shows/2026-10-21/real.mp4" });
+      mocks.job.findFirst.mockResolvedValue(job({ id: "real", status: "RUNNING", isTest: false }));
+      mocks.job.findUnique.mockResolvedValueOnce(job({ status: "FAILED", isTest: true }));
+      await redoShowEdit({ userId: "u1", id: "job1" }, NOW);
+      expect(mocks.job.create.mock.calls[0][0].data.isTest).toBe(true);
+
+      mocks.job.findUnique.mockResolvedValue(job({ status: "REVIEW", outputNasPath: out, deviceId: null, isTest: true }));
+      await requestShowFix({ userId: "u1", id: "job1", text: "Say Tomorrow", remember: false }, NOW);
+      expect(mocks.job.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "QUEUED", pendingFix: "Say Tomorrow" }) }));
+    });
+
+    it("a real job still can't be redone or fixed once its show went to YouTube", async () => {
+      mocks.publication.findUnique.mockResolvedValue({ status: "SCHEDULED", nasPath: "Package Storage/Shows/2026-10-21/real.mp4" });
+      mocks.job.findUnique.mockResolvedValueOnce(job({ status: "FAILED", isTest: false }));
+      await expect(redoShowEdit({ userId: "u1", id: "job1" }, NOW)).rejects.toMatchObject({ status: 409 });
+      mocks.job.findUnique.mockResolvedValueOnce(job({ status: "REVIEW", outputNasPath: out, deviceId: null, isTest: false }));
+      await expect(requestShowFix({ userId: "u1", id: "job1", text: "Say Tomorrow", remember: false }, NOW)).rejects.toMatchObject({ status: 409 });
     });
 
     it("approve refuses a test job", async () => {

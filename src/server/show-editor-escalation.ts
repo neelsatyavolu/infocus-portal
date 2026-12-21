@@ -53,7 +53,7 @@ async function autoSchedule(job: ShowEditJob, now: Date) {
 export async function runShowEditEscalations(now = new Date()) {
   const today = pacificDateKey(now);
   const jobs = await prisma.showEditJob.findMany({
-    where: { status: "REVIEW", showDate: { gte: today, lte: addDaysToDateKey(today, 1) } }
+    where: { status: "REVIEW", showDate: { gte: today, lte: addDaysToDateKey(today, 1) }, isTest: false }
   });
   const result = { checked: jobs.length, escalated: 0, scheduled: 0, failed: 0 };
   for (const job of jobs) {

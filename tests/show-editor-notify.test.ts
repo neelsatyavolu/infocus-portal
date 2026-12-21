@@ -108,6 +108,12 @@ describe("show editor notifications and auto-start", () => {
     expect(mocks.create).not.toHaveBeenCalled();
   });
 
+  it("auto-start counts only real jobs, so a test job never stops the show being edited", async () => {
+    await runShowEditAutoStart(NOW);
+    expect(mocks.jobs).toHaveBeenCalledWith({ where: { showDate: NEXT_SHOW, isTest: false }, select: { id: true, status: true } });
+    expect(mocks.create).toHaveBeenCalled();
+  });
+
   it("auto-start skips a show already sent to YouTube", async () => {
     mocks.publication.mockResolvedValue({ status: "SCHEDULED" });
     await runShowEditAutoStart(NOW);
@@ -317,6 +323,7 @@ describe("show editor notifications and auto-start", () => {
         ctaUrl: expect.stringMatching(new RegExp(`/editing\\?date=${NEXT_SHOW}$`))
       }));
       expect(mocks.push).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ url: expect.stringContaining(`/editing?date=${NEXT_SHOW}`) }));
+      expect(mocks.latestJob).toHaveBeenCalledWith({ where: { showDate: NEXT_SHOW, isTest: false }, orderBy: { createdAt: "desc" } });
     });
 
     it("no reminder once the show is scheduled, or when no edit was started", async () => {

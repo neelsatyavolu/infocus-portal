@@ -77,6 +77,8 @@ export type ShowEditView = {
   recomposite: boolean;
   /** The publish time picked with the instructions (ISO); null means the usual 8:30 AM on show day. */
   publishAt: string | null;
+  /** A developer's test run: never attached to the show, scheduled or announced. */
+  isTest: boolean;
   outputNasPath: string | null;
   decisions: ShowEditDecision[];
   checks: Record<string, unknown> | null;

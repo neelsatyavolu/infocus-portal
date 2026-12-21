@@ -2,10 +2,10 @@ import { Client } from "pg";
 
 /**
  * runShowEditEscalations' filter (src/server/show-editor-escalation.ts) in plain SQL: an edit at Review for
- * today's or tomorrow's show.
+ * today's or tomorrow's show, test jobs left out.
  */
 export const SHOW_EDIT_TICK_SQL = `SELECT 1 FROM "ShowEditJob"
-WHERE "status" = 'REVIEW' AND "showDate" >= $1 AND "showDate" <= $2
+WHERE "status" = 'REVIEW' AND "showDate" >= $1 AND "showDate" <= $2 AND "isTest" = false
 LIMIT 1`;
 
 const pacificDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" });

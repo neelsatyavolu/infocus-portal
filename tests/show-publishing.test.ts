@@ -85,7 +85,7 @@ describe("show publishing service", () => {
     mocks.editJob.mockResolvedValue({ checks: null, publishAt: new Date("2026-09-23T19:00:00Z") });
     const state = await showPublicationState("2026-09-22");
     expect(state.defaults).toMatchObject({ publishDate: "2026-09-23", publishTime: "12:00" });
-    expect(mocks.editJob).toHaveBeenCalledWith({ where: { showDate: "2026-09-22" }, orderBy: { createdAt: "desc" }, select: { publishAt: true } });
+    expect(mocks.editJob).toHaveBeenCalledWith({ where: { showDate: "2026-09-22", isTest: false }, orderBy: { createdAt: "desc" }, select: { publishAt: true } });
   });
 
   it("uses what the anchors said at the throw when the package has no toss", async () => {
@@ -97,7 +97,7 @@ describe("show publishing service", () => {
     const state = await showPublicationState("2026-09-22");
     expect(state.defaults?.description).toBe(
       `Anchors Abby Ames and Otto Ortiz share campus announcements. The board met last night. Reported by Sage Smith.\n\n${SHOW_HASHTAGS.join(" ")}`);
-    expect(mocks.editJob).toHaveBeenCalledWith(expect.objectContaining({ where: { showDate: "2026-09-22", status: { in: ["REVIEW", "PUBLISHED"] } } }));
+    expect(mocks.editJob).toHaveBeenCalledWith(expect.objectContaining({ where: { showDate: "2026-09-22", status: { in: ["REVIEW", "PUBLISHED"] }, isTest: false } }));
   });
 
   it("adds the edit's chapters to the description", async () => {

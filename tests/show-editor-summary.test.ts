@@ -15,7 +15,7 @@ describe("showEditSummary", () => {
     mocks.publication.mockResolvedValue({ status: "DRAFT" });
     expect(await showEditSummary("2026-10-21")).toEqual({ status: "RUNNING", stage: "render", publicationStatus: "DRAFT" });
     expect(mocks.job).toHaveBeenCalledWith({
-      where: { showDate: "2026-10-21" }, orderBy: { createdAt: "desc" }, select: { status: true, stage: true }
+      where: { showDate: "2026-10-21", isTest: false }, orderBy: { createdAt: "desc" }, select: { status: true, stage: true }
     });
     expect(mocks.publication).toHaveBeenCalledWith({ where: { showDate: "2026-10-21" }, select: { status: true } });
   });

@@ -59,7 +59,7 @@ describe("approval escalation run", () => {
   it("looks at edits at Review for today's and tomorrow's show (Pacific)", async () => {
     mocks.jobs.mockResolvedValue([]);
     await runShowEditEscalations(new Date("2026-10-22T20:00:00Z"));
-    expect(mocks.jobs).toHaveBeenCalledWith({ where: { status: "REVIEW", showDate: { gte: "2026-10-22", lte: SHOW } } });
+    expect(mocks.jobs).toHaveBeenCalledWith({ where: { status: "REVIEW", showDate: { gte: "2026-10-22", lte: SHOW }, isTest: false } });
   });
 
   it("escalates: records it for this version (keeping checks), then tells the producers", async () => {

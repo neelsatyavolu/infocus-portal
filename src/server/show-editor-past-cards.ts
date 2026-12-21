@@ -38,7 +38,7 @@ export function cardsOf(checks: unknown): ShowEditCard[] {
  */
 export async function pastShowCards(showDate: string): Promise<PastShowCard[]> {
   const jobs = await prisma.showEditJob.findMany({
-    where: { status: { in: ["REVIEW", "PUBLISHED"] }, showDate: { not: showDate } },
+    where: { status: { in: ["REVIEW", "PUBLISHED"] }, showDate: { not: showDate }, isTest: false },
     orderBy: [{ showDate: "desc" }, { createdAt: "desc" }],
     select: { showDate: true, checks: true },
     take: PAST_JOBS_SCANNED

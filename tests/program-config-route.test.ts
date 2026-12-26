@@ -124,3 +124,51 @@ describe("PATCH /api/platform/program-config (class rules)", () => {
     expect(mocks.updateProgramConfig).not.toHaveBeenCalled();
   });
 });
+
+describe("PATCH /api/platform/program-config (Slack invite)", () => {
+  const invite = "https://join.slack.com/t/example/shared_invite/zt-abc";
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    stored = parseProgramConfig({});
+    mocks.requireUserId.mockResolvedValue("user");
+    mocks.syncUserProfile.mockResolvedValue({ id: "user", email: "exec@example.edu" });
+    mocks.getPlatformAccess.mockResolvedValue({ canManageAccounts: false, isExecutiveProducer: true, isAdviser: false });
+    mocks.limitByKey.mockReturnValue({ allowed: true });
+    mocks.updateProgramConfig.mockImplementation((patch: Partial<ProgramConfig>) => {
+      stored = parseProgramConfig({ ...stored, ...patch });
+      return Promise.resolve(stored);
+    });
+  });
+
+  it("lets an executive producer set and remove the link", async () => {
+    const response = await send({ slackInviteUrl: ` ${invite} ` });
+    expect(response.status).toBe(200);
+    expect((await response.json()).data.slackInviteUrl).toBe(invite);
+
+    const removed = await send({ slackInviteUrl: null });
+    expect((await removed.json()).data.slackInviteUrl).toBeNull();
+    expect(mocks.syncSchoolCalendar).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "http://join.slack.com/t/example",
+    "https://slack.com.example.com/t/example",
+    "https://notslack.com/t/example",
+    "https://join.slack.com@example.com/",
+    "javascript:alert(1)",
+    "",
+    42
+  ])("refuses %s", async (slackInviteUrl) => {
+    const response = await send({ slackInviteUrl });
+    expect(response.status).toBe(400);
+    expect(mocks.updateProgramConfig).not.toHaveBeenCalled();
+  });
+
+  it("refuses anyone below executive producer", async () => {
+    mocks.getPlatformAccess.mockResolvedValue({ canManageAccounts: false, isExecutiveProducer: false, isAdviser: false });
+    const response = await send({ slackInviteUrl: invite });
+    expect(response.status).toBe(403);
+    expect(mocks.updateProgramConfig).not.toHaveBeenCalled();
+  });
+});

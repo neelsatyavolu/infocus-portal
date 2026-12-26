@@ -9,6 +9,7 @@ import { meetingPolicySchema } from "@/src/lib/policy/meeting-policy";
 import { policyErrorSummary, policyFieldErrors } from "@/src/lib/policy/policy-errors";
 import { MAX_CLASS_PERIOD, MIN_CLASS_PERIOD, orderSchoolYears, schoolYearSchema } from "@/src/lib/program-config";
 import { getRequestKey, limitByKey } from "@/src/lib/rate-limit";
+import { slackInviteUrlSchema } from "@/src/lib/slack-invite";
 import { applyMeetingPolicyChange } from "@/src/server/meetings-policy-change";
 import { getProgramConfig, updateProgramConfig } from "@/src/server/program-settings";
 import { applySchoolYears, syncSchoolCalendar } from "@/src/server/school-calendar-sync";
@@ -20,6 +21,8 @@ const payloadSchema = z.object({
 const periodSchema = z.object({
   classPeriod: z.number().int().min(MIN_CLASS_PERIOD).max(MAX_CLASS_PERIOD)
 });
+
+const slackInviteSchema = z.object({ slackInviteUrl: slackInviteUrlSchema.nullable() });
 
 /** Admin → Configuration is for executive producers, the adviser and super admin. */
 async function requireConfigAccess() {
@@ -100,7 +103,8 @@ async function savePolicy(key: PolicyKey, value: unknown) {
  * Changes one part of the config. `{ classPeriod }` sets InFocus's class period, then re-reads
  * Paly's calendar for it: class times, no-class days and the breaks after its finals (producer
  * meetings skip those) all follow the new period. `{ grading }`, `{ meetings }` or `{ events }`
- * saves that group of class rules (Admin → Class rules); send one key per request.
+ * saves that group of class rules (Admin → Class rules). `{ slackInviteUrl }` sets the class Slack
+ * invite (null removes it). Send one key per request.
  */
 export async function PATCH(request: Request) {
   try {
@@ -120,6 +124,14 @@ export async function PATCH(request: Request) {
     const [key] = keys;
     if ((POLICY_KEYS as string[]).includes(key)) {
       return await savePolicy(key as PolicyKey, (body as Record<string, unknown>)[key]);
+    }
+
+    if (key === "slackInviteUrl") {
+      const invite = slackInviteSchema.safeParse(body);
+      if (!invite.success) {
+        return fail("Paste a Slack invite link, like https://join.slack.com/t/…", 400);
+      }
+      return ok(await updateProgramConfig(invite.data));
     }
 
     const payload = periodSchema.safeParse(body);

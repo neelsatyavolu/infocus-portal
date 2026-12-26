@@ -24,6 +24,7 @@ import type { AdminView } from "./admin-views";
 import { OverviewView } from "./overview-view";
 import { PeopleView } from "./people-view";
 import { SchoolYearView } from "./school-year-view";
+import { SlackInviteSetting } from "./slack-invite-setting";
 import { SystemView } from "./system-view";
 import { useAdminConfiguration } from "./use-admin-configuration";
 import { useAdminData, type AdminInitialData } from "./use-admin-data";
@@ -188,16 +189,19 @@ export default function AdminClient({ initialData }: { initialData: AdminInitial
             </ViewTabPanel>
 
             <ViewTabPanel idPrefix={TABS_ID} value="people" active={view === "people"}>
-              <PeopleView
-                active={view === "people"}
-                users={data.users}
-                roles={data.roles}
-                canManageRoles={canSystem}
-                onChanged={refreshLists}
-                onMessage={data.setMessage}
-                onUserUpdated={data.updateUser}
-                onUserRemoved={data.removeUser}
-              />
+              <div className="space-y-5">
+                <SlackInviteSetting configuration={configuration} />
+                <PeopleView
+                  active={view === "people"}
+                  users={data.users}
+                  roles={data.roles}
+                  canManageRoles={canSystem}
+                  onChanged={refreshLists}
+                  onMessage={data.setMessage}
+                  onUserUpdated={data.updateUser}
+                  onUserRemoved={data.removeUser}
+                />
+              </div>
             </ViewTabPanel>
 
             <ViewTabPanel idPrefix={TABS_ID} value="school-year" active={view === "school-year"}>

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { cycleCountsSchema, type CycleCounts } from "@/src/lib/cycle-counts";
 import { semesterGradesSchema, type SemesterGrades } from "@/src/lib/semester-grades";
 import { FIRST_SHOW_DATE } from "@/src/lib/school-schedule";
+import { slackInviteUrlSchema } from "@/src/lib/slack-invite";
 import { DEFAULT_EVENTS_POLICY, eventsPolicySchema } from "@/src/lib/policy/events-policy";
 import { DEFAULT_GRADING_POLICY, gradingPolicySchema } from "@/src/lib/policy/grading-policy";
 import { DEFAULT_MEETING_POLICY, meetingPolicySchema } from "@/src/lib/policy/meeting-policy";
@@ -127,6 +128,8 @@ export const programConfigSchema = z.object({
   classPeriod: z.number().int().min(MIN_CLASS_PERIOD).max(MAX_CLASS_PERIOD).default(DEFAULT_CLASS_PERIOD),
   /** Each final of `classPeriod` and the first class after it, written by the daily calendar sync. */
   classBreaks: z.array(classBreakSchema).max(40).default([]),
+  /** Class Slack invite link (Admin → People), shown as Join Slack on /announcements. Null = no button. */
+  slackInviteUrl: lenient<string | null>(slackInviteUrlSchema.nullable(), null),
   /** Grading rules (Admin → Class rules). Unreadable values fall back to the 2026–27 rules. */
   grading: lenient(gradingPolicySchema, DEFAULT_GRADING_POLICY),
   /** The repeating Producer Meeting's days and time. */

@@ -53,7 +53,7 @@ In Admin, choose **Overview**, **People**, **School year**, or, for super admin 
 - **Access requests** moves to the top when requests are waiting.
 - **Platform totals** (users, workspaces, media, storage, comments, active share links) load in the background; the rest of Admin shows first.
 
-**People**: the People list and the Producer Team (above).
+**People**: the People list and the Producer Team (above), and at the top the **Slack invite link** (`/admin#slack-invite`): paste the class Slack's invite link and press **Save**. Everyone signed in then gets a **Join Slack** button on Announcements. Only `https` links on slack.com are accepted. Slack invite links can expire; paste a new one when that happens, or save it empty to hide the button. Executive producers, the adviser and super admin can change it.
 
 **School year**
 

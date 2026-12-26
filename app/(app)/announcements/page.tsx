@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
-import { Megaphone } from "lucide-react";
+import { ArrowUpRight, Megaphone } from "lucide-react";
 import { NewPostsMarker } from "@/components/announcements/new-posts-marker";
 import { FEED_RAIL_GRID, FEED_RAIL_STICKY } from "@/components/announcements/sizes";
 import { buildFeedDays, SlackDayIndex, SlackFeed } from "@/components/announcements/slack-feed";
 import { Alert } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
 import { PageHeader } from "@/components/page-header";
+import { buttonVariants } from "@/components/ui/button";
 import { requireUserId } from "@/src/lib/auth";
 import { groupSlackAnnouncements } from "@/src/lib/slack-announcements";
+import { getProgramConfig } from "@/src/server/program-settings";
 import { loadSlackAnnouncements } from "@/src/server/slack-announcements";
 
 export const metadata: Metadata = { title: "Announcements" };
 
 export default async function AnnouncementsPage() {
   await requireUserId();
-  const { configured, items, error } = await loadSlackAnnouncements();
+  const [{ configured, items, error }, { slackInviteUrl }] = await Promise.all([
+    loadSlackAnnouncements(),
+    getProgramConfig()
+  ]);
   const days = buildFeedDays(groupSlackAnnouncements(items));
   const postCount = items.length;
 
@@ -37,6 +42,14 @@ export default async function AnnouncementsPage() {
           ) : (
             "Posts from the class Slack channel."
           )
+        }
+        actions={
+          slackInviteUrl ? (
+            <a href={slackInviteUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
+              Join Slack
+              <ArrowUpRight aria-hidden />
+            </a>
+          ) : undefined
         }
       />
 

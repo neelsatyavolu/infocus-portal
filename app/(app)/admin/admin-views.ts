@@ -18,6 +18,7 @@ const TARGET_VIEW = new Map<string, AdminView>(Object.entries({
   "access-requests": "overview",
   people: "people",
   "producer-team": "people",
+  "slack-invite": "people",
   "school-year": "school-year",
   "package-cycles": "school-year",
   configuration: "school-year",

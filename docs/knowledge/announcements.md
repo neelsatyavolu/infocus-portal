@@ -6,6 +6,8 @@ Open **More → Announcements** to read the class feed, see **Submitted** reques
 
 Posts from the class Slack #announcements channel, grouped by day, for signed-in Portal users. Each post links to Slack (the arrow right after the post's time), and attached files open through the Portal. Slack posts do not send Portal email or push notifications.
 
+To join the class Slack, press **Join Slack** at the top of the page; the invite opens in a new tab. The button shows only when an executive producer has set the link in Admin → **People** → **Slack invite link**. If the link has expired, ask an executive producer to update it there.
+
 Posts that arrived since your last visit carry a **New** tag (remembered per browser; the first visit shows none). Use the **Days** list beside the feed to jump to a date by month. On small screens swipe along the date strip above the feed and tap a day. If Slack can't be reached, the error shows at the top and the last posts the Portal loaded stay below it.
 
 ## Submit (`/submit-announcement`)

@@ -6,6 +6,7 @@
 import { default as handler } from "./.open-next/worker.js";
 import { MEETING_TICK_TOKEN_ID, signMeetingInternalToken } from "./src/lib/meetings/room-token";
 import { meetingTickHasWork } from "./src/lib/meetings/tick-precheck";
+import { answerIdleEditorPoll, CLAIM_PATH, HEARTBEAT_PATH } from "./src/lib/show-editor-poll-precheck";
 import { showEditTickHasWork } from "./src/lib/show-editor-tick-precheck";
 import { isLiveOverlayRequest, serveCachedOverlay, type OverlayCache } from "./src/lib/live-overlay-cache";
 import { isNextImageRequest, serveCachedImage, type ImageCache } from "./src/lib/next-image-cache";
@@ -17,6 +18,9 @@ type PortalEnv = {
   CRON_SECRET?: string;
   SHOW_UPLOADS?: ShowUploadQueue;
   HYPERDRIVE?: { connectionString: string };
+  SHOW_EDITOR_TOKEN?: string;
+  SHOW_EDITOR_AUTO_START?: string;
+  SHOW_EDITOR_TARGET_VERSION?: string;
 };
 type WorkerContext = { waitUntil(promise: Promise<unknown>): void; passThroughOnException(): void };
 
@@ -101,6 +105,10 @@ export default {
     if (isLiveOverlayRequest(request)) {
       const cache = (caches as unknown as { default: OverlayCache }).default;
       return serveCachedOverlay(request, () => handler.fetch(request, env, ctx), cache, ctx);
+    }
+    // Editing machines' heartbeats and claims: answered with one query when nothing is waiting for them.
+    if (url.pathname === CLAIM_PATH || url.pathname === HEARTBEAT_PATH) {
+      return answerIdleEditorPoll(request, env).then((idle) => idle ?? handler.fetch(request, env, ctx));
     }
     if (!isNextImageRequest(request)) return handler.fetch(request, env, ctx);
     // Resized images: this data center's cache first, so each image is resized once (src/lib/next-image-cache.ts).

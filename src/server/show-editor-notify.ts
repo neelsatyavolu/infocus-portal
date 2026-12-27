@@ -21,7 +21,7 @@ export type ShowEditNotice = "review" | "needs-review" | "failed" | "published";
 type NoticeJob = Pick<ShowEditJob, "id" | "showDate" | "createdById" | "version" | "error" | "decisions" | "needsReview" | "status" | "checks">;
 type Recipients = { emails: string[]; userIds: string[] };
 
-const AUTO_START_EVERY_MS = 5 * 60_000;
+export const AUTO_START_EVERY_MS = 5 * 60_000;
 
 function showLink(showDate: string) {
   return `${mainAppOrigin()}${editingHref({ date: showDate })}`;

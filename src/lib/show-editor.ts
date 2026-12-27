@@ -109,6 +109,13 @@ export type ShowEditWorker = {
 export const SHOW_EDIT_BACKENDS = ["claude", "codex", "grok"] as const;
 /** Until a producer saves an order: Codex (gpt-6.1-sol low) first, then Claude (Sonnet 5.5 high). */
 export const SHOW_EDIT_DEFAULT_AGENT_ORDER = ["codex", "claude", "grok"] as const;
+
+/** The saved order's known names, once each; the default when none are left. */
+export function agentOrderOf(value: unknown): ShowEditBackend[] {
+  if (!Array.isArray(value)) return [...SHOW_EDIT_DEFAULT_AGENT_ORDER];
+  const order = value.filter((name): name is ShowEditBackend => SHOW_EDIT_BACKENDS.includes(name as ShowEditBackend));
+  return order.length > 0 ? [...new Set(order)] : [...SHOW_EDIT_DEFAULT_AGENT_ORDER];
+}
 export type ShowEditBackend = (typeof SHOW_EDIT_BACKENDS)[number];
 export const SHOW_EDIT_BACKEND_LABELS: Record<ShowEditBackend, string> = { claude: "Claude", codex: "Codex", grok: "Grok" };
 

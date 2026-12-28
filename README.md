@@ -2,7 +2,9 @@
 
 The production hub for **InFocus News**, the student broadcast journalism program at Palo Alto High School. Students, producers, and the adviser use it to run the class every day: pitching and producing video packages, reviewing cuts, grading, planning the daily show, and running the teleprompter.
 
-Built by [Neel Satyavolu](https://n3el.dev). It runs in production for the class every school day.
+**Live:** [infocusportal.com](https://infocusportal.com) · [iPhone app](https://apps.apple.com/us/app/infocus-portal/id6818610871)
+
+Built by [Neel Satyavolu](https://neelsatyavolu.com). It runs in production for the class every school day.
 
 ## What it does
 
@@ -14,7 +16,7 @@ Built by [Neel Satyavolu](https://n3el.dev). It runs in production for the class
 - **Teleprompter**: Script builder with AI reformatting, Auto follow (tracks the anchor's voice with speech recognition in Chrome), voice commands, and a kiosk mode for the studio Mac.
 - **Meetings**: Private video meetings for producers on their own `meet.` host, with notes taken on InFocus Drive.
 - **Portal assistant**: A chat assistant (NVIDIA NIM, with free OpenRouter models as fallback) that answers from `docs/knowledge/` and looks up groups and grades with role-gated tools.
-- **Also included**: Announcements, class board (posted to Slack three times a week), group messages, equipment checkout with passkeys, a shared password vault, web push and email notifications, the API behind the InFocus Portal iPhone app, and hourly database backups.
+- **Also included**: Announcements, class board (posted to Slack three times a week), group messages, equipment checkout with passkeys, a shared password vault, web push and email notifications, InFocus Wrapped (a semester recap), the API behind the InFocus Portal iPhone app, and hourly database backups.
 
 ## Stack
 
@@ -60,7 +62,8 @@ Class rules (roles, approval chain, grading, extensions) are in [`docs/class-rul
 
 The site uses cookieless page-view counters:
 
-- **n3el analytics**: a small script from `analytics.n3el.dev`, run by the developer. It sends only the hostname, the page path (query strings removed, IDs replaced, only the first two path segments kept), and the referring site. It sets no cookies, stores no IP addresses, and sends no names, emails, grades, or content. - **Vercel Analytics and Speed Insights**: page views and performance metrics, collected by Vercel. These load only when the site is built on Vercel, so the Cloudflare deployment does not use them.
+- **n3el analytics**: a small script from `analytics.n3el.dev`, run by the developer. It sends only the hostname, the page path (query strings removed, IDs replaced, only the first two path segments kept), and the referring site. It sets no cookies, stores no IP addresses, and sends no names, emails, grades, or content.
+- **Vercel Analytics and Speed Insights**: page views and performance metrics, collected by Vercel. These load only when the site is built on Vercel, so the Cloudflare deployment does not use them.
 
 None of them load on guest review links (`/g/…`), meeting pages (`/meet/…`, `/meet-scribe`), or the Meetings host.
 

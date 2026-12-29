@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cleanAnswers, countWords, EMPTY_ANSWERS, parseAnswers, formatTimestamp, parseTimestamp, validateForSubmit, type ApplicationAnswers } from "@/src/lib/applications/answers";
 import { briefingParts } from "@/src/lib/applications/briefing";
 import { applicantConfig, DEFAULT_APPLICATION_CONFIG, parseApplicationConfig } from "@/src/lib/applications/config";
+import { cameraProblem, pickRecordingType, recordingFile } from "@/src/lib/applications/recording";
 import { applicationVideoDir, formatVideoLength, isOwnVideoPath, videoExtension } from "@/src/lib/applications/video";
 import { applicationsHostPath, resolveAppSurface } from "@/src/lib/hosts";
 import { MAX_PICK_REASON_WORDS, normalizePicks, ordinal, pickReasonProblems, picksProblems, tallyPicks, relativeStandings, tallyVotes, windowState } from "@/src/lib/applications/desk";
@@ -89,6 +90,29 @@ describe("applicant answers", () => {
     expect(formatTimestamp(3725)).toBe("1:02:05");
     expect(parseTimestamp("1:05")).toBe(65);
     expect(parseTimestamp("abc")).toBeNull();
+  });
+});
+
+describe("recording the applicant video in the browser", () => {
+  it("prefers H.264 MP4, falls back to WebM, and reports no support", () => {
+    expect(pickRecordingType(() => true)).toContain("avc1");
+    expect(pickRecordingType((type) => type.startsWith("video/webm"))).toBe("video/webm;codecs=vp9,opus");
+    expect(pickRecordingType(() => false)).toBeNull();
+  });
+
+  it("names takes with an extension the upload accepts", () => {
+    for (const mime of ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/webm;codecs=vp9,opus", ""]) {
+      expect(videoExtension(recordingFile(mime).name)).not.toBeNull();
+    }
+    expect(recordingFile("video/mp4;codecs=avc1.640028,opus").type).toBe("video/mp4");
+  });
+
+  it("explains a blocked, missing or busy camera", () => {
+    const named = (name: string) => Object.assign(new Error("x"), { name });
+    expect(cameraProblem(named("NotAllowedError"))).toContain("blocked");
+    expect(cameraProblem(named("NotFoundError"))).toContain("couldn't find");
+    expect(cameraProblem(named("NotReadableError"))).toContain("other app");
+    expect(cameraProblem(new Error("x"))).toContain("upload a video instead");
   });
 });
 

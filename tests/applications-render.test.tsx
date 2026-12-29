@@ -10,6 +10,8 @@ import { FactsStep } from "@/components/applications/facts-step";
 import { InterviewSchedule } from "@/components/applications/interview-schedule";
 import { MyPicks } from "@/components/applications/my-picks";
 import { RoundSettingsForm } from "@/components/applications/round-settings-form";
+import { VideoRecorder } from "@/components/applications/video-recorder";
+import { VideoStep } from "@/components/applications/video-step";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { EMPTY_ANSWERS } from "@/src/lib/applications/answers";
 import { applicantConfig, DEFAULT_APPLICATION_CONFIG } from "@/src/lib/applications/config";
@@ -42,6 +44,16 @@ describe("applications pages render", () => {
     expect(render(<CutStep roundId="r1" hasRoughCut answers={{ ...answers, cutReviewDone: true }} config={config} onChange={noop} />)).toContain("Air decision");
     const summary = render(<ApplicationSummary answers={answers} config={config} />);
     expect(summary).not.toContain("Role preferences");
+  });
+
+  it("offers recording or uploading the video", () => {
+    const noop = () => undefined;
+    const empty = render(<VideoStep roundId="r1" answers={answers} config={config} savedUrl={null} onChange={noop} />);
+    expect(empty).toContain("Record a video");
+    expect(empty).toContain("Upload a video");
+    const video = { path: "p", name: "me.mp4", size: 1, seconds: 14 };
+    expect(render(<VideoStep roundId="r1" answers={{ ...answers, video }} config={config} savedUrl="https://x.test/v.mp4" onChange={noop} />)).toContain("Record a new video");
+    expect(render(<VideoRecorder maxSeconds={90} uploading={false} onUse={noop} onCancel={noop} />)).toContain("Recording stops by itself at 1:30");
   });
 
   it("renders the pick lists", () => {

@@ -223,7 +223,7 @@ function roleProblems(answers: ApplicationAnswers, config: ApplicantConfig): Sub
 
 function videoProblems(answers: ApplicationAnswers, config: ApplicantConfig): SubmitProblem[] {
   const problems: SubmitProblem[] = [];
-  if (!answers.video) problems.push({ section: "video", field: "video", message: "Upload your video." });
+  if (!answers.video) problems.push({ section: "video", field: "video", message: "Record or upload your video." });
   else if (answers.video.seconds > config.video.maxSeconds + VIDEO_LENGTH_GRACE_SECONDS)
     problems.push({ section: "video", field: "video", message: `Your video is over ${config.video.maxSeconds} seconds. Trim it and upload it again.` });
   return problems;

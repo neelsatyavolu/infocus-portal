@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { chosenPositions, formatTimestamp, parseAnswers, positionAnswer, type ApplicationAnswers } from "@/src/lib/applications/answers";
+import { ANSWER_FIELDS, chosenPositions, formatTimestamp, parseAnswers, positionAnswer, type ApplicationAnswers } from "@/src/lib/applications/answers";
 import { aiScoreMax, parseApplicationConfig, type ApplicationConfig } from "@/src/lib/applications/config";
 import { prisma } from "@/src/lib/prisma";
 import type { ApplicationsViewer } from "@/src/server/applications/access";
@@ -59,7 +59,7 @@ function shortAnswers(config: ApplicationConfig, answers: ApplicationAnswers) {
   return config.questions.flatMap((question, index) => [
     ...(index ? [""] : []),
     `Question ${index + 1}: ${question.prompt}`,
-    `Answer: ${index === 0 ? answers.answer1 : answers.answer2}`
+    `Answer: ${answers[ANSWER_FIELDS[index]!]}`
   ]);
 }
 

@@ -26,11 +26,13 @@ export function detectableAnswers(answers: ApplicationAnswers, config: Detection
             position.questions.map((_, index) => ({ key: positionAnswerKey(position.key, index), text: answers.positionAnswers[position.key]?.[index] ?? "" }))
           ),
           { key: "answer1", text: answers.answer1 },
-          { key: "answer2", text: answers.answer2 }
+          { key: "answer2", text: answers.answer2 },
+          { key: "answer3", text: answers.answer3 }
         ]
       : [
           { key: "answer1", text: answers.answer1 },
           { key: "answer2", text: answers.answer2 },
+          { key: "answer3", text: answers.answer3 },
           { key: "cutSummary", text: answers.cutSummary },
           { key: "airReason", text: answers.airReason }
         ];

@@ -208,6 +208,7 @@ export const DEFAULT_MANAGER_CONFIG: ApplicationConfig = {
     { key: "accepted_website", label: "Accepted: Website Manager", message: acceptedMessage("the Website Manager"), tone: "success" },
     { key: "not_selected", label: "Not selected", message: NOT_SELECTED_MESSAGE, tone: "neutral" }
   ],
+  aiPolicy: "",
   attestation: "I wrote this myself and followed the InFocus AI policy.",
   interviewSlots: []
 };

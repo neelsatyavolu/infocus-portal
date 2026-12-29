@@ -22,6 +22,7 @@ type MockPersona = {
   commitments: string;
   answer1: string;
   answer2: string;
+  answer3: string;
   notes: [number, number, string][];
   summary: string;
   air: number;
@@ -43,6 +44,7 @@ const PERSONAS: MockPersona[] = [
       "Packages slip because nobody checks in between pitch and initial cut. I'd add a ten-minute Monday stand-up where each group names its next deadline and one blocker, and an AP follows up by Wednesday. I tried this informally with my own group in the fall and we hit every deadline after that.",
     answer2:
       "Our homecoming package lost its main interview audio because the lav was never switched on. I told the producers the same day, rebooked the interview for the next morning, and wrote a one-line audio check into our shoot list. Now I check levels on headphones before every take.",
+    answer3: "I want every reporter to have someone who checks in before things go wrong. I've learned a lot from the producers I worked with, and I'd bring steady planning and honest notes.",
     notes: [
       [12, 0, "The open is slow. Start on the strongest soundbite instead of the wide shot."],
       [41, 1, "The second interview repeats the first one. Cut it or use it for a new point."],
@@ -67,6 +69,7 @@ const PERSONAS: MockPersona[] = [
       "The livestream crew should be trained before the season, not during it. I'd run two practice streams in August with new crew on every position, so the first real game isn't anyone's first time on the switcher.",
     answer2:
       "During a basketball stream the encoder dropped at halftime. I didn't know the backup plan, so we were off air for eight minutes. Afterwards I wrote a one-page restart checklist and taped it to the cart.",
+    answer3: "I like the technical side and I'm good at staying calm when something breaks. I'd bring clear checklists and time to train new crew.",
     notes: [
       [5, 2, "Shaky handheld shot. Use the tripod angle instead."],
       [78, 3, "Music too loud."],
@@ -89,6 +92,7 @@ const PERSONAS: MockPersona[] = [
       "InFocus should post every package as a short vertical cut. I'd make one person per group responsible for a 30-second version due with the final cut, and track views to see what works.",
     answer2:
       "I missed the script deadline for a features package because I underestimated the interviews. I told my group early, split the writing, and we turned it in a day late. Next time I'd schedule interviews first.",
+    answer3: "I want more students to actually watch what we make. I'd bring ideas for reaching them and the follow-through to post on time.",
     notes: [
       [41, 1, "Soundbite is too long, trim to the key line."],
       [96, 4, "Coach's title is wrong in the lower third."],
@@ -113,6 +117,7 @@ const PERSONAS: MockPersona[] = [
       "We need a shared calendar that actually gets used. I'd move every shoot, deadline and show into the Portal calendar and stop announcing them in three places.",
     answer2:
       "A package I produced aired with a typo in a graphic. I owned it in the next class meeting and added a graphics read-through to our final-cut checklist.",
+    answer3: "I enjoy organizing people. I'd bring a calendar everyone trusts and quick answers to questions.",
     notes: [
       [12, 0, "Open is slow."],
       [96, 4, "Fix lower third."],
@@ -135,6 +140,7 @@ const PERSONAS: MockPersona[] = [
       "Shows run long because segments aren't timed. I'd give every segment a target length on the rundown and have the director call time cues.",
     answer2:
       "Our teleprompter froze mid-show. I switched the anchors to printed scripts and we finished the show. I now print a backup every time.",
+    answer3: "I want our shows to feel tighter. I'd bring experience on the show crew and a habit of planning for backups.",
     notes: [
       [5, 2, "Shot is shaky."],
       [41, 1, "Repetitive soundbite."],
@@ -157,6 +163,7 @@ const PERSONAS: MockPersona[] = [
     commitments: "Soccer and a job.",
     answer1: "More fun packages.",
     answer2: "",
+    answer3: "",
     notes: [],
     summary: "",
     air: -1,
@@ -182,6 +189,7 @@ function personaAnswers(persona: MockPersona, roles: string[], skills: string[],
     skills: persona.skills.map((index) => skills[index]).filter((skill): skill is string => Boolean(skill)),
     answer1: persona.answer1,
     answer2: persona.answer2,
+    answer3: persona.answer3,
     cutNotes: persona.notes.map(([t, category, text], index) => ({
       id: `mock-${index}`,
       t,

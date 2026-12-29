@@ -3,7 +3,7 @@ import { Pencil } from "lucide-react";
 import { AiDetectionTag } from "@/components/applications/ai-detection-tag";
 import { Button } from "@/components/ui/button";
 import { positionAnswerKey, type AiDetectionMap } from "@/src/lib/applications/ai-detection";
-import { asksAvailability, chosenPositions, countWords, formatTimestamp, NO_SECOND_CHOICE, positionAnswer, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
+import { ANSWER_FIELDS, asksAvailability, chosenPositions, countWords, formatTimestamp, NO_SECOND_CHOICE, positionAnswer, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
 import { formatVideoLength } from "@/src/lib/applications/video";
 
@@ -176,8 +176,8 @@ function ShortAnswers({ answers, config, onEdit, aiDetection }: { answers: Appli
     <SummarySection title={config.questions.length > 1 ? "Short answers" : "Short answer"} section="answers" onEdit={onEdit}>
       <div className="space-y-5">
         {config.questions.map((question, index) => {
-          const value = index === 0 ? answers.answer1 : answers.answer2;
-          return <Prose key={index} label={question.prompt} value={value} max={question.maxWords} detection={aiDetection[index === 0 ? "answer1" : "answer2"]} />;
+          const field = ANSWER_FIELDS[index]!;
+          return <Prose key={index} label={question.prompt} value={answers[field]} max={question.maxWords} detection={aiDetection[field]} />;
         })}
       </div>
     </SummarySection>

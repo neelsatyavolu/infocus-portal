@@ -1,12 +1,13 @@
 "use client";
 
+import { AiPolicy } from "@/components/applications/ai-policy";
 import { Field } from "@/components/kit/field";
 import { Textarea } from "@/components/ui/textarea";
 import { WordCount } from "@/components/applications/word-count";
-import type { ApplicationAnswers } from "@/src/lib/applications/answers";
+import { ANSWER_FIELDS, type ApplicationAnswers } from "@/src/lib/applications/answers";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
 
-/** The short answers (two for producer rounds, one for manager rounds) with live word counts (the server counts too). */
+/** The short answers (three for producer rounds, one for manager rounds) with live word counts (the server counts too). */
 export function AnswersStep({
   answers,
   config,
@@ -18,12 +19,13 @@ export function AnswersStep({
 }) {
   return (
     <div className="space-y-6">
+      <AiPolicy text={config.aiPolicy} />
       {config.questions.map((question, index) => {
-        const field = index === 0 ? "answer1" : "answer2";
+        const field = ANSWER_FIELDS[index]!;
         const id = `app-${field}`;
         return (
           <Field key={field} label={config.questions.length > 1 ? `Question ${index + 1}` : "Short answer"} htmlFor={id} required>
-            <p className="max-w-[70ch] text-[15px] font-medium leading-snug text-foreground">{question.prompt}</p>
+            <p className="text-[15px] font-medium leading-snug text-foreground">{question.prompt}</p>
             <Textarea
               id={id}
               rows={8}

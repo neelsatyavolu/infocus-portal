@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Send } from "lucide-react";
 import { send } from "@/components/applications/api";
+import { AiPolicy } from "@/components/applications/ai-policy";
 import { AnswersStep } from "@/components/applications/answers-step";
 import { ApplicationSummary } from "@/components/applications/application-summary";
 import { CutStep } from "@/components/applications/cut-step";
@@ -48,7 +49,7 @@ function Header({ view, status }: { view: MyApplicationView; status?: React.Reac
         </>
       }
       title={round.title}
-      description={round.intro || undefined}
+      description={round.intro ? <p className="whitespace-pre-line">{round.intro}</p> : undefined}
     />
   );
 }
@@ -296,6 +297,7 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
                 </ul>
               </Alert>
             ) : null}
+            <AiPolicy text={config.aiPolicy} />
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-4">
               <Checkbox
                 checked={attested}

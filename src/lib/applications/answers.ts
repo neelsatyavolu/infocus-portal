@@ -43,6 +43,7 @@ export const answersSchema = z.object({
   enrollingNextYear: z.enum(["", "yes", "maybe", "no"]).default(""),
   answer1: str(10_000),
   answer2: str(10_000),
+  answer3: str(10_000),
   video: videoAnswerSchema.nullable().default(null),
   cutNotes: z.array(cutNoteSchema).max(50).default([]),
   /** Set when they press "I'm done with the review"; the overall feedback and air call open after it. */
@@ -61,6 +62,9 @@ export const answersSchema = z.object({
   /** Manager rounds: lunch / after-school times they can usually be in the studio. */
   availability: z.array(z.string().max(40)).max(14).default([])
 });
+
+/** Where each short answer is stored, in config.questions order. */
+export const ANSWER_FIELDS = ["answer1", "answer2", "answer3"] as const;
 
 export const NO_SECOND_CHOICE = "none";
 
@@ -93,6 +97,7 @@ export function cleanAnswers(answers: ApplicationAnswers): ApplicationAnswers {
     leadership: answers.leadership.map((row) => ({ org: plainText(row.org), role: plainText(row.role), years: plainText(row.years) })),
     answer1: plainText(answers.answer1),
     answer2: plainText(answers.answer2),
+    answer3: plainText(answers.answer3),
     customSkills: answers.customSkills.map((skill) => plainText(skill)).filter(Boolean),
     cutSummary: plainText(answers.cutSummary),
     airReason: plainText(answers.airReason),
@@ -181,7 +186,7 @@ function factProblems(answers: ApplicationAnswers, config: ApplicantConfig): Sub
 function answerProblems(answers: ApplicationAnswers, config: ApplicantConfig): SubmitProblem[] {
   const problems: SubmitProblem[] = [];
   config.questions.forEach((question, index) => {
-    const field = index === 0 ? "answer1" : "answer2";
+    const field = ANSWER_FIELDS[index]!;
     const words = countWords(answers[field]);
     const name = config.questions.length > 1 ? `question ${index + 1}` : "the short answer";
     if (words === 0) problems.push({ section: "answers", field, message: `Answer ${name}.` });

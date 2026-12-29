@@ -147,6 +147,9 @@ export function RoundSettingsForm({ initial, readOnly }: { initial: RoundSetting
               <NumberField label="Soft minimum (warning only)" value={question.softMinWords} onChange={(softMinWords) => setConfig({ questions: config.questions.map((q, i) => (i === index ? { ...q, softMinWords } : q)) })} />
             </FormSection>
           ))}
+          <Field label="AI policy" htmlFor="ai-policy" hint="Shown above the questions and next to the attestation. Blank lines start new paragraphs. Leave it empty to hide it.">
+            <Textarea id="ai-policy" rows={5} value={config.aiPolicy} maxLength={2000} onChange={(e) => setConfig({ aiPolicy: e.target.value })} />
+          </Field>
           {manager ? (
             <Field label="Attestation checkbox" htmlFor="attestation">
               <Input id="attestation" value={config.attestation} maxLength={300} onChange={(e) => setConfig({ attestation: e.target.value })} />

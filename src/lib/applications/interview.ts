@@ -33,12 +33,15 @@ export function interviewGuide(answers: ApplicationAnswers): InterviewQuestion[]
   const skills = [...answers.skills, ...answers.customSkills];
   const change = quote(answers.answer1);
   const wentWrong = quote(answers.answer2);
+  const why = quote(answers.answer3);
 
   const questions: (InterviewQuestion | null)[] = [
     {
       key: "why",
       minutes: 1.5,
-      question: "Why do you want to be a producer next year, and what do you want reporters to say about working with you?",
+      question: why
+        ? `You wrote about why you want this: "${why}" What do you want reporters to say about working with you?`
+        : "Why do you want to be a producer next year, and what do you want reporters to say about working with you?",
       listenFor: "A reason beyond the title: helping reporters, better packages, running the class well."
     },
     {

@@ -22,6 +22,7 @@ function complete(): ApplicationAnswers {
     skills: ["Camera"],
     answer1: words(100),
     answer2: words(120),
+    answer3: words(90),
     video: { path: `${applicationVideoDir("r1", "u1")}/video-abc.mp4`, name: "me.mp4", size: 1000, seconds: 58 },
     cutNotes: [1, 2, 3].map((n) => ({ id: `n${n}`, t: n * 10, category: "Audio", text: "Fix the levels" })),
     cutReviewDone: true,
@@ -40,6 +41,17 @@ describe("applicant answers", () => {
 
   it("accepts a complete application", () => {
     expect(validateForSubmit(complete(), config, true)).toEqual([]);
+  });
+
+  it("requires the third short answer and holds it to its limit", () => {
+    expect(validateForSubmit({ ...complete(), answer3: "" }, config, true).map((p) => p.field)).toEqual(["answer3"]);
+    expect(validateForSubmit({ ...complete(), answer3: words(151) }, config, true).map((p) => p.field)).toEqual(["answer3"]);
+  });
+
+  it("keeps stored two-question rounds valid without a third answer", () => {
+    const two = applicantConfig(parseApplicationConfig({ ...DEFAULT_APPLICATION_CONFIG, questions: DEFAULT_APPLICATION_CONFIG.questions.slice(0, 2) }));
+    expect(two.questions).toHaveLength(2);
+    expect(validateForSubmit({ ...complete(), answer3: "" }, two, true)).toEqual([]);
   });
 
   it("needs the package review marked done", () => {

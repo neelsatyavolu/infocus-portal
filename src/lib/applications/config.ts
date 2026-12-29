@@ -47,7 +47,7 @@ export const applicationConfigSchema = z.object({
   questions: z
     .array(z.object({ prompt: text(500).min(1), maxWords: z.number().int().min(10).max(1000), softMinWords: z.number().int().min(0).max(1000) }))
     .min(1)
-    .max(2),
+    .max(3),
   roughCut: z.object({
     instructions: text(1000),
     context: text(1000),
@@ -75,6 +75,8 @@ export const applicationConfigSchema = z.object({
     .array(z.object({ key: text(40).min(1), label: text(80).min(1), message: text(2000), tone: decisionToneSchema }))
     .min(1)
     .max(8),
+  /** Shown with the short answers and next to the attestation; empty hides it. */
+  aiPolicy: text(2000),
   attestation: text(300).min(1),
   /** Dated interview slots; applicants are placed in them after the deadline. */
   interviewSlots: z
@@ -117,14 +119,15 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
       prompt: "What's something about yourself, as a person, that you're working to get better at? How does it show up in your life, and what are you doing about it?",
       maxWords: 150,
       softMinWords: 50
-    }
+    },
+    { prompt: "Why do you want to be an Executive Producer, and what would you bring to the role?", maxWords: 150, softMinWords: 50 }
   ],
   roughCut: {
     instructions:
       "You're the producer. Watch this rough cut and give the reporter the notes you'd actually give them before it airs. Be specific and prioritize.",
     context: "",
     briefing:
-      "Hey applicants! Here's a package made by all of the current executive producers. We made it two years ago, so don't be afraid to critique it - we want you to give it feedback like you would any other package!\n\nSome background: we went to San Francisco one day to film a [cherry blossom festival](https://sfcherryblossom.org/), and we filmed b-roll of the festival and some interviews.\n\nIn this review screen, give feedback on things that are timestamp-related. This means you can save your overall, general and broad feedback on the package for later, but time-specific issues, such as framing, technical issues, etc., should be entered in the sidebar.\n\nGood luck!\n\nNote: You'll be asked later whether this package should be aired or not - please assume that we're able to refilm interviews and b-roll.",
+      "Hey applicants! Here's a package made by all of the current executive producers. We made it two years ago, so don't be afraid to critique it - we want you to give it feedback like you would any other package!\n\nSome background: we went to San Francisco one day to film a [cherry blossom festival](https://sfcherryblossom.org/), and we filmed b-roll of the festival and some interviews.\n\nIn this review screen, give feedback on things that are timestamp-related. This means you can save your overall, general and broad feedback on the package for later, but time-specific issues, such as framing, technical issues, etc., should be entered in the sidebar.\n\nGood luck!\n\nNote: You'll be asked later whether this package should be aired or not. Assume it's due to air this week and the reporter has one more day to make changes.",
     answerKey: "",
     categories: [
       "Story / Structure",
@@ -152,7 +155,7 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
     { key: "vision", label: "Vision", description: "Short answer 1: a specific, realistic change with a concrete plan" },
     { key: "ownership", label: "Ownership", description: "Short answer 2: honest about a real part of themselves they want to improve, with concrete steps they're taking" },
     { key: "spotting", label: "Spotting problems", description: "Rough cut: catches the real story problems (structure, angle, interviews, what's missing) and how the package could be better, not just technical nitpicks" },
-    { key: "judgment", label: "Prioritization & judgment", description: "Rough cut: the top-3 summary picks the right fixes; the air decision is sound" },
+    { key: "judgment", label: "Prioritization & judgment", description: "Rough cut: the overall feedback puts the most important fixes first; the air decision is sound" },
     { key: "communication", label: "Communication", description: "Rough cut: notes are clear, specific, actionable and respectful to the reporter" }
   ],
   pickLists: [
@@ -179,7 +182,9 @@ export const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
       tone: "neutral"
     }
   ],
-  attestation: "I wrote this myself and followed the InFocus AI policy.",
+  aiPolicy:
+    "This application has a zero-AI policy. Don't use a large language model (ChatGPT, Claude, Gemini or anything similar) to write any of your responses, or to help with your writing or ideas. Paraphrasing an AI's work is also prohibited and will be flagged. The only exception is minimal use for light edits.\n\nWe'll run your application through two accurate AI detectors. Any application with an average AI score of 50% or above will be rejected, no exceptions.",
+  attestation: "I wrote this myself and followed the AI policy above.",
   interviewSlots: DEFAULT_INTERVIEW_SLOTS
 };
 
@@ -245,6 +250,7 @@ export function applicantConfig(config: ApplicationConfig) {
     questions: config.questions,
     roughCut,
     video: config.video,
+    aiPolicy: config.aiPolicy,
     attestation: config.attestation
   };
 }

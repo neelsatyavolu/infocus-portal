@@ -31,6 +31,10 @@ describe("applications pages render", () => {
     const noop = () => undefined;
     expect(render(<FactsStep answers={answers} config={config} applicantName="Abby" onChange={noop} />)).toContain("Skills");
     expect(render(<AnswersStep answers={answers} config={config} onChange={noop} />)).toContain("Question 1");
+    const answersHtml = render(<AnswersStep answers={answers} config={config} onChange={noop} />);
+    expect(answersHtml).toContain("Question 3");
+    expect(answersHtml).toContain("zero-AI policy");
+    expect(render(<AnswersStep answers={answers} config={{ ...config, aiPolicy: "" }} onChange={noop} />)).not.toContain("AI policy");
     const cut = render(<CutStep roundId="r1" hasRoughCut answers={answers} config={config} onChange={noop} />);
     expect(cut).toContain("Continue the review");
     expect(cut).toContain("1 note");

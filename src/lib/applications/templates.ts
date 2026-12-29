@@ -23,8 +23,12 @@ export const ROUND_TEMPLATES: { kind: ApplicationKind; label: string; descriptio
   { kind: "manager", label: "Manager application", description: "Social Media, Livestream, Equipment and Website managers for the next semester. Applicants read the positions and pick a 1st and 2nd choice." }
 ];
 
-const PRODUCER_INTRO =
-  "Anyone who applies is applying for Executive Producer. If you aren't selected as an Executive Producer, we'll automatically consider you for Associate Producer.";
+const PRODUCER_INTRO = [
+  "Anyone who applies is applying for Executive Producer. If you aren't selected as an Executive Producer, we'll automatically consider you for Associate Producer.",
+  "Executive Producer (about 10 extra hours a week): You'll be part of a two-person team that makes every decision about the class except final grades. You'll plan class activities, recruit managers, and run InFocus's operations, production and output.",
+  "Associate Producer (about 5–8 extra hours a week): This is mainly a mentorship role. You'll help growing, passionate InFocus members become better journalists.",
+  "Interviews are held during class after applications close."
+].join("\n\n");
 
 /** Applications must stay open at least this long after a round is made. */
 const MIN_OPEN_DAYS = 7;

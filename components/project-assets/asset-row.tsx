@@ -27,14 +27,14 @@ import { ApprovalTag, MediaStatusTag } from "@/components/project-assets/status-
 import { useDateZone } from "@/components/project-assets/use-hydrated";
 import { cn } from "@/src/lib/utils";
 
-const HEADER_CELL = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
+const HEADER_CELL = "text-[13px] font-medium text-muted-foreground";
 
 /**
  * Fixed so the columns before it line up with the header (Restore + Delete + ⋯ in Recently
  * deleted). In the phone row, Restore and Delete move into the ⋯ menu, leaving room for the title.
  */
 function actionsWidth(deleted: boolean) {
-  return deleted ? "@min-[36rem]:w-60 @max-[36rem]:w-8 @max-[36rem]:[@media(hover:none)]:w-10" : "w-8 [@media(hover:none)]:w-10";
+  return deleted ? "@min-[36rem]:w-60 @max-[36rem]:w-8 @max-[36rem]:[@media(hover:none)]:w-11" : "w-8 [@media(hover:none)]:w-11";
 }
 
 /** "Uploading" / "Processing" / "Failed" plus the upload's ETA while it is sending. */
@@ -105,6 +105,7 @@ export const AssetRow = memo(function AssetRow({
 
   return (
     <li
+      data-media-id={item.id}
       draggable={!deleted}
       onDragStart={(event) => actions.dragStart(event, item.id)}
       onDragEnd={actions.dragEnd}
@@ -116,7 +117,7 @@ export const AssetRow = memo(function AssetRow({
       className={cn(
         LIST_ROW,
         "group cursor-pointer transition-colors",
-        dragging ? "opacity-60" : selected ? "bg-[var(--brand-green)]/[0.06]" : "hover:bg-[var(--ink-3)]"
+        dragging ? "opacity-60" : selected ? "bg-selected" : "hover:bg-well"
       )}
     >
       <span className={LIST_COLUMNS.check} data-prevent-review-open="true" onClick={stop}>
@@ -161,7 +162,7 @@ export const AssetRow = memo(function AssetRow({
           {item.title}
         </a>
         <span className="mt-0.5 block truncate text-[13px] text-muted-foreground" title={peopleSummary || undefined}>
-          <span className={cn("font-mono-broadcast tabular-nums", VERSION_IN_META)}>v{activeVersion.versionNumber} · </span>
+          <span className={VERSION_IN_META}>v{activeVersion.versionNumber} · </span>
           {activeVersion.createdByName}
           <span className="@min-[60rem]:hidden"> · {date}</span>
           {peopleSummary ? ` · ${peopleSummary}` : null}
@@ -219,7 +220,7 @@ export const AssetRow = memo(function AssetRow({
               disabled={context.deleteBusy}
               onClick={() => actions.restore(item.id)}
               aria-label={`Restore ${item.title}`}
-              className="@max-[36rem]:hidden [@media(hover:none)]:h-10"
+              className="@max-[36rem]:hidden [@media(hover:none)]:h-11"
             >
               <RotateCcw aria-hidden />
               <span aria-hidden>Restore</span>
@@ -231,7 +232,7 @@ export const AssetRow = memo(function AssetRow({
               disabled={context.deleteBusy}
               onClick={() => actions.permanentDelete(item.id)}
               aria-label={`Delete ${item.title} permanently`}
-              className="@max-[36rem]:hidden [@media(hover:none)]:h-10"
+              className="@max-[36rem]:hidden [@media(hover:none)]:h-11"
             >
               <Trash2 aria-hidden />
               <span aria-hidden>Delete</span>

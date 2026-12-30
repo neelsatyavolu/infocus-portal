@@ -39,7 +39,7 @@ function CenterNote({ icon, onDark = false, children }: { icon: React.ReactNode;
 
 /**
  * Name pill, bottom-left: the call's overlay chip (fixed dark, Soft White) with the mic-off icon.
- * A raised hand shows once, as the numbered amber badge top-left.
+ * A raised hand shows once, as the numbered badge top-left.
  */
 function NamePill({ label, micOff }: { label: string; micOff: boolean }) {
   return (
@@ -100,19 +100,14 @@ export function ParticipantTile({
       aria-label={label}
       className={cn(
         // Camera tiles follow the theme; screens sit on dark like a video player (letterboxing).
-        "group relative h-full w-full overflow-hidden rounded-md",
-        isScreen ? "bg-[#0F110F]" : "bg-[var(--ink-2)]",
+        "group relative h-full w-full overflow-hidden rounded-xl",
+        isScreen ? "bg-[#191C19]" : "bg-card",
         // Outline, not border: the speaker ring never shifts the layout.
-        // Speaking (green) wins over a raised hand (amber); the amber hand badge stays visible either way.
-        speaking && !isScreen
-          ? "outline outline-2 outline-[var(--brand-green)]"
-          : handPosition
-            ? "outline outline-2 outline-[#F2A516]"
-            : "outline outline-1 outline-[var(--ink-4)]"
+        speaking && !isScreen && "outline outline-2 outline-accent"
       )}
     >
       {failing ? (
-        <CenterNote onDark={isScreen} icon={<ShieldAlert className={cn("h-5 w-5", isScreen ? "text-[#F2A516]" : "text-[var(--brand-amber)]")} aria-hidden />}>
+        <CenterNote onDark={isScreen} icon={<ShieldAlert className={cn("h-5 w-5", isScreen ? "text-[#F2A516]" : "text-warning")} aria-hidden />}>
           Can&rsquo;t decrypt this video yet
         </CenterNote>
       ) : isSelf && isScreen ? (
@@ -136,12 +131,12 @@ export function ParticipantTile({
         onClick={onTogglePin}
         aria-label={pinned ? `Unpin ${label}` : `Pin ${label}`}
         className={cn(
-          "absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-[6px] transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]",
+          "absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-lg transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           // Touch screens have no hover: keep the pin reachable; hover devices reveal it on hover.
           pinned ? "opacity-100" : "opacity-70 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
         )}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#0F110F]/60 text-[var(--soft-white)]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0F110F]/60 text-[var(--soft-white)]">
           {pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
         </span>
       </button>
@@ -155,7 +150,7 @@ export function OverflowTile({ count, onClick }: { count: number; onClick: () =>
       type="button"
       onClick={onClick}
       aria-label={`${count} more people. Open the people list.`}
-      className="flex h-full w-full items-center justify-center rounded-md bg-[var(--ink-2)] font-mono text-2xl tabular-nums text-foreground outline outline-1 outline-[var(--ink-4)] hover:bg-[var(--ink-3)] focus-visible:outline-2 focus-visible:outline-[var(--brand-green)]"
+      className="flex h-full w-full items-center justify-center rounded-xl bg-card text-2xl font-medium text-foreground transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       +{count}
     </button>

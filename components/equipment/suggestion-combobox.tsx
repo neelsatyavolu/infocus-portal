@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { Held } from "@/components/equipment/held-reveal";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/src/lib/utils";
 
@@ -65,6 +66,13 @@ export function SuggestionCombobox<T>({
   const ready = state === "ready" && options.length > 0;
   const active = shown && ready && highlight >= 0 && highlight < options.length ? highlight : -1;
   const optionId = (index: number) => `${listId}-${index}`;
+
+  const [leaving, setLeaving] = useState(false);
+  const [wasShown, setWasShown] = useState(shown);
+  if (shown !== wasShown) {
+    setWasShown(shown);
+    setLeaving(!shown);
+  }
 
   useEffect(() => {
     if (active < 0) return;
@@ -141,32 +149,39 @@ export function SuggestionCombobox<T>({
         required={required}
         className={inputClassName}
       />
-      {shown ? (
+      {shown || leaving ? (
         <div
+          data-state={shown ? "open" : "closed"}
+          inert={!shown}
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget && !shown) setLeaving(false);
+          }}
           // Clicking anywhere in the popover (including its scrollbar) keeps focus in the field.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-md border border-border bg-card py-1"
+          className="pop-motion absolute inset-x-0 top-full z-20 mt-1.5 max-h-72 overflow-y-auto rounded-lg bg-popover p-1.5 shadow-float"
         >
-          {ready ? (
-            <ul id={listId} role="listbox" aria-label={listLabel}>
-              {options.map((option, index) => (
-                <li
-                  key={optionKey(option)}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={index === active}
-                  onClick={() => pick(option)}
-                  className="relative flex min-h-10 cursor-pointer flex-col justify-center gap-0.5 px-3 py-2 text-left transition-colors hover:bg-[var(--ink-3)] aria-selected:bg-[var(--ink-3)] aria-selected:before:absolute aria-selected:before:inset-y-0 aria-selected:before:left-0 aria-selected:before:w-[3px] aria-selected:before:bg-[var(--brand-green)]"
-                >
-                  {renderOption(option)}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
-              {message}
-            </p>
-          )}
+          <Held held={!shown}>
+            {ready ? (
+              <ul id={listId} role="listbox" aria-label={listLabel}>
+                {options.map((option, index) => (
+                  <li
+                    key={optionKey(option)}
+                    id={optionId(index)}
+                    role="option"
+                    aria-selected={index === active}
+                    onClick={() => pick(option)}
+                    className="flex min-h-11 cursor-pointer flex-col justify-center gap-0.5 rounded-md px-3 py-2 text-left transition-colors hover:bg-fill aria-selected:bg-selected"
+                  >
+                    {renderOption(option)}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
+                {message}
+              </p>
+            )}
+          </Held>
         </div>
       ) : null}
     </div>

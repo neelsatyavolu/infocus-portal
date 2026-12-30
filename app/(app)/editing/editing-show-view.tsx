@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarCheck, ExternalLink, Loader2, MessageSquarePlus, Undo2, Wand2 } from "lucide-react";
+import { CalendarCheck, ExternalLink, MessageSquarePlus, Undo2, Wand2 } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { Alert, InlineNote } from "@/components/kit/alert";
+import { Reveal } from "@/components/kit/motion";
 import { Panel } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
@@ -77,13 +79,14 @@ function StatusBody({ state, sentToYouTube, busy, send }: { state: ShowEditState
     return (
       <div className="space-y-3">
         <p aria-live="polite" className="flex items-center gap-2 text-sm">
-          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden />
+          <LensSpinner className="text-muted-foreground" />
           {progressLine(job, state.waitingFor)}
         </p>
         {!worker.online ? <InlineNote>{OFFLINE_NOTE}</InlineNote> : null}
         <Button
           type="button"
           variant="destructive-quiet"
+          className="-ml-4"
           disabled={busy || job.cancelRequested}
           onClick={() => void send({ action: "cancel", id: job.id })}
         >
@@ -155,25 +158,25 @@ function PublishTimeFields({ showDate, slot, disabled, onChange }: {
 }) {
   const usual = slot.date === showDate && slot.time === SHOW_PUBLISH_TIME;
   return (
-    <div className="max-w-2xl space-y-1.5">
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1.5">
+    <div className="space-y-1.5">
+      <div className="grid grid-cols-[1.25fr_1fr] gap-3">
+        <label className="min-w-0 space-y-1.5">
           <span className="block text-[13px] font-medium">Goes public</span>
           <Input type="date" value={slot.date} disabled={disabled} onChange={(event) => onChange({ ...slot, date: event.target.value })} />
         </label>
-        <label className="space-y-1.5">
+        <label className="min-w-0 space-y-1.5">
           <span className="block text-[13px] font-medium">Time (Pacific)</span>
           <Input type="time" value={slot.time} disabled={disabled} onChange={(event) => onChange({ ...slot, time: event.target.value })} />
         </label>
       </div>
-      <span className="block text-[12px] text-muted-foreground">
+      <span className="block text-[13px] text-muted-foreground">
         {usual ? "The usual time. Change it only if this show goes public at another time." : "This show goes public at this time instead of 8:30 AM on show day."}
       </span>
     </div>
   );
 }
 
-/** Start, at the top of the status card: what it will use, the button, and the offline note. */
+/** Start: what it will use, anything to know first, optional instructions, then the button. */
 function StartRow({ showDate, selected, selectionError, packages, announcements, busy, starting, online, onStart }: {
   showDate: string; selected: ShowEditSource[]; selectionError: string | null; packages: QueuedPackageView[];
   announcements: number | null; busy: boolean; starting: boolean; online: boolean;
@@ -190,51 +193,53 @@ function StartRow({ showDate, selected, selectionError, packages, announcements,
   // Only a changed, complete date and time is sent; otherwise the show keeps the usual time.
   const changed = open && slot.date && slot.time && (slot.date !== showDate || slot.time !== SHOW_PUBLISH_TIME) ? slot : null;
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" disabled={busy || selectionError !== null} onClick={() => onStart(open ? note.trim() : "", changed, recomposite)}>
-          {starting ? <Loader2 className="animate-spin" aria-hidden /> : <Wand2 aria-hidden />}
-          Start automatic editing
-        </Button>
-        <Button type="button" variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+    <div className="space-y-4 border-t border-border pt-4">
+      <p className="text-sm text-subtle [overflow-wrap:anywhere]">
+        {selectionError ?? `Uses ${used.length === 1 ? "1 recording" : `${used.length} recordings`}: ${used.map((source) => fileNameOf(source.path)).join(", ")}. Change them under Recordings.`}
+      </p>
+      <div className="space-y-2">
+        <InlineNote tone={announcementLine.tone === "warning" ? "warning" : "muted"}>
+          {announcementLine.text}{" "}
+          {announcementLine.tone === "warning" ? (
+            <Link href={`/teleprompter?showDate=${showDate}` as never} className="underline underline-offset-2">Open the script</Link>
+          ) : null}
+        </InlineNote>
+        <InlineNote tone={packageLine.tone === "warning" ? "warning" : "muted"}>
+          {packageLine.text}{" "}
+          {packageLine.tone === "warning" ? (
+            <Link href="/publishing-queue" className="underline underline-offset-2">Open the Publishing Queue</Link>
+          ) : null}
+        </InlineNote>
+        {!online ? <InlineNote>{OFFLINE_NOTE}</InlineNote> : null}
+      </div>
+      <RecompositeCheckbox checked={recomposite} disabled={busy} onChange={setRecomposite} />
+      <div>
+        <Button type="button" variant="ghost" size="sm" className="-ml-3" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
           <MessageSquarePlus aria-hidden />
           {open ? "No instructions" : "Add instructions"}
         </Button>
-        <span className="min-w-0 break-words text-[13px] text-muted-foreground">
-          {selectionError ?? `Uses ${used.length === 1 ? "1 recording" : `${used.length} recordings`}: ${used.map((source) => fileNameOf(source.path)).join(", ")}. Change them under Recordings.`}
-        </span>
+        <Reveal open={open} className="space-y-4 pt-3">
+          <label className="block space-y-1.5">
+            <span className="block text-[13px] font-medium">Instructions for the editor (optional)</span>
+            <Textarea
+              value={note}
+              maxLength={SHOW_EDIT_NOTE_MAX}
+              rows={3}
+              disabled={busy}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="e.g. Use the later take of the open, and leave out the yearbook announcement."
+            />
+            <span className="block text-[13px] text-muted-foreground">
+              For this show only. To make something permanent, add it to the house rules in Settings.
+            </span>
+          </label>
+          <PublishTimeFields showDate={showDate} slot={slot} disabled={busy} onChange={setSlot} />
+        </Reveal>
       </div>
-      {open ? (
-        <label className="block max-w-2xl space-y-1.5">
-          <span className="text-[13px] font-medium">Instructions for the editor (optional)</span>
-          <Textarea
-            value={note}
-            maxLength={SHOW_EDIT_NOTE_MAX}
-            rows={3}
-            disabled={busy}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder="e.g. Use the later take of the open, and leave out the yearbook announcement."
-          />
-          <span className="block text-[12px] text-muted-foreground">
-            For this show only. To make something permanent, add it to the house rules in Settings.
-          </span>
-        </label>
-      ) : null}
-      {open ? <PublishTimeFields showDate={showDate} slot={slot} disabled={busy} onChange={setSlot} /> : null}
-      <RecompositeCheckbox checked={recomposite} disabled={busy} onChange={setRecomposite} />
-      <InlineNote tone={announcementLine.tone === "warning" ? "warning" : "muted"}>
-        {announcementLine.text}{" "}
-        {announcementLine.tone === "warning" ? (
-          <Link href={`/teleprompter?showDate=${showDate}` as never} className="underline underline-offset-2">Open the script</Link>
-        ) : null}
-      </InlineNote>
-      <InlineNote tone={packageLine.tone === "warning" ? "warning" : "muted"}>
-        {packageLine.text}{" "}
-        {packageLine.tone === "warning" ? (
-          <Link href="/publishing-queue" className="underline underline-offset-2">Open the Publishing Queue</Link>
-        ) : null}
-      </InlineNote>
-      {!online ? <InlineNote>{OFFLINE_NOTE}</InlineNote> : null}
+      <Button type="button" className="w-full" disabled={busy || selectionError !== null} onClick={() => onStart(open ? note.trim() : "", changed, recomposite)}>
+        {starting ? <LensSpinner /> : <Wand2 aria-hidden />}
+        Start automatic editing
+      </Button>
     </div>
   );
 }
@@ -280,42 +285,36 @@ function ReviewActions({ state, job, busyAction, send, onReview }: {
           Goes public {pacificTime.format(new Date(approve.publishAt))}. That&rsquo;s the right date and time.
         </Checkbox>
       ) : null}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
           disabled={busy || !confirmed}
           onClick={() => approve && void send({ action: "approve", id: job.id, publishAt: approve.publishAt }, "Approved. Scheduled on YouTube.")}
         >
-          {busyAction === "approve" ? <Loader2 className="animate-spin" aria-hidden /> : <CalendarCheck aria-hidden />}
+          {busyAction === "approve" ? <LensSpinner /> : <CalendarCheck aria-hidden />}
           Approve &amp; schedule
         </Button>
-        <span className="text-[13px] text-muted-foreground">{approveLine(approve)}</span>
-        <Button
-          type="button"
-          variant="link"
-          size="sm"
-          className="h-auto px-0"
-          disabled={!preview}
-          onClick={() => preview && onReview(preview)}
-        >
+        <Button type="button" variant="outline" disabled={!preview} onClick={() => preview && onReview(preview)}>
           Change details
         </Button>
+        <Button type="button" variant="outline" disabled={busy} aria-expanded={sendingBack} onClick={() => setSendingBack((open) => !open)}>
+          <Undo2 aria-hidden />
+          Send back
+        </Button>
       </div>
-      <p className="text-[13px] text-muted-foreground">{AUTO_SCHEDULE_NOTE}</p>
-      <Button type="button" variant="outline" disabled={busy} aria-expanded={sendingBack} onClick={() => setSendingBack((open) => !open)}>
-        <Undo2 aria-hidden />
-        Send back
-      </Button>
-      {sendingBack ? (
-        <SendBackForm
-          busy={busy}
-          onSendBack={async (text, remember) => {
-            const done = await send({ action: "fix", id: job.id, text, remember }, "Sent back. The editor will make a new version.");
-            if (done) setSendingBack(false);
-            return done;
-          }}
-        />
-      ) : null}
+      <div>
+        <p className="text-[13px] text-muted-foreground">{approveLine(approve)} {AUTO_SCHEDULE_NOTE}</p>
+        <Reveal open={sendingBack} className="pt-3">
+          <SendBackForm
+            busy={busy}
+            onSendBack={async (text, remember) => {
+              const done = await send({ action: "fix", id: job.id, text, remember }, "Sent back. The editor will make a new version.");
+              if (done) setSendingBack(false);
+              return done;
+            }}
+          />
+        </Reveal>
+      </div>
       <FixHistory conversation={job.conversation} />
     </div>
   );
@@ -339,7 +338,7 @@ function ReviewCards({ state, job, sentToYouTube, busyAction, send, onReview }: 
 }) {
   const found = structureDecisions(job.decisions).length > 0;
   return (
-    <div className={cn("grid items-start gap-6", found && "@min-[55rem]:grid-cols-[minmax(0,1fr)_18rem]")}>
+    <div className={cn("grid items-start gap-4", found && "@min-[55rem]:grid-cols-[minmax(0,1fr)_18rem]")}>
       <Panel
         titleAs="h2"
         className="h-auto"
@@ -400,7 +399,7 @@ export function EditingShowView({ showDate, state, busyAction, send, onReview }:
   const selected = picked?.date === showDate ? picked.sources : defaultSourceSelection(state.recordings, showDate);
   const picking = canStart && !byHand;
   return (
-    <div className={cn("grid min-w-0 items-start gap-6", picking && "@min-[55rem]:grid-cols-[minmax(0,1fr)_23rem]")}>
+    <div className={cn("grid min-w-0 items-start gap-4", picking && "@min-[55rem]:grid-cols-[minmax(0,1fr)_23rem]")}>
       {picking ? (
         <RecordingsCard state={state} selected={selected} busy={busy} onChange={(sources) => setPicked({ date: showDate, sources })} />
       ) : null}

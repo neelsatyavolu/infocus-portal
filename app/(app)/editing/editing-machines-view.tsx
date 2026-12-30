@@ -38,7 +38,7 @@ export function EditingMachinesView({ state, linkCode, pairing, busy, send, onLi
 }) {
   const { devices } = state;
   return (
-    <div className="grid items-start gap-6 @min-[55rem]:grid-cols-[minmax(0,1fr)_21rem]">
+    <div className="grid items-start gap-4 @min-[55rem]:grid-cols-[minmax(0,1fr)_21rem]">
       {linkCode ? <div className="col-span-full"><LinkConfirm code={linkCode} devices={devices} onDone={onLinkDone} /></div> : null}
       <Panel
         title="Editing machines"

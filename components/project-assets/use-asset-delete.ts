@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type Dispatch, type SetStateAction } from "react";
+import { leave } from "@/components/kit/motion";
 import type { ConfirmAction, MediaTileItem } from "@/components/project-assets/types";
 
 function labelFor(mediaIds: string[]) {
@@ -51,7 +52,13 @@ export function useAssetDelete({
     });
   }
 
-  function removeFromView(mediaIds: string[]) {
+  async function removeFromView(mediaIds: string[]) {
+    await Promise.all(
+      mediaIds.map((id) => {
+        const node = document.querySelector<HTMLElement>(`[data-media-id="${CSS.escape(id)}"]`);
+        return leave(node, { fold: node?.tagName === "LI" });
+      })
+    );
     setItems((current) => current.filter((item) => !mediaIds.includes(item.id)));
     setSelectedIds((current) => current.filter((id) => !mediaIds.includes(id)));
     refresh();
@@ -83,7 +90,7 @@ export function useAssetDelete({
         throw new Error("Delete failed");
       }
 
-      removeFromView(mediaIds);
+      void removeFromView(mediaIds);
       return true;
     } catch {
       setConfirmError("Could not delete one or more videos.");
@@ -110,7 +117,7 @@ export function useAssetDelete({
         throw new Error("Restore failed");
       }
 
-      removeFromView(mediaIds);
+      void removeFromView(mediaIds);
     } catch {
       onError("Could not restore one or more videos.");
     } finally {
@@ -144,7 +151,7 @@ export function useAssetDelete({
         throw new Error("Permanent delete failed");
       }
 
-      removeFromView(mediaIds);
+      void removeFromView(mediaIds);
       return true;
     } catch {
       setConfirmError("Could not permanently delete one or more videos.");

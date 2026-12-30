@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CheckCircle2, ChevronRight, Shuffle, Wand2 } from "lucide-react";
 import { Avatar } from "@/components/kit/avatar";
-import { PanelLink, PanelSection } from "@/components/kit/panel";
+import { Panel, PanelLink, PanelSection } from "@/components/kit/panel";
 import { SaveState, StatusTag } from "@/components/kit/status-tag";
 import { NamePicker } from "@/components/name-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -24,37 +24,9 @@ import {
 
 export type SavingTarget = "manager" | "anchors" | "confirm" | null;
 
-const PANEL_ACTION_HIT = "h-10!";
-const ROW_PAD = "px-4 md:px-5";
+/** Rows in a card: the lines start and end on the title's edges. */
+const ROWS = "mx-4 divide-y divide-border md:mx-6";
 const ROW_FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
-
-/** Keep the section headings outside the sheets, aligned with their actions. */
-export function ShowSection({
-  id,
-  title,
-  status,
-  actions,
-  children
-}: {
-  id: string;
-  title: string;
-  status?: ReactNode;
-  actions?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="min-w-0">
-      <div className="mb-3 flex min-h-10 flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id={`${id}-title`} className="text-xl font-semibold tracking-[-0.01em] md:text-2xl">{title}</h2>
-          {status}
-        </div>
-        {actions}
-      </div>
-      <div className="@container divide-y divide-border border border-border bg-card">{children}</div>
-    </section>
-  );
-}
 
 function SavingTag({ active }: { active: boolean }) {
   return <SaveState state={active ? "saving" : "idle"} />;
@@ -92,10 +64,10 @@ export function CastPanel({
   const anchor2 = overview.anchors[1] ?? "";
 
   return (
-    <ShowSection id="show-cast" title="Cast">
+    <Panel id="show-cast" title="Cast" titleAs="h2" padding="lg" divided bodyClassName="@container">
       <PanelSection
         id="show-cast-manager"
-        className="[&_button]:min-h-10"
+        className="pt-1 md:pt-1"
         title="Show manager"
         status={
           <>
@@ -109,7 +81,6 @@ export function CastPanel({
               type="button"
               size="sm"
               variant="outline"
-              className={PANEL_ACTION_HIT}
               disabled={busy}
               onClick={() => onShowManagerChange("")}
             >
@@ -143,9 +114,8 @@ export function CastPanel({
         id="show-cast-anchors"
         title="Anchors"
         status={<SavingTag active={saving === "anchors"} />}
-        className="[&_button]:min-h-10"
         actions={
-          <Button type="button" size="sm" variant="outline" className={PANEL_ACTION_HIT} disabled={busy} onClick={onRandomize}>
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onRandomize}>
             <Shuffle aria-hidden />
             Randomize
           </Button>
@@ -174,7 +144,7 @@ export function CastPanel({
           </AnchorSlot>
         </div>
       </PanelSection>
-    </ShowSection>
+    </Panel>
   );
 }
 
@@ -202,21 +172,25 @@ export function ShowRolesPanel({
   const confirmation = overview.rolesConfirmation;
   const footer =
     inConfirmationWindow(daysOut) && confirmation?.confirmedAt ? (
-      <span className="flex items-center gap-2 px-4 py-3 text-[13px] text-muted-foreground md:px-5">
-        <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--brand-green)]" aria-hidden />
+      <span className="flex items-center gap-2">
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden />
         Checked after filming{confirmation.confirmedBy ? ` by ${confirmation.confirmedBy}` : ""}.
       </span>
     ) : undefined;
 
   return (
-    <ShowSection
+    <Panel
+      titleAs="h2"
+      padding="none"
+      bodyClassName="@container pb-2"
       id="show-crew"
       title="Show roles"
       status={<StatusTag tone={summary.tone}>{summary.label}</StatusTag>}
+      footer={footer}
       actions={
         <Link
           href={generatorLink as never}
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), PANEL_ACTION_HIT)}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <Wand2 aria-hidden />
           <span className="sm:hidden">Generator</span>
@@ -224,17 +198,14 @@ export function ShowRolesPanel({
         </Link>
       }
     >
-      <dl className="divide-y divide-border">
+      <dl className={ROWS}>
         {overview.roles.map((role) => {
           const assignee = overview.assignments[role];
           const tag = ROLE_TAG[roleStatus(assignee, overview.confirmed[role])];
           return (
             <div
               key={role}
-              className={cn(
-                "grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 @md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem]",
-                ROW_PAD
-              )}
+              className="grid min-h-[60px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 py-2.5 @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_6rem]"
             >
               <dt className="col-start-1 row-start-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{role}</dt>
               <dd
@@ -246,7 +217,7 @@ export function ShowRolesPanel({
                 {assignee ? (
                   <>
                     <span aria-hidden className="hidden @md:inline-flex">
-                      <Avatar name={assignee} className="bg-brand-green/10 text-brand-green" />
+                      <Avatar name={assignee} />
                     </span>
                     <span className="[overflow-wrap:anywhere]">{assignee}</span>
                   </>
@@ -261,26 +232,22 @@ export function ShowRolesPanel({
           );
         })}
       </dl>
-      {footer}
-    </ShowSection>
+    </Panel>
   );
 }
 
+const PACKAGE_ROW = "flex min-h-[60px] min-w-0 items-center gap-3 py-2.5";
+
 function RowIndex({ value }: { value: number }) {
-  return (
-    <span className="shrink-0 rounded-sm bg-brand-green/10 px-2 py-1 font-mono-broadcast text-[13px] tabular-nums text-brand-green">
-      {String(value).padStart(2, "0")}
-    </span>
-  );
+  return <span className="w-4 shrink-0 text-sm text-muted-foreground">{value}</span>;
 }
 
 function PackageRow({ row, index }: { row: OverviewPackage; index: number }) {
-  const rowClass = cn("flex min-h-20 min-w-0 items-center gap-4 py-3", ROW_PAD);
-  const topic = <span className="block text-base font-semibold tracking-[-0.01em] text-foreground [overflow-wrap:anywhere]">{row.groupTopic || "Untitled group"}</span>;
+  const topic = <span className="block text-[15px] font-medium text-foreground [overflow-wrap:anywhere]">{row.groupTopic || "Untitled group"}</span>;
 
   if (row.custom) {
     return (
-      <div className={rowClass}>
+      <div className={PACKAGE_ROW}>
         <RowIndex value={index} />
         <span className="min-w-0 flex-1">{topic}</span>
         <StatusTag>Custom</StatusTag>
@@ -290,29 +257,24 @@ function PackageRow({ row, index }: { row: OverviewPackage; index: number }) {
   return (
     <Link
       href={`/groups/${row.id}/final-cut` as never}
-      className={cn(rowClass, ROW_FOCUS, "transition-colors hover:bg-[var(--ink-3)]")}
+      className={cn(PACKAGE_ROW, ROW_FOCUS, "-mx-3 rounded-md px-3 transition-colors hover:bg-well")}
     >
       <RowIndex value={index} />
       <span className="min-w-0 flex-1">
         {topic}
-        <span className="mt-1 block text-[13px] text-muted-foreground">{queuePackageSubtitle(row)}</span>
+        <span className="mt-0.5 block text-[13px] text-muted-foreground">{queuePackageSubtitle(row)}</span>
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
   );
 }
 
-/**
- * A placeholder, not a link: the panel header's "Publishing queue" is the one way to fill it. The
- * dashed box is inset so its index lines up with the package rows' index.
- */
+/** A placeholder, not a link: the panel header's "Publishing queue" is the one way to fill it. */
 function OpenSlotRow({ index }: { index: number }) {
   return (
-    <div className="flex h-full min-h-20 px-2 py-2 md:px-3">
-      <div className="flex min-w-0 flex-1 items-center gap-4 rounded-md border border-dashed border-[var(--ink-4)] px-[7px] text-muted-foreground">
-        <RowIndex value={index} />
-        <span className="min-w-0 flex-1 truncate text-sm">Open slot</span>
-      </div>
+    <div className={cn(PACKAGE_ROW, "text-sm text-muted-foreground")}>
+      <RowIndex value={index} />
+      Open slot
     </div>
   );
 }
@@ -336,18 +298,21 @@ export function PackagesPanel({
   ];
 
   return (
-    <ShowSection
+    <Panel
+      titleAs="h2"
+      padding="none"
+      bodyClassName="@container pb-2"
       id="show-packages"
       title="Packages"
       status={<StatusTag tone={showSlots ? tag.tone : "neutral"}>{showSlots ? tag.label : packages.length}</StatusTag>}
       actions={
-        <PanelLink href="/publishing-queue" className={PANEL_ACTION_HIT}>
+        <PanelLink href="/publishing-queue">
           Publishing queue
         </PanelLink>
       }
     >
       {cells.length > 0 ? (
-        <ol className="divide-y divide-border">
+        <ol className={ROWS}>
           {cells.map((cell, index) => (
             <li key={cell.key ?? index} className="min-w-0">
               {cell}
@@ -357,10 +322,10 @@ export function PackagesPanel({
       ) : null}
       {/* Open slots already say so on an upcoming show; this line is for an aired or non-show date. */}
       {cells.length === 0 ? (
-        <p className={cn("py-3 text-[13px] text-muted-foreground", ROW_PAD)}>
+        <p className="px-4 py-3 text-sm text-muted-foreground md:px-6">
           Nothing from the publishing queue is assigned to this show yet.
         </p>
       ) : null}
-    </ShowSection>
+    </Panel>
   );
 }

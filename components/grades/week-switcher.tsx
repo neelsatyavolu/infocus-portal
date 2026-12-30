@@ -1,17 +1,12 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { ButtonGroup } from "@/components/kit/button-group";
-import { buttonVariants } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { IconButton } from "@/components/kit/icon-button";
+import { NativeSelect } from "@/components/ui/native-select";
 import type { GradebookWeek } from "@/src/lib/student-gradebook";
 import { cn } from "@/src/lib/utils";
 
-const STEP_CLASS = cn(buttonVariants({ variant: "outline", size: "icon" }), "aspect-square w-auto px-0");
-
-/**
- * [‹ week ›] as one joined control: 40px on phones, 36px from md, every part the same height.
- * The select is a real field (field border, normal case), and fills the width it's given.
- */
+/** ‹ week ›: two step buttons around a select that fills the width it's given, all one height. */
 export function WeekSwitcher({
   weeks,
   weekIndex,
@@ -28,47 +23,43 @@ export function WeekSwitcher({
 }) {
   const empty = weeks.length === 0;
   return (
-    <ButtonGroup size="touch" className={cn("flex w-full", className)}>
-      <button
-        type="button"
-        aria-label="Previous week"
+    <div className={cn("flex w-full items-center gap-2", className)}>
+      <IconButton
+        label="Previous week"
         title="Previous week (←)"
+        icon={ChevronLeft}
+        variant="outline"
+        tooltip={false}
         disabled={weekIndex <= 0}
         onClick={() => onWeekIndex(Math.max(0, weekIndex - 1))}
-        className={STEP_CLASS}
+      />
+      <label className="sr-only" htmlFor="grades-week-switcher">
+        Week
+      </label>
+      <NativeSelect
+        id="grades-week-switcher"
+        value={weekIndex}
+        disabled={empty}
+        onChange={(event) => onWeekIndex(Number(event.target.value))}
+        wrapperClassName="min-w-0 flex-1"
+        className="h-control truncate"
       >
-        <ChevronLeft aria-hidden />
-      </button>
-      <div className="min-w-0 flex-1 focus-within:z-10">
-        <label className="sr-only" htmlFor="grades-week-switcher">
-          Week
-        </label>
-        <select
-          id="grades-week-switcher"
-          value={weekIndex}
-          disabled={empty}
-          onChange={(event) => onWeekIndex(Number(event.target.value))}
-          className="h-full w-full min-w-0 appearance-none truncate rounded-none border border-input bg-transparent pl-3 pr-8 text-base text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm [&>option]:bg-popover [&>option]:text-popover-foreground"
-        >
-          {empty ? <option value={0}>No weeks yet</option> : null}
-          {weeks.map((entry, index) => (
-            <option key={entry.weekStart} value={index}>
-              {newIndexes?.has(index) ? `${entry.label} (new)` : entry.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
-      </div>
-      <button
-        type="button"
-        aria-label="Next week"
+        {empty ? <option value={0}>No weeks yet</option> : null}
+        {weeks.map((entry, index) => (
+          <option key={entry.weekStart} value={index}>
+            {newIndexes?.has(index) ? `${entry.label} (new)` : entry.label}
+          </option>
+        ))}
+      </NativeSelect>
+      <IconButton
+        label="Next week"
         title="Next week (→)"
+        icon={ChevronRight}
+        variant="outline"
+        tooltip={false}
         disabled={weekIndex >= weeks.length - 1}
         onClick={() => onWeekIndex(Math.min(weeks.length - 1, weekIndex + 1))}
-        className={STEP_CLASS}
-      >
-        <ChevronRight aria-hidden />
-      </button>
-    </ButtonGroup>
+      />
+    </div>
   );
 }

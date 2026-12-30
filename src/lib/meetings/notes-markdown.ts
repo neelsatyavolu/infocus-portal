@@ -28,17 +28,17 @@ function inlineHtml(text: string) {
 
 /** The summary as email HTML (every piece of text escaped; inline styles for mail clients). */
 export function notesEmailHtml(markdown: string) {
-  const { paper, line } = EMAIL_BRAND;
-  const text = `color:${paper};font-size:14px;line-height:1.55;margin:0 0 10px`;
+  const { ink, line } = EMAIL_BRAND;
+  const text = `color:${ink};font-size:15px;line-height:1.6;margin:0 0 10px`;
   return splitMarkdownSections(markdown)
     .map((section) => {
       const heading = section.heading
-        ? `<h3 style="color:${paper};font-size:15px;margin:18px 0 8px;padding-top:12px;border-top:1px solid ${line}">${inlineHtml(section.heading)}</h3>`
+        ? `<h3 style="color:${ink};font-size:16px;font-weight:600;margin:20px 0 8px;padding-top:16px;border-top:1px solid ${line}">${inlineHtml(section.heading)}</h3>`
         : "";
       const blocks = parseAssistantReply(section.body)
         .map((block) =>
           block.type === "ul"
-            ? `<ul style="${text};padding-left:20px">${block.items.map((item) => `<li style="margin:0 0 4px">${inlineHtml(item)}</li>`).join("")}</ul>`
+            ? `<ul style="${text};padding-left:20px">${block.items.map((item) => `<li style="margin:0 0 4px${/^\[ \]/.test(item) ? ";list-style:none;margin-left:-20px" : ""}">${inlineHtml(item)}</li>`).join("")}</ul>`
             : `<p style="${text}">${inlineHtml(block.text)}</p>`
         )
         .join("");

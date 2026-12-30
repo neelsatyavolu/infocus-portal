@@ -279,12 +279,12 @@ export function sectionShortcuts(pathname: string, sections: SidebarNavSection[]
 }
 
 /** Workspaces and tools that use the whole main width instead of the standard content column. */
-const WIDE_SECTIONS = new Set(["master-calendar", "grade-editor", "package-progress", "class-board", "teleprompter"]);
+const WIDE_SECTIONS = new Set(["master-calendar", "grade-editor", "class-board", "teleprompter"]);
 
 function isWideSection(segments: string[]) {
   const [first] = segments;
   if (!first) return false;
-  if (first === "projects" || first === "groups") return segments.length >= 2;
+  if (first === "projects") return segments.length >= 2;
   return WIDE_SECTIONS.has(first);
 }
 
@@ -294,7 +294,7 @@ const WIDE_HUB_PAGES: HubPage[] = Object.values(HUBS).flatMap((hub) =>
 );
 
 /**
- * The shell's content column: standard pages sit in one centred column (`max-w-[96rem]`);
+ * The shell's content column: standard pages sit in one centred column (`max-w-[80rem]`);
  * these routes use the full main width. Compared by path segment, never by string prefix.
  */
 export function isWideRoute(pathname: string) {

@@ -16,7 +16,7 @@ const SIZE: Record<20 | 24 | 28 | 32 | 36 | 40, string> = {
   24: "h-6 w-6 text-[10px]",
   28: "h-7 w-7 text-[11px]",
   32: "h-8 w-8 text-xs",
-  36: "h-9 w-9 text-[13px]",
+  36: "h-control w-control text-[13px]",
   40: "h-10 w-10 text-sm"
 };
 
@@ -48,8 +48,8 @@ export function Avatar({
     <span
       title={label}
       className={cn(
-        "relative inline-grid shrink-0 select-none place-items-center overflow-hidden bg-[var(--ink-4)] font-medium leading-none text-foreground",
-        shape === "circle" ? "rounded-full" : "rounded-md",
+        "relative inline-grid shrink-0 select-none place-items-center overflow-hidden bg-selected font-medium leading-none text-foreground",
+        shape === "circle" ? "rounded-full" : "rounded-lg",
         SIZE[size],
         className
       )}
@@ -88,14 +88,14 @@ export function AvatarStack({
           email={person.email}
           imageUrl={person.imageUrl}
           size={size}
-          className={cn("ring-2 ring-[hsl(var(--card))]", index > 0 && "-ml-1.5")}
+          className={cn("ring-2 ring-[var(--card)]", index > 0 && "-ml-1.5")}
         />
       ))}
       {extra > 0 ? (
         <span
           title={people.slice(max).map((person) => person.name ?? person.email ?? "").filter(Boolean).join(", ")}
           className={cn(
-            "-ml-1.5 inline-grid place-items-center rounded-full bg-[var(--ink-3)] font-mono-broadcast font-medium tabular-nums text-muted-foreground ring-2 ring-[hsl(var(--card))]",
+            "-ml-1.5 inline-grid place-items-center rounded-full bg-selected font-medium text-subtle-foreground ring-2 ring-[var(--card)]",
             SIZE[size]
           )}
         >
@@ -121,11 +121,10 @@ export function IconTile({
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-md",
-        size === 32 ? "h-8 w-8" : size === 36 ? "h-9 w-9" : "h-10 w-10",
+        "grid shrink-0 place-items-center rounded-lg",
+        size === 32 ? "h-8 w-8" : size === 36 ? "h-control w-control" : "h-10 w-10",
         size === 40 ? "[&>svg]:size-5" : "[&>svg]:size-4",
-        // A green tint (not --ink, which is white in Light mode and would vanish on a card).
-        tone === "brand" ? "bg-[var(--brand-green)]/10 text-[var(--brand-green)]" : "bg-[var(--ink-3)] text-muted-foreground",
+        tone === "brand" ? "bg-well text-foreground" : "bg-well text-muted-foreground",
         className
       )}
     >

@@ -8,7 +8,7 @@ export function AboutSection() {
   return (
     <SettingsSection id="about" title="About">
       <SettingsPanel>
-        <SettingsPanelBody className="flex flex-col gap-3 text-[13px] leading-relaxed text-[var(--ink-text)]">
+        <SettingsPanelBody className="grid gap-x-10 gap-y-4 text-sm leading-relaxed text-subtle @3xl:grid-cols-2 md:py-6">
           <AboutPortalText linkClassName={LINK} />
         </SettingsPanelBody>
       </SettingsPanel>

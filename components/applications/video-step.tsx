@@ -89,7 +89,7 @@ export function VideoStep({ roundId, answers, config, savedUrl, onChange }: Prop
 
   return (
     <div className="space-y-5">
-      <p className="max-w-[70ch] whitespace-pre-line text-[15px] font-medium leading-snug">{config.video.prompt}</p>
+      <p className="max-w-[95ch] whitespace-pre-line text-[15px] font-medium leading-snug">{config.video.prompt}</p>
       <p className="text-sm text-muted-foreground">
         Record it here or upload a file · {formatVideoLength(maxSeconds)} or less · .mp4, .mov, .m4v or .webm · up to 2 GB
       </p>
@@ -107,7 +107,7 @@ export function VideoStep({ roundId, answers, config, savedUrl, onChange }: Prop
       ) : (
         <>
           {video && src ? (
-            <video key={src} src={src} controls playsInline preload="metadata" className="aspect-video w-full max-w-3xl rounded-md bg-black" />
+            <video key={src} src={src} controls playsInline preload="metadata" className="aspect-video w-full rounded-lg bg-black" />
           ) : null}
 
           <div className="flex flex-wrap items-center gap-3">

@@ -1,8 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Reveal } from "@/components/kit/motion";
+import { RadioCards } from "@/components/kit/radio-cards";
+import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
-import { Modal } from "./ui/simple-modal";
+import { DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Modal } from "./modal";
 import { createAnchorRequest, loadAnchorRequests, updateAnchorRequest } from "../lib/anchor-requests-api";
 import { formatReadableDate, parseDate } from "../lib/date";
 
@@ -11,11 +17,7 @@ function showLabel(dateKey) {
 }
 
 function LateTag() {
-  return (
-    <span className="rounded-full border border-[rgb(242,165,22,0.3)] bg-[rgb(242,165,22,0.12)] px-2 py-0.5 text-[11px] font-medium text-[var(--brand-amber)]">
-      Late notice
-    </span>
-  );
+  return <StatusTag tone="warning">Late notice</StatusTag>;
 }
 
 function describe(request) {
@@ -50,69 +52,51 @@ function RequestDialog({ open, onClose, showDate, mine, classmates, onCreated })
     <Modal open={open} onClose={onClose} title="Can't anchor this show?" description={showLabel(showDate)}>
       <form className="space-y-4" onSubmit={submit}>
         {mine?.lateNotice ? (
-          <p className="text-sm text-[var(--brand-amber)]">
+          <p className="text-sm text-warning">
             This show is less than 48 hours away, so the request will be marked as late notice.
           </p>
         ) : null}
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-foreground">What do you need?</legend>
-          {[
-            ["DROP", "Drop my slot", "The show manager finds someone else."],
-            ["SWAP", "Swap with a classmate", "They take your slot on this show."],
-          ].map(([value, label, hint]) => (
-            <label key={value} className="flex cursor-pointer items-start gap-2 text-sm">
-              <input
-                type="radio"
-                name="anchor-request-kind"
-                value={value}
-                checked={kind === value}
-                onChange={() => setKind(value)}
-                className="mt-1"
-              />
-              <span>
-                <span className="text-foreground">{label}</span>
-                <span className="block text-[13px] text-muted-foreground">{hint}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        {kind === "SWAP" ? (
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium text-foreground">Classmate</span>
-            <select
-              required
-              value={swapWithUserId}
-              onChange={(event) => setSwapWithUserId(event.target.value)}
-              className="h-9 w-full rounded-md border border-input bg-[var(--ink-2)] px-2 text-sm text-foreground"
-            >
-              <option value="">Pick someone</option>
-              {classmates.map((person) => (
-                <option key={person.id} value={person.id}>
-                  {person.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium text-foreground">Reason (optional)</span>
-          <textarea
-            value={reason}
-            maxLength={500}
-            rows={3}
-            onChange={(event) => setReason(event.target.value)}
-            className="w-full rounded-md border border-input bg-[var(--ink-2)] px-2 py-1.5 text-sm text-foreground"
+        <div>
+          <RadioCards
+            name="anchor-request-kind"
+            legend="What do you need?"
+            value={kind}
+            onChange={setKind}
+            columns={2}
+            options={[
+              { value: "DROP", label: "Drop my slot", description: "The show manager finds someone else." },
+              { value: "SWAP", label: "Swap with a classmate", description: "They take your slot on this show." },
+            ]}
           />
+          <Reveal open={kind === "SWAP"} className="space-y-1.5 pt-4">
+            <p className="text-sm font-medium">Classmate</p>
+            <Select value={swapWithUserId} onValueChange={setSwapWithUserId}>
+              <SelectTrigger aria-label="Classmate">
+                <SelectValue placeholder="Pick someone" />
+              </SelectTrigger>
+              <SelectContent>
+                {classmates.map((person) => (
+                  <SelectItem key={person.id} value={person.id}>
+                    {person.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Reveal>
+        </div>
+        <label className="block space-y-1.5">
+          <span className="text-sm font-medium">Reason (optional)</span>
+          <Textarea value={reason} maxLength={500} rows={3} onChange={(event) => setReason(event.target.value)} />
         </label>
         {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
           <Button type="submit" disabled={busy || (kind === "SWAP" && !swapWithUserId)}>
             {busy ? "Sending…" : "Send request"}
           </Button>
-        </div>
+        </DialogFooter>
       </form>
     </Modal>
   );
@@ -178,7 +162,7 @@ export function AnchorRequests({ showDate }) {
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card px-5 py-4" aria-label="Anchor requests">
+    <section className="space-y-3 rounded-xl bg-card px-4 py-4 sm:px-5" aria-label="Anchor requests">
       {canAsk ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">You&apos;re anchoring this show.</p>
@@ -205,11 +189,11 @@ export function AnchorRequests({ showDate }) {
         </div>
       ) : null}
       {toDecide.length > 0 ? (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-foreground">Anchor requests ({toDecide.length})</h3>
+        <div className="space-y-1">
+          <h2 className="text-[15px] font-medium">Anchor requests</h2>
           <ul className="divide-y divide-border">
             {toDecide.map((request) => (
-              <li key={request.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <li key={request.id} className="flex flex-col justify-between gap-3 py-3 last:pb-0 sm:flex-row sm:items-center">
                 <div className="min-w-0 text-sm">
                   <div className="flex flex-wrap items-center gap-2 text-foreground">
                     <span>
@@ -219,7 +203,7 @@ export function AnchorRequests({ showDate }) {
                   </div>
                   {request.reason ? <p className="text-[13px] text-muted-foreground">{request.reason}</p> : null}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex shrink-0 gap-2 max-sm:*:flex-1">
                   <Button
                     type="button"
                     variant="destructive-quiet"

@@ -12,7 +12,7 @@ function secondaryLine(entry: VaultEntrySummary) {
 /**
  * The summary line of one login in the list: site icon, name, a muted second line (username and
  * website) and a compact status slot, so the name keeps its room in the 22rem list and on
- * phones: a shield mark when 2FA is on and, for execs, a green Shared tag with just the count
+ * phones: a shield mark when 2FA is on and, for execs, a Shared tag with just the count
  * (the words are in the hover title and for screen readers). Render it inside a 3-column grid
  * (`grid-cols-[2.25rem_minmax(0,1fr)_auto]`).
  */
@@ -23,7 +23,7 @@ export function VaultEntryRow({ entry }: { entry: VaultEntrySummary }) {
       <SiteIcon name={entry.name} url={entry.url} />
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold text-foreground">{entry.name}</span>
-        <span className="block truncate text-xs text-muted-foreground">{secondaryLine(entry)}</span>
+        <span className="block truncate text-[13px] text-muted-foreground">{secondaryLine(entry)}</span>
       </span>
       <span className="flex items-center justify-end gap-1.5">
         {entry.hasTotp ? (

@@ -88,11 +88,10 @@ export default function ClassBoardPinGate() {
   return (
     <main className="h-dvh touch-manipulation overflow-y-auto overscroll-contain bg-background text-foreground">
       <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-center gap-6 px-4 py-10 [@media(max-height:640px)]:gap-4 [@media(max-height:640px)]:py-4">
-        <div className="brand-hero-panel flex flex-col items-center px-4 py-5 text-center [@media(max-height:640px)]:py-3">
+        <div className="flex flex-col items-center px-4 py-5 text-center [@media(max-height:640px)]:py-3">
           <BoardWordmark alt="InFocus" className="h-10 [@media(max-height:640px)]:h-7" />
-          <p className="eyebrow mt-6 [@media(max-height:640px)]:mt-3">Class Board</p>
-          <h1 className="display-md mt-1.5">Enter the 6-digit PIN</h1>
-          <p className="mt-2 text-sm text-[var(--ink-text)]">Opens this board on this browser for 30 days.</p>
+          <h1 className="display-md mt-6 [@media(max-height:640px)]:mt-3">Enter the Class Board PIN</h1>
+          <p className="mt-2 text-sm text-subtle">Six digits. Opens this board on this browser for 30 days.</p>
         </div>
 
         <div>
@@ -101,8 +100,8 @@ export default function ClassBoardPinGate() {
               <span
                 key={index}
                 className={cn(
-                  "grid size-12 place-items-center rounded-md border border-input bg-card font-mono-broadcast text-2xl font-medium tabular-nums text-foreground [@media(max-height:640px)]:size-10 [@media(max-height:640px)]:text-xl",
-                  index === pin.length && !pending && "border-transparent ring-2 ring-[var(--brand-green)]"
+                  "grid size-12 place-items-center rounded-lg border border-input bg-card text-2xl font-medium tabular-nums text-foreground [@media(max-height:640px)]:size-10 [@media(max-height:640px)]:text-xl",
+                  index === pin.length && !pending && "border-transparent ring-2 ring-ring"
                 )}
               >
                 {pin[index] ?? null}
@@ -144,7 +143,7 @@ export default function ClassBoardPinGate() {
                 onClick={() => press(key)}
                 disabled={pending}
                 className={cn(
-                  "h-16 w-full transition-transform active:scale-[0.96] [@media(max-height:640px)]:h-12",
+                  "h-16 w-full transition-transform duration-[420ms] ease-spring active:scale-[0.96] [@media(max-height:640px)]:h-12",
                   digit ? "text-2xl font-semibold tabular-nums" : "text-base"
                 )}
               >

@@ -52,14 +52,14 @@ export function ScoreInput({
           "rounded-md border bg-transparent px-1 text-center font-mono-broadcast tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           // No spin buttons: they eat the narrow field and push the digits off-centre on hover.
           "[appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none",
-          size === "touch" ? "h-10 w-16 text-base" : "h-8 w-14 text-sm pointer-coarse:h-10 pointer-coarse:text-base",
-          pending ? "border-[var(--brand-amber)]" : "border-input"
+          size === "touch" ? "h-field w-16 text-base" : "h-8 w-14 text-sm pointer-coarse:h-10 pointer-coarse:text-base",
+          pending ? "border-warning" : "border-input"
         )}
       />
       {pending ? (
         <Clock
           aria-hidden
-          className="pointer-events-none absolute -left-1.5 -top-1.5 h-3.5 w-3.5 rounded-full bg-card text-[var(--brand-amber)]"
+          className="pointer-events-none absolute -left-1.5 -top-1.5 h-3.5 w-3.5 rounded-full bg-card text-warning"
         />
       ) : null}
       {unsaved ? (
@@ -95,8 +95,8 @@ export function CommentButton({
       size="icon"
       className={cn(
         "shrink-0",
-        size === "touch" ? "h-10 w-10" : "h-8 w-8 pointer-coarse:h-10 pointer-coarse:w-10",
-        orphan ? "text-[var(--brand-amber)]" : hasNote ? "text-foreground" : "text-muted-foreground"
+        size === "touch" ? "h-field w-field" : "h-8 w-8 pointer-coarse:h-10 pointer-coarse:w-10",
+        orphan ? "text-warning" : hasNote ? "text-foreground" : "text-muted-foreground"
       )}
       disabled={max <= 0 && !hasScore && !hasNote}
       aria-label={
@@ -120,9 +120,9 @@ export function ParticipationLegend({ offDays, className }: { offDays: string[];
         {grading.participation.classPoints} on Tue/Thu class; Wed/Fri shows and holidays off.
         {offDays.length > 0 ? ` Off this week: ${offDays.join(", ")}.` : ""}
       </p>
-      <ul aria-label="Legend" className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:ml-auto">
+      <ul aria-label="Legend" className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <li className="inline-flex items-center gap-1.5">
-          <Clock aria-hidden className="h-3.5 w-3.5 text-[var(--brand-amber)]" />
+          <Clock aria-hidden className="h-3.5 w-3.5 text-warning" />
           Waiting for approval
         </li>
         <li className="inline-flex items-center gap-1.5">
@@ -134,7 +134,7 @@ export function ParticipationLegend({ offDays, className }: { offDays: string[];
           Has a comment
         </li>
         <li className="inline-flex items-center gap-1.5">
-          <MessageSquare aria-hidden className="h-3.5 w-3.5 fill-current text-[var(--brand-amber)]" />
+          <MessageSquare aria-hidden className="h-3.5 w-3.5 fill-current text-warning" />
           Comment needs a score
         </li>
       </ul>

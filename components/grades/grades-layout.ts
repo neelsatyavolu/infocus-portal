@@ -3,9 +3,9 @@
  * nothing jumps when the grades arrive.
  */
 
-/** The grade band's hairline grid: 2×2 from sm, four across only from xl (the sidebar takes 240px at lg). */
+/** The grade band: 2×2 from sm, four across only from xl (the sidebar takes 240px at lg). */
 export const BAND_GRID_CLASS =
-  "-mb-px -mr-px grid *:border-b *:border-r *:border-border *:p-4 sm:grid-cols-2 md:*:p-5 xl:grid-cols-[13rem_repeat(3,minmax(0,1fr))]";
+  "grid gap-x-8 gap-y-6 p-4 sm:grid-cols-2 md:p-6 xl:grid-cols-[9rem_repeat(3,minmax(0,1fr))]";
 
 /**
  * Overview below the band, one flat grid of three cards (DOM order Packages, Livestream &
@@ -19,7 +19,7 @@ export const BAND_GRID_CLASS =
  * Packages list never stretches into a hollow card.
  */
 export const OVERVIEW_GRID_CLASS =
-  "grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-rows-[auto_1fr] xl:items-start";
+  "grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-rows-[auto_1fr] xl:items-start";
 
 export const OVERVIEW_PACKAGES_CLASS = "xl:col-start-1 xl:row-start-1 xl:h-auto";
 
@@ -30,10 +30,8 @@ export const OVERVIEW_PARTICIPATION_CLASS =
 export const OVERVIEW_OTHER_CLASS = "xl:col-start-1 xl:row-start-2 xl:h-auto";
 
 /** Livestream & portfolio's body: its two parts stacked on phones, side by side from md. */
-export const OTHER_BODY_CLASS = "md:grid md:grid-cols-2";
-export const OTHER_LIVESTREAM_CLASS = "pb-4 md:pb-0 md:pr-5";
-export const OTHER_PORTFOLIO_CLASS = "border-t border-border pt-4 md:border-l md:border-t-0 md:pl-5 md:pt-0";
+export const OTHER_BODY_CLASS = "grid gap-6 md:grid-cols-2 md:gap-8";
 
 /** The package row grid. */
 export const PACKAGE_ROW_CLASS =
-  "grid grid-cols-2 items-start gap-x-4 gap-y-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_5.5rem_5.5rem] md:px-5";
+  "grid grid-cols-2 items-start gap-x-4 gap-y-3 px-4 py-5 sm:grid-cols-[minmax(0,1fr)_5.5rem_5.5rem] md:px-6";

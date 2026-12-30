@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { noticeOnce } from "@/components/season-notice";
 import { useMediaQuery } from "@/components/kit/remembered-state";
 import { unlockSpookySounds } from "@/components/halloween/spooky-sounds";
 import { isRunModeOpen } from "@/src/lib/run-mode-signal";
@@ -110,17 +111,6 @@ function bump(field: "leaves" | "pies"): number {
   const total = prefs[field] + 1;
   writeThanksgivingPrefs({ ...prefs, [field]: total });
   return total;
-}
-
-/** Shows `key`'s toast once per browser (per `value`), if storage works. */
-function once(key: string, value: string, show: () => void) {
-  try {
-    if (window.localStorage.getItem(key) === value) return;
-    window.localStorage.setItem(key, value);
-  } catch {
-    return;
-  }
-  show();
 }
 
 /**
@@ -318,11 +308,12 @@ function Harvest() {
   useEffect(() => {
     const now = new Date();
     if (isThanksgivingDay(now)) {
-      once(GREETED_KEY, now.toDateString(), () =>
+      return noticeOnce(GREETED_KEY, now.toDateString(), () =>
         toast("Happy Thanksgiving from InFocus 🦃", { description: "Thanks for everything you make. Type p-i-e for dessert." })
       );
-    } else if (isBlackFriday(now)) {
-      once(BLACK_FRIDAY_KEY, now.toDateString(), () =>
+    }
+    if (isBlackFriday(now)) {
+      return noticeOnce(BLACK_FRIDAY_KEY, now.toDateString(), () =>
         toast("Black Friday doorbusters", { description: "Everything in the Portal is 100% off today. It always was." })
       );
     }

@@ -32,7 +32,7 @@ export function StoryFrame({ format, theme, showSafeZones, children }: { format:
     <div
       ref={frameRef}
       className={cn(
-        "relative mx-auto w-full min-w-[240px] overflow-hidden rounded-md border border-border",
+        "relative mx-auto w-full min-w-[240px] overflow-hidden rounded-lg border border-border transition-[aspect-ratio,max-width] duration-[420ms] ease-spring",
         format === "story" ? "aspect-[9/16] max-w-[min(100%,calc((100dvh-15rem)*9/16))]" : "aspect-[4/5] max-w-[min(100%,calc((100dvh-15rem)*4/5))]"
       )}
       style={{ background: THEME_BACKGROUND[theme] }}
@@ -51,7 +51,7 @@ export function StoryFrame({ format, theme, showSafeZones, children }: { format:
               className={cn("pointer-events-none absolute inset-x-0 grid place-items-center border-dashed border-[#F2A516] bg-[#F2A516]/25", position)}
               style={{ height: safePercent }}
             >
-              <span className="rounded bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.11em] text-brand-amber">
+              <span className="rounded-md bg-background px-2 py-0.5 text-xs font-medium text-warning">
                 Instagram covers this
               </span>
             </div>

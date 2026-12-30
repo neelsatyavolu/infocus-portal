@@ -39,14 +39,14 @@ export function CreateRoundButton() {
             <DialogTitle>New round</DialogTitle>
             <DialogDescription>It starts as a hidden draft with this year&apos;s dates. Change anything in Settings before you publish.</DialogDescription>
           </DialogHeader>
-          <ul className="min-w-0 divide-y divide-border rounded-md border border-border">
+          <ul className="min-w-0 space-y-2">
             {ROUND_TEMPLATES.map((template) => (
               <li key={template.kind}>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void create(template.kind)}
-                  className="flex w-full flex-col gap-0.5 px-3 py-3 text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-50"
+                  className="flex w-full flex-col gap-0.5 rounded-lg bg-well px-4 py-3.5 text-left transition-colors hover:bg-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-50"
                 >
                   <span className="text-sm font-medium">{template.label}</span>
                   <span className="text-[13px] leading-snug text-muted-foreground">{template.description}</span>

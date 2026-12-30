@@ -350,12 +350,9 @@ describe("isWideRoute", () => {
     for (const path of [
       "/projects/p1",
       "/projects/p1/review/m1",
-      "/groups/row1",
-      "/groups/row1/initial-cut",
       "/master-calendar",
       "/master-calendar/2026-10",
       "/grade-editor",
-      "/package-progress",
       "/class-board",
       "/teleprompter",
       "/teleprompter/run"
@@ -364,7 +361,7 @@ describe("isWideRoute", () => {
     }
   });
 
-  it("keeps every tab of a hub that has a wide page wide, so the tab bar never jumps", () => {
+  it("gives every tab of a hub the same width, so the tab bar never jumps", () => {
     expect(isWideRoute("/package-cycles")).toBe(true);
   });
 
@@ -372,6 +369,9 @@ describe("isWideRoute", () => {
     for (const path of [
       "/",
       "/groups",
+      "/groups/row1",
+      "/groups/row1/initial-cut",
+      "/package-progress",
       "/dashboard",
       "/initial-cut",
       "/brainstorming",

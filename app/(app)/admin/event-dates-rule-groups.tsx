@@ -66,9 +66,9 @@ export function InterviewDaysRuleGroup({ config, onSaved }: { config: ProgramCon
       onSave={() => void save({ events }, onSaved, "Interview days saved.")}
     >
       {draft.length === 0 ? (
-        <p className="px-4 py-4 text-[13px] text-muted-foreground md:px-5">No interview days. Add one below.</p>
+        <p className="px-4 py-4 text-[13px] text-muted-foreground md:px-6">No interview days. Add one below.</p>
       ) : (
-        <ul aria-label="Interview days" className="grid gap-x-6 gap-y-3 px-4 py-4 @2xl:grid-cols-2 @5xl:grid-cols-3 md:px-5">
+        <ul aria-label="Interview days" className="grid gap-x-6 gap-y-3 px-4 py-4 @2xl:grid-cols-2 @5xl:grid-cols-3 md:px-6">
           {draft.map((day, index) => {
             const name = `Interview day ${index + 1}`;
             const dateError = errorAt(errors, `events.interviewDays.${index}.date`);
@@ -82,7 +82,7 @@ export function InterviewDaysRuleGroup({ config, onSaved }: { config: ProgramCon
                     value={day.date}
                     onChange={(event) => setDay(index, { date: event.target.value })}
                     aria-invalid={Boolean(dateError) || undefined}
-                    className="min-w-0 flex-1 font-mono tabular-nums aria-[invalid=true]:border-danger"
+                    className="min-w-0 flex-1 aria-[invalid=true]:border-danger"
                   />
                   <Input
                     type="number"
@@ -105,7 +105,7 @@ export function InterviewDaysRuleGroup({ config, onSaved }: { config: ProgramCon
           })}
         </ul>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
         <Button
           type="button"
           variant="outline"
@@ -241,7 +241,7 @@ export function ContestsRuleGroup({ config, onSaved }: { config: ProgramConfig; 
       {CONTESTS.map((contest) => [
         <h4
           key={`${contest.id}-title`}
-          className="px-4 pb-2 pt-4 text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground md:px-5"
+          className="px-4 pb-2 pt-4 text-[13px] font-medium leading-tight text-muted-foreground md:px-6"
         >
           {contest.title}
         </h4>,
@@ -265,7 +265,7 @@ export function ContestsRuleGroup({ config, onSaved }: { config: ProgramConfig; 
                   value={draft[row.key] ?? ""}
                   onChange={(event) => update({ ...draft, [row.key]: event.target.value })}
                   aria-invalid={Boolean(error) || undefined}
-                  className="w-[16rem] max-w-full font-mono tabular-nums aria-[invalid=true]:border-danger"
+                  className="w-[16rem] max-w-full aria-[invalid=true]:border-danger"
                 />
               ) : (
                 <NumberInput

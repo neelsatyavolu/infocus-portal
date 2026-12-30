@@ -8,7 +8,7 @@ import { SegmentedControl } from "@/components/kit/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { DropdownOption } from "@/components/video-card-menu";
-import { LIST_CHECK_INSET } from "@/components/project-assets/list-layout";
+import { CHECK_FLUSH, LIST_CHECK_INSET } from "@/components/project-assets/list-layout";
 import type { FilterValue, ScopeMode, SortValue, ViewMode } from "@/components/project-assets/types";
 import { cn } from "@/src/lib/utils";
 
@@ -52,7 +52,7 @@ type ProjectAssetsToolbarProps = {
 
 /**
  * The one row under the project header: select all · Status · count … Sort · Grid/List, all at
- * one height (40px below md). In List view the select-all box lines up with the rows' checkbox
+ * one height (44px below md). In List view the select-all box lines up with the rows' checkbox
  * column (LIST_CHECK_INSET). The Status filter is a segmented control when the page column is
  * wide and a menu when it's narrow (phones too, so the row stays one line). It's hidden in
  * Recently deleted, where the server ignores it.
@@ -80,7 +80,7 @@ export function ProjectAssetsToolbar({
   const sortLabel = SORT_OPTIONS.find((option) => option.value === sortValue)?.label ?? "Recent";
 
   return (
-    <div className={cn("@container min-w-0 border-b border-border pb-4", className)}>
+    <div className={cn("@container min-w-0", className)}>
       <Toolbar
         aria-label="Filter and view"
         size="touch"
@@ -89,7 +89,7 @@ export function ProjectAssetsToolbar({
           <>
             <span
               title="Select videos for bulk actions"
-              className={cn("flex w-10 shrink-0 items-center justify-center", viewValue === "list" && LIST_CHECK_INSET.toolbar)}
+              className={cn("flex w-10 shrink-0 items-center justify-center", viewValue === "list" ? LIST_CHECK_INSET.toolbar : CHECK_FLUSH)}
             >
               <Checkbox
                 size="md"
@@ -149,7 +149,7 @@ export function ProjectAssetsToolbar({
                 onSelect: () => onSortChange(option.value)
               }))}
               trigger={
-                <Button type="button" variant="outline" aria-label={`Sort by ${sortLabel}`} className="max-sm:w-10 max-sm:px-0">
+                <Button type="button" variant="outline" aria-label={`Sort by ${sortLabel}`} className="max-sm:w-control max-sm:px-0">
                   <ArrowUpDown aria-hidden />
                   <span className="max-sm:hidden">{sortLabel}</span>
                 </Button>
@@ -176,7 +176,7 @@ export function ProjectAssetsToolbar({
           </>
         }
       />
-      {meta ? <p className="mt-2 text-xs text-muted-foreground sm:hidden">{meta}</p> : null}
+      {meta ? <p className="mt-3 text-[13px] text-muted-foreground sm:hidden">{meta}</p> : null}
     </div>
   );
 }

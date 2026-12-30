@@ -12,8 +12,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { GroupTile } from "./group-tile";
 import type { GroupRowView } from "./group-row-model";
 import type { GroupsFilter } from "./groups-toolbar";
+import { RevealValue } from "@/components/kit/motion";
 
-const TILE_GRID = "grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr))]";
+const TILE_GRID = "grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,28rem),1fr))]";
 const OTHER_GROUPS_ID = "groups-other-tiles";
 const KEY_HINTS = [
   { keys: ["J", "K"], label: "Move" },
@@ -33,7 +34,7 @@ type TileHandlers = {
 
 function TileGrid({ views, handlers }: { views: GroupRowView[]; handlers: TileHandlers }) {
   return (
-    <div className={`mt-4 ${TILE_GRID}`}>
+    <div className={`mt-3 ${TILE_GRID}`}>
       {views.map((view) => (
         <GroupTile key={view.key} view={view} onNotesSaved={handlers.onNotesSaved} onPitchApproved={handlers.onPitchApproved} />
       ))}
@@ -60,7 +61,7 @@ export function GroupsTilesSkeleton() {
 /** A cycle with no groups yet (both views). The page's only filled button, in this state only. */
 export function NoGroupsState({ cycleNumber }: { cycleNumber: number }) {
   return (
-    <div className="rounded-md border border-border bg-card">
+    <div className="rounded-xl bg-card">
       <EmptyState
         size="page"
         icon={LayoutGrid}
@@ -102,7 +103,7 @@ export function GroupsTilesView({
   const { needsYou, assigned, other } = sections;
   if (filter !== "all" && needsYou.length + assigned.length + other.length === 0) {
     return (
-      <div className="rounded-md border border-border bg-card">
+      <div className="rounded-xl bg-card">
         <EmptyState
           size="inline"
           icon={ListFilter}
@@ -126,7 +127,7 @@ export function GroupsTilesView({
   const otherShown = otherOpen || filtered;
 
   return (
-    <div className="space-y-8 [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2+span]:rounded-sm [&_h2+span]:bg-brand-green/10 [&_h2+span]:px-2 [&_h2+span]:py-0.5 [&_h2+span]:text-brand-green">
+    <div className="space-y-8">
       {needsYou.length > 0 ? (
         <section aria-labelledby="groups-needs-you">
           <SectionHeader id="groups-needs-you" title="Needs you" count={needsYou.length} actions={hints("needs-you")} />
@@ -154,7 +155,7 @@ export function GroupsTilesView({
             actions={otherShown ? hints("other") : undefined}
             collapsible={filtered ? undefined : { open: otherOpen, onToggle: onToggleOther, controlsId: OTHER_GROUPS_ID }}
           />
-          <div id={OTHER_GROUPS_ID}>{otherShown ? <TileGrid views={other} handlers={handlers} /> : null}</div>
+          <RevealValue id={OTHER_GROUPS_ID} value={otherShown}>{() => <TileGrid views={other} handlers={handlers} />}</RevealValue>
         </section>
       ) : null}
     </div>

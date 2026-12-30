@@ -31,7 +31,7 @@ export type MemberGradeRowsProps = {
 };
 
 const EMPTY_ENTRY = { quality: "", effort: "" };
-const CAPS = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
+const LABEL = "block leading-tight text-[13px] font-medium text-muted-foreground";
 
 function PartInput({
   value,
@@ -45,7 +45,7 @@ function PartInput({
   label: string;
   /** Highest quality or effort score (half the policy's final cut points). */
   max: number;
-  /** Phone cards: 40px tall, full width. */
+  /** Cards: full height and width. */
   touch?: boolean;
 }) {
   return (
@@ -55,7 +55,7 @@ function PartInput({
       inputMode="decimal"
       placeholder={`0–${max}`}
       aria-label={label}
-      className={cn("px-2 font-mono-broadcast tabular-nums", touch ? "h-10" : "h-8 w-20 text-right")}
+      className={cn("px-2 font-mono-broadcast tabular-nums", touch ? "h-control" : "h-control-sm w-20 text-right")}
     />
   );
 }
@@ -137,7 +137,7 @@ function LatePenalty({
   const effective = percentOf(member.penaltyMultiplier);
   if (!canEdit) {
     return (
-      <span className="text-sm text-[var(--ink-text)]">
+      <span className="text-sm text-subtle">
         {effective > 0 ? `−${effective}%` : "None"}
         {member.latePenaltyPercent != null ? (
           <span className="text-muted-foreground"> · set by an executive producer</span>
@@ -152,7 +152,7 @@ function LatePenalty({
       disabled={saving}
     >
       <SelectTrigger
-        className={cn("min-w-0", touch ? "h-10 w-full text-base" : "h-8 w-44 text-sm")}
+        className={cn("min-w-0", touch ? "h-control w-full text-base md:text-sm" : "h-control-sm w-44 text-sm")}
         aria-label={`${name} late penalty`}
       >
         <SelectValue>{penaltyTriggerLabel(member)}</SelectValue>
@@ -280,7 +280,7 @@ export function MemberGradeTable({
   );
 }
 
-/** Phones and narrow screens: one card per member with 40px inputs and a full-width penalty picker. */
+/** Phones and narrow screens: one box per member with full-size inputs and a full-width penalty picker. */
 export function MemberGradeCards({
   members,
   canGrade,
@@ -294,21 +294,21 @@ export function MemberGradeCards({
   const finalMax = grading.packages.finalCutPoints;
   const partMax = finalCutPartMax(grading);
   return (
-    <ul className="divide-y divide-border rounded-md border border-border">
+    <ul className="space-y-2">
       {members.map((member) => {
         const name = personLabel(member);
         const entry = draft[member.userId] ?? EMPTY_ENTRY;
         const total = typedTotal(entry, partMax);
         const editable = canGrade && !member.locked;
         return (
-          <li key={member.userId} className="min-w-0 space-y-3 p-4">
+          <li key={member.userId} className="min-w-0 space-y-3 rounded-lg bg-well p-4">
             <div className="flex min-w-0 items-start justify-between gap-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="truncate font-medium text-foreground">{name}</span>
                 {member.locked ? <LockedTag /> : null}
               </div>
               <div className="shrink-0 text-right">
-                <div className={CAPS}>Official</div>
+                <div className={LABEL}>Official</div>
                 <div className="font-mono-broadcast text-base font-medium tabular-nums text-foreground">
                   {formatPts(member.officialPoints)} <span className="text-[13px] text-muted-foreground">/ 50</span>
                 </div>
@@ -317,7 +317,7 @@ export function MemberGradeCards({
             {editable ? (
               <div className="grid grid-cols-3 items-end gap-3">
                 <label className="min-w-0 space-y-1">
-                  <span className={CAPS}>Quality /{partMax}</span>
+                  <span className={LABEL}>Quality /{partMax}</span>
                   <PartInput
                     max={partMax}
                     touch
@@ -327,7 +327,7 @@ export function MemberGradeCards({
                   />
                 </label>
                 <label className="min-w-0 space-y-1">
-                  <span className={CAPS}>Effort /{partMax}</span>
+                  <span className={LABEL}>Effort /{partMax}</span>
                   <PartInput
                     max={partMax}
                     touch
@@ -337,15 +337,15 @@ export function MemberGradeCards({
                   />
                 </label>
                 <div className="min-w-0 space-y-1">
-                  <div className={CAPS}>Yours /{finalMax}</div>
-                  <div className="flex h-10 items-center font-mono-broadcast tabular-nums text-foreground">
+                  <div className={LABEL}>Yours /{finalMax}</div>
+                  <div className="flex h-control items-center font-mono-broadcast tabular-nums text-foreground">
                     {total == null ? "—" : total.toFixed(1)}
                   </div>
                 </div>
               </div>
             ) : null}
             <div className="space-y-1">
-              <div className={CAPS}>Late penalty</div>
+              <div className={LABEL}>Late penalty</div>
               <LatePenalty
                 touch
                 member={member}
@@ -377,20 +377,20 @@ export function MemberGradeCompact({
 }: MemberGradeRowsProps) {
   const partMax = finalCutPartMax(useClassPolicy().grading);
   return (
-    <ul className="divide-y divide-border rounded-md border border-border">
+    <ul className="space-y-2">
       {members.map((member) => {
         const name = personLabel(member);
         const entry = draft[member.userId] ?? EMPTY_ENTRY;
         const editable = canGrade && !member.locked;
         return (
-          <li key={member.userId} className="min-w-0 space-y-2 px-3 py-2.5">
+          <li key={member.userId} className="min-w-0 space-y-3 rounded-lg bg-well p-4">
             <div className="flex min-w-0 items-baseline justify-between gap-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="truncate font-medium text-foreground">{name}</span>
                 {member.locked ? <LockedTag /> : null}
               </div>
               <div className="shrink-0 font-mono-broadcast text-sm tabular-nums text-foreground">
-                <span className={cn(CAPS, "mr-2 font-sans")}>Official</span>
+                <span className={cn(LABEL, "mr-2 inline font-sans")}>Official</span>
                 {formatPts(member.officialPoints)}
                 <span className="text-muted-foreground"> / 50</span>
               </div>
@@ -398,13 +398,13 @@ export function MemberGradeCompact({
             <div
               className={cn(
                 "grid items-end gap-2",
-                editable ? "grid-cols-[4.5rem_4.5rem_minmax(0,1fr)]" : "grid-cols-1"
+                editable ? "grid-cols-2 sm:grid-cols-[5.25rem_5.25rem_minmax(0,1fr)]" : "grid-cols-1"
               )}
             >
               {editable ? (
                 <>
                   <label className="min-w-0 space-y-1">
-                    <span className={CAPS}>Q /{partMax}</span>
+                    <span className={LABEL}>Quality /{partMax}</span>
                     <PartInput
                       max={partMax}
                       touch
@@ -414,7 +414,7 @@ export function MemberGradeCompact({
                     />
                   </label>
                   <label className="min-w-0 space-y-1">
-                    <span className={CAPS}>E /{partMax}</span>
+                    <span className={LABEL}>Effort /{partMax}</span>
                     <PartInput
                       max={partMax}
                       touch
@@ -425,8 +425,8 @@ export function MemberGradeCompact({
                   </label>
                 </>
               ) : null}
-              <div className="min-w-0 space-y-1">
-                <div className={CAPS}>Late penalty</div>
+              <div className="min-w-0 space-y-1 max-sm:col-span-full">
+                <div className={LABEL}>Late penalty</div>
                 <LatePenalty
                   touch
                   member={member}

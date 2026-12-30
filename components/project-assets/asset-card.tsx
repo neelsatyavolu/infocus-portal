@@ -28,8 +28,8 @@ import type {
 import { useDateZone } from "@/components/project-assets/use-hydrated";
 import { cn } from "@/src/lib/utils";
 
-/** In-card buttons: 32px, 40px on touch screens. */
-const CARD_BUTTON = "[@media(hover:none)]:h-10";
+/** In-card buttons: 32px, 44px on touch screens. */
+const CARD_BUTTON = "[@media(hover:none)]:h-11";
 
 /** Stable handlers from ProjectMediaTiles (identity never changes, so memoized cards skip re-renders). */
 export type AssetActions = {
@@ -206,11 +206,11 @@ export function SelectBox({
     >
       <span
         className={cn(
-          "grid h-4 w-4 place-items-center rounded-sm border",
-          selected ? "border-[var(--brand-fill)] bg-[var(--brand-fill)]" : "border-[var(--soft-white)]/80"
+          "grid h-4 w-4 place-items-center rounded-[5px] border",
+          selected ? "border-accent bg-accent" : "border-[var(--soft-white)]/80"
         )}
       >
-        {selected ? <Check className="h-3 w-3 text-[var(--on-brand)]" strokeWidth={3} aria-hidden /> : null}
+        {selected ? <Check className="h-3 w-3 text-accent-foreground" strokeWidth={3} aria-hidden /> : null}
       </span>
     </button>
   );
@@ -222,7 +222,7 @@ export function CommentCount({ count, className }: { count: number; className?: 
   }
   return (
     <span
-      className={cn("inline-flex shrink-0 items-center gap-1 font-mono-broadcast text-xs tabular-nums text-muted-foreground", className)}
+      className={cn("inline-flex shrink-0 items-center gap-1 text-[13px] text-muted-foreground", className)}
       title={`${count} comments`}
     >
       <MessageSquare className="h-4 w-4" aria-hidden />
@@ -234,7 +234,7 @@ export function CommentCount({ count, className }: { count: number; className?: 
 
 /** The title link on a card or row: a real link, with a focus ring. */
 export const TITLE_LINK =
-  "rounded-sm text-sm font-semibold leading-5 text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm text-sm font-medium leading-5 text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * An asset in the grid. Equal height in its row: thumbnail, then title + ⋯, a status slot (one
@@ -262,6 +262,7 @@ export const AssetCard = memo(function AssetCard({
 
   return (
     <article
+      data-media-id={item.id}
       draggable={!deleted}
       onDragStart={(event) => actions.dragStart(event, item.id)}
       onDragEnd={actions.dragEnd}
@@ -271,12 +272,8 @@ export const AssetCard = memo(function AssetCard({
         if (shouldOpenReview(event)) actions.openReview(item.reviewHref);
       }}
       className={cn(
-        "group relative flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-md border bg-card transition",
-        dragging
-          ? "scale-[0.985] border-[var(--brand-green)]/50 opacity-60"
-          : selected
-            ? "border-[var(--brand-green)] bg-[var(--brand-green)]/[0.06]"
-            : "border-border hover:border-[var(--ink-4)]"
+        "group relative flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl bg-card transition-[background-color,box-shadow,opacity,scale]",
+        dragging ? "scale-[0.985] opacity-60" : selected ? "ring-2 ring-accent" : "hover:bg-well"
       )}
     >
       <AssetThumb
@@ -290,7 +287,7 @@ export const AssetCard = memo(function AssetCard({
         topLeft={<SelectBox title={item.title} selected={selected} onToggle={() => actions.toggleSelect(item.id)} />}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-4 pb-4 pt-2.5 max-sm:px-3 max-sm:pb-3">
         {/* Long file names can wrap without moving the menu. */}
         <div className="flex min-w-0 items-start gap-1">
           <a
@@ -320,11 +317,15 @@ export const AssetCard = memo(function AssetCard({
           <CommentCount count={activeVersion.commentCount} className="h-5" />
         </div>
 
-        <p className="truncate text-[13px] text-muted-foreground">
-          {deleted
-            ? deletedLabel(item, zone)
-            : `${activeVersion.createdByName} · ${formatTileDateLabel(activeVersion.createdAt, zone)}`}
-        </p>
+        {deleted ? (
+          <p className="break-words text-[13px] text-muted-foreground">{deletedLabel(item, zone)}</p>
+        ) : (
+          <p className="truncate text-[13px] text-muted-foreground">
+            {activeVersion.createdByName}
+            <span className="max-sm:hidden"> · </span>
+            <span className="max-sm:block">{formatTileDateLabel(activeVersion.createdAt, zone)}</span>
+          </p>
+        )}
 
         {showPeople ? (
           <div className="mt-auto pt-1">

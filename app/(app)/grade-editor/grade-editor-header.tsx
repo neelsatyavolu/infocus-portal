@@ -1,6 +1,7 @@
 "use client";
 
 import { ClipboardList, Send } from "lucide-react";
+import { MetaLine } from "@/components/grades/meta-line";
 import { PageHeader } from "@/components/page-header";
 import { Spinner } from "@/components/kit/spinner";
 import { CountBadge, SaveState, StatusTag, type SaveStateValue } from "@/components/kit/status-tag";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useClassPolicy } from "@/components/class-policy-provider";
 import type { CycleTab, TotalsRow, ViewMode } from "./grade-editor-types";
 import { formatLongDate, formatPercent } from "./grade-editor-utils";
+import { cn } from "@/src/lib/utils";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
 import { SemesterGradesButton } from "./semester-grades-dialog";
 import { GradeStatsButton } from "./grade-stats-dialog";
@@ -21,13 +23,9 @@ export type CycleStats = {
   averagePercentage: number | null;
 };
 
-function joinParts(parts: Array<string | null | false>) {
-  return parts.filter(Boolean).join(" · ");
-}
-
 /**
- * The page plate: eyebrow + status tags (save state, temporary edits), the view's title, one line
- * of context (in a cycle: the Final Cut date, the published count and the average), and the actions: Missing
+ * The page title: the view's name, its state (save state, temporary edits), one line of context
+ * (in a cycle: the Final Cut date, the published count and the average), and the actions: Missing
  * grades, plus Publish all (the one primary) in a
  * cycle. On phones both actions share one row (shorter Missing label, no Send icon).
  */
@@ -91,57 +89,67 @@ export function GradeEditorHeader({
     ) : (
       <>
         Package Cycle {cycleNumberInSemester(cycleNumber)}
-        {focus ? <span className="text-muted-foreground"> · {focus}</span> : null}
+        {focus ? <span className="text-muted-foreground max-sm:hidden"> · {focus}</span> : null}
       </>
     );
 
   const description =
     viewMode === "total" ? (
       totalsLoading ? (
-        "Loading totals…"
+        <span className="block max-sm:min-h-[2lh]">Loading totals…</span>
       ) : (
-        <span
+        <MetaLine
           title={`Packages (final cuts, check-ins, livestream) ${grading.weights.packages}%, Participation ${grading.weights.participation}%, Portfolio ${grading.weights.portfolio}%. Only work that is due or graded counts, like the student gradebook.`}
-        >
-          {totalsReporterCount} reporters · Packages {grading.weights.packages}% · Participation {grading.weights.participation}% · Portfolio {grading.weights.portfolio}%
-        </span>
+          items={[
+            `${totalsReporterCount} reporters`,
+            `Packages ${grading.weights.packages}%`,
+            `Participation ${grading.weights.participation}%`,
+            `Portfolio ${grading.weights.portfolio}%`
+          ]}
+        />
       )
     ) : viewMode === "student" ? (
       student ? (
-        joinParts([
-          student.name?.trim() || student.email || "Unnamed user",
-          student.name?.trim() ? student.email : null,
-          "the gradebook they see"
-        ])
+        <MetaLine
+          items={[
+            student.name?.trim() || student.email || "Unnamed user",
+            ...(student.name?.trim() && student.email ? [student.email] : []),
+            "the gradebook they see"
+          ]}
+        />
       ) : (
         "Pick a reporter from the list"
       )
     ) : (
-      <span className="tabular-nums">
-        {!cycle ? "Loading cycle…" : cycle.finalCutDate ? `Final Cut ${formatLongDate(cycle.finalCutDate)}` : "Final Cut date not set"}
-        {stats ? (
-          <>
-            {" · "}
-            <span title="Published, scored grades out of every reporter (exempt and ungraded left out)">
-              {stats.publishedCount}/{stats.reporterCount} published
-            </span>
-            {" · "}
-            <span title="Average of the published, scored grades in this cycle">
-              avg{" "}
-              {stats.averageTotal === null
-                ? "—"
-                : `${stats.averageTotal.toFixed(1)}/${grading.packages.finalCutPoints} (${formatPercent(stats.averagePercentage)})`}
-            </span>
-          </>
-        ) : null}
+      // Phones: the topic takes the first line here, and three lines are held while it loads.
+      <span className={cn("block", !stats && "max-sm:min-h-[3lh]")}>
+        {focus ? <span className="block truncate sm:hidden">{focus}</span> : null}
+        <MetaLine
+          items={[
+            !cycle ? "Loading cycle…" : cycle.finalCutDate ? `Final Cut ${formatLongDate(cycle.finalCutDate)}` : "Final Cut date not set",
+            ...(stats
+              ? [
+                  <span key="published" title="Published, scored grades out of every reporter (exempt and ungraded left out)">
+                    {stats.publishedCount}/{stats.reporterCount} published
+                  </span>,
+                  <span key="average" title="Average of the published, scored grades in this cycle">
+                    avg{" "}
+                    {stats.averageTotal === null
+                      ? "—"
+                      : `${stats.averageTotal.toFixed(1)}/${grading.packages.finalCutPoints} (${formatPercent(stats.averagePercentage)})`}
+                  </span>
+                ]
+              : [])
+          ]}
+        />
       </span>
     );
 
   return (
     <PageHeader
       size="compact"
-      className="items-center md:px-6"
-      eyebrow="Grade Editor"
+      // Four actions need the width: under the title until the rail layout.
+      className="max-xl:[&>div:first-child]:basis-full"
       status={status}
       title={title}
       description={description}

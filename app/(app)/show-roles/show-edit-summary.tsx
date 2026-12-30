@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PanelLink } from "@/components/kit/panel";
+import { PanelHeader, PanelLink } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
 import { editingHref, editSummaryStatus, type ShowEditSummary } from "@/src/lib/show-editor-views";
-import { ShowSection } from "./show-panels";
 
 /**
  * One line on The Show for this date's automatic edit: where it stands, and a link to the Editing tab,
@@ -35,13 +34,17 @@ export function ShowEditSummaryCard({ showDate, refreshKey }: { showDate: string
   const value = summary?.date === showDate ? summary.value : null;
   const status = value ? editSummaryStatus(value) : null;
   return (
-    <ShowSection id="show-editing" title="Automatic editing">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-5">
-        {status ? <StatusTag wrap tone={status.tone}>{status.label}</StatusTag> : null}
-        <PanelLink href={editingHref({ date: showDate })} className="h-10">
-          Open Editing
-        </PanelLink>
-      </div>
-    </ShowSection>
+    <section aria-labelledby="show-editing-title" className="rounded-xl bg-card px-4 py-4 md:px-6 md:py-5">
+      <PanelHeader
+        title="Automatic editing"
+        titleAs="h2"
+        titleId="show-editing-title"
+        // Keeps its line while the status loads.
+        description={
+          <span className="block min-h-5">{status ? <StatusTag wrap tone={status.tone}>{status.label}</StatusTag> : null}</span>
+        }
+        actions={<PanelLink href={editingHref({ date: showDate })}>Open Editing</PanelLink>}
+      />
+    </section>
   );
 }

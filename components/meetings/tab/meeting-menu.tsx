@@ -86,10 +86,10 @@ export function MeetingMenu({
               item.onSelect();
             }}
             className={cn(
-              "flex min-h-9 w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-[13px] outline-none transition-colors",
+              "flex min-h-control-sm w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm outline-none transition-colors",
               item.tone === "danger"
                 ? "text-danger hover:bg-danger-tint focus-visible:bg-danger-tint"
-                : "text-foreground hover:bg-[var(--ink-3)] focus-visible:bg-[var(--ink-3)]"
+                : "text-foreground hover:bg-well focus-visible:bg-well"
             )}
           >
             <item.icon className="h-4 w-4 shrink-0" aria-hidden />

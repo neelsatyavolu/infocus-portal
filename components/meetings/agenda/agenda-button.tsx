@@ -46,7 +46,7 @@ export function AgendaButton({
       <ListChecks aria-hidden />
       <span className={cn(compactOnPhone && "max-md:hidden")}>Agenda</span>
       {count ? (
-        <span className={cn("ml-auto font-mono text-xs tabular-nums text-muted-foreground", compactOnPhone && "max-md:ml-0")}>{count}</span>
+        <span className={cn("ml-auto text-muted-foreground", compactOnPhone && "max-md:ml-0")}>{count}</span>
       ) : null}
     </Button>
   );

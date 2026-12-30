@@ -36,8 +36,8 @@ import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <span className="text-sm text-[var(--ink-text)]">{label}</span>
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1">
+      <span className="text-sm text-subtle">{label}</span>
       <span className="flex items-center gap-2">{children}</span>
       {hint ? <p className="w-full text-xs text-muted-foreground">{hint}</p> : null}
     </div>
@@ -49,6 +49,7 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
  * desktop row (autosave, check-in save, publish); Previous / Next walk the filtered order.
  */
 export function CycleRowSheet({
+  open,
   row,
   cycleNumber,
   state,
@@ -60,6 +61,7 @@ export function CycleRowSheet({
   onNext,
   onOpenGradebook
 }: {
+  open: boolean;
   row: GradeRow;
   cycleNumber: number;
   state: CycleRowState;
@@ -78,12 +80,12 @@ export function CycleRowSheet({
 
   return (
     <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
       side="bottom"
-      className="h-dvh max-h-none border-t-0"
+      className="h-dvh max-h-none"
       bodyClassName="mx-auto w-full max-w-3xl"
       title={rowLabel(row)}
       description={`Cycle ${cycleNumberInSemester(cycleNumber)} · ${emailLocalPart(row.email)}`}

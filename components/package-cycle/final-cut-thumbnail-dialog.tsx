@@ -37,19 +37,22 @@ export function FinalCutThumbnailDialog({
   onSaved: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const objectUrl = useMemo(() => (source instanceof File ? URL.createObjectURL(source) : null), [source]);
+  // The last video stays on screen while the dialog closes.
+  const [shown, setShown] = useState(source);
+  if (source && source !== shown) setShown(source);
+  const objectUrl = useMemo(() => (shown instanceof File ? URL.createObjectURL(shown) : null), [shown]);
   useEffect(() => () => {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
   }, [objectUrl]);
-  const src = open ? (typeof source === "string" ? source : objectUrl) : null;
+  const src = typeof shown === "string" ? shown : objectUrl;
   const [duration, setDuration] = useState(0);
   const [time, setTime] = useState(0);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [prevSrc, setPrevSrc] = useState(src);
-  if (src !== prevSrc) {
-    // A new video starts at its first frame.
-    setPrevSrc(src);
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    // Each opening starts at the first frame.
+    setPrevOpen(open);
     setReady(false);
     setDuration(0);
     setTime(0);
@@ -109,7 +112,7 @@ export function FinalCutThumbnailDialog({
                 ref={videoRef}
                 key={src}
                 src={src}
-                crossOrigin={typeof source === "string" ? "anonymous" : undefined}
+                crossOrigin={typeof shown === "string" ? "anonymous" : undefined}
                 muted
                 playsInline
                 preload="auto"

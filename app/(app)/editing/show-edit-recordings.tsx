@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Folder, Loader2, Play } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, Folder, Play } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { InlineError, InlineNote } from "@/components/kit/alert";
+import { Reveal } from "@/components/kit/motion";
 import { VideoPlayer } from "@/components/kit/video-player";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,6 +14,7 @@ import {
   MAX_SHOW_EDIT_SOURCES, recordingNotes, RECORDINGS_SHOWN, setSourceRole, SHOW_EDIT_SOURCE_ROLE_LABELS, SHOW_EDIT_SOURCE_ROLES,
   sourceSelectionError, toggleFolder, toggleSource, visibleRecordings, type ShowEditSource, type ShowEditSourceRole
 } from "@/src/lib/show-editor-sources";
+import { cn } from "@/src/lib/utils";
 import { LABEL_CLASS, pacificTime } from "./show-edit-parts";
 
 function sizeLabel(bytes: number) {
@@ -84,7 +87,7 @@ function RecordingPreview({ recording }: { recording: ShowRecording }) {
   if (!url) {
     return (
       <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        <LensSpinner />
         {preparing
           ? "Preparing the preview. The first look at a recording takes a minute or two."
           : "Loading the preview…"}
@@ -95,7 +98,7 @@ function RecordingPreview({ recording }: { recording: ShowRecording }) {
     <VideoPlayer
       src={url}
       preload="metadata"
-      className="max-w-xl rounded-md border border-border"
+      className="max-w-xl rounded-lg"
       label={`Preview of ${recording.name}`}
       onError={() => setError(CANT_PLAY)}
     />
@@ -119,13 +122,13 @@ function FileRow({ recording, chosen, disabled, note, onToggle, previewPath, onP
               {pacificTime.format(new Date(recording.modifiedAt))} · {sizeLabel(recording.size)}
               {recording.stable ? "" : " · still copying"}
             </span>
-            {note ? <span className="basis-full text-[13px] text-[var(--brand-amber)]">{note}</span> : null}
+            {note ? <span className="basis-full text-[13px] text-warning">{note}</span> : null}
           </span>
         </Checkbox>
         <Button type="button" size="sm" variant="ghost" className="shrink-0" aria-expanded={previewing}
           aria-label={`Preview ${recording.name}`} onClick={() => onPreview(previewing ? null : recording.path)}>
           <Play aria-hidden />
-          Preview
+          <span className="max-sm:hidden">Preview</span>
         </Button>
       </div>
       {previewing ? <RecordingPreview recording={recording} /> : null}
@@ -144,7 +147,7 @@ function FolderRows({ group, selected, disabled, notes, onChange, previewPath, o
   const name = fileName(group.folder);
   return (
     <div>
-      <div className="flex min-w-0 items-center gap-2 px-3 py-1.5">
+      <div className="flex min-w-0 items-center gap-2 px-3 py-2">
         <Checkbox
           checked={picked === 0 ? false : picked === usable.length ? true : "indeterminate"}
           disabled={disabled || usable.length === 0}
@@ -157,20 +160,18 @@ function FolderRows({ group, selected, disabled, notes, onChange, previewPath, o
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? <ChevronDown className="h-4 w-4 shrink-0" aria-hidden /> : <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />}
+          <ChevronRight className={cn("h-4 w-4 shrink-0 transition-transform duration-[420ms] ease-spring", open && "rotate-90")} aria-hidden />
           <Folder className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="truncate font-medium">{name}</span>
           <span className="shrink-0 text-[13px] text-muted-foreground">{group.files.length} {group.files.length === 1 ? "file" : "files"}</span>
         </button>
       </div>
-      {open ? (
-        <div className="pl-6">
-          {group.files.map((recording) => (
-            <FileRow key={recording.path} recording={recording} chosen={chosen.has(recording.path)} disabled={disabled} note={notes[recording.path]}
-              onToggle={() => onChange(toggleSource(selected, recording.path))} previewPath={previewPath} onPreview={onPreview} />
-          ))}
-        </div>
-      ) : null}
+      <Reveal open={open} className="pl-6">
+        {group.files.map((recording) => (
+          <FileRow key={recording.path} recording={recording} chosen={chosen.has(recording.path)} disabled={disabled} note={notes[recording.path]}
+            onToggle={() => onChange(toggleSource(selected, recording.path))} previewPath={previewPath} onPreview={onPreview} />
+        ))}
+      </Reveal>
     </div>
   );
 }
@@ -190,23 +191,23 @@ function ChosenSources({ selected, disabled, onChange }: { selected: ShowEditSou
       <ol className="space-y-1.5" aria-label="Chosen recordings, in order">
         {selected.map((source, index) => (
           <li key={source.path} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
-            <span className="w-5 font-mono text-[12px] text-muted-foreground">{index + 1}</span>
-            <span className="min-w-0 flex-1 truncate" title={source.path}>{fileName(source.path)}</span>
+            <span className="w-5 text-[13px] text-muted-foreground">{index + 1}</span>
+            <span className="min-w-0 flex-1 truncate max-sm:basis-[calc(100%-1.75rem)]" title={source.path}>{fileName(source.path)}</span>
             <NativeSelect
               size="sm"
               aria-label={`Role of ${fileName(source.path)}`}
               value={source.role}
               disabled={disabled}
-              wrapperClassName="w-48"
+              wrapperClassName="w-60 max-sm:ml-7 max-sm:w-auto max-sm:flex-1"
               onChange={(event) => onChange(setSourceRole(selected, source.path, event.target.value as ShowEditSourceRole))}
             >
               {SHOW_EDIT_SOURCE_ROLES.map((role) => <option key={role} value={role}>{SHOW_EDIT_SOURCE_ROLE_LABELS[role]}</option>)}
             </NativeSelect>
-            <Button type="button" size="icon" variant="ghost" className="h-8 w-8" disabled={disabled || index === 0}
+            <Button type="button" size="icon-sm" variant="ghost" disabled={disabled || index === 0}
               aria-label={`Move ${fileName(source.path)} earlier`} onClick={() => move(index, -1)}>
               <ArrowUp aria-hidden />
             </Button>
-            <Button type="button" size="icon" variant="ghost" className="h-8 w-8" disabled={disabled || index === selected.length - 1}
+            <Button type="button" size="icon-sm" variant="ghost" disabled={disabled || index === selected.length - 1}
               aria-label={`Move ${fileName(source.path)} later`} onClick={() => move(index, 1)}>
               <ArrowDown aria-hidden />
             </Button>
@@ -249,7 +250,7 @@ function LooseFiles({ files, chosen, selected, disabled, notes, onChange, previe
 export function RecordingPicker({ recordings, selected, disabled, onChange }: {
   recordings: ShowRecording[];
   selected: ShowEditSource[];
-    disabled: boolean;
+  disabled: boolean;
   onChange: (next: ShowEditSource[]) => void;
 }) {
   const [previewPath, setPreviewPath] = useState<string | null>(null);
@@ -261,7 +262,7 @@ export function RecordingPicker({ recordings, selected, disabled, onChange }: {
   const preview = { previewPath, onPreview: setPreviewPath };
   return (
     <div className="space-y-3">
-      <div role="group" aria-label="Recordings in the Shows folder" className="divide-y divide-border rounded-md border border-border">
+      <div role="group" aria-label="Recordings in the Shows folder" className="divide-y divide-border rounded-lg bg-well py-1">
         {groupsOf(recordings).map((group) =>
           group.folder === null ? (
             <LooseFiles key="loose" files={group.files} chosen={chosen} selected={selected} disabled={disabled}

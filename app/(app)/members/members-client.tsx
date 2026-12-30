@@ -13,6 +13,7 @@ import { Spinner } from "@/components/kit/spinner";
 import { StatusTag } from "@/components/kit/status-tag";
 import { ExportCsvButton } from "@/components/kit/export-csv-button";
 import { PageHeader } from "@/components/page-header";
+import { RevealValue } from "@/components/kit/motion";
 import { isNameSortKey, useMounted } from "@/components/people/people-ui";
 import { Button } from "@/components/ui/button";
 import { neighborIds } from "@/src/lib/keyboard-nav";
@@ -258,8 +259,6 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
   return (
     <div className="route-enter space-y-6">
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow={<><Users aria-hidden className="size-4" />Producer notes</>}
         status={
           <StatusTag
             tone="neutral"
@@ -276,7 +275,7 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
               <span className="font-medium text-foreground">
                 {members.filter((member) => hasNote(member.id)).length} of {members.length} with notes
               </span>
-              {" · "}{tabDescription(isGeneral, activeTab, activeCycle)}
+              {" ·\u00a0"}{tabDescription(isGeneral, activeTab, activeCycle)}
             </>
           ) : "\u00a0"
         }
@@ -287,8 +286,7 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
                 ariaLabel="Notes layout"
                 value={layout}
                 onChange={changeLayout}
-                // The header row holds its controls at h-9; below md they match the 40px roster controls.
-                className="max-sm:basis-full! max-sm:*:flex-1 max-md:h-10!"
+                className="max-sm:basis-full! max-sm:*:flex-1"
                 options={[
                   { value: "person", icon: UserRound, label: "Person", title: "One member at a time, with all their notes" },
                   { value: "class", icon: Users, label: "Class", title: `Everyone's ${tabName} note on one page` }
@@ -300,15 +298,16 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
                 onChange={changeTab}
                 leadingOptions={[{ value: MEMBER_GENERAL_CYCLE_NUMBER, label: "General" }]}
                 ariaLabel="Cycles"
-                className="max-sm:min-w-0 max-sm:max-w-none max-md:h-10!"
+                className="max-sm:min-w-0 max-sm:max-w-none"
               />
-              <ExportCsvButton href="/api/members/export" title="Every member with their general and cycle notes" className="max-md:h-10" />
+              <ExportCsvButton href="/api/members/export" title="Every member with their general and cycle notes" />
             </>
           ) : null
         }
       />
 
-      {notes.loadError ? (
+      <RevealValue value={notes.loadError}>
+        {(text) => (
         <Alert
           tone={notes.data ? "warning" : "danger"}
           action={
@@ -318,10 +317,12 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
             </Button>
           }
         >
-          {notes.loadError}
+          {text}
         </Alert>
-      ) : null}
-      {notes.saveError ? (
+        )}
+      </RevealValue>
+      <RevealValue value={notes.saveError}>
+        {(text) => (
         <Alert
           tone="danger"
           onDismiss={notes.dismissSaveError}
@@ -332,14 +333,15 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
             </Button>
           }
         >
-          {notes.saveError}
+          {text}
         </Alert>
-      ) : null}
+        )}
+      </RevealValue>
 
       {notes.loading || (notes.data && !prefsLoaded) ? (
         <MembersBodySkeleton />
       ) : !notes.data ? null : members.length === 0 ? (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <EmptyState icon={Users} title="No class members to show." description="Executives, the adviser and super admin aren't listed." />
         </div>
       ) : !personLayout ? (
@@ -377,11 +379,11 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
             selected ? (
               <div ref={phoneDetailRef} className="min-w-0 scroll-mt-24 space-y-3">
                 <div className="flex items-center justify-between gap-2 lg:hidden">
-                  <Button type="button" variant="ghost" className="-ml-2 h-10 px-2" onClick={closePhoneDetail}>
+                  <Button type="button" variant="ghost" className="-ml-2 px-2" onClick={closePhoneDetail}>
                     <ArrowLeft aria-hidden />
                     Members
                   </Button>
-                  <MemberStepper {...stepper} className="h-10" />
+                  <MemberStepper {...stepper} />
                 </div>
                 <MemberDetail
                   member={selected}

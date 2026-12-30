@@ -169,7 +169,7 @@ export function VideoRecorder({ maxSeconds, uploading, onUse, onCancel }: Props)
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-video w-full max-w-3xl overflow-hidden rounded-md bg-black">
+      <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
         {take ? (
           <video key={take.url} src={take.url} controls playsInline className="h-full w-full" aria-label="Your take" />
         ) : (
@@ -181,10 +181,10 @@ export function VideoRecorder({ maxSeconds, uploading, onUse, onCancel }: Props)
           </p>
         ) : null}
         {phase === "countdown" ? (
-          <p role="status" className="absolute inset-0 grid place-items-center bg-black/40 font-mono text-7xl tabular-nums text-[var(--soft-white)]">{count}</p>
+          <p role="status" key={count} className="absolute inset-0 grid place-items-center bg-black/40 text-7xl font-semibold text-[var(--soft-white)]">{count}</p>
         ) : null}
         {phase === "recording" ? (
-          <p className="absolute left-3 top-3 flex items-center gap-2 rounded bg-black/70 px-2 py-1 font-mono text-sm tabular-nums text-[var(--soft-white)]">
+          <p className="absolute left-3 top-3 flex items-center gap-2 rounded-md bg-black/70 px-2 py-1 font-mono text-sm tabular-nums text-[var(--soft-white)]">
             <span className="rec-dot rec-dot-red" aria-hidden />
             <span className="sr-only">Recording</span>
             {/* Whole seconds only: rounding up would show the limit early. */}

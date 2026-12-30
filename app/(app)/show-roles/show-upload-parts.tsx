@@ -48,7 +48,7 @@ const pacificDateTime = new Intl.DateTimeFormat("en-US", {
 
 const THUMBNAIL_CAPTION_ID = "show-thumbnail-caption";
 
-/** The kit field-label look (11px caps); a caption, not a <label>, since the preview isn't a form control. */
+/** The kit field-label look; a caption, not a <label>, since the preview isn't a form control. */
 function ThumbnailCaption() {
   return (
     <p id={THUMBNAIL_CAPTION_ID} className={fieldLabelClass}>
@@ -66,7 +66,7 @@ function Progress({ value, label, children }: { value: number; label: string; ch
   return (
     <div className="space-y-1">
       <ProgressBar value={value} label={label} />
-      <p className="text-xs tabular-nums text-muted-foreground">{children}</p>
+      <p className="text-[13px] tabular-nums text-muted-foreground">{children}</p>
     </div>
   );
 }
@@ -84,11 +84,11 @@ export function PublicationTag({ status }: { status: string }) {
 /** 16:9 preview of the grabbed frame (local blob), or why there isn't one. */
 export function ThumbnailPreview({ file, capturing }: { file: Blob | null; capturing: boolean }) {
   return (
-    <div className="aspect-video w-full overflow-hidden rounded-md border border-border bg-[var(--ink-3)]">
+    <div className="aspect-video w-full overflow-hidden rounded-lg bg-well">
       {file ? (
         <BlobImage file={file} />
       ) : (
-        <div className="flex h-full items-center justify-center px-4 text-center text-xs text-muted-foreground">
+        <div className="flex h-full items-center justify-center px-4 text-center text-[13px] text-muted-foreground">
           {capturing ? "Grabbing frame…" : "No frame. YouTube will pick one."}
         </div>
       )}
@@ -135,8 +135,8 @@ export function PickView({
         </Alert>
       ) : null}
       {input}
-      <div className="flex flex-col items-center min-h-72 justify-center gap-4 border border-dashed border-input bg-card px-4 py-8 text-center">
-        <Film className="h-8 w-8 text-muted-foreground" aria-hidden />
+      <div className="flex min-h-60 flex-col items-center justify-center gap-4 rounded-lg bg-well px-4 py-8 text-center">
+        <Film strokeWidth={1.6} className="size-7 text-muted-foreground" aria-hidden />
         <Button type="button" onClick={onChoose} disabled={!configured}>
           <Upload aria-hidden />
           Choose show video
@@ -168,7 +168,7 @@ export function UploadingView({
         </div>
         <div className="min-w-0 space-y-2">
           <p className="text-sm">
-            Uploading <span className="break-all font-mono-broadcast text-[13px]">{fileName}</span>…
+            Uploading <span className="break-all font-medium">{fileName}</span>…
           </p>
           <Progress value={progress} label="Upload to InFocus Drive">
             {Math.round(progress)}% · keep this window open until it finishes
@@ -292,9 +292,9 @@ export function StatusView({ publication }: { publication: Publication }) {
   return (
     <div className="space-y-3 text-sm">
       {ACTIVE.has(publication.status) ? (
-        <p className="text-[var(--ink-text)]">{STATUS_LABELS[publication.status]}</p>
+        <p className="text-subtle">{STATUS_LABELS[publication.status]}</p>
       ) : null}
-      <div className="space-y-1 rounded-md border border-border p-3">
+      <div className="space-y-1 rounded-lg bg-well p-4">
         <div className="font-medium">{publication.title}</div>
         <div className="text-[13px] text-muted-foreground">
           Goes public {pacificDateTime.format(new Date(publication.publishAt))} Pacific

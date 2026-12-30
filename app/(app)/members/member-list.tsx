@@ -48,12 +48,12 @@ export function RosterHeader({
   filter: NoteFilter;
   counts: FilterCounts;
   onFilterChange: (filter: NoteFilter) => void;
-  /** "General" or "Cycle 03". */
+  /** "General" or "Cycle 3". */
   tabName: string;
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-wrap items-center gap-2 border-b border-border px-4 py-3", className)}>
+    <div className={cn("flex min-w-0 flex-wrap items-center gap-2 px-4 pb-2.5 pt-4", className)}>
       <SearchField
         value={query}
         onChange={onQueryChange}
@@ -66,7 +66,7 @@ export function RosterHeader({
         label="Sort members"
         triggerIcon={ArrowUpDown}
         variant="outline"
-        className={cn("h-10 md:h-9", wide && "lg:hidden")}
+        className={cn("h-control", wide && "lg:hidden")}
         items={nameSortMenuEntries(sortBy, onSortChange)}
       />
       <FilterChips
@@ -107,7 +107,7 @@ export function RosterEmpty({
         icon={SearchX}
         title="No members match that search."
         action={
-          <Button type="button" variant="ghost" size="sm" className="max-md:h-10!" onClick={onClearSearch}>
+          <Button type="button" variant="ghost" size="sm" onClick={onClearSearch}>
             Clear search
           </Button>
         }
@@ -119,7 +119,7 @@ export function RosterEmpty({
       size="inline"
       title={filter === "without" ? `Everyone has a ${tabName} note.` : `No ${tabName} notes yet.`}
       action={
-        <Button type="button" variant="ghost" size="sm" className="max-md:h-10!" onClick={onShowAll}>
+        <Button type="button" variant="ghost" size="sm" onClick={onShowAll}>
           Show all
         </Button>
       }
@@ -128,20 +128,20 @@ export function RosterEmpty({
 }
 
 /**
- * One small square per tab (General, then each cycle): filled green when this person has a note
- * there, outlined when not; the active tab's square is ringed. Decorative — the row's text says
+ * One small dot per tab (General, then each cycle): filled when this person has a note
+ * there, outlined when not; the active tab's dot is ringed. Decorative — the row's text says
  * the same for screen readers.
  */
 function NoteCoverage({ tabs, filled, activeTab }: { tabs: number[]; filled: number[]; activeTab: number }) {
   return (
-    <span aria-hidden className="flex items-center gap-1">
+    <span aria-hidden className="flex items-center gap-2">
       {tabs.map((tab) => (
         <span
           key={tab}
           className={cn(
-            "h-1.5 w-1.5 rounded-[1px] border",
-            filled.includes(tab) ? "border-[var(--brand-green)] bg-[var(--brand-green)]" : "border-muted-foreground/60",
-            tab === activeTab && "outline outline-1 outline-offset-1 outline-foreground"
+            "h-1.5 w-1.5 rounded-full border",
+            filled.includes(tab) ? "border-foreground bg-foreground" : "border-muted-foreground/60",
+            tab === activeTab && "outline outline-1 outline-offset-2 outline-muted-foreground"
           )}
         />
       ))}
@@ -150,8 +150,8 @@ function NoteCoverage({ tabs, filled, activeTab }: { tabs: number[]; filled: num
 }
 
 /**
- * The roster pane of the one-person layout: the RosterHeader, then one 56px row per member (name
- * over email; save state, then the note-coverage squares on the right). From lg the card scrolls
+ * The roster pane of the one-person layout: the RosterHeader, then one row per member (name
+ * over email; save state, then the note-coverage dots on the right). From lg the card scrolls
  * on its own inside the sticky list column, with the header pinned.
  */
 export function MemberList({
@@ -182,10 +182,10 @@ export function MemberList({
   listRef: RefObject<HTMLUListElement | null>;
 }) {
   return (
-    <div className="min-w-0 rounded-md border border-border bg-card lg:max-h-[inherit] lg:overflow-y-auto">
+    <div className="min-w-0 rounded-xl bg-card lg:max-h-[inherit] lg:overflow-y-auto">
       <div className="lg:sticky lg:top-0 lg:z-10 lg:bg-card">{header}</div>
       {empty ?? (
-        <ul ref={listRef} aria-label="Members" className="divide-y divide-border">
+        <ul ref={listRef} aria-label="Members" className="p-1.5 pt-0">
           {members.map((member) => {
             const filled = filledTabs(member.id);
             const error = errorFor(member.id);
@@ -199,7 +199,7 @@ export function MemberList({
                 title={personLabel(member)}
                 subtitle={
                   <>
-                    {member.email ? <span className="font-mono-broadcast text-[11px]">{member.email}</span> : null}
+                    {member.email}
                     <span className="sr-only">{`. ${coverageLabel(filled)}`}</span>
                   </>
                 }

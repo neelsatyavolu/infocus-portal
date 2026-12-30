@@ -12,7 +12,7 @@ import { birthdayLabel } from "@/src/lib/birthdays";
 import { scenicImageForDate } from "@/src/lib/master-calendar-cells";
 import { cn } from "@/src/lib/utils";
 
-/** One Day panel section: an h-8 caps label row (one action or tag on the right) and its body. */
+/** One Day panel section: an h-8 label row (one action or tag on the right) and its body. */
 export function DaySection({
   label,
   labelId,
@@ -48,9 +48,9 @@ export function QueueSection({ day }: { day: DayModel }) {
   return (
     <DaySection label="Queue" count={day.queue.length > 0 ? day.queue.length : null}>
       {day.queue.length > 0 ? (
-        <ul className="divide-y divide-border rounded-md border border-border">
+        <ul className="divide-y divide-border rounded-lg bg-well px-3">
           {day.queue.map((row) => (
-            <li key={row.id} className="flex min-h-9 items-center px-3 text-sm text-foreground">
+            <li key={row.id} className="flex min-h-10 items-center text-sm text-foreground">
               <span className="truncate">{queueLabel(row)}</span>
             </li>
           ))}
@@ -73,7 +73,7 @@ export function BirthdaysSection({ day }: { day: DayModel }) {
 }
 
 export function SpiritThemeLine({ theme }: { theme: string }) {
-  return <p className="text-sm font-medium text-[var(--brand-green)]">{theme}</p>;
+  return <p className="text-sm font-medium text-foreground">{theme}</p>;
 }
 
 export function ScenicPreview({ day }: { day: DayModel }) {
@@ -84,7 +84,7 @@ export function ScenicPreview({ day }: { day: DayModel }) {
       src={scenicImageForDate(day.dateKey)}
       alt={SCENIC_IMAGE_ALT}
       loading="lazy"
-      className="h-28 w-full rounded-sm border border-border object-cover"
+      className="h-28 w-full rounded-lg bg-well object-cover"
     />
   );
 }
@@ -172,7 +172,7 @@ export function DayReadSections({ day }: { day: DayModel }) {
 }
 
 /** A read-only name chip (crew lists). */
-export const NAME_CHIP_CLASS = "inline-flex h-8 items-center rounded-sm bg-[var(--ink-3)] px-2.5 text-[13px] text-foreground";
+export const NAME_CHIP_CLASS = "inline-flex h-8 items-center rounded-sm bg-well px-2.5 text-[13px] text-foreground";
 
 function NamesList({ names }: { names: string[] }) {
   if (names.length === 0) return <p className="text-sm text-muted-foreground">Not set</p>;

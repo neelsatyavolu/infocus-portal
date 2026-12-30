@@ -49,27 +49,27 @@ function totalsGroups(
     {
       label: "Total grade",
       className: SECOND_PINNED_HEAD,
-      columns: [{ label: "Grade", width: 160, className: SECOND_PINNED_HEAD }]
+      columns: [{ label: "Grade", width: 120, className: SECOND_PINNED_HEAD }]
     },
     {
       label: "Packages",
       hint: `/${finalCutMax} each`,
       columns: [
-        ...cycles.map((cycle) => ({ label: `Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`, width: 64, align: "right" as const })),
+        ...cycles.map((cycle, index) => ({ label: `Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`, width: index === 0 ? 72 : 64, align: "right" as const })),
         { label: "Subtotal", width: 80, align: "right" as const }
       ]
     },
     {
       label: "Semester credits",
       columns: [
-        { label: "Check-ins", width: 96, align: "right" as const },
+        { label: "Check-ins", width: 104, align: "right" as const },
         { label: "Livestream", sub: `/${livestreamMax}`, width: 120, align: "right" as const },
-        { label: "Participation", title: "Graded days in weeks that have ended", width: 108, align: "right" as const },
+        { label: "Participation", title: "Graded days in weeks that have ended", width: 100, align: "right" as const },
         portfolioColumn(portfolioMax),
         { label: "Extra", title: "Earned / possible", width: 112, align: "right" as const }
       ]
     },
-    { label: "", columns: [{ label: "Notes", width: 56, align: "center" as const }] }
+    { label: "", columns: [{ label: "Notes", width: 68, align: "center" as const }] }
   ];
 }
 

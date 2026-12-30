@@ -23,13 +23,13 @@ function entryId(group: InfoGroup, entry: InfoEntry) {
 }
 
 /**
- * One bordered card of titled rows with hairlines between them. From md the title sits in a
+ * One card of titled rows with hairlines between them. From md the title sits in a
  * fixed left column and the text beside it, capped at 60ch so lines stay under about 70
  * characters (DESIGN.md §10) even where the column is wider.
  */
 function RowCard({ group }: { group: InfoGroup }) {
   return (
-    <div className="overflow-hidden rounded-md border border-border bg-card">
+    <div className="overflow-hidden rounded-xl bg-card">
       <div className="divide-y divide-border">
         {group.entries.map((entry) => {
           const id = entryId(group, entry);
@@ -43,7 +43,7 @@ function RowCard({ group }: { group: InfoGroup }) {
               )}
             >
               <h3 className="text-base font-semibold leading-snug text-foreground">{entry.title}</h3>
-              <div className="min-w-0 max-w-[60ch] text-[15px] leading-relaxed text-[var(--ink-text)]">{entry.body}</div>
+              <div className="min-w-0 max-w-[60ch] text-[15px] leading-relaxed text-subtle">{entry.body}</div>
             </div>
           );
         })}
@@ -52,13 +52,13 @@ function RowCard({ group }: { group: InfoGroup }) {
   );
 }
 
-const TOC_LINK = "flex min-h-10 items-center px-4 transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const TOC_LINK = "mx-2 flex min-h-9 items-center rounded-lg px-2 transition-colors hover:bg-well hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 /** The rail's "On this page" list (lg and up): every group, every section in it, and the contact box. */
 function OnThisPage({ groups, contact }: { groups: InfoGroup[]; contact: InfoContact }) {
   return (
-    <nav aria-label="On this page" className="rounded-md border border-border bg-card py-3">
-      <p className="px-4 pb-2 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">On this page</p>
+    <nav aria-label="On this page" className="rounded-xl bg-card py-3">
+      <p className="px-4 pb-2 text-[13px] font-medium text-muted-foreground">On this page</p>
       <ul className="space-y-1">
         {groups.map((group) => (
           <li key={group.id}>
@@ -70,7 +70,7 @@ function OnThisPage({ groups, contact }: { groups: InfoGroup[]; contact: InfoCon
                 <li key={entry.title}>
                   <a
                     href={`#${entryId(group, entry)}`}
-                    className={cn(TOC_LINK, "py-1 pl-7 text-[13px] leading-snug text-muted-foreground")}
+                    className={cn(TOC_LINK, "py-1 pl-5 text-[13px] leading-snug text-muted-foreground")}
                   >
                     {entry.title}
                   </a>

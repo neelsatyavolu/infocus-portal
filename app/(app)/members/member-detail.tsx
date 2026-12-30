@@ -5,43 +5,44 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { KeyHints, shortcutKeys } from "@/components/kit/kbd";
 import { SectionLabel } from "@/components/kit/section";
 import { useIsApplePlatform } from "@/components/people/people-ui";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { IconButton } from "@/components/kit/icon-button";
+import { Button } from "@/components/ui/button";
 import { MEMBER_GENERAL_CYCLE_NUMBER, memberNoteKey } from "@/src/lib/member-notes";
-import { cn } from "@/src/lib/utils";
-import { type CycleTab, type MemberRow, type NoteMap, cycleCode, missingCyclesText, personLabel, tabTitle } from "./member-notes-model";
+import { type CycleTab, type MemberRow, type NoteMap, missingCyclesText, personLabel, tabTitle } from "./member-notes-model";
 import { type EditorHandlers, NoteEditor, notesLabel, notesPlaceholder } from "./note-editor";
 
-const stepClass = cn(buttonVariants({ variant: "outline", size: "icon" }), "h-full w-auto aspect-square px-0");
-
-/** Previous / next member, joined (h-8 beside the name on lg, h-10 in the phone bar). */
+/** Previous / next member. */
 export function MemberStepper({
   onPrevious,
   onNext,
   hasPrevious,
-  hasNext,
-  className
+  hasNext
 }: {
   onPrevious: () => void;
   onNext: () => void;
   hasPrevious: boolean;
   hasNext: boolean;
-  className?: string;
 }) {
   return (
-    <div
-      role="group"
-      aria-label="Previous and next member"
-      className={cn(
-        "inline-flex shrink-0 items-stretch *:relative *:rounded-none *:focus-visible:z-10 [&>*:first-child]:rounded-l-md [&>*:last-child]:rounded-r-md [&>*:not(:first-child)]:-ml-px",
-        className
-      )}
-    >
-      <button type="button" aria-label="Previous member" title="Previous member (K)" onClick={onPrevious} disabled={!hasPrevious} className={stepClass}>
-        <ChevronUp aria-hidden />
-      </button>
-      <button type="button" aria-label="Next member" title="Next member (J)" onClick={onNext} disabled={!hasNext} className={stepClass}>
-        <ChevronDown aria-hidden />
-      </button>
+    <div role="group" aria-label="Previous and next member" className="inline-flex shrink-0 items-center gap-1.5">
+      <IconButton
+        label="Previous member"
+        title="Previous member (K)"
+        icon={ChevronUp}
+        variant="outline"
+        tooltip={false}
+        onClick={onPrevious}
+        disabled={!hasPrevious}
+      />
+      <IconButton
+        label="Next member"
+        title="Next member (J)"
+        icon={ChevronDown}
+        variant="outline"
+        tooltip={false}
+        onClick={onNext}
+        disabled={!hasNext}
+      />
     </div>
   );
 }
@@ -83,10 +84,10 @@ export function MemberDetail({
   const empty = otherCycles.filter((cycle) => !noteFor(cycle.cycleNumber).trim());
 
   return (
-    <section aria-labelledby="member-detail-name" className="@container min-w-0 space-y-5 border border-border bg-card p-4 md:p-6">
-      <header className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+    <section aria-labelledby="member-detail-name" className="@container min-w-0 space-y-5 rounded-xl bg-card p-4 md:p-6">
+      <header className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="member-detail-name" className="break-words text-xl font-semibold leading-snug tracking-[-0.01em] text-foreground">
+          <h2 id="member-detail-name" className="break-words display-sm">
             {name}
           </h2>
           {member.email ? (
@@ -95,11 +96,11 @@ export function MemberDetail({
         </div>
         <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <KeyHints items={[{ keys: ["K", "J"], label: "Previous / next" }]} />
-          <MemberStepper {...stepper} className="h-10" />
+          <MemberStepper {...stepper} />
         </div>
       </header>
 
-      <div className="grid min-w-0 gap-5 @3xl:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="grid min-w-0 gap-6 @3xl:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0 space-y-2">
           <NoteEditor
             key={`${member.id}:${activeTab}`}
@@ -123,7 +124,7 @@ export function MemberDetail({
         </div>
 
         {!isGeneral || otherCycles.length > 0 ? (
-          <aside aria-label={`More notes for ${name}`} className="min-w-0 space-y-5 @3xl:border-l @3xl:border-border @3xl:pl-5">
+          <aside aria-label={`More notes for ${name}`} className="min-w-0 space-y-6">
             {!isGeneral ? (
               <NoteEditor
                 noteKey={memberNoteKey(member.id, MEMBER_GENERAL_CYCLE_NUMBER)}
@@ -143,8 +144,8 @@ export function MemberDetail({
                   {withNotes.map((cycle) => (
                     <div key={cycle.cycleNumber} className="min-w-0 py-3">
                       <div className="flex min-h-8 min-w-0 items-center gap-2">
-                        <span className="shrink-0 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
-                          Cycle {cycleCode(cycle.cycleNumber)}
+                        <span className="shrink-0 text-[13px] font-medium text-muted-foreground">
+                          Cycle {cycle.cycleNumber}
                         </span>
                         {cycle.focus?.trim() ? (
                           <span className="min-w-0 truncate text-[13px] text-muted-foreground">{cycle.focus}</span>
@@ -153,14 +154,14 @@ export function MemberDetail({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="ml-auto h-10 shrink-0 md:h-8"
+                          className="-mr-2.5 ml-auto shrink-0"
                           aria-label={`Open cycle ${cycle.cycleNumber} notes for ${name}`}
                           onClick={() => onOpenCycle(cycle.cycleNumber)}
                         >
                           Open
                         </Button>
                       </div>
-                      <p className="mt-1 line-clamp-3 whitespace-pre-line break-words text-sm text-[var(--ink-text)]">
+                      <p className="mt-1 line-clamp-3 whitespace-pre-line break-words text-sm text-subtle">
                         {noteFor(cycle.cycleNumber)}
                       </p>
                     </div>

@@ -66,22 +66,22 @@ export function InterviewGuidePanel({ detail }: { detail: ApplicationDetail }) {
           const answers = byKey.get(question.key) ?? [];
           return (
             <li key={question.key} className="flex gap-3">
-              <span className="w-5 shrink-0 pt-px font-mono text-[13px] tabular-nums text-muted-foreground">{index + 1}</span>
+              <span className="w-5 shrink-0 pt-px text-[13px] text-muted-foreground">{index + 1}</span>
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-sm font-medium leading-snug">{question.question}</p>
-                  <span className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">{question.minutes} min</span>
+                  <span className="shrink-0 text-[13px] text-muted-foreground">{question.minutes} min</span>
                 </div>
                 <p className="text-[13px] leading-snug text-muted-foreground">Listen for: {question.listenFor}</p>
                 {interview ? (
                   answers.length ? (
-                    <div className="space-y-1.5 rounded-md border border-border bg-[var(--ink-3)] px-3 py-2 text-sm leading-relaxed">
+                    <div className="space-y-1.5 rounded-lg bg-well px-3 py-2 text-sm leading-relaxed">
                       {answers.map((answer, n) => (
                         <p key={n} className="whitespace-pre-line break-words">{answer.summary}</p>
                       ))}
                     </div>
                   ) : (
-                    <p className="rounded-md border border-dashed border-border px-3 py-2 text-[13px] text-muted-foreground">Not asked in the transcript.</p>
+                    <p className="text-[13px] text-muted-foreground">Not asked in the transcript.</p>
                   )
                 ) : null}
               </div>
@@ -91,12 +91,12 @@ export function InterviewGuidePanel({ detail }: { detail: ApplicationDetail }) {
       </ol>
       {others.length ? (
         <div className="mt-5 space-y-3 border-t border-border pt-4">
-          <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">Other questions asked</p>
+          <p className="text-[13px] font-medium leading-tight text-muted-foreground">Other questions asked</p>
           <ul className="space-y-3">
             {others.map((answer, n) => (
               <li key={n} className="space-y-1.5">
                 <p className="text-sm font-medium leading-snug">{answer.question}</p>
-                <p className="whitespace-pre-line break-words rounded-md border border-border bg-[var(--ink-3)] px-3 py-2 text-sm leading-relaxed">{answer.summary}</p>
+                <p className="whitespace-pre-line break-words rounded-lg bg-well px-3 py-2 text-sm leading-relaxed">{answer.summary}</p>
               </li>
             ))}
           </ul>

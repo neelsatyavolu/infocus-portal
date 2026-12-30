@@ -16,40 +16,42 @@ import { cn } from "@/src/lib/utils";
 
 const NEW_TAB = <span className="sr-only"> (opens in a new tab)</span>;
 /** One row recipe for every list on the page: label on the left, hint under it, action on the right. */
-const ROW = "flex min-h-14 items-center justify-between gap-4 py-3";
+const ROW = "flex min-h-14 items-center justify-between gap-4 rounded-md px-3 py-2.5";
 const ROW_LINK = cn(
   ROW,
-  "-mx-2 rounded-md px-2 transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 );
 
 export function HomeHero() {
   return (
-    <section aria-labelledby="home-title" className="relative isolate overflow-hidden border-b-4 border-brand-fill bg-[#1a1d1a] text-soft-white">
-      <div className="relative z-10 space-y-5 p-6 md:p-10 lg:w-[54%] lg:pr-0">
-        <h1 id="home-title" className="display-xl max-w-[18ch] text-balance text-soft-white!">
-          Student journalism at Palo Alto High School.
+    <section aria-labelledby="home-title" className="space-y-8 pt-6 md:space-y-10 md:pt-12">
+      <div className="space-y-5">
+        <h1 id="home-title" className="max-w-[20ch] text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.02em] md:text-[56px]">
+          Student journalism at Palo Alto High School
         </h1>
-        <p className="max-w-[52ch] leading-relaxed text-[var(--mist)]">
+        <p className="max-w-[60ch] text-base leading-relaxed text-subtle md:text-[17px]">
           InFocus is Paly’s student-run broadcast publication. Reporters and producers use the Portal to plan stories,
           review cuts and run the show. Watch our work at{" "}
-          <a href="https://infocusnews.tv" className="font-medium text-soft-white underline underline-offset-4">infocusnews.tv</a>.
+          <a href="https://infocusnews.tv" className={INLINE_LINK_CLASS}>infocusnews.tv</a>.
         </p>
-        <div className="flex flex-wrap gap-3 pt-1">
-          <Link href="/dashboard" prefetch={false} className={cn(buttonVariants(), "h-10")}>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Link href="/dashboard" prefetch={false} className={buttonVariants({ size: "lg" })}>
             Open InFocus Portal <ArrowRight aria-hidden />
           </Link>
-          <a href={homeEquipmentHref()} className={cn(buttonVariants({ variant: "outline" }), "h-10 hover:bg-[#252925] hover:text-soft-white")}>
+          <a href={homeEquipmentHref()} className={buttonVariants({ variant: "outline", size: "lg" })}>
             Equipment
           </a>
         </div>
       </div>
-      <CampusArt className="ml-auto max-w-2xl lg:absolute lg:bottom-0 lg:right-0 lg:w-[52%] lg:max-w-none" />
+      <div className="overflow-hidden rounded-2xl bg-[#1a1d1a]">
+        <CampusArt />
+      </div>
     </section>
   );
 }
 
 /**
- * One section of the page: a hairline above, the heading, then its content. From lg the heading
+ * One section of the page: the heading, then its content. From lg the heading
  * sits in a narrow left column so the lists get the width.
  */
 function HomeSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -57,9 +59,9 @@ function HomeSection({ id, title, children }: { id: string; title: string; child
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={cn("grid gap-3 border-t border-border pt-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10", ANCHOR_OFFSET)}
+      className={cn("grid gap-3 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10", ANCHOR_OFFSET)}
     >
-      <h2 id={`${id}-title`} className="text-2xl font-semibold leading-tight tracking-tight">
+      <h2 id={`${id}-title`} className="text-xl font-semibold leading-tight tracking-[-0.01em]">
         {title}
       </h2>
       <div className="min-w-0">{children}</div>
@@ -81,8 +83,8 @@ export function GetAroundSection() {
   return (
     <section id="apps" className={cn("grid gap-8 lg:grid-cols-2", ANCHOR_OFFSET)}>
       <div className="min-w-0">
-        <h2 className="mb-4 text-2xl font-semibold tracking-tight">Quick links</h2>
-        <ul className="divide-y divide-border border border-border bg-card px-5">
+        <h2 className="mb-3 text-xl font-semibold tracking-[-0.01em]">Quick links</h2>
+        <ul className="rounded-xl bg-card p-2">
           {homeQuickLinks.map((link) => (
             <li key={link.key}>
               <Link href={link.href as Route} prefetch={link.prefetch} className={ROW_LINK}>
@@ -94,8 +96,8 @@ export function GetAroundSection() {
         </ul>
       </div>
       <div className="min-w-0">
-        <h2 className="mb-4 text-2xl font-semibold tracking-tight">Get the apps</h2>
-        <ul className="divide-y divide-border border border-border bg-card px-5">
+        <h2 className="mb-3 text-xl font-semibold tracking-[-0.01em]">Get the apps</h2>
+        <ul className="rounded-xl bg-card p-2">
           {homeApps.map((app) =>
             app.released ? (
               <li key={app.title}>
@@ -127,7 +129,7 @@ export function NewsroomSection() {
     <HomeSection id="features" title="Inside the newsroom">
       <dl className="divide-y divide-border">
         {homePillars.map((pillar) => (
-          <div key={pillar.title} className="grid gap-1 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
+          <div key={pillar.title} className="grid gap-1 py-4 first:pt-1 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
             <dt className="text-sm font-medium text-foreground">{pillar.title}</dt>
             <dd className="text-sm leading-relaxed text-muted-foreground">{pillar.description}</dd>
           </div>
@@ -141,7 +143,7 @@ export function NewsroomSection() {
 export function AboutSection() {
   return (
     <HomeSection id="about" title="About">
-      <div className="flex max-w-[44rem] flex-col gap-3 py-3 text-sm leading-relaxed text-[var(--ink-text)]">
+      <div className="flex max-w-[44rem] flex-col gap-3 text-[15px] leading-relaxed text-subtle">
         <AboutPortalText linkClassName={INLINE_LINK_CLASS} />
       </div>
     </HomeSection>

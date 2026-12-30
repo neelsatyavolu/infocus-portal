@@ -141,8 +141,8 @@ export function LiveFeedbackCard({
           <span className="min-w-0" role="status">
             {syncLabel(state, published)}
           </span>
-          <div className="flex flex-wrap items-center gap-2 *:h-9">
-            <span className="inline-flex items-center font-mono-broadcast text-xs tabular-nums">
+          <div className="flex flex-wrap items-center gap-2 *:h-control">
+            <span className="inline-flex items-center text-xs tabular-nums">
               {text.length}/{MAX_CYCLE_GRADE_FEEDBACK}
             </span>
             <Button type="button" variant="outline" disabled={busy || !dirty} onClick={() => void save(text, false)}>

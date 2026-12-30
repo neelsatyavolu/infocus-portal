@@ -5,7 +5,6 @@ import { SaveState, type SaveStateValue } from "@/components/kit/status-tag";
 import { AutoGrowTextarea } from "@/components/people/auto-grow-textarea";
 import { MEMBER_GENERAL_CYCLE_NUMBER, MEMBER_NOTE_MAX } from "@/src/lib/member-notes";
 import { cn } from "@/src/lib/utils";
-import { cycleCode } from "./member-notes-model";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 export type EditorHandlers = {
@@ -25,7 +24,7 @@ export function notesLabel(cycleNumber: number, name: string) {
 }
 
 export function notesPlaceholder(cycleNumber: number) {
-  return cycleNumber === MEMBER_GENERAL_CYCLE_NUMBER ? "General notes…" : `Notes for cycle ${cycleCode(cycleNumber)}…`;
+  return cycleNumber === MEMBER_GENERAL_CYCLE_NUMBER ? "General notes…" : `Notes for cycle ${cycleNumber}…`;
 }
 
 /** "3,612 / 4,000", only near the limit. */
@@ -34,8 +33,8 @@ export function NoteCount({ length }: { length: number }) {
   return (
     <span
       className={cn(
-        "font-mono-broadcast text-[11px] tabular-nums",
-        length >= COUNT_WARN_FROM ? "text-[var(--brand-amber)]" : "text-muted-foreground"
+        "text-xs",
+        length >= COUNT_WARN_FROM ? "text-warning" : "text-muted-foreground"
       )}
     >
       {length.toLocaleString("en-US")} / {NOTE_MAX_LABEL}
@@ -98,7 +97,7 @@ export function NoteField({
   );
 }
 
-/** A labelled note: caps label, cycle focus, save state and (near the limit) a count, then the field. */
+/** A labelled note: label, cycle focus, save state and (near the limit) a count, then the field. */
 export function NoteEditor({
   noteKey,
   label,
@@ -126,7 +125,7 @@ export function NoteEditor({
   return (
     <div className="min-w-0 space-y-2">
       <div className="flex min-h-6 min-w-0 items-center gap-2">
-        <label htmlFor={fieldId} className="shrink-0 text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">
+        <label htmlFor={fieldId} className="shrink-0 text-[13px] font-medium leading-tight text-muted-foreground">
           <span aria-hidden>{label}</span>
           <span className="sr-only">{srLabel}</span>
         </label>

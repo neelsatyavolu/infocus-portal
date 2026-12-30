@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { CalendarClock, CalendarMinus, MessageSquareQuote, Star } from "lucide-react";
 import { Spinner } from "@/components/kit/spinner";
 import { StatusTag } from "@/components/kit/status-tag";
@@ -16,11 +16,13 @@ export function showAnchorId(date: string) {
   return `show-${date}`;
 }
 
-function EmptySlot({ className, children }: { className?: string; children: ReactNode }) {
+/** An open slot: words only, a plane while a package is being dragged. */
+function EmptySlot({ active, className, children }: { active: boolean; className?: string; children: ReactNode }) {
   return (
     <div
       className={cn(
-        "min-h-10 items-center justify-center rounded-md border border-dashed border-border px-3 text-center text-xs text-muted-foreground",
+        "min-h-11 items-center rounded-lg px-3 text-[13px] text-muted-foreground transition-colors",
+        active && "bg-well text-foreground",
         className
       )}
     >
@@ -34,7 +36,7 @@ function ShowCount({ count }: { count: number }) {
   const full = count >= MAX_PACKAGES_PER_SHOW;
   return (
     <StatusTag size="sm" tone={count === 0 ? "muted" : "neutral"} title={full ? "Full" : undefined}>
-      <span aria-hidden className="font-mono-broadcast tracking-normal tabular-nums">
+      <span aria-hidden className="tabular-nums">
         {count}/{MAX_PACKAGES_PER_SHOW}
       </span>
       <span className="sr-only">
@@ -72,7 +74,7 @@ function HoldButton({ show, hold }: { show: ShowView; hold: ShowHoldControls }) 
       type="button"
       size="sm"
       variant="ghost"
-      className="h-10 px-2 text-xs text-muted-foreground"
+      className="px-2 text-muted-foreground max-md:h-11"
       disabled={busy}
       title={held ? "Release: auto-assign can fill this show again" : "Hold this show for one without a file yet"}
       onClick={() => (held ? hold.onRelease(show.date) : hold.onHold(show))}
@@ -92,8 +94,7 @@ function ShowTossButton({ show, busy, onToss }: { show: ShowView; busy: boolean;
       type="button"
       size="sm"
       variant="ghost"
-      // Icon only: the date column has no room for another label beside Next, the count and Hold.
-      className={cn("h-10 w-10 px-0", hasToss ? "text-foreground" : "text-muted-foreground")}
+      className={cn("w-9 px-0 max-md:h-11 max-md:w-11", hasToss ? "text-foreground" : "text-muted-foreground")}
       disabled={busy}
       title={hasToss ? `Toss: ${show.toss}` : "Add a toss for this show's teleprompter"}
       onClick={() => onToss(show)}
@@ -133,28 +134,34 @@ function ShowRow({
   const nextTag = show.isNext ? (show.relative === "Today" ? "Today" : "Next") : null;
   const subline = show.specialName ?? (nextTag === "Today" ? null : show.relative);
   const dropHere = over && accepting;
+  const slotActive = dragActive && accepting;
 
   return (
     <li
       id={showAnchorId(show.date)}
+      data-settle
       tabIndex={-1}
       {...dropProps}
       className={cn(
-        "grid scroll-mt-24 grid-cols-1 gap-x-4 gap-y-3 p-4 outline-none transition-[background-color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-2 @min-[59rem]:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)] @min-[59rem]:items-stretch",
-        dropHere && "bg-primary/5 ring-2 ring-inset ring-[var(--brand-green)]/60",
+        "relative grid scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-lg px-2.5 py-3 outline-none transition-[background-color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-ring md:px-4 @min-[54rem]:grid-cols-[13rem_minmax(0,1fr)_auto]",
+        dropHere && "bg-selected",
         dragActive && !accepting && "opacity-60",
-        highlighted && !dropHere && "ring-2 ring-inset ring-[var(--brand-green)]"
+        highlighted && !dropHere && "ring-2 ring-accent"
       )}
     >
-      {/* Stack the date above the two slots until the queue itself has room for three columns. */}
-      <div className="flex min-h-8 min-w-0 items-center justify-between gap-3 md:col-span-2 @min-[59rem]:col-span-1 @min-[59rem]:flex-col @min-[59rem]:items-start @min-[59rem]:justify-center @min-[59rem]:gap-1.5">
-        <div className="min-w-0">
-          <h3 className="break-words text-base font-semibold leading-snug text-foreground" title={show.dateLabel}>
-            {show.dateLabel}
-          </h3>
+      <div className="min-w-0">
+        <h3 className="break-words text-[15px] font-semibold leading-snug text-foreground" title={show.dateLabel}>
+          {show.dateLabel}
+        </h3>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
+          {nextTag ? (
+            <StatusTag size="sm" tone="success">
+              {nextTag}
+            </StatusTag>
+          ) : null}
           {subline ? (
-            <p
-              className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
+            <span
+              className="flex min-w-0 items-center gap-1"
               title={
                 show.specialName
                   ? `${show.specialName}. ${canEdit ? "Auto-assign skips special shows. Drag a package here." : "Special show."}`
@@ -164,14 +171,7 @@ function ShowRow({
               {show.specialName ? <Star className="h-3 w-3 shrink-0" aria-hidden /> : null}
               {show.specialName ? <span className="sr-only">Special show: </span> : null}
               <span className="break-words">{subline}</span>
-            </p>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {nextTag ? (
-            <StatusTag size="sm" tone="success">
-              {nextTag}
-            </StatusTag>
+            </span>
           ) : null}
           {/* Phones: an empty show is just this line (no drop slot, since touch can't drag; Move is the phone path). */}
           {count === 0 ? (
@@ -182,24 +182,39 @@ function ShowRow({
           <span className={cn("flex", count === 0 && "max-md:hidden")}>
             <ShowCount count={count} />
           </span>
-          {onShowToss ? <ShowTossButton show={show} busy={busyDate === show.date} onToss={onShowToss} /> : null}
-          {hold ? <HoldButton show={show} hold={hold} /> : null}
         </div>
       </div>
 
-      {show.rows.map((row) => (
-        <div key={row.id} className="min-w-0">
-          {renderRow(row)}
-        </div>
-      ))}
+      {/* The two slots sit under the date until the queue has room for one line. */}
+      <div
+        className={cn(
+          "grid min-w-0 grid-cols-1 gap-2 @max-[54rem]:order-last @max-[54rem]:col-span-2",
+          count === 0 && "max-md:hidden",
+          count === 1 && canEdit && "md:grid-cols-[minmax(0,1fr)_9.5rem]"
+        )}
+      >
+        {show.rows.map((row) => (
+          <div key={row.id} className="min-w-0">
+            {renderRow(row)}
+          </div>
+        ))}
+        {count === 0 ? (
+          <EmptySlot active={slotActive} className="flex">
+            {canEdit ? (dropHere ? "Drop here" : "Drop a package here") : "No package yet"}
+          </EmptySlot>
+        ) : null}
+        {count === 1 && canEdit ? (
+          <EmptySlot active={slotActive} className="hidden md:flex">
+            {dropHere ? "Drop here" : "Room for one more"}
+          </EmptySlot>
+        ) : null}
+      </div>
 
-      {count === 0 ? (
-        <EmptySlot className="hidden md:col-span-2 md:flex @min-[59rem]:min-h-14">
-          {canEdit ? (dropHere ? "Drop here" : "Drop a package here") : "No package yet"}
-        </EmptySlot>
-      ) : null}
-      {count === 1 && canEdit ? (
-        <EmptySlot className="hidden md:flex">{dropHere ? "Drop here" : "Room for one more"}</EmptySlot>
+      {onShowToss || hold ? (
+        <div className="flex items-center justify-end">
+          {onShowToss ? <ShowTossButton show={show} busy={busyDate === show.date} onToss={onShowToss} /> : null}
+          {hold ? <HoldButton show={show} hold={hold} /> : null}
+        </div>
       ) : null}
     </li>
   );
@@ -220,6 +235,7 @@ export function ShowRundown({
   highlightDate,
   canDropOn,
   showDropProps,
+  listRef,
   renderRow
 }: {
   shows: ShowView[];
@@ -235,10 +251,11 @@ export function ShowRundown({
   highlightDate: string | null;
   canDropOn: (date: string) => boolean;
   showDropProps: (date: string) => ShowDropProps;
+  listRef: RefObject<HTMLOListElement | null>;
   renderRow: (row: QueueRow) => ReactNode;
 }) {
   return (
-    <ol aria-label="Upcoming shows" className="divide-y divide-border overflow-hidden border border-border bg-card">
+    <ol ref={listRef} aria-label="Upcoming shows" className="space-y-0.5 rounded-xl bg-card p-1.5 md:p-2">
       {shows.map((show) => (
         <ShowRow
           key={show.date}

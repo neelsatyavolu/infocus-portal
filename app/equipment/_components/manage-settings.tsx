@@ -35,7 +35,7 @@ export function ManageSettings({
   onRemoveManager: (userId: string) => void;
 }) {
   return (
-    <div className="grid items-stretch gap-5 lg:grid-cols-2">
+    <div className="grid items-stretch gap-4 lg:grid-cols-2">
       <Panel
         divided
         title="Managers"
@@ -59,7 +59,7 @@ export function ManageSettings({
               {data.managers.map((row) => {
                 const label = hubLabel(row.user);
                 return (
-                  <li key={row.id} className="flex min-h-12 items-center gap-3 py-2">
+                  <li key={row.id} className="flex min-h-14 items-center gap-3 py-2">
                     <div className="min-w-0 flex-1">
                       <p className="break-words text-sm text-foreground">{label}</p>
                       <p className="text-xs text-muted-foreground">Added {formatShortDate(row.createdAt)}</p>
@@ -69,7 +69,7 @@ export function ManageSettings({
                         type="button"
                         variant="destructive-quiet"
                         size="sm"
-                        className="max-md:h-10"
+                        className="-mr-3 max-md:h-control"
                         aria-label={`Remove ${label}`}
                         disabled={busy}
                         onClick={() => onRemoveManager(row.userId)}

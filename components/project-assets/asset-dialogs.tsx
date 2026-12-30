@@ -3,6 +3,7 @@
 import type { FormEvent, ReactNode } from "react";
 import { Alert } from "@/components/kit/alert";
 import { Field, fieldClass } from "@/components/kit/field";
+import { Unfold } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -56,15 +57,21 @@ function FormDialog({
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
           {children}
-          {error ? <Alert tone="danger" compact>{error}</Alert> : null}
-          <DialogFooter className="gap-2">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={busy || submitDisabled}>
-              {busy ? busyLabel : submitLabel}
-            </Button>
-          </DialogFooter>
+          <div>
+            <Unfold open={Boolean(error)}>
+              <Alert tone="danger" compact className="mb-4">
+                {error}
+              </Alert>
+            </Unfold>
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={busy || submitDisabled}>
+                {busy ? busyLabel : submitLabel}
+              </Button>
+            </DialogFooter>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
@@ -201,9 +208,9 @@ export function MoveIntoVersionDialog({
       onCancel={onCancel}
       onSubmit={onSubmit}
     >
-      <dl className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-x-3 rounded-md border border-border px-3 py-2.5">
-        <dt className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">Moving</dt>
-        <dd className="min-w-0 truncate text-sm font-semibold text-foreground">{sourceTitle ?? "Selected package"}</dd>
+      <dl className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-x-3 rounded-lg bg-fill px-4 py-3">
+        <dt className="text-[13px] font-medium text-muted-foreground">Moving</dt>
+        <dd className="min-w-0 truncate text-sm font-medium text-foreground">{sourceTitle ?? "Selected package"}</dd>
       </dl>
       <Field label="Correct package" htmlFor="move-into-version-target">
         <Select value={targetId} onValueChange={onTargetChange} disabled={busy || candidates.length === 0}>

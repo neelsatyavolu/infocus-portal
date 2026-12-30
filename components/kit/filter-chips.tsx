@@ -18,10 +18,8 @@ export type FilterChipOption<T extends string> = {
 };
 
 /**
- * Single-select filter chips with mono counts (Needs you 3 · Pending 5 · All 12). The selected
- * chip uses the InFocus Green fill. One row that scrolls sideways on phones and wraps from sm.
- * Chips match the other controls of their row: `md` (36px, default) beside h-9 buttons in a
- * Toolbar, `sm` (32px) in a panel header, `touch` 40px on phones and 36px from md.
+ * Single-select filter chips with counts (Needs you 3 · Pending 5 · All 12). Round, well fill;
+ * the chosen one is the action color. One row that scrolls sideways on phones and wraps from sm.
  * The row sizes itself (`h-auto!`), so a parent ActionBar/Toolbar never clips it when it wraps.
  * To remember the choice, keep `value` in useRememberedState.
  */
@@ -62,19 +60,19 @@ export function FilterChips<T extends string>({
             title={option.title}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               CONTROL_HEIGHT[size],
               active
-                ? "border-transparent bg-[var(--brand-fill)] font-medium text-[var(--on-brand)]"
-                : "border-input text-[var(--ink-text)] hover:bg-[var(--ink-3)] hover:text-foreground"
+                ? "bg-primary font-medium text-primary-foreground"
+                : "bg-fill text-subtle hover:bg-fill-hover hover:text-foreground"
             )}
           >
             {option.label}
             {option.count !== undefined ? (
               <span
                 className={cn(
-                  "font-mono-broadcast text-[11px] tabular-nums",
-                  active ? "opacity-80" : option.tone ? toneTextClass(option.tone) : "text-muted-foreground"
+                  "text-xs",
+                  active ? "opacity-70" : option.tone ? toneTextClass(option.tone) : "text-muted-foreground"
                 )}
               >
                 {formatCount(option.count)}

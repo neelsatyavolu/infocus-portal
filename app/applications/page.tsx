@@ -18,7 +18,6 @@ export default async function ApplicationsHomePage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="InFocus leadership"
         title="Applications"
         description={
           viewer.isReviewer

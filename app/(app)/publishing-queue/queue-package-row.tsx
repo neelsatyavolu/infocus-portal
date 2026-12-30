@@ -1,22 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowUpRight,
-  CalendarDays,
-  ChevronRight,
-  Download,
-  GripVertical,
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  PlayCircle,
-  ScrollText,
-  Trash2,
-  Upload,
-  UserPlus
-} from "lucide-react";
+import { AlertTriangle, ArrowUpRight, CalendarDays, ChevronRight, Download, GripVertical, MoreHorizontal, Pencil, PlayCircle, ScrollText, Trash2, Upload, UserPlus } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { ActionMenu, type MenuEntry } from "@/components/kit/menu";
 import { MediaThumb } from "@/components/kit/media";
 import { StatusTag } from "@/components/kit/status-tag";
@@ -37,7 +23,7 @@ function downloadFinalCut(rowId: string) {
   link.remove();
 }
 
-const ROW_BOX = "rounded-md border border-border bg-background p-2";
+const ROW_BOX = "rounded-lg bg-well p-2";
 /** Jump targets (summary tiles) take focus, so keyboard users land where the page scrolled. */
 const FOCUS_TARGET = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -127,9 +113,9 @@ export function QueuePackageRow({
         )}
       </p>
       {headline ? (
-        <p className="break-words text-[13px] leading-snug text-[var(--ink-text)]">{headline}</p>
+        <p className="break-words text-[13px] leading-snug text-subtle">{headline}</p>
       ) : null}
-      <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+      <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
         {/* Status only, never a control: producers open the package page from the ⋯ menu. */}
         <StatusTag size="sm" tone={status.tone} srLabel="YouTube: " title={`YouTube: ${statusLabel}`}>
           {statusLabel}
@@ -146,7 +132,7 @@ export function QueuePackageRow({
 
   // The whole message, as before the redesign: it is the only place a phone can read it.
   const errorLine = lastError ? (
-    <p className="col-span-full flex min-w-0 items-start gap-1.5 text-xs text-danger">
+    <p className="col-span-full flex min-w-0 items-start gap-1.5 text-[13px] text-danger">
       <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
       <span className="min-w-0 break-words">YouTube: {lastError}</span>
     </p>
@@ -161,8 +147,8 @@ export function QueuePackageRow({
         href={packageHref as never}
         className={cn(
           ROW_BOX,
-          "grid h-full min-h-11 scroll-mt-24 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          highlighted && "ring-2 ring-[var(--brand-green)]"
+          "grid h-full min-h-11 scroll-mt-24 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 transition-colors hover:bg-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          highlighted && "ring-2 ring-accent"
         )}
       >
         {thumb}
@@ -233,6 +219,7 @@ export function QueuePackageRow({
   return (
     <div
       id={anchorId}
+      data-settle
       tabIndex={-1}
       {...dropProps}
       className={cn(
@@ -240,9 +227,9 @@ export function QueuePackageRow({
         FOCUS_TARGET,
         "relative grid h-full scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 transition-[opacity,box-shadow]",
         dragging && "opacity-50",
-        highlighted && "ring-2 ring-[var(--brand-green)]",
+        highlighted && "ring-2 ring-accent",
         dropTarget &&
-          "ring-2 ring-[var(--brand-green)] before:absolute before:inset-x-0 before:-top-2 before:h-1 before:rounded-full before:bg-[var(--brand-green)]"
+          "ring-2 ring-accent before:absolute before:inset-x-0 before:-top-2 before:h-1 before:rounded-full before:bg-accent"
       )}
     >
       {/* The drag source: grip, thumbnail and text. The ⋯ menu sits outside it, so pressing it never starts a drag. */}
@@ -269,10 +256,10 @@ export function QueuePackageRow({
             aria-label={menuLabel}
             aria-busy={busy || undefined}
             title={menuLabel}
-            className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "max-md:h-10 max-md:w-10")}
+            className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "hover:bg-selected max-md:h-11 max-md:w-11")}
           >
             {busy ? (
-              <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />
+              <LensSpinner className="h-4 w-4" aria-hidden />
             ) : (
               <MoreHorizontal className="h-4 w-4" aria-hidden />
             )}

@@ -35,7 +35,7 @@ type Row = { keys?: string[][]; gesture?: string; action: string };
 
 function ShortcutRows({ rows, label, className }: { rows: Row[]; label: string; className?: string }) {
   return (
-    <dl aria-label={label} className={cn("grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 text-xs", className)}>
+    <dl aria-label={label} className={cn("grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 text-[13px]", className)}>
       {rows.map((row) => (
         <Fragment key={row.action}>
           <dt className="flex flex-wrap items-center gap-1 font-medium text-foreground">

@@ -94,7 +94,7 @@ export function revealVaultEntry(entryId: string) {
  */
 export function VaultBrowser(props: BrowserProps) {
   return (
-    <div className="overflow-clip border border-border bg-card">
+    <div className="overflow-clip rounded-xl bg-card">
       {props.layout === "accordion" ? <AccordionLayout {...props} /> : <SplitLayout {...props} />}
     </div>
   );
@@ -131,12 +131,11 @@ function SplitLayout({ access, layout, filters, canShare, selectedId, onSelect, 
   }
 
   return (
-    // --vault-toolbar-h: the list header's height (p-3 around an h-9 search, an 8px gap and the
-    // h-8 chips row, plus its 1px rule). The detail header beside it takes the same height, so
-    // their rules line up; on touch (or below lg) its website link is 40px, hence the taller value.
-    <div className="grid min-h-[min(60dvh,36rem)] grid-cols-[22rem_minmax(0,1fr)] [--vault-toolbar-h:6.75rem] lg:pointer-fine:[--vault-toolbar-h:6.3125rem]">
-      <div className="min-w-0 border-r border-border bg-background">
-        <div className="sticky top-[calc(var(--app-header-h,0px)+1.5rem)] z-10 flex min-h-[var(--vault-toolbar-h)] flex-col justify-center gap-2 border-b border-border bg-card p-3">
+    // --vault-toolbar-h: the list header's height (search, gap, chips row and its rule). The
+    // detail header beside it takes the same height, so their rules line up.
+    <div className="grid min-h-[min(60dvh,28rem)] grid-cols-[22rem_minmax(0,1fr)] [--vault-toolbar-h:7.5rem]">
+      <div className="min-w-0 border-r border-border">
+        <div className="sticky top-[calc(var(--app-header-h,0px)+1.5rem)] z-10 flex min-h-[var(--vault-toolbar-h)] flex-col justify-center gap-2.5 border-b border-border bg-card px-4 py-3">
           <VaultSearch
             value={filters.query}
             onChange={filters.setQuery}
@@ -190,13 +189,13 @@ function AccordionLayout({ access, filters, canShare, selectedId, onSelect, vers
   }
 
   return (
-    // Only the search sticks (p-3 around an h-10 / md:h-9 field, plus its 1px rule), so a
-    // phone keeps room for an open login; the chips and count scroll away with the list.
-    <div className="[--vault-toolbar-h:4.0625rem] md:[--vault-toolbar-h:3.8125rem]">
-      <div className="sticky top-[calc(var(--app-header-h,0px)+1.5rem)] z-10 border-b border-border bg-card p-3">
+    // Only the search sticks, so a phone keeps room for an open login; the chips and count
+    // scroll away with the list.
+    <div className="[--vault-toolbar-h:4.25rem]">
+      <div className="sticky top-[calc(var(--app-header-h,0px)+1.5rem)] z-10 bg-card px-4 pb-2 pt-4">
         <VaultSearch value={filters.query} onChange={filters.setQuery} size="touch" onKeyDown={onSearchKeyDown} />
       </div>
-      <div className="flex min-h-12 min-w-0 items-center gap-3 border-b border-border px-3 py-1">
+      <div className="flex min-h-12 min-w-0 items-center gap-3 border-b border-border px-4 pb-3 pt-1">
         <FilterAndCount filters={filters} canShare={canShare} size="touch" />
       </div>
       {filters.visible.length ? (

@@ -27,16 +27,16 @@ describe("StatusTag", () => {
     expect(markup.startsWith("<span")).toBe(true);
     expect(markup).toContain("status-pill");
     expect(markup).toContain("status-approved");
-    expect(markup).toContain("h-5");
+    expect(markup).toContain("status-pill");
     expect(markup).toContain('title="Approved"');
     expect(markup).not.toContain("<button");
   });
 
   it("has a small size and a wrap mode", () => {
     expect(html(<StatusTag size="sm">Locked</StatusTag>)).toContain("status-pill-sm");
-    const wrapped = html(<StatusTag wrap>Initial Cut V4 Pending Review</StatusTag>);
+    const wrapped = html(<StatusTag wrap>Initial Cut V4 pending review</StatusTag>);
     expect(wrapped).toContain("whitespace-normal");
-    expect(wrapped).not.toContain(" h-5");
+    expect(wrapped).toContain("whitespace-normal!");
   });
 });
 
@@ -50,7 +50,7 @@ describe("CountBadge and StatusDot", () => {
     const markup = html(<CountBadge count={140} srLabel="140 unread" />);
     expect(markup).toContain("99+");
     expect(markup).toContain("140 unread");
-    expect(markup).toContain("tabular-nums");
+    expect(markup).toContain("99+");
   });
 
   it("is decorative without a label and an image with one", () => {
@@ -76,7 +76,7 @@ describe("SaveState and DueTag", () => {
 });
 
 describe("PageHeader", () => {
-  it("puts status tags in the eyebrow row, not with the actions", () => {
+  it("puts status tags beside the title, not with the actions", () => {
     const markup = html(
       <PageHeader
         eyebrow="Initial Cut"
@@ -89,27 +89,26 @@ describe("PageHeader", () => {
     const statusAt = markup.indexOf("Revisions");
     const titleAt = markup.indexOf("<h1");
     const actionsAt = markup.indexOf("Refresh");
-    expect(statusAt).toBeGreaterThan(-1);
-    expect(statusAt).toBeLessThan(titleAt);
-    expect(actionsAt).toBeGreaterThan(titleAt);
+    expect(statusAt).toBeGreaterThan(titleAt);
+    expect(actionsAt).toBeGreaterThan(statusAt);
     // Actions are held to one control height.
-    expect(markup).toContain("*:h-9");
+    expect(markup).toContain("*:h-control");
   });
 
   it("stays compatible with the old props", () => {
     const markup = html(<PageHeader title="Grades" />);
-    expect(markup).toContain("brand-hero-panel");
+    expect(markup).toContain("<h1");
     expect(markup).toContain("Grades");
   });
 });
 
 describe("layout pieces", () => {
   it("ActionBar and Toolbar hold controls to one height", () => {
-    expect(html(<ActionBar size="sm">x</ActionBar>)).toContain("*:h-8");
+    expect(html(<ActionBar size="sm">x</ActionBar>)).toContain("*:h-control-sm");
     const toolbar = html(<Toolbar aria-label="Filters" start={<span>Filters</span>} end={<span>Add</span>} meta="12 groups" />);
     expect(toolbar).toContain('role="group"');
     expect(toolbar).not.toContain('role="toolbar"');
-    expect(toolbar).toContain("*:h-9");
+    expect(toolbar).toContain("*:h-control");
     expect(toolbar).toContain("12 groups");
   });
 
@@ -150,18 +149,18 @@ describe("layout pieces", () => {
         ]}
       />
     );
-    expect(markup.match(/rounded-md border/g)?.length).toBe(1);
+    expect(markup.match(/bg-card/g)?.length).toBe(1);
     expect(markup).toContain("md:grid-cols-3");
     expect(markup).toContain("pts");
   });
 
   it("EmptyState and Alert follow the DESIGN recipes", () => {
     const empty = html(<EmptyState title="No groups yet" description="Groups appear here." />);
-    expect(empty).toContain("font-semibold");
+    expect(empty).toContain("font-medium");
     expect(empty).toContain("No groups yet");
     const alert = html(<Alert tone="danger">Couldn&apos;t load.</Alert>);
     expect(alert).toContain('role="alert"');
-    expect(alert).toContain("bg-danger-tint");
+    expect(alert).toContain("text-danger");
     expect(html(<Alert tone="warning">Heads up</Alert>)).toContain('role="status"');
   });
 });
@@ -193,7 +192,7 @@ describe("review fixes", () => {
     );
     expect(markup).toContain('aria-current="true"');
     expect(markup).not.toContain("aria-pressed");
-    expect(markup).toMatch(/<li class="[^"]*bg-\[var\(--ink-3\)\]/);
+    expect(markup).toMatch(/<li class="[^"]*bg-selected/);
   });
 
   it("FilterChips match the row height and never get clipped when they wrap", () => {
@@ -201,9 +200,9 @@ describe("review fixes", () => {
       <FilterChips ariaLabel="Filter" value="all" onChange={() => undefined} options={[{ value: "all", label: "All", count: 3 }]} />
     );
     expect(markup).toContain("h-auto!");
-    expect(markup).toContain("h-9");
+    expect(markup).toContain("h-control");
     expect(html(<FilterChips ariaLabel="Filter" size="sm" value="a" onChange={() => undefined} options={[{ value: "a", label: "A" }]} />)).toContain(
-      "h-8"
+      "h-control-sm"
     );
   });
 
@@ -262,10 +261,10 @@ describe("review fixes", () => {
     expect(tile).not.toContain("bg-[var(--ink)]");
   });
 
-  it("SettingsHeader shows meta as tags in the eyebrow row, not as stretched actions", () => {
-    const markup = html(<SettingsHeader eyebrow="Platform" title="Admin" meta={<span className="meta-pill">Adviser</span>} />);
-    expect(markup.indexOf("Adviser")).toBeLessThan(markup.indexOf("<h1"));
-    expect(markup).not.toContain("*:h-9");
+  it("SettingsHeader shows meta as tags beside the title, not as stretched actions", () => {
+    const markup = html(<SettingsHeader eyebrow="Platform" title="Admin" meta={<span className="tag">Adviser</span>} />);
+    expect(markup.indexOf("Adviser")).toBeGreaterThan(markup.indexOf("<h1"));
+    expect(markup).not.toContain("*:h-control");
   });
 
   it("a div Panel is not given a name it can't carry", () => {

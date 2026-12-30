@@ -13,18 +13,16 @@ import {
 import { cn } from "@/src/lib/utils";
 
 /**
- * THE status tag (DESIGN.md §10): 4px radius, 11px caps label, tint by tone. Use it for every
- * status — stage, approval, revisions, locked, due, live, saved — beside a title or in a row's
- * status slot. Never put status in an actions row and never make it button-sized.
- * A <span>, so it can sit inside headings, paragraphs and the PageHeader eyebrow.
- * Note: `.status-pill` is unlayered CSS, so a className that changes display, padding or
- * white-space needs `!` (or wrap the tag in a span and style the span).
+ * THE state mark (DESIGN.md §10): a 7px dot, or a small icon, in the state color, then the word in
+ * primary text. No filled badge. Use it for every status (stage, approval, locked, due, live,
+ * saved) beside a title or in a row's status slot, never in an actions row.
+ * A <span>, so it can sit inside headings and paragraphs. The look is `.status-pill` in
+ * globals.css, which is unlayered: a className that changes display or white-space needs `!`.
  */
 export function StatusTag({
   tone = "neutral",
   size = "md",
   icon,
-  dot = false,
   spinner = false,
   title,
   srLabel,
@@ -33,11 +31,11 @@ export function StatusTag({
   children
 }: {
   tone?: StatusToneInput;
-  /** md: 20px tall, 11px text (default). sm: 18px tall, 10px text, for dense rows and nav. */
+  /** md: 13px text (default). sm: 12px, for dense rows and nav. */
   size?: "sm" | "md";
-  /** 12px leading icon. */
+  /** Leading icon in the state color; replaces the dot. */
   icon?: KitIcon | ReactNode;
-  /** Small leading dot in the text color (the `live` tone already draws its red dot). */
+  /** Kept for old call sites: every tag without an icon draws its dot. */
   dot?: boolean;
   /** Leading spinner, for "Saving…" style states. */
   spinner?: boolean;
@@ -55,19 +53,16 @@ export function StatusTag({
     <span
       title={title ?? (typeof children === "string" ? children : undefined)}
       className={cn(
-        // Element icons (`icon={<Lock />}`) get the same 12px as component icons.
-        "status-pill max-w-full shrink-0 align-middle leading-none [&>svg]:size-3",
+        "status-pill max-w-full shrink-0 align-middle [&>svg]:size-3.5",
         size === "sm" && "status-pill-sm",
-        // `.status-pill` is unlayered CSS, so overriding its nowrap/padding needs `!`.
-        wrap ? "whitespace-normal! py-1! leading-tight" : size === "sm" ? "h-[18px]" : "h-5",
+        wrap && "whitespace-normal!",
         statusTagClass(resolved),
         className
       )}
     >
       {srLabel ? <span className="sr-only">{srLabel}</span> : null}
       {spinner ? <Spinner size="sm" /> : null}
-      {!spinner && icon ? renderIcon(icon, "h-3 w-3") : null}
-      {dot && resolved !== "live" ? <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" /> : null}
+      {!spinner && icon ? renderIcon(icon, "h-3.5 w-3.5") : null}
       <span className={cn("min-w-0", !wrap && "truncate")}>{children}</span>
     </span>
   );
@@ -79,17 +74,16 @@ export const StatusBadge = StatusTag;
 export type StatusDotTone = "new" | "warning" | "danger" | "live" | "neutral";
 
 const DOT_CLASS: Record<StatusDotTone, string> = {
-  new: "bg-[var(--brand-green)]",
-  warning: "bg-[var(--brand-amber)]",
-  danger: "bg-[var(--danger-text)]",
-  // The rec-dot pulse without the unlayered .rec-dot class (which would force 8px).
-  live: "bg-[var(--brand-red)] motion-safe:animate-[rec-pulse_1.6s_cubic-bezier(0.65,0,0.35,1)_infinite]",
+  new: "bg-foreground",
+  warning: "bg-warning",
+  danger: "bg-danger",
+  live: "bg-[var(--brand-red)] motion-safe:animate-[rec-pulse_1.8s_ease-in-out_infinite]",
   neutral: "bg-muted-foreground"
 };
 
 /**
  * A small "something happened" mark for the sidebar rail, phone tabs, tabs and list rows.
- * `new` (green) for unread or new items, `warning` for due soon, `danger` for revisions or
+ * `new` (primary text color) for unread or new items, `warning` for due soon, `danger` for revisions or
  * overdue, `live` (Record Red, pulsing) only for something on air right now.
  */
 export function StatusDot({
@@ -122,19 +116,18 @@ export function StatusDot({
 export type CountBadgeTone = "brand" | "onBrand" | "neutral" | "warning" | "danger" | "quiet";
 
 const COUNT_CLASS: Record<CountBadgeTone, string> = {
-  brand: "bg-[var(--brand-fill)] text-[var(--on-brand)]",
-  onBrand: "bg-[var(--on-brand)] text-[var(--brand-fill)]",
-  neutral: "bg-[var(--ink-3)] text-foreground",
-  warning: "bg-[rgb(242_165_22/0.16)] text-[var(--brand-amber)]",
-  danger: "bg-[var(--danger)] text-[var(--on-brand)]",
-  quiet: "bg-transparent px-0 text-[var(--brand-green)]"
+  brand: "bg-primary text-primary-foreground",
+  onBrand: "bg-primary text-primary-foreground",
+  neutral: "bg-selected text-foreground",
+  warning: "bg-selected text-warning",
+  danger: "bg-selected text-danger",
+  quiet: "bg-transparent px-0 text-muted-foreground"
 };
 
 /**
- * A count for nav items, tabs, list headers and icon-button corners: Geist Mono, tabular,
- * 11px, 4px radius, "99+" past the cap. Renders nothing below 1 unless `showZero`.
- * `brand` for unread/needs-you, `onBrand` on an active green item, `neutral` for plain totals,
- * `quiet` for a bare green number (the mockup's sidebar counts).
+ * A count for nav items, tabs, list headers and icon-button corners: round,
+ * 11px, "99+" past the cap. Renders nothing below 1 unless `showZero`.
+ * `brand` for unread or waiting on you, `neutral` for plain totals, `quiet` for a bare number.
  */
 export function CountBadge({
   count,
@@ -156,7 +149,7 @@ export function CountBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-sm px-1 font-mono-broadcast text-[11px] font-medium leading-none tabular-nums",
+        "inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-medium leading-none",
         COUNT_CLASS[tone],
         className
       )}

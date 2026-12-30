@@ -22,7 +22,7 @@ type CastCountsDialogProps = {
 type RosterFilter = "all" | "no-anchors" | "no-pa";
 
 const COLUMN_COUNT = 3;
-const HEAD_CLASS = "h-8 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
+const HEAD_CLASS = "h-8 text-[13px] font-medium text-muted-foreground";
 
 function splitColumns<T>(items: T[], columnCount: number): T[][] {
   if (items.length === 0) return Array.from({ length: columnCount }, () => []);
@@ -34,7 +34,7 @@ function CountCell({ value }: { value: number }) {
   return (
     <td
       className={cn(
-        "w-10 text-right font-mono-broadcast text-[13px] tabular-nums",
+        "w-10 text-right text-[13px] tabular-nums",
         value === 0 ? "text-muted-foreground" : "font-medium text-foreground"
       )}
     >
@@ -159,7 +159,7 @@ export function CastCountsDialog({ open, onOpenChange }: CastCountsDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-3xl gap-5 overflow-y-auto sm:rounded-md">
+      <DialogContent className="max-h-[90dvh] max-w-3xl gap-5 overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-balance">Anchors & PA</DialogTitle>
           <DialogDescription className="text-pretty">

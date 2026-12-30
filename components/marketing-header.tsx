@@ -30,15 +30,12 @@ function marketingNavItems(): MarketingNavItem[] {
   ];
 }
 
-/** Desktop nav link: plain text, with the hub-tabs 2px green underline on the header's bottom line. */
+/** Desktop nav link: plain text, on the selected plane when it is the current page. */
 function DesktopNavLink({ item, active }: { item: MarketingNavItem; active: boolean }) {
   const className = cn(
-    "relative inline-flex h-10 rounded-md hover:bg-[var(--ink-3)] items-center gap-1 whitespace-nowrap px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-    active ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
+    "inline-flex h-9 items-center rounded-md hover:bg-well gap-1 whitespace-nowrap px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    active ? "bg-selected font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
   );
-  const underline = active ? (
-    <span aria-hidden className="absolute inset-x-3 -bottom-px h-0.5 bg-[var(--brand-green)]" />
-  ) : null;
 
   if (item.external) {
     return (
@@ -46,7 +43,6 @@ function DesktopNavLink({ item, active }: { item: MarketingNavItem; active: bool
         {item.label}
         <ArrowUpRight className="h-4 w-4 opacity-60" aria-hidden />
         <span className="sr-only"> (opens in a new tab)</span>
-        {underline}
       </a>
     );
   }
@@ -54,14 +50,13 @@ function DesktopNavLink({ item, active }: { item: MarketingNavItem; active: bool
   return (
     <Link href={item.href as Route} prefetch={item.prefetch} aria-current={active ? "page" : undefined} className={className}>
       {item.label}
-      {underline}
     </Link>
   );
 }
 
 /**
  * The public header: wordmark, the site nav right after it (xl and up), and on the right the
- * account controls, then the menu toggle (below xl). Every control is h-9 in a 56px row that
+ * account controls, then the menu toggle (below xl). Every control is one height in a 56px row that
  * shares the page column's edges. The session part streams in, so the page doesn't wait on it.
  */
 export function MarketingHeader({ active = "home" }: MarketingHeaderProps) {
@@ -70,10 +65,10 @@ export function MarketingHeader({ active = "home" }: MarketingHeaderProps) {
   const toolItems = items.filter((item) => item.group === "tools");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card pt-[env(safe-area-inset-top)]">
-      <div className={cn(PUBLIC_CONTAINER, "flex h-14 items-center gap-3 xl:h-[72px]")}>
+    <header className="sticky top-0 z-50 bg-background pt-[env(safe-area-inset-top)]">
+      <div className={cn(PUBLIC_CONTAINER, "flex h-14 items-center gap-3 xl:h-16")}>
         <Link href="/" aria-label="InFocus Portal home" className="inline-flex shrink-0 items-center text-foreground">
-          <BrandWordmark className="h-9 w-[128px] object-cover" priority />
+          <BrandWordmark className="h-control w-[128px] object-cover" priority />
         </Link>
 
         <nav aria-label="Site" className="ml-6 hidden items-center xl:flex">
@@ -87,7 +82,7 @@ export function MarketingHeader({ active = "home" }: MarketingHeaderProps) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <Suspense fallback={<div className="h-9 w-24" aria-hidden />}>
+          <Suspense fallback={<div className="h-control w-24" aria-hidden />}>
             <HeaderAccount />
           </Suspense>
           <MarketingMobileNav

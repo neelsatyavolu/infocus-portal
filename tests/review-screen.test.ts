@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   buildThreads,
   filterCounts,
@@ -11,7 +11,7 @@ import {
   type ReviewComment,
   type ReviewVersion
 } from "@/components/review/comment-utils";
-import { canShowQuickGradesForFolder, normalizeQuickGradePoints, parseCycleFromProjectName } from "@/components/review/quick-grades";
+import { canShowQuickGradesForFolder, fetchQuickGradeRows, normalizeQuickGradePoints, parseCycleFromProjectName } from "@/components/review/quick-grades";
 import { reviewShortcutForKey, shouldHandleReviewShortcut, type ShortcutEventLike } from "@/components/review/review-hotkeys";
 import { isVersionNewSince, markSeen, versionBaseline } from "@/components/review/use-review-seen";
 
@@ -173,8 +173,22 @@ describe("quick grades rules", () => {
   it("reads the cycle from the project name and shows only in Final Cut folders", () => {
     expect(parseCycleFromProjectName("Package Cycle 2")).toBe(2);
     expect(parseCycleFromProjectName("Package Cycle 9")).toBeNull();
+    // The Portal names its own projects "Cycle N", with a folder per group; semester 2 is stored after 1.
+    expect(parseCycleFromProjectName("Cycle 3")).toBe(3);
+    expect(parseCycleFromProjectName("Cycle 5")).toBe(5);
+    expect(parseCycleFromProjectName("Spring Promo")).toBeNull();
+    expect(parseCycleFromProjectName("Bicycle 2")).toBeNull();
     expect(canShowQuickGradesForFolder("Final Cut")).toBe(true);
+    expect(canShowQuickGradesForFolder("Airport Day/Final Cut")).toBe(true);
     expect(canShowQuickGradesForFolder("Initial Cut")).toBe(false);
+    expect(canShowQuickGradesForFolder("Airport Day/Initial Cut")).toBe(false);
+  });
+
+  it("refuses rows for another cycle, so a past semester's cut can't be graded with this semester's rows", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ data: { activeCycleNumber: 4, rows: [] } }));
+    await expect(fetchQuickGradeRows(2)).rejects.toThrow("Cycle 2 isn't open for grading");
+    await expect(fetchQuickGradeRows(4)).resolves.toEqual([]);
+    vi.unstubAllGlobals();
   });
 
   it("clamps points and treats blanks as empty", () => {

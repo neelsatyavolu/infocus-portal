@@ -11,6 +11,7 @@ import { SettingsPanel, SettingsSection } from "@/components/settings-layout";
 import { cn } from "@/src/lib/utils";
 import { COLUMN_LABEL_CLASS, ROW_ACTION_CLASS, When } from "./admin-ui";
 import { errorText, type PlatformAccessRequest, type PlatformAccessRequestStatus, type ReportMessage } from "./admin-types";
+import { useRowMotion } from "@/components/public-entry/motion";
 
 const STATUS_TAG: Record<PlatformAccessRequestStatus, { label: string; tone: "warning" | "success" | "danger"; icon: typeof Clock3 }> = {
   PENDING: { label: "Pending", tone: "warning", icon: Clock3 },
@@ -19,7 +20,7 @@ const STATUS_TAG: Record<PlatformAccessRequestStatus, { label: string; tone: "wa
 };
 
 /** Name | time | actions (or status). Pending and reviewed rows share it, so times line up. */
-const ROW_GRID = "grid gap-x-4 gap-y-2 px-4 py-3 md:px-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(9rem,15rem)_10.5rem] @3xl:items-center";
+const ROW_GRID = "grid gap-x-4 gap-y-2 px-4 py-3 md:px-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(9rem,15rem)_10.5rem] @3xl:items-center";
 
 function Who({ entry, extra }: { entry: PlatformAccessRequest; extra?: ReactNode }) {
   return (
@@ -51,6 +52,7 @@ export function AccessRequestsSection({
   const [confirmApproveAll, setConfirmApproveAll] = useState(false);
   const [showReviewed, setShowReviewed] = useState(false);
   const reviewedId = useId();
+  const rowsRef = useRowMotion<HTMLUListElement>();
 
   const pending = useMemo(
     () =>
@@ -168,8 +170,8 @@ export function AccessRequestsSection({
     >
       <SettingsPanel>
         {pending.length === 0 ? (
-          <p className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground md:px-5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+          <p className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground md:px-6">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             No one is waiting for access.
           </p>
         ) : (
@@ -180,7 +182,7 @@ export function AccessRequestsSection({
               <span className={cn(COLUMN_LABEL_CLASS, "text-right")}>Requested</span>
               <span />
             </div>
-            <ul aria-label="Waiting for access" className="divide-y divide-border">
+            <ul ref={rowsRef} aria-label="Waiting for access" className="divide-y divide-border">
               {pending.map((entry) => {
                 const deciding = decidingId === entry.id;
                 const who = entry.name ?? entry.email;
@@ -235,7 +237,6 @@ export function AccessRequestsSection({
           />
         ) : null}
 
-        {/* Rendered only while open: divide-y lines every child but the last, and a hidden last child would leave a double edge. */}
         {reviewed.length > 0 && showReviewed ? (
           <div id={reviewedId} className="max-h-[360px] overflow-auto">
             {/* Sticky inside the scroll box, so the columns stay named while the list scrolls. */}

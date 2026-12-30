@@ -168,17 +168,10 @@ export default function SubmittedAnnouncementsClient({ canInvite }: { canInvite:
   return (
     <div className="route-enter space-y-6">
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow={
-          <>
-            <Megaphone className="size-4" aria-hidden />
-            From the public form
-          </>
-        }
         title="Submitted announcements"
         description={
           data ? (
-            <span className="tabular-nums">
+            <span>
               {airCountsLine}
               {retrievedAt ? ` · Updated ${retrievedAt}` : null}
             </span>
@@ -187,7 +180,7 @@ export default function SubmittedAnnouncementsClient({ canInvite }: { canInvite:
           ) : null
         }
         actions={
-          <Link href={"/submit-announcement" as never} className={buttonVariants({ className: "max-sm:h-10" })}>
+          <Link href={"/submit-announcement" as never} className={buttonVariants()}>
             <Plus className="h-4 w-4" />
             Submit announcement
           </Link>
@@ -229,7 +222,7 @@ export default function SubmittedAnnouncementsClient({ canInvite }: { canInvite:
           deletingId={deletingId}
           deleteDisabled={refreshing}
           empty={
-            <div className="rounded-md border border-border bg-card">
+            <div className="rounded-xl bg-card">
               <EmptyState
                 size="page"
                 icon={Megaphone}
@@ -245,7 +238,7 @@ export default function SubmittedAnnouncementsClient({ canInvite }: { canInvite:
           }
         />
       ) : message ? (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <ErrorState
             size="page"
             title="Couldn't load submitted announcements"

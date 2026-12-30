@@ -35,31 +35,32 @@ export function ExecutiveHome({
   const show = dashboard.showDays?.find((day) => day.kind === "SHOW");
   const broadcast = show && (show.dateKey === today ? "Today’s show" : `Next show on ${show.dateLabel}`);
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 [&>header]:mb-8">
       <HomeHero firstName={firstName} now={now} actions={<ShowLinks />}>
-        {show ? [broadcast, show.anchors.join(" and ") || "Anchors needed"].join(" · ") : nextDeadlineLine(dashboard.deadlines)}
-        <p className="mt-1 text-sm">
+        <p>{show ? [broadcast, show.anchors.join(" and ") || "Anchors needed"].join(" · ") : nextDeadlineLine(dashboard.deadlines)}</p>
+        <p>
           {dashboard.cycleNumber !== null && `Cycle ${cycleNumberInSemester(dashboard.cycleNumber)} · `}
-          <a className="hover:underline" href="#home-needs">{dashboard.needs.length} awaiting your attention</a>
+          <a className="text-accent underline-offset-4 hover:underline" href="#home-needs">{dashboard.needs.length} awaiting your attention</a>
           {dashboard.overview?.behind ? ` · ${dashboard.overview.behind} behind schedule` : null}
         </p>
       </HomeHero>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.86fr)_minmax(22rem,1fr)]">
-        <ExecutiveReviewPanel rows={dashboard.reviewQueue} now={now} />
-        <ExecutiveWeekPanel deadlines={dashboard.deadlines} events={dashboard.events} today={today} />
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ExecutiveNeedsPanel className="scroll-mt-24" needs={dashboard.needs} failed={dashboard.failed} now={now} />
-        <ExecutiveGradingPanel rows={dashboard.gradingQueue} gradersLoaded={dashboard.gradersLoaded} />
+      {/* Two independent columns, so a long list never leaves a half-empty card beside it. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.86fr)_minmax(21rem,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4 *:h-auto *:last:flex-1">
+          <ExecutiveReviewPanel rows={dashboard.reviewQueue} now={now} />
+          <ExecutiveNeedsPanel className="scroll-mt-24" needs={dashboard.needs} failed={dashboard.failed} now={now} />
+          <ExecutiveGradingPanel rows={dashboard.gradingQueue} gradersLoaded={dashboard.gradersLoaded} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 *:h-auto *:last:flex-1">
+          <ExecutiveWeekPanel deadlines={dashboard.deadlines} events={dashboard.events} today={today} />
+          <ExecutiveLivestreamsPanel rows={dashboard.livestreams} />
+          <ExecutiveActivityPanel entries={dashboard.activity} now={now} />
+        </div>
       </div>
       <ExecutiveOverviewPanel overview={dashboard.overview} />
       <ExecutiveShowsPanel rows={dashboard.showDays} />
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
-        <ExecutiveLivestreamsPanel rows={dashboard.livestreams} />
-        <ExecutiveActivityPanel entries={dashboard.activity} now={now} />
-      </div>
 
-      <section aria-labelledby="home-projects-heading" className="pt-2">
+      <section aria-labelledby="home-projects-heading" className="pt-8">
         {projects}
       </section>
     </div>

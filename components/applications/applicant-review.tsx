@@ -18,6 +18,8 @@ import { ordinal } from "@/src/lib/applications/desk";
 import { aiScoreMax } from "@/src/lib/applications/config";
 import { formatPacific } from "@/src/lib/applications/format";
 import type { ApplicationDetail } from "@/src/server/applications/review";
+import { Disclosure } from "@/components/kit/disclosure";
+import { SmoothHeight } from "@/components/public-entry/motion";
 
 /** One applicant, for reviewers: answers beside the rough cut, AI read, votes, notes and interview prep. */
 export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
@@ -26,12 +28,12 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
   const manager = config.kind === "manager";
 
   return (
-    <div className="space-y-5">
-      {/* A plain header (not a second hero) so the pane's top edge lines up with the applicant list. */}
+    <div className="space-y-4">
+      {/* A plain header, not a second page title. */}
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 space-y-1">
-          <div className="flex min-h-8 flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold leading-tight tracking-[-0.01em]">{application.name}</h2>
+          <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 className="text-xl font-semibold leading-tight">{application.name}</h2>
             {application.isMock ? <StatusTag tone="review">Mock</StatusTag> : null}
             {application.status === "SUBMITTED" ? <StatusTag tone="success">Submitted</StatusTag> : <StatusTag tone="warning">Draft</StatusTag>}
             {detail.interviewSlot ? <StatusTag tone="info">Interview {detail.interviewSlot}</StatusTag> : null}
@@ -44,8 +46,8 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
 
       <OverviewNote key={application.id} applicationId={application.id} initial={detail.overviewNote} />
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
-        <div className="space-y-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="min-w-0 space-y-4">
           <Panel title="Application">
             <ApplicationSummary answers={application.answers} config={config} videoUrl={application.videoUrl} hideCut aiDetection={detail.aiDetection} />
           </Panel>
@@ -59,7 +61,7 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
           )}
         </div>
 
-        <div className="space-y-5 xl:sticky xl:top-[calc(var(--app-header-h,0px)+1rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] xl:overflow-y-auto">
+        <div className="min-w-0 space-y-4 xl:sticky xl:top-[calc(var(--app-header-h,0px)+1rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] xl:overflow-y-auto">
           {manager ? null : <FeedbackReviewPanel detail={detail} />}
           {application.status === "SUBMITTED" ? <VotePanel detail={detail} /> : null}
           <AiPanel detail={detail} />
@@ -77,7 +79,6 @@ function VotePanel({ detail }: { detail: ApplicationDetail }) {
   return (
     <Panel
       title="Final vote"
-      padding="md"
       status={winner ? <StatusTag tone="success">{winner.label}</StatusTag> : <StatusTag tone="muted">{votes.tally.cast ? "Split" : "No votes"}</StatusTag>}
       description={`Needs ${votes.tally.needed} of ${votes.voters.length} votes. Vote on the Decision desk.`}
       actions={<PanelLink href={`/applications/manage/${round.id}/desk`}>Decision desk</PanelLink>}
@@ -86,9 +87,9 @@ function VotePanel({ detail }: { detail: ApplicationDetail }) {
         {votes.voters.map((voter) => {
           const pick = config.decisions.find((decision) => decision.key === votes.byVoter[voter.id]);
           return (
-            <li key={voter.id} className="flex justify-between gap-2">
+            <li key={voter.id} className="flex justify-between gap-4">
               <span>{voter.name}</span>
-              <span className={pick ? "text-foreground" : "text-muted-foreground"}>{pick?.label ?? "No vote"}</span>
+              <span className={pick ? "text-right text-foreground" : "text-right text-muted-foreground"}>{pick?.label ?? "No vote"}</span>
             </li>
           );
         })}
@@ -118,7 +119,6 @@ function AiPanel({ detail }: { detail: ApplicationDetail }) {
   return (
     <Panel
       title="AI read"
-      padding="md"
       status={<StatusTag tone="muted">Reference only</StatusTag>}
       description={ai?.standing ? `${ordinal(ai.standing.place)} of ${ai.standing.of} AI-read applicants · ${ai.standing.total} / ${config.rubric.length * max}` : "Scores the written answers against the rubric. It never sees names or class records."}
       actions={
@@ -140,7 +140,7 @@ function AiPanel({ detail }: { detail: ApplicationDetail }) {
                 <li key={criterion.key} className="space-y-0.5">
                   <div className="flex items-baseline justify-between gap-2 text-sm">
                     <span className="font-medium">{criterion.label}</span>
-                    <span className="font-mono text-[13px] tabular-nums">
+                    <span className="text-[13px]">
                       {score?.score ?? "–"}/{max}{place ? <span className="text-muted-foreground"> · {ordinal(place)}</span> : null}
                     </span>
                   </div>
@@ -150,7 +150,7 @@ function AiPanel({ detail }: { detail: ApplicationDetail }) {
             })}
           </ul>
           {ai.summary ? <p className="border-t border-border pt-3 text-[13px] leading-snug">{ai.summary}</p> : null}
-          {ai.readAt ? <p className="font-mono text-[11px] text-muted-foreground">Read {formatPacific(ai.readAt)}</p> : null}
+          {ai.readAt ? <p className="text-[13px] text-muted-foreground">Read {formatPacific(ai.readAt)}</p> : null}
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">{application.status === "SUBMITTED" ? "Not run yet." : "Runs once the application is submitted."}</p>
@@ -206,26 +206,29 @@ function NotesPanel({ detail, kind, title, description }: { detail: ApplicationD
 
   return (
     <Panel title={title} count={notes.length} description={description}>
+      <SmoothHeight>
       <div className="space-y-3">
         {notes.length ? (
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border rounded-lg bg-well">
             {notes.map((note) => (
-              <li key={note.id} className="flex gap-3 px-3 py-2.5">
+              <li key={note.id} className="flex gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1 space-y-0.5">
                   {kind === "TRANSCRIPT" ? (
-                    <details className="group">
-                      <summary className="cursor-pointer text-sm font-medium marker:text-muted-foreground">
-                        {note.text.split("\n")[0]?.slice(0, 120) || "Transcript"}
-                        <span className="ml-2 font-mono text-[12px] font-normal tabular-nums text-muted-foreground">
-                          {note.text.split(/\s+/).filter(Boolean).length.toLocaleString()} words
-                        </span>
-                      </summary>
-                      <p className="mt-2 max-h-[32rem] overflow-y-auto whitespace-pre-line break-words text-sm leading-relaxed">{note.text}</p>
-                    </details>
+                    <Disclosure
+                      summary={
+                        <>
+                          <span className="text-sm text-foreground">{note.text.split("\n")[0]?.slice(0, 120) || "Transcript"}</span>
+                          <span className="ml-2 font-normal">{note.text.split(/\s+/).filter(Boolean).length.toLocaleString()} words</span>
+                        </>
+                      }
+                      bodyClassName="pb-2 pt-0"
+                    >
+                      <p className="max-h-[32rem] overflow-y-auto whitespace-pre-line break-words text-sm leading-relaxed">{note.text}</p>
+                    </Disclosure>
                   ) : (
                     <p className="whitespace-pre-line break-words text-sm">{note.text}</p>
                   )}
-                  <p className="text-[12px] text-muted-foreground">
+                  <p className="text-[13px] text-muted-foreground">
                     {note.author} · {formatPacific(note.createdAt)}
                   </p>
                 </div>
@@ -253,6 +256,7 @@ function NotesPanel({ detail, kind, title, description }: { detail: ApplicationD
           </Button>
         </div>
       </div>
+      </SmoothHeight>
     </Panel>
   );
 }

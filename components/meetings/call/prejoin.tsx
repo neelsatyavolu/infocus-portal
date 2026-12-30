@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { ListChecks, Loader2, Lock, Mic, MicOff, ShieldCheck, Video, VideoOff } from "lucide-react";
+import { ListChecks, Lock, Mic, MicOff, ShieldCheck, Video, VideoOff } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { NEVER } from "rxjs";
 import { useObservableAsValue } from "partytracks/react";
 import { StatusTag } from "@/components/kit/status-tag";
@@ -33,7 +34,7 @@ function Preview({ media, userName }: { media: LocalMedia; userName: string }) {
   const showVideo = media.videoOn && cameraTrack;
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-md bg-[var(--ink-2)] outline outline-1 outline-[var(--ink-4)]">
+    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-card">
       {showVideo ? (
         <VideoView track={cameraTrack} mirror={media.settings.mirror} />
       ) : (
@@ -45,7 +46,7 @@ function Preview({ media, userName }: { media: LocalMedia; userName: string }) {
       )}
 
       {micTrack ? (
-        <div title={micTestLabel(media.audioOn)} className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#0F110F]/60">
+        <div title={micTestLabel(media.audioOn)} className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md bg-[#0F110F]/60">
           <LevelMeter track={micTrack} compact />
         </div>
       ) : null}
@@ -82,26 +83,23 @@ function timeRange(meeting: MeetingDetail) {
   return `${start}–${end}`;
 }
 
-/** The meeting's nameplate: eyebrow and status on one row, title, when, and the facts as tags. */
+/** The meeting's title, when it is, and its status and facts as tags. */
 function MeetingPlate({ meeting }: { meeting: MeetingDetail }) {
   const status = STATUS_TAG[meeting.status];
   const access = accessTagLabel(meeting);
-  const hasMeta = Boolean(access) || meeting.notesEnabled || meeting.agendaCount > 0;
+  const notes = meeting.notesEnabled && meeting.status !== "ENDED" && meeting.status !== "CANCELED";
+  const hasMeta = Boolean(status) || Boolean(access) || notes || meeting.agendaCount > 0;
   return (
-    <header className={cn("brand-hero-panel p-4 md:p-5", PREJOIN_AREA.head)}>
-      <div className="flex min-h-5 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="eyebrow">{meeting.seriesKey === "producers" ? "InFocus Producer Meeting" : "Meeting"}</p>
-        {status ? <StatusTag tone={status.tone}>{status.label}</StatusTag> : null}
-      </div>
-      <h1 className="display-sm mt-2 text-foreground">{meeting.title}</h1>
-      <p className="mt-1.5 text-sm text-[var(--ink-text)]">
+    <header className={PREJOIN_AREA.head}>
+      <h1 className="display-sm text-foreground">{meeting.title}</h1>
+      <p className="mt-1.5 text-sm text-subtle">
         {pacificDayLabel(meeting.startsAt)} · {timeRange(meeting)} Pacific
       </p>
       {hasMeta ? (
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+          {status ? <StatusTag tone={status.tone}>{status.label}</StatusTag> : null}
           {access ? <StatusTag icon={meeting.access === "EXECS_ONLY" ? ShieldCheck : Lock}>{access}</StatusTag> : null}
-          {/* The same recording tag as in the call's status bar. */}
-          {meeting.notesEnabled ? <StatusTag tone="live">Notes on</StatusTag> : null}
+          {notes ? <StatusTag>Notes on</StatusTag> : null}
           {meeting.agendaCount > 0 ? (
             <StatusTag icon={ListChecks}>{`Agenda · ${meeting.agendaCount} ${meeting.agendaCount === 1 ? "item" : "items"}`}</StatusTag>
           ) : null}
@@ -118,8 +116,8 @@ function joinPath(meeting: MeetingDetail) {
 }
 
 /**
- * Bar, then one container (max 1080px, the bar's container too). Phones stack: nameplate,
- * preview, actions. From 768px the preview sits left (3fr) and the nameplate and actions right
+ * Bar, then one container (max 1080px, the bar's container too). Phones stack: title,
+ * preview, actions. From 768px the preview sits left (3fr) and the title and actions right
  * (2fr), their tops aligned. The single encryption note before the call is under Join.
  */
 export function PreJoin({
@@ -150,7 +148,7 @@ export function PreJoin({
         : null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--ink)]">
+    <div className="flex min-h-dvh flex-col bg-background">
       <PreJoinBar userName={userName} />
       <main className="flex flex-1 flex-col py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:justify-center md:py-10">
         <div className={cn(PREJOIN_CONTAINER, PREJOIN_GRID)}>
@@ -163,27 +161,27 @@ export function PreJoin({
 
           <section aria-label="Join" className={cn("space-y-3", PREJOIN_AREA.actions)}>
             {over ? (
-              <p className="text-sm text-[var(--ink-text)]">This meeting {meeting.status === "ENDED" ? "has ended" : "was cancelled"}.</p>
+              <p className="text-sm text-subtle">This meeting {meeting.status === "ENDED" ? "has ended" : "was cancelled"}.</p>
             ) : (
               <div className="space-y-2">
-                <Button className="h-11 w-full" onClick={onJoin} disabled={joining}>
-                  {joining ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                <Button size="lg" className="w-full" onClick={onJoin} disabled={joining}>
+                  {joining ? <LensSpinner className="" aria-hidden /> : null}
                   {directJoin ? "Join now" : "Ask to join"}
                 </Button>
                 <p className="text-[13px] text-muted-foreground">{joinPath(meeting)}</p>
               </div>
             )}
             {embedded ? (
-              <Button variant="outline" className="h-11 w-full" onClick={exitCall}>
+              <Button variant="outline" size="lg" className="w-full" onClick={exitCall}>
                 Close
               </Button>
             ) : (
-              <Link href={"/meetings" as never} className={cn(buttonVariants({ variant: "outline" }), "h-11 w-full")}>
+              <Link href={"/meetings" as never} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>
                 Back to Meetings
               </Link>
             )}
-            <p className="flex items-center gap-1.5 pt-1 text-xs text-muted-foreground">
-              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <p className="flex items-start gap-1.5 pt-1 text-[13px] text-muted-foreground">
+              <Lock className="mt-[3px] h-3.5 w-3.5 shrink-0" aria-hidden />
               Encrypted on your device. Only people in the meeting can see and hear it.
             </p>
           </section>

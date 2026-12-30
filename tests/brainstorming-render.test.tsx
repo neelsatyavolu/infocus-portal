@@ -76,7 +76,7 @@ describe("DocLinkField", () => {
     const idle = html(<DocLinkField {...props} />);
     const idleSave = idle.match(/<button[^>]*type="submit"[^>]*>/)?.[0] ?? "";
     expect(idleSave).not.toContain('disabled=""');
-    expect(idleSave).toContain("border-input");
+    expect(idleSave).toContain("bg-fill");
     const edited = html(<DocLinkField {...props} draft="https://docs.google.com/document/d/new" />);
     expect(edited.match(/<button[^>]*type="submit"[^>]*>/)?.[0]).toContain("bg-primary");
     expect(html(<DocLinkField {...props} saving />).match(/<button[^>]*type="submit"[^>]*>/)?.[0]).toContain('disabled=""');
@@ -203,8 +203,8 @@ describe("Package layout", () => {
     expect(markup).toMatch(/<button[^>]*id="brainstorm-package-tab-row-2"[^>]*aria-selected="true"/);
     expect(markup).toContain("Lunch line wait times");
     expect(markup).toContain("Robotics team season");
-    expect(markup).toContain("PENDING");
-    expect(markup).toContain("SUBMITTED");
+    expect(markup).toContain("Pending");
+    expect(markup).toContain("Submitted");
     expect(markup).not.toContain("status-pill-lg");
   });
 });
@@ -221,7 +221,7 @@ describe("Cycle guide", () => {
     expect(markup).toContain("our our executive producer team");
     expect(markup).not.toContain("max-w-3xl space-y-5");
     // Two columns only from xl (readable lines beside the sidebar); prose and callouts span their cards (one right edge).
-    expect(markup).toContain("grid gap-5 xl:grid-cols-2");
+    expect(markup).toContain("grid gap-4 xl:grid-cols-2");
     expect(markup).toContain("xl:hidden");
     expect(markup).not.toContain("max-w-[72ch]");
   });

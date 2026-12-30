@@ -106,7 +106,6 @@ export function CalendarActions({
       <ActionMenu
         label="More calendar actions"
         variant="outline"
-        className="max-sm:h-10"
         items={[
           { label: "Anchors & PA", icon: Users, onSelect: onOpenCastCounts, hidden: !canViewCastCounts },
           {

@@ -7,11 +7,10 @@ import { Panel } from "@/components/kit/panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { HeldReveal } from "@/components/equipment/held-reveal";
+import { MotionList } from "@/components/equipment/motion-list";
 import { SuggestionCombobox, type SuggestionState } from "@/components/equipment/suggestion-combobox";
 import type { EquipmentItemSuggestion } from "@/src/lib/equipment-item-suggestions";
-
-/** Phones get 40px controls (16px text already comes from Input); 36px from md. */
-const FIELD = "h-10 md:h-9";
 
 /**
  * Who is borrowing, the scan field, and the items listed so far (point-of-sale style: each
@@ -56,7 +55,7 @@ export function CheckoutScanPanel({
 }) {
   return (
     <Panel id="checkout-student" title="Student and items" titleAs="h2">
-      <div className="space-y-4">
+      <div className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="student-name">Student name</Label>
@@ -69,7 +68,6 @@ export function CheckoutScanPanel({
               maxLength={200}
               autoComplete="off"
               required
-              className={FIELD}
             />
           </div>
           <div className="space-y-2">
@@ -84,12 +82,11 @@ export function CheckoutScanPanel({
               autoComplete="off"
               maxLength={254}
               required
-              className={FIELD}
             />
           </div>
         </div>
 
-        <div className="space-y-2 border-t border-border pt-4">
+        <div className="space-y-2">
           <Label htmlFor="item-code">Item code</Label>
           <div className="flex gap-2">
             <SuggestionCombobox
@@ -116,55 +113,52 @@ export function CheckoutScanPanel({
                 empty: "No matching items. Check the code or item name; already-added items are hidden."
               }}
               listLabel="Matching item codes"
-              placeholder="Scan code or search by code/name"
+              placeholder="Scan, or type a name"
               disabled={busy}
               required={listed.length === 0}
               describedBy={selectedItemName ? "selected-item-name item-code-help" : "item-code-help"}
               className="flex-1"
-              inputClassName={FIELD}
             />
-            <Button type="button" variant="outline" className={FIELD} onClick={onAdd} disabled={busy || !code.trim()}>
+            <Button type="button" variant="outline" className="h-field" onClick={onAdd} disabled={busy || !code.trim()}>
               <Plus aria-hidden />
               Add
             </Button>
           </div>
-          {selectedItemName ? (
+          <HeldReveal open={Boolean(selectedItemName)}>
             <p id="selected-item-name" className="text-[13px] text-muted-foreground">
               {selectedItemName}
             </p>
-          ) : null}
+          </HeldReveal>
           <p id="item-code-help" className="text-[13px] text-muted-foreground">
             Type a code or item name, select a match, then Add.
           </p>
         </div>
 
-        {listed.length > 0 ? (
-          <ul aria-label="Items to submit" className="divide-y divide-border overflow-hidden rounded-md border border-border">
-            {listed.map((entry) => (
-              <li key={entry} className="flex min-h-12 items-center gap-3 py-1.5 pl-3 pr-1.5">
-                <div className="min-w-0 flex-1">
-                  <p className="break-all font-mono text-[13px] tabular-nums text-foreground">{entry}</p>
-                  <p className="break-words text-xs text-muted-foreground">{items.find((item) => item.barcode === entry)?.name}</p>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="shrink-0 max-md:h-10 max-md:w-10"
-                  aria-label={`Remove ${entry}`}
-                  disabled={busy}
-                  onClick={() => onRemove(entry)}
-                >
-                  <X aria-hidden />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="rounded-md border border-border">
-            <EmptyState size="inline" icon={ScanBarcode} title="Nothing listed yet." description="Scan or type a code to start." />
-          </div>
-        )}
+        <MotionList
+          label="Items to submit"
+          items={listed}
+          rowKey={(entry) => entry}
+          empty={<EmptyState size="inline" icon={ScanBarcode} title="Nothing listed yet." description="Scan or type a code to start." />}
+          renderRow={(entry) => (
+            <div className="flex min-h-14 items-center gap-3 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="break-all font-mono text-[13px] tabular-nums text-foreground">{entry}</p>
+                <p className="break-words text-xs text-muted-foreground">{items.find((item) => item.barcode === entry)?.name}</p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="-mr-2 shrink-0 max-md:h-11 max-md:w-11"
+                aria-label={`Remove ${entry}`}
+                disabled={busy}
+                onClick={() => onRemove(entry)}
+              >
+                <X aria-hidden />
+              </Button>
+            </div>
+          )}
+        />
       </div>
     </Panel>
   );

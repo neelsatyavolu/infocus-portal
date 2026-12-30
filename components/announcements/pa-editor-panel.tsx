@@ -113,9 +113,9 @@ export function PaEditorPanel({
   const busy = saving || loading || regenerating;
 
   return (
-    <section aria-labelledby="pa-script-title" className="flex min-w-0 flex-col border border-border bg-card">
-      <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 md:px-5">
-        <div className="flex min-w-0 flex-[1_1_13rem] flex-wrap items-center gap-2">
+    <section aria-labelledby="pa-script-title" className="flex min-w-0 flex-col rounded-xl bg-card">
+      <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-1 pt-4 md:px-6 md:pt-5">
+        <div className="flex min-w-0 flex-[1_1_8rem] flex-wrap items-center gap-x-3 gap-y-0.5">
           <h2 id="pa-script-title" className="text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground">
             Script
           </h2>
@@ -136,7 +136,7 @@ export function PaEditorPanel({
       </div>
 
       {/* One line, so the script starts high; where announcements come from is beside or below the panel. */}
-      <p id="pa-script-help" className="px-4 pt-3 text-[13px] leading-snug text-muted-foreground md:px-5">
+      <p id="pa-script-help" className="px-4 text-[13px] leading-snug text-muted-foreground md:px-6">
         {canEdit
           ? "Save before leaving. Your PA team sees the saved script."
           : "Assigned announcers and producers can edit this script."}
@@ -155,11 +155,11 @@ export function PaEditorPanel({
         rows={26}
         maxLength={100000}
         onChange={(event) => onContentChange(event.target.value)}
-        className="min-h-[60vh] flex-1 resize-y rounded-none border-0 bg-transparent px-4 py-5 text-base leading-7 [field-sizing:content] focus-visible:ring-inset md:px-6 md:text-[17px] md:leading-8 lg:min-h-[560px]"
+        className="min-h-[60vh] flex-1 resize-none rounded-lg border-0 bg-transparent px-4 py-5 text-base leading-7 [field-sizing:content] focus-visible:ring-inset md:px-6 md:text-[17px] md:leading-8 lg:min-h-[560px]"
       />
 
       {canEdit ? (
-        <div className="sticky bottom-[calc(var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-t border-border bg-card py-2.5 pl-4 pr-16 md:pl-5 lg:bottom-0 xl:pr-5">
+        <div className="sticky bottom-[calc(var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-t border-border bg-card rounded-b-xl py-3 pl-4 pr-16 md:pl-6 lg:bottom-0 xl:pr-6">
           {failed ? (
             <InlineError className="min-w-0 flex-[1_1_14rem]">{failed.message}</InlineError>
           ) : (

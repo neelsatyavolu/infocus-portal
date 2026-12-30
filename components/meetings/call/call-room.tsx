@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Volume2 } from "lucide-react";
 import { NEVER } from "rxjs";
@@ -23,6 +23,10 @@ import { LeaveDialog } from "./leave-dialog";
 import { ControlsBar, type ControlsForm, type ControlsProps } from "./controls-bar";
 import { RemoteAudio, unblockAllAudio, useObservableTrack } from "./media-elements";
 import { PanelTabsProvider } from "./panel-tabs";
+import { TabbedPanel } from "./side-panel";
+import { CallNotice } from "./call-notice";
+import { useTileFlip } from "./use-tile-flip";
+import { useLast } from "../fold-list";
 import { PeoplePanel } from "./people-panel";
 import { AgendaPanel, useCallAgenda } from "../agenda/agenda-panel";
 import { agendaProgress } from "@/src/lib/meetings/agenda";
@@ -79,6 +83,10 @@ export function CallRoom({
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [hideSelf, setHideSelf] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
+  const panelShown = useLast(panel);
+  // The grading panel glides when the panel beside it opens or closes.
+  const [stageRow, glidePanels] = useTileFlip<HTMLDivElement>("aside[data-flip]");
+  useLayoutEffect(glidePanels);
   const [dialog, setDialog] = useState<DialogName>(null);
   const [seenChat, setSeenChat] = useState(0);
   const [audioBlocked, setAudioBlocked] = useState(false);
@@ -141,8 +149,9 @@ export function CallRoom({
   const hands = useMemo(() => handQueue(merged), [merged]);
   const tiles = useMemo(() => buildTiles(merged, selfUid, hideSelf), [merged, selfUid, hideSelf]);
 
-  // Phones show self view as a small corner tile once anyone else is on stage.
-  const selfInPip = mobile && !hideSelf && tiles.some((t) => !t.isSelf);
+  // Phones show self view as a small corner tile once anyone else is on stage. While a cut plays it
+  // joins the strip instead: a corner tile would cover the player's controls.
+  const selfInPip = mobile && !hideSelf && !room.watch && tiles.some((t) => !t.isSelf);
   const stageTiles = selfInPip ? tiles.filter((t) => !(t.isSelf && !t.isScreen)) : tiles;
 
   // A new screen share takes the stage unless someone is pinned.
@@ -230,29 +239,31 @@ export function CallRoom({
   const openPeople = () => setPanel("people");
   const toastOffsets = callToastOffsets(form, !mobile && panel !== null, !mobile && gradingShown);
   const title = meeting?.title ?? "Meeting";
+  const waitingShown = useLast(room.waiting.length > 0 ? room.waiting : null);
 
   // The one primary area in the view; on a phone on its side it sits over the top of the stage.
-  const audioBanner = audioBlocked ? (
-    <button
-      type="button"
-      onClick={() => {
-        resumeAudio();
-        unblockAllAudio();
-        setAudioBlocked(false);
-      }}
-      className={cn(
-        "flex min-h-11 shrink-0 items-center justify-center gap-2 bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-[var(--brand-fill-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--on-brand)]",
-      )}
-    >
-      <Volume2 className="h-4 w-4" aria-hidden /> Tap to start audio
-    </button>
-  ) : null;
+  const audioBanner = (
+    <CallNotice open={audioBlocked}>
+      <button
+        type="button"
+        onClick={() => {
+          resumeAudio();
+          unblockAllAudio();
+          setAudioBlocked(false);
+        }}
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <Volume2 className="h-4 w-4" aria-hidden /> Tap to start audio
+      </button>
+    </CallNotice>
+  );
 
   // Hosts: someone is waiting and People isn't open (the panel lists them itself).
-  const waitingBanner =
-    room.isHost && room.waiting.length > 0 && panel !== "people" ? (
-      <WaitingBanner meetingId={meetingId} waiting={room.waiting} mobile={mobile} onView={openPeople} />
-    ) : null;
+  const waitingBanner = (
+    <CallNotice open={room.isHost && room.waiting.length > 0 && panel !== "people"}>
+      {waitingShown ? <WaitingBanner meetingId={meetingId} waiting={waitingShown} mobile={mobile} onView={openPeople} /> : null}
+    </CallNotice>
+  );
 
   const controls: ControlsProps = {
     form,
@@ -306,7 +317,7 @@ export function CallRoom({
   // Portaled to <body>: the page-entrance wrapper (app/template.tsx) keeps a transform animation in
   // effect, which makes it the containing block for `fixed` children and collapsed the call to 0px.
   return createPortal(
-    <div className="fixed inset-0 flex touch-manipulation flex-col overflow-hidden overscroll-none bg-[var(--ink)]">
+    <div className="fixed inset-0 flex touch-manipulation flex-col overflow-hidden overscroll-none bg-background">
       <CallToastOffset bottom={toastOffsets.bottom} right={toastOffsets.right} />
       {form !== "rail" ? (
         <>
@@ -322,106 +333,104 @@ export function CallRoom({
           {waitingBanner}
         </>
       ) : null}
-      <div className="relative flex min-h-0 flex-1">
+      {/* Clip, not hidden: focusing a field in a panel that is still sliding in would scroll the row. */}
+      <div ref={stageRow} className="relative flex min-h-0 flex-1 overflow-clip">
         {/* On a phone on its side the stage runs edge to edge: keep tiles clear of the notch. */}
-        <div className={cn("relative min-w-0 flex-1", form === "rail" && "ml-[env(safe-area-inset-left)]")}>
-          {form === "rail" && (audioBanner || waitingBanner) ? (
-            // Stacked over the top of the stage; Reconnecting sits just below the stack.
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col">
-              <div className="pointer-events-auto flex flex-col">
-                {audioBanner}
-                {waitingBanner}
-              </div>
-              {mobile ? <ReconnectingNotice on={reconnecting} className="relative mt-2" /> : null}
-            </div>
-          ) : mobile ? (
-            // Phones say "Reconnecting" in words here (desktop keeps it in the status bar).
-            <ReconnectingNotice on={reconnecting} className="top-2" />
+        <div className={cn("flex min-w-0 flex-1 flex-col", form === "rail" && "ml-[env(safe-area-inset-left)]")}>
+          {form === "rail" ? (
+            <>
+              {audioBanner}
+              {waitingBanner}
+            </>
           ) : null}
-          <Stage
-            tiles={stageTiles}
-            mode={layout}
-            pinnedId={pinnedId}
-            onPin={setPinnedId}
-            activeSpeakerUid={activeSpeakerUid}
-            speaking={speaking}
-            mobile={mobile}
-            landscape={landscape}
-            partyTracks={partyTracks}
-            e2ee={call.e2ee.current}
-            selfTrack={selfCamera}
-            hands={hands}
-            receive={media.settings.receiveQuality}
-            mirrorSelf={media.settings.mirror}
-            onOpenPeople={openPeople}
-            stripBelow={gradingShown}
-            watch={
-              room.watch
-                ? (placement) => (
-                    <WatchTile party={watchParty} placement={placement} sinkId={media.speakerId} onChange={() => setDialog("watch")} />
-                  )
-                : undefined
-            }
-            selfPip={
-              selfInPip
-                ? (strip) => (
-                    <SelfPip
-                      track={selfCamera}
-                      videoOn={media.videoOn}
-                      audioOn={media.audioOn}
-                      name={self?.name ?? "You"}
-                      landscape={landscape}
-                      handPosition={selfHand}
-                      mirror={media.settings.mirror}
-                      strip={strip}
-                    />
-                  )
-                : undefined
-            }
-          />
-          <ReactionsOverlay reactions={call.reactions} />
+          <div className="relative min-h-0 flex-1">
+            {/* Phones say "Reconnecting" in words here (desktop keeps it in the status bar). */}
+            {mobile ? <ReconnectingNotice on={reconnecting} className="top-2" /> : null}
+            <Stage
+              tiles={stageTiles}
+              mode={layout}
+              pinnedId={pinnedId}
+              onPin={setPinnedId}
+              activeSpeakerUid={activeSpeakerUid}
+              speaking={speaking}
+              mobile={mobile}
+              landscape={landscape}
+              partyTracks={partyTracks}
+              e2ee={call.e2ee.current}
+              selfTrack={selfCamera}
+              hands={hands}
+              receive={media.settings.receiveQuality}
+              mirrorSelf={media.settings.mirror}
+              onOpenPeople={openPeople}
+              stripBelow={gradingShown}
+              watch={
+                room.watch
+                  ? (placement) => (
+                      <WatchTile party={watchParty} placement={placement} sinkId={media.speakerId} onChange={() => setDialog("watch")} />
+                    )
+                  : undefined
+              }
+              selfPip={
+                selfInPip
+                  ? (strip) => (
+                      <SelfPip
+                        track={selfCamera}
+                        videoOn={media.videoOn}
+                        audioOn={media.audioOn}
+                        name={self?.name ?? "You"}
+                        landscape={landscape}
+                        handPosition={selfHand}
+                        mirror={media.settings.mirror}
+                        strip={strip}
+                      />
+                    )
+                  : undefined
+              }
+            />
+            <ReactionsOverlay reactions={call.reactions} />
+          </div>
         </div>
         {grading.active ? (
-          // Hidden, not unmounted, so scores typed but not saved survive closing the panel.
-          <div className={gradingShown ? "contents" : "hidden"}>
-            <GradingPanel
-              session={grading}
-              mobile={mobile}
-              onClose={() => setGradingHidden(true)}
-              onGo={(item) => watchParty.start(item.mediaId, item.versionId)}
-              onOpenQueue={() => setDialog("grade")}
-            />
-          </div>
+          <GradingPanel
+            open={gradingShown}
+            session={grading}
+            mobile={mobile}
+            onClose={() => setGradingHidden(true)}
+            onGo={(item) => watchParty.start(item.mediaId, item.versionId)}
+            onOpenQueue={() => setDialog("grade")}
+          />
         ) : null}
         <PanelTabsProvider
-          active={panel}
+          active={panelShown}
           onSelect={setPanel}
           counts={{ people: peopleCount, waiting: waitingCount, unread, agendaLeft: agendaRemaining }}
         >
-          {panel === "chat" ? (
-            <ChatPanel messages={call.chat} onSend={call.sendChat} onClose={() => setPanel(null)} mobile={mobile} />
-          ) : null}
-          {panel === "agenda" ? (
-            <AgendaPanel meetingId={meetingId} agenda={agenda} selfName={self?.name ?? null} onClose={() => setPanel(null)} mobile={mobile} />
-          ) : null}
-          {panel === "people" ? (
-            <PeoplePanel
-              meetingId={meetingId}
-              selfUid={selfUid}
-              isHost={room.isHost}
-              participants={merged}
-              hands={hands}
-              waiting={room.waiting}
-              send={send}
-              onClose={() => setPanel(null)}
-              mobile={mobile}
-            />
-          ) : null}
+          <TabbedPanel open={panel !== null} onClose={() => setPanel(null)} mobile={mobile}>
+            {panelShown === "chat" ? (
+              <ChatPanel messages={call.chat} onSend={call.sendChat} onClose={() => setPanel(null)} mobile={mobile} />
+            ) : null}
+            {panelShown === "agenda" ? (
+              <AgendaPanel meetingId={meetingId} agenda={agenda} selfName={self?.name ?? null} onClose={() => setPanel(null)} mobile={mobile} />
+            ) : null}
+            {panelShown === "people" ? (
+              <PeoplePanel
+                meetingId={meetingId}
+                selfUid={selfUid}
+                isHost={room.isHost}
+                participants={merged}
+                hands={hands}
+                waiting={room.waiting}
+                send={send}
+                onClose={() => setPanel(null)}
+                mobile={mobile}
+              />
+            ) : null}
+          </TabbedPanel>
         </PanelTabsProvider>
         {form === "rail" ? (
           // Phone on its side: no top bar. Time, lock and status lead the rail; the six controls
           // never shrink, so Leave stays on screen however short the viewport is.
-          <div className="flex w-[calc(72px+env(safe-area-inset-right))] shrink-0 flex-col items-center gap-2 border-l border-[var(--ink-4)] bg-[var(--ink)] pb-[max(0.5rem,env(safe-area-inset-bottom))] pr-[env(safe-area-inset-right)] pt-[max(0.5rem,env(safe-area-inset-top))]">
+          <div className="flex w-[calc(72px+env(safe-area-inset-right))] shrink-0 flex-col items-center gap-2 bg-background pb-[max(0.5rem,env(safe-area-inset-bottom))] pr-[env(safe-area-inset-right)] pt-[max(0.5rem,env(safe-area-inset-top))]">
             <CallRailStatus title={title} since={joinedAt} items={phoneStatusItems(statusItems, 1)} onOpenPeople={openPeople} />
             <ControlsBar {...controls} />
           </div>

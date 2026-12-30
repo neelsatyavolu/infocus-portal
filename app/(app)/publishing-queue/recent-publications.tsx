@@ -24,11 +24,10 @@ export function RecentPublications({
       id={RECENT_PUBLICATIONS_ID}
       title="Recently on YouTube"
       titleAs="h2"
-      padding="md"
       description="Open a package for its video and embed code. Older ones are under Past shows."
       className={className ?? "scroll-mt-24"}
     >
-      <div className="grid gap-3 sm:grid-cols-2">{rows.map((row) => renderRow(row))}</div>
+      <div className="grid gap-2 sm:grid-cols-2">{rows.map((row) => renderRow(row))}</div>
     </Panel>
   );
 }

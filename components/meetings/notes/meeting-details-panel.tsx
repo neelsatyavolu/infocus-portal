@@ -1,12 +1,9 @@
 import { KeyValueList } from "@/components/kit/key-value";
 import { Panel } from "@/components/kit/panel";
 import type { MeetingDetail } from "@/src/lib/meetings/types";
-import { pacificTimeLabel } from "@/src/lib/meetings/client/time";
+import { formatDuration, pacificTimeLabel } from "@/src/lib/meetings/client/time";
 
-/**
- * When the call really started and ended (the header line has the scheduled time, the length and
- * how many came).
- */
+/** The planned length, and once the call has run: when it really started and ended, and how many came. */
 export function MeetingDetailsPanel({ meeting }: { meeting: MeetingDetail }) {
   return (
     <Panel id="meeting-details" title="Details" titleAs="h2">
@@ -14,8 +11,10 @@ export function MeetingDetailsPanel({ meeting }: { meeting: MeetingDetail }) {
         dense
         labelWidth="5.5rem"
         items={[
-          { label: "Started", value: meeting.startedAt ? pacificTimeLabel(meeting.startedAt) : "—", mono: Boolean(meeting.startedAt) },
-          { label: "Ended", value: meeting.endedAt ? pacificTimeLabel(meeting.endedAt) : "—", mono: Boolean(meeting.endedAt) }
+          { label: "Planned for", value: formatDuration(meeting.durationMinutes) },
+          { label: "Started", value: meeting.startedAt ? pacificTimeLabel(meeting.startedAt) : null, hidden: !meeting.startedAt },
+          { label: "Ended", value: meeting.endedAt ? pacificTimeLabel(meeting.endedAt) : null, hidden: !meeting.endedAt },
+          { label: "Attended", value: meeting.participantCount, hidden: !meeting.startedAt && meeting.participantCount === 0 }
         ]}
       />
     </Panel>

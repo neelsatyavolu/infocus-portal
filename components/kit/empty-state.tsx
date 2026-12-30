@@ -11,8 +11,8 @@ export type EmptyStateSize = "page" | "panel" | "inline";
 /**
  * THE empty / error / not-found state (DESIGN.md §10): a monochrome icon, one SemiBold line,
  * one muted line, optional mono meta, and at most one primary action.
- * - `page`: a whole view is empty (48px icon).
- * - `panel`: inside a card or list (32px icon). Default.
+ * - `page`: a whole view is empty (28px icon).
+ * - `panel`: inside a card or list (24px icon). Default.
  * - `inline`: one compact row for filter-empty results.
  */
 export function EmptyState({
@@ -64,19 +64,19 @@ export function EmptyState({
       className={cn(
         "flex min-w-0 flex-col gap-3",
         align === "center" ? "items-center text-center" : "items-start text-left",
-        page ? "px-4 py-12 md:py-16" : "px-4 py-8",
+        page ? "px-4 py-14 md:py-20" : "px-4 py-10",
         className
       )}
     >
       {icon ? (
-        <span className={cn("flex", page ? "[&>svg]:size-12" : "[&>svg]:size-8", iconTone)}>
-          {renderIcon(icon, page ? "h-12 w-12" : "h-8 w-8")}
+        <span className={cn("flex", page ? "[&>svg]:size-7" : "[&>svg]:size-6", iconTone)}>
+          {renderIcon(icon, page ? "h-7 w-7" : "h-6 w-6")}
         </span>
       ) : null}
       <div className={cn("min-w-0 space-y-1", align === "center" && "max-w-md")}>
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <p className={cn("font-semibold text-foreground", page ? "text-lg" : "text-base")}>{title}</p>
-        {description ? <div className="text-sm text-[var(--ink-text)]">{description}</div> : null}
+        <p className={cn("text-foreground", page ? "text-lg font-semibold tracking-[-0.01em]" : "text-[15px] font-medium")}>{title}</p>
+        {description ? <div className="text-sm text-muted-foreground">{description}</div> : null}
         {meta ? <p className="pt-1 font-mono-broadcast text-xs tabular-nums text-muted-foreground">{meta}</p> : null}
       </div>
       {action ? (

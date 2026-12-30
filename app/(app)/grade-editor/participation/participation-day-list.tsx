@@ -3,7 +3,6 @@
 import { SegmentedControl } from "@/components/kit/segmented-control";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/src/lib/utils";
 import { CommentButton, ParticipationLegend, ScoreInput } from "./participation-cells";
 import { type WeekGridProps, studentName, weekTotal } from "./participation-grid";
 import { WEEKDAY_LABELS, WEEKDAY_NAMES, cellChanged, entryKey, normalizeNote } from "./participation-week";
@@ -37,7 +36,7 @@ export function ParticipationDayList({
 
   return (
     <div className="min-w-0 space-y-3">
-      <section aria-label={day ? `${WEEKDAY_NAMES[day.date.getDay()]} scores` : "Scores"} className="min-w-0 overflow-clip rounded-md border border-border bg-card">
+      <section aria-label={day ? `${WEEKDAY_NAMES[day.date.getDay()]} scores` : "Scores"} className="min-w-0 overflow-clip rounded-xl bg-card">
         {columns.length > 0 ? (
           // Sticks under the top bar (overflow-clip, not hidden, so it can), keeping the day in view down a long roster.
           <header className="sticky top-[var(--app-header-h,0px)] z-10 flex min-w-0 items-center gap-2 border-b border-border bg-card px-4 py-3">
@@ -53,20 +52,20 @@ export function ParticipationDayList({
                 label: (
                   <>
                     {WEEKDAY_LABELS[column.date.getDay()]}
-                    <span className="font-mono-broadcast text-[13px] tabular-nums max-sm:hidden">{column.date.getDate()}</span>
+                    <span className="max-sm:hidden">{column.date.getDate()}</span>
                   </>
                 )
               }))}
             />
             {day?.graded ? (
               <>
-                <span className="ml-auto shrink-0 font-mono-broadcast text-xs tabular-nums text-muted-foreground">
+                <span className="ml-auto shrink-0 text-[13px] text-muted-foreground">
                   max {day.max}
                 </span>
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-10 shrink-0 px-3 md:h-9"
+                  className="h-control shrink-0 px-3"
                   title={`Give everyone full marks (${day.max}) for ${WEEKDAY_NAMES[day.date.getDay()]}`}
                   aria-label={`Give everyone full marks for ${weekday}`}
                   onClick={() => onFillDay(day.dateKey)}
@@ -93,15 +92,10 @@ export function ParticipationDayList({
             return (
               <li key={student.id} className="flex min-h-14 min-w-0 items-center gap-2 border-b border-border px-4 py-2">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] text-foreground" title={student.email ?? undefined}>
+                  <p className="line-clamp-2 break-words text-[15px] leading-snug text-foreground" title={student.email ?? undefined}>
                     {name}
                   </p>
-                  <p
-                    className={cn(
-                      "font-mono-broadcast text-xs tabular-nums",
-                      weekPossible > 0 && total === weekPossible ? "text-[var(--brand-green)]" : "text-muted-foreground"
-                    )}
-                  >
+                  <p className="text-[13px] text-muted-foreground">
                     Week {total} / {weekPossible}
                   </p>
                 </div>
@@ -131,7 +125,7 @@ export function ParticipationDayList({
                 <Button
                   type="button"
                   variant="ghost"
-                  className="h-10 shrink-0 px-2.5"
+                  className="shrink-0 px-2.5"
                   aria-label={`Full marks for ${name}'s week`}
                   onClick={() => onFillWeek(student.id)}
                 >

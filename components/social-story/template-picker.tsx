@@ -1,6 +1,7 @@
 "use client";
 
-import { createElement, type KeyboardEvent, type ReactNode } from "react";
+import { createElement, Fragment, type KeyboardEvent, type ReactNode } from "react";
+import { useGlide } from "@/components/kit/motion";
 import { Skeleton } from "@/components/kit/skeleton";
 import {
   Select,
@@ -12,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select";
-import { STORY_LABEL_CLASS, TOUCH_HEIGHT } from "@/components/story-maker/story-fields";
+import { TOUCH_HEIGHT } from "@/components/story-maker/story-fields";
 import type { StoryTemplate } from "@/components/story-maker/story-templates";
 import { cn } from "@/src/lib/utils";
 import { groupTemplates, templateIcon } from "./template-meta";
@@ -53,38 +54,36 @@ function TemplateIcon({ id, className }: { id: string; className?: string }) {
  * nudge the selected piece.
  */
 export function TemplateRail({ templates, currentId, onSelect, disabled = false, className }: PickerProps & { className?: string }) {
+  // One flat row of children, so the highlight glides from group to group too.
+  const rail = useGlide<HTMLElement>();
   return (
-    <nav aria-label="Story templates" className={cn("grid content-start gap-4", className)}>
-      {groupTemplates(templates).map((group) => (
-        <div key={group.label} className="grid gap-1">
-          <p className={cn(STORY_LABEL_CLASS, "px-3")}>{group.label}</p>
-          <ul className="grid gap-0.5">
-            {group.templates.map((template) => {
-              const Icon = templateIcon(template.id);
-              const active = template.id === currentId;
-              return (
-                <li key={template.id}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    title={template.description}
-                    disabled={disabled}
-                    onClick={() => onSelect(template.id)}
-                    className={cn(
-                      "flex h-9 w-full items-center gap-2.5 rounded-md px-3 text-left text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
-                      active
-                        ? "bg-[var(--brand-fill)] text-[var(--on-brand)]"
-                        : "text-muted-foreground enabled:hover:bg-[var(--ink-3)] enabled:hover:text-foreground"
-                    )}
-                  >
-                    <Icon aria-hidden className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{template.name}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+    <nav ref={rail} aria-label="Story templates" className={cn("glide content-start gap-0.5", className)}>
+      {groupTemplates(templates).map((group, index) => (
+        <Fragment key={group.label}>
+          <p className={cn("px-3 pb-1 text-[13px] text-muted-foreground", index > 0 && "pt-4")}>{group.label}</p>
+          {group.templates.map((template) => {
+            const Icon = templateIcon(template.id);
+            const active = template.id === currentId;
+            return (
+              <button
+                key={template.id}
+                type="button"
+                data-on={active ? "" : undefined}
+                aria-pressed={active}
+                title={template.description}
+                disabled={disabled}
+                onClick={() => onSelect(template.id)}
+                className={cn(
+                  "flex min-h-control w-full items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-sm font-medium leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+                  active ? "text-foreground" : "text-muted-foreground enabled:hover:bg-well enabled:hover:text-foreground"
+                )}
+              >
+                <Icon aria-hidden className="h-4 w-4 shrink-0" />
+                <span>{template.name}</span>
+              </button>
+            );
+          })}
+        </Fragment>
       ))}
     </nav>
   );
@@ -103,7 +102,7 @@ function TemplateSelect({ templates, currentId, onSelect, disabled = false, clas
         <SelectValue placeholder="Pick a template">
           {current ? (
             <span className="flex min-w-0 items-center gap-2">
-              <TemplateIcon id={current.id} className="h-4 w-4 shrink-0 text-[var(--brand-green)]" />
+              <TemplateIcon id={current.id} className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="truncate font-medium">{current.name}</span>
             </span>
           ) : null}
@@ -113,7 +112,7 @@ function TemplateSelect({ templates, currentId, onSelect, disabled = false, clas
         {groups.map((group, index) => (
           <SelectGroup key={group.label}>
             {index > 0 ? <SelectSeparator /> : null}
-            <SelectLabel className={cn(STORY_LABEL_CLASS, "px-2 pb-1 pt-2")}>{group.label}</SelectLabel>
+            <SelectLabel className={"px-2 pb-1 pt-2 text-[13px] font-normal text-muted-foreground"}>{group.label}</SelectLabel>
             {group.templates.map((template) => {
               const Icon = templateIcon(template.id);
               return (
@@ -139,8 +138,8 @@ function TemplateSelect({ templates, currentId, onSelect, disabled = false, clas
  * The heading row of the fields column: the template Select (where the rail shows, from a 74rem
  * `story` container, this is the template's icon and name instead), one quiet "start again"
  * action at the same height, and the template's description on the line below. From md its rows
- * pair with the preview column's (36px actions, 12px gap, 24px status line), so the fields card
- * and the preview frame start on one line: the description is one 24px line there (full text on
+ * pair with the preview column's (38px actions, 12px gap, 32px switches), so the fields card
+ * and the preview frame start on one line: the description is one 32px line there (full text on
  * hover, and in the Select's list).
  */
 export function TemplateBar({
@@ -161,8 +160,8 @@ export function TemplateBar({
   if (!template) {
     return (
       <div aria-hidden className={cn("grid gap-2 md:gap-3", className)}>
-        <Skeleton className="h-10 w-full rounded-md md:h-9" />
-        <div className="flex items-center md:h-6">
+        <Skeleton className="h-control w-full rounded-md" />
+        <div className="flex items-center md:h-8">
           <Skeleton className="h-3.5 w-3/4" />
         </div>
       </div>
@@ -170,15 +169,15 @@ export function TemplateBar({
   }
   return (
     <div className={cn("grid min-w-0 content-start gap-1.5 md:gap-3", className)}>
-      <div className="flex min-h-10 min-w-0 items-center gap-2 md:min-h-9">
+      <div className="flex min-h-control min-w-0 items-center gap-2">
         <TemplateSelect templates={templates} currentId={template.id} onSelect={onSelect} disabled={disabled} className="min-w-0 flex-1 @min-[74rem]/story:hidden" />
         <h2 className="sr-only @min-[74rem]/story:not-sr-only @min-[74rem]/story:flex @min-[74rem]/story:min-w-0 @min-[74rem]/story:flex-1 @min-[74rem]/story:items-center @min-[74rem]/story:gap-2 @min-[74rem]/story:text-base @min-[74rem]/story:font-semibold @min-[74rem]/story:text-foreground">
-          <TemplateIcon id={template.id} className="h-4 w-4 shrink-0 text-[var(--brand-green)]" />
+          <TemplateIcon id={template.id} className="h-4 w-4 shrink-0 text-muted-foreground" />
           <span className="truncate">{template.name}</span>
         </h2>
         {action}
       </div>
-      <p title={template.description} className="text-[13px] leading-snug text-muted-foreground md:h-6 md:truncate md:leading-6">
+      <p title={template.description} className="text-[13px] leading-snug text-muted-foreground md:h-8 md:truncate md:leading-8">
         {template.description}
       </p>
     </div>

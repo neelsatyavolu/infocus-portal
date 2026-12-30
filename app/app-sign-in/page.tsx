@@ -28,7 +28,6 @@ export default async function AppSignInPage({ searchParams }: AppSignInPageProps
   return (
     <PublicFrame width="narrow" intro={
       <EntryHeading
-        eyebrow="InFocus app"
         status={
           !validLink ? (
             <StatusTag tone="danger">Invalid link</StatusTag>

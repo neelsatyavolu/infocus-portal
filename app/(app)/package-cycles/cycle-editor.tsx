@@ -7,6 +7,7 @@ import { Disclosure } from "@/components/kit/disclosure";
 import { Field } from "@/components/kit/field";
 import { PanelFooter, PanelHeader } from "@/components/kit/panel";
 import { SaveState, StatusTag, type SaveStateValue } from "@/components/kit/status-tag";
+import { RevealValue } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/src/lib/utils";
@@ -34,7 +35,7 @@ import {
 } from "./cycle-parts";
 import { postData } from "./post-data";
 
-const CONTROL = "h-10 md:h-9";
+const CONTROL = "h-control";
 
 /** Equal-height form cards: stacked on phones, two across from 30rem, three from 48rem. */
 const CARD_GRID = "grid gap-4 @min-[30rem]/dates:grid-cols-2 @min-[48rem]/dates:grid-cols-3";
@@ -70,7 +71,7 @@ function CycleEditorCard({ row, today, onChange, onSave }: { row: EditorRow; tod
     <form
       aria-labelledby={titleId}
       onSubmit={submit}
-      className="flex h-full min-w-0 flex-col rounded-md border border-border bg-card text-card-foreground"
+      className="@container flex h-full min-w-0 flex-col rounded-xl bg-card text-card-foreground"
     >
       <PanelHeader
         titleAs="h3"
@@ -85,7 +86,7 @@ function CycleEditorCard({ row, today, onChange, onSave }: { row: EditorRow; tod
         }
         className="px-4 pt-4"
       />
-      <div className="flex-1 space-y-3 p-4">
+      <div className="grid flex-1 content-start gap-3 p-4 @2xl:grid-cols-5 @2xl:items-end">
         {STAGE_FIELDS.map((stage, index) => {
           const id = `cycle-${draft.cycleNumber}-${stage.key}`;
           const earlier = earlierThanStage(draft, index);
@@ -96,9 +97,9 @@ function CycleEditorCard({ row, today, onChange, onSave }: { row: EditorRow; tod
               htmlFor={id}
               hint={
                 <>
-                  <span className="font-mono-broadcast text-xs tabular-nums">{stageHint(draft[stage.key], today)}</span>
+                  <span>{stageHint(draft[stage.key], today)}</span>
                   {earlier ? (
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[var(--brand-amber)]">
+                    <span className="mt-0.5 flex items-center gap-1.5 text-warning">
                       <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
                       Earlier than {earlier.label}
                     </span>
@@ -117,12 +118,14 @@ function CycleEditorCard({ row, today, onChange, onSave }: { row: EditorRow; tod
             </Field>
           );
         })}
-        {error ? (
-          <Alert tone="danger" compact>
-            Couldn&apos;t save {cycleFullLabel(draft.cycleNumber)}. {error}
-          </Alert>
-        ) : null}
       </div>
+      <RevealValue value={error} className="px-4 pb-4">
+        {(message) => (
+          <Alert tone="danger" compact>
+            Couldn&apos;t save {cycleFullLabel(draft.cycleNumber)}. {message}
+          </Alert>
+        )}
+      </RevealValue>
       <PanelFooter justify="end" className="md:px-4">
         <Button type="submit" variant="outline" disabled={!dirty || saving} className={CONTROL}>
           <Save aria-hidden />
@@ -199,12 +202,13 @@ export function CycleEditor({ saved, rows, sections, today, savingCycles, onSavi
 
   return (
     <div className={DATES_CONTAINER}>
-      <div className={cn(EDITOR_TABLE_ONLY, "overflow-x-auto overscroll-x-contain rounded-md border border-border bg-card")}>
+      <div className={cn(EDITOR_TABLE_ONLY, "overflow-x-auto overscroll-x-contain rounded-xl bg-card p-2")}>
         <EditorTable open={open} closed={closed} today={today} {...actions} />
       </div>
       <div className={cn("space-y-4", EDITOR_CARDS_ONLY)}>
         {open.length > 0 ? (
-          <div className={CARD_GRID}>
+          // One cycle takes the whole row, its dates side by side.
+          <div className={open.length > 1 ? CARD_GRID : undefined}>
             {open.map((row) => (
               <CycleEditorCard key={row.draft.cycleNumber} row={row} today={today} {...actions} />
             ))}

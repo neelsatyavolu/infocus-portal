@@ -7,11 +7,12 @@ import { Avatar } from "@/components/kit/avatar";
 import { SearchField } from "@/components/kit/search-field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Unfold } from "@/components/kit/motion";
 import { getMemberDisplayName } from "@/components/project-assets/format";
 import type { MediaTileItem, WorkspaceMemberOption } from "@/components/project-assets/types";
 
 function StateLine({ children }: { children: string }) {
-  return <p className="rounded-md border border-border px-3 py-2.5 text-sm text-muted-foreground">{children}</p>;
+  return <p className="py-2 text-sm text-muted-foreground">{children}</p>;
 }
 
 /** Pick workspace members to put on a Final Cut video. Key it by media id so the search resets. */
@@ -63,12 +64,13 @@ export default function AddPeopleDialog({
           <DialogTitle>Add people</DialogTitle>
           <DialogDescription>{item ? `Add people to ${item.title}.` : "Add people to this video."}</DialogDescription>
         </DialogHeader>
-        <div className="min-w-0 space-y-3">
-          {error ? (
-            <Alert tone="danger" compact>
+        <div className="min-w-0">
+          <Unfold open={Boolean(error)}>
+            <Alert tone="danger" compact className="mb-3">
               {error}
             </Alert>
-          ) : null}
+          </Unfold>
+          <div className="space-y-3">
           {item === null ? (
             <StateLine>Video not found.</StateLine>
           ) : loading && !loaded ? (
@@ -83,14 +85,14 @@ export default function AddPeopleDialog({
               {filtered.length === 0 ? (
                 <StateLine>No members match your search.</StateLine>
               ) : (
-                <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-md border border-border">
+                <ul className="max-h-72 divide-y divide-border overflow-y-auto">
                   {filtered.map((member) => {
                     const name = getMemberDisplayName(member);
                     return (
-                      <li key={member.userId} className="flex min-h-14 items-center gap-3 px-3 py-2">
+                      <li key={member.userId} className="flex min-h-14 items-center gap-3 py-2 pr-1">
                         <Avatar name={name} email={member.email} size={32} />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm text-foreground">{name}</span>
+                          <span className="block truncate text-sm font-medium text-foreground">{name}</span>
                           <span className="block truncate text-xs text-muted-foreground">{member.email ?? "Workspace member"}</span>
                         </span>
                         <Button
@@ -99,7 +101,7 @@ export default function AddPeopleDialog({
                           variant="outline"
                           disabled={busy}
                           onClick={() => onAdd(item.id, member.userId)}
-                          className="[@media(hover:none)]:h-10"
+                          className="[@media(hover:none)]:h-11"
                         >
                           <UserPlus aria-hidden />
                           Add
@@ -111,6 +113,7 @@ export default function AddPeopleDialog({
               )}
             </>
           )}
+          </div>
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={busy}>

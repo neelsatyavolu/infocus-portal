@@ -3,24 +3,30 @@
 import { useState, type FormEvent } from "react";
 import { Alert } from "@/components/kit/alert";
 import { Field } from "@/components/kit/field";
-import { ENTRY_CONTROL, ENTRY_QUIET_CONTROL } from "@/components/public-entry/entry-panel";
+import { ENTRY_CONTROL } from "@/components/public-entry/entry-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/src/lib/utils";
 
 /**
  * Super admin only (src/server/password-sign-in.ts). The sign-in page opens it from the quiet
- * "Admin password sign-in" link in the panel footer; `onBack` returns to the other methods.
+ * "Admin password sign-in" link in the panel footer, which also leads back.
+ * `onBusyChange` lets the panel hold that link while a sign-in is running.
  */
-export function PasswordSignInForm({ returnTo, onBack }: { returnTo: string; onBack?: () => void }) {
+export function PasswordSignInForm({ returnTo, onBusyChange }: { returnTo: string; onBusyChange?: (busy: boolean) => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  function changeBusy(next: boolean) {
+    setBusy(next);
+    onBusyChange?.(next);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true);
+    changeBusy(true);
     setError("");
     try {
       const response = await fetch("/api/auth/password", {
@@ -32,7 +38,7 @@ export function PasswordSignInForm({ returnTo, onBack }: { returnTo: string; onB
       window.location.assign(payload.data.returnTo);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign you in. Please try again.");
-      setBusy(false);
+      changeBusy(false);
     }
   }
 
@@ -52,11 +58,6 @@ export function PasswordSignInForm({ returnTo, onBack }: { returnTo: string; onB
       <Button type="submit" className={cn(ENTRY_CONTROL, "w-full")} disabled={busy}>
         {busy ? "Signing in…" : "Sign in with password"}
       </Button>
-      {onBack ? (
-        <Button type="button" variant="ghost" className={cn(ENTRY_QUIET_CONTROL, "-ml-3")} disabled={busy} onClick={onBack}>
-          Back to sign-in options
-        </Button>
-      ) : null}
     </form>
   );
 }

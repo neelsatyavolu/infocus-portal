@@ -12,7 +12,7 @@ describe("Production workspaces", () => {
       queuedForShowDate: "2026-11-04", members: ["Abby"]
     };
     const html = renderToStaticMarkup(
-      <PastShows canEdit={false} focusRowId={null}
+      <PastShows focusRowId={null}
         past={[{ date: "2026-11-04", label: "Wednesday, November 4", rows: [row] }]}
         renderRow={(story) => <a key={story.id} href={`/publishing-queue/${story.id}`}>{story.groupTopic}</a>}
       />

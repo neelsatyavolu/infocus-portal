@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { Check, ChevronDown, ChevronRight, Copy, Pencil, RefreshCw, Sparkles, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Copy, Pencil, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { IconButton } from "@/components/kit/icon-button";
 import { ActionMenu } from "@/components/kit/menu";
 import { StatusDot, StatusTag } from "@/components/kit/status-tag";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SubmitShortcutHint, isSubmitShortcut } from "@/components/ui/submit-shortcut";
 import { Textarea } from "@/components/ui/textarea";
+import { Reveal, Unfold } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import { splitPlaceholders, splitSectionLabel, type SectionDraft, type SectionStatus, type TeleprompterSection } from "./teleprompter-model";
 import { ProgressEdge, ReformattingTag } from "./teleprompter-parts";
@@ -38,7 +39,7 @@ function ScriptText({ text }: { text: string }) {
         part.placeholder ? (
           <mark
             key={index}
-            className="rounded-sm bg-[var(--brand-amber)]/15 px-0.5 text-inherit [box-decoration-break:clone] outline outline-1 -outline-offset-1 outline-[var(--brand-amber)]/40"
+            className="rounded-sm bg-warning/15 px-0.5 text-inherit [box-decoration-break:clone]"
           >
             {part.text}
           </mark>
@@ -74,7 +75,7 @@ function SectionTitle({ code, beat }: { code: string; beat: string | null }) {
     <>
       <span
         title={code}
-        className="w-[var(--tp-code-w,2ch)] shrink-0 truncate font-mono-broadcast text-xs font-medium tabular-nums text-[var(--ink-text)]"
+        className="w-[var(--tp-code-w,2ch)] shrink-0 truncate font-mono-broadcast text-xs font-medium tabular-nums text-subtle"
       >
         {code}
       </span>
@@ -135,7 +136,7 @@ function SectionEditor({ draft, dirty, working, onChange, onSave, onCancel, onRe
   return (
     <div ref={rootRef} className={cn("space-y-3 pb-4", BODY_INSET)} onKeyDown={handleKeyDown}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <label htmlFor={`${id}-label`} className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+        <label htmlFor={`${id}-label`} className="text-[13px] font-medium text-muted-foreground">
           Label
         </label>
         <Input
@@ -143,12 +144,12 @@ function SectionEditor({ draft, dirty, working, onChange, onSave, onCancel, onRe
           value={draft.label}
           onChange={(event) => onChange({ ...draft, label: event.target.value })}
           placeholder="A1"
-          className="h-9 w-28 font-mono-broadcast max-md:h-10"
+          className="h-control w-28 font-mono-broadcast max-md:h-10"
         />
         <span className="text-xs text-muted-foreground">Labels like A1, A2, B1.</span>
       </div>
       <div>
-        <label htmlFor={`${id}-script`} className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+        <label htmlFor={`${id}-script`} className="mb-1.5 block text-[13px] font-medium text-muted-foreground">
           Script
         </label>
         <Textarea
@@ -187,7 +188,7 @@ function SectionEditor({ draft, dirty, working, onChange, onSave, onCancel, onRe
 /** A new section being written, appended after the last one. */
 export function NewSectionBlock(props: SectionEditorProps) {
   return (
-    <article aria-label="New section" className="border-t border-border first:border-t-0">
+    <article aria-label="New section" className="min-w-0">
       <div className={"flex h-12 items-center gap-2 pl-4 pr-3"}>
         <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         <SectionTitle code={props.draft.label.trim() || "—"} beat="New section" />
@@ -247,7 +248,6 @@ export const SectionBlock = forwardRef<HTMLElement, SectionBlockProps>(function 
   const { code, beat, content } = splitSectionLabel(section);
   const editing = editor !== null;
   const open = editing || !collapsed;
-  const Chevron = open ? ChevronDown : ChevronRight;
 
   let statusSlot: ReactNode = null;
   if (editing) {
@@ -263,11 +263,11 @@ export const SectionBlock = forwardRef<HTMLElement, SectionBlockProps>(function 
   }
 
   return (
-    <article ref={ref} aria-label={beat ? `${code} ${beat}` : code} className="border-t border-border first:border-t-0">
+    <article ref={ref} aria-label={beat ? `${code} ${beat}` : code} className="min-w-0">
       <div className={"relative flex h-12 items-center gap-2 pl-4 pr-2 sm:pr-3"}>
         {editing ? (
-          <div className="flex h-9 min-w-0 flex-1 items-center gap-2">
-            <Chevron className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          <div className="flex h-control min-w-0 flex-1 items-center gap-2">
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <SectionTitle code={code} beat={beat} />
             {statusSlot}
           </div>
@@ -279,9 +279,12 @@ export const SectionBlock = forwardRef<HTMLElement, SectionBlockProps>(function 
               onClick={onToggle}
               aria-expanded={open}
               aria-controls={bodyId}
-              className="-ml-1 flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md pl-1 pr-2 pointer-coarse:h-10 text-left transition-colors hover:bg-[var(--ink-3)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-ml-1 flex h-control min-w-0 flex-1 items-center gap-2 rounded-md pl-1 pr-2 pointer-coarse:h-10 text-left transition-colors hover:bg-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Chevron className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              <ChevronDown
+                className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-[420ms] ease-spring", !open && "-rotate-90")}
+                aria-hidden
+              />
               <SectionTitle code={code} beat={beat} />
               {statusSlot}
             </button>
@@ -300,8 +303,8 @@ export const SectionBlock = forwardRef<HTMLElement, SectionBlockProps>(function 
               </>
             ) : null}
             {age ? (
-              <span className={cn("hidden sm:inline", updatedSinceVisit && "text-[var(--brand-green)]")}>
-                Updated <span className="font-mono-broadcast tabular-nums">{age}</span>
+              <span className={cn("hidden sm:inline", updatedSinceVisit && "text-accent")}>
+                Updated {age}
               </span>
             ) : null}
           </span>
@@ -341,10 +344,9 @@ export const SectionBlock = forwardRef<HTMLElement, SectionBlockProps>(function 
         {progress !== null ? <ProgressEdge value={progress} label={`Reformatting ${code}`} /> : null}
       </div>
 
-      <div id={bodyId} hidden={!open}>
-        {editor ? (
-          <SectionEditor {...editor} />
-        ) : (
+      <Reveal id={bodyId} open={open}>
+        <Unfold open={editing}>{editor ? <SectionEditor {...editor} /> : null}</Unfold>
+        <Reveal open={!editing}>
           <div className={cn("pb-4", BODY_INSET)}>
             {content ? (
               <p className={cn(TEXT_MEASURE, "whitespace-pre-wrap text-pretty text-[15px] leading-[1.6] text-foreground [overflow-wrap:anywhere]")}>
@@ -354,8 +356,8 @@ export const SectionBlock = forwardRef<HTMLElement, SectionBlockProps>(function 
               <p className="text-sm text-muted-foreground">Empty section.</p>
             )}
           </div>
-        )}
-      </div>
+        </Reveal>
+      </Reveal>
     </article>
   );
 });

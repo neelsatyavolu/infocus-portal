@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   requireMediaAccess: vi.fn(),
   syncUserProfile: vi.fn(),
   getPlatformAccess: vi.fn(),
+  hasPlatformRole: vi.fn(),
   mediaItemFindFirst: vi.fn(),
   packageRowFindFirst: vi.fn(),
   resolvePlaybackUrl: vi.fn(),
@@ -21,7 +22,7 @@ vi.mock("@/src/server/memberships", () => ({ requireMediaAccess: mocks.requireMe
 vi.mock("@/src/lib/auth", () => ({ syncUserProfile: mocks.syncUserProfile }));
 vi.mock("@/src/lib/platform-admin", () => ({
   getPlatformAccess: mocks.getPlatformAccess,
-  hasPlatformRole: () => false
+  hasPlatformRole: mocks.hasPlatformRole
 }));
 vi.mock("@/src/lib/media-playback", () => ({
   resolvePlaybackUrl: mocks.resolvePlaybackUrl,
@@ -71,6 +72,7 @@ beforeEach(() => {
   });
   mocks.syncUserProfile.mockResolvedValue({ email: "abby@example.edu" });
   mocks.getPlatformAccess.mockResolvedValue({ role: null, canManageWorkspaces: false });
+  mocks.hasPlatformRole.mockReturnValue(false);
   mocks.packageRowFindFirst.mockResolvedValue(null);
   mocks.resolvePlaybackUrl.mockResolvedValue("https://drive.test/play.mp4");
   mocks.resolveThumbnailUrl.mockResolvedValue(null);
@@ -132,5 +134,27 @@ describe("getMediaReviewData", () => {
     expect(byNumber?.data.currentVersionId).toBe("version_1");
     expect(byId?.data.currentVersionId).toBe("version_1");
     expect(unknown?.data.currentVersionId).toBe("version_2");
+  });
+
+  describe("who quick grades lists", () => {
+    const otto = { id: "user_3", name: "Otto", nickname: null, email: "otto@example.edu" };
+    const finalCutRoster = () =>
+      mocks.packageRowFindFirst.mockImplementation(async ({ where }: { where: Record<string, unknown> }) =>
+        "finalCutMediaItemId" in where ? { members: [{ user: otto }] } : null
+      );
+
+    it("uses the group's roster on a Final Cut nobody was assigned to by hand", async () => {
+      mocks.hasPlatformRole.mockReturnValue(true);
+      finalCutRoster();
+      const review = await getMediaReviewData({ mediaId: "media_1" });
+      expect(review?.data.assignedPeople.map((person) => person.userId)).toEqual(["user_3"]);
+    });
+
+    it("never looks up or sends the roster to someone who can't grade", async () => {
+      finalCutRoster();
+      const review = await getMediaReviewData({ mediaId: "media_1" });
+      expect(review?.data.assignedPeople).toEqual([]);
+      expect(mocks.packageRowFindFirst).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -207,8 +207,7 @@ export const metadata: Metadata = { title: "Guest review" };
 function GuestBrandRow() {
   return (
     <div className="mb-4 flex h-10 items-center gap-3">
-      <BrandWordmark className="h-9 w-[128px] object-cover" />
-      <span aria-hidden className="h-4 w-px bg-border" />
+      <BrandWordmark className="h-control w-[128px] object-cover" />
       <span className="text-sm text-muted-foreground">Guest review</span>
     </div>
   );
@@ -228,7 +227,7 @@ function GuestGate({ token, error }: { token: string; error: "passcode" | "limit
         description="This link may be revoked or expired, or it needs a valid passcode."
       />
     }>
-      <div className="space-y-5 rounded-md border border-border bg-card p-6">
+      <div className="space-y-5 rounded-xl bg-card p-6">
         {error === "passcode" ? (
           <Alert tone="danger" compact>
             That passcode didn&apos;t work, or this link has expired or been revoked.

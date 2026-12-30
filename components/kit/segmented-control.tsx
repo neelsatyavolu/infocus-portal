@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { CONTROL_HEIGHT, type ControlSize } from "@/components/kit/action-bar";
 import { renderIcon, type KitIcon } from "@/components/kit/icon";
+import { useGlide } from "@/components/kit/motion";
 import { rovingIndex } from "@/components/kit/roving";
 import { formatCount } from "@/components/kit/tone";
 import { cn } from "@/src/lib/utils";
@@ -24,7 +25,7 @@ export type SegmentedOption<T extends string | number> = {
 
 /**
  * Joined one-of-N choice (Grid | List, Week | Pending, Who can join). The outer box is exactly
- * the row height, the active segment uses the InFocus Green fill, arrow keys move between
+ * the row height, a raised highlight glides to the active segment, arrow keys move between
  * segments (radiogroup), and it scrolls inside itself if the options don't fit.
  */
 export function SegmentedControl<T extends string | number>({
@@ -41,7 +42,7 @@ export function SegmentedControl<T extends string | number>({
   onChange?: (value: T) => void;
   options: Array<SegmentedOption<T>>;
   ariaLabel: string;
-  /** Outer box height, so it lines up with h-8 / h-9 buttons and inputs in the same row. */
+  /** Outer box height, so it lines up with buttons and fields in the same row. */
   size?: ControlSize;
   /** Segments share the full width equally. */
   fullWidth?: boolean;
@@ -50,6 +51,7 @@ export function SegmentedControl<T extends string | number>({
   className?: string;
 }) {
   const refs = useRef<Array<HTMLElement | null>>([]);
+  const track = useGlide<HTMLDivElement>();
   const asLinks = options.some((option) => option.href);
   const selectedIndex = options.findIndex((option) => option.value === value);
 
@@ -64,10 +66,11 @@ export function SegmentedControl<T extends string | number>({
 
   return (
     <div
+      ref={track}
       role={asLinks ? "group" : "radiogroup"}
       aria-label={ariaLabel}
       className={cn(
-        "max-w-full shrink-0 items-stretch gap-0.5 overflow-x-auto rounded-md border border-input p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "max-w-full shrink-0 glide items-stretch overflow-x-auto rounded-md bg-fill p-[3px] [--glide-bg:var(--raised)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         fullWidth ? "flex w-full" : "inline-flex",
         CONTROL_HEIGHT[size],
         className
@@ -78,19 +81,17 @@ export function SegmentedControl<T extends string | number>({
         const label = typeof option.label === "string" ? option.label : undefined;
         const segmentClass = cn(
           // [&_svg]:size-4 also sizes element icons (`icon: <Moon />`), as the old Settings control did.
-          "inline-flex h-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+          "inline-flex h-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
           iconOnly ? "aspect-square px-0" : size === "sm" ? "px-2.5" : "px-3",
           fullWidth && "flex-1",
-          checked
-            ? "bg-[var(--brand-fill)] font-medium text-[var(--on-brand)]"
-            : "text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+          checked ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
         );
         const content = (
           <>
             {option.icon ? renderIcon(option.icon, "h-4 w-4") : null}
             {iconOnly ? <span className="sr-only">{option.ariaLabel ?? label}</span> : option.label}
             {option.count !== undefined ? (
-              <span className={cn("font-mono-broadcast text-[11px] tabular-nums", checked ? "opacity-80" : "text-muted-foreground")}>
+              <span className={cn("text-xs text-muted-foreground")}>
                 {formatCount(option.count)}
               </span>
             ) : null}
@@ -101,6 +102,7 @@ export function SegmentedControl<T extends string | number>({
             <Link
               key={String(option.value)}
               href={option.href as never}
+              data-on={checked ? "" : undefined}
               aria-current={checked ? "page" : undefined}
               title={option.title ?? (iconOnly ? option.ariaLabel ?? label : undefined)}
               className={segmentClass}
@@ -117,6 +119,7 @@ export function SegmentedControl<T extends string | number>({
             }}
             type="button"
             role="radio"
+            data-on={checked ? "" : undefined}
             aria-checked={checked}
             aria-label={iconOnly ? option.ariaLabel ?? label : undefined}
             tabIndex={checked || (selectedIndex === -1 && index === 0) ? 0 : -1}

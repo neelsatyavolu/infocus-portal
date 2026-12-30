@@ -12,7 +12,7 @@ import { PasswordSignInForm } from "./password-sign-in-form";
 
 function OrDivider() {
   return (
-    <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+    <div className="flex items-center gap-3 text-[13px] font-medium text-muted-foreground">
       <span aria-hidden className="h-px flex-1 bg-border" />
       or
       <span aria-hidden className="h-px flex-1 bg-border" />
@@ -40,12 +40,13 @@ export function SignInMethods({
 }) {
   const [emailStep, setEmailStep] = useState<EmailSignInStep>("email");
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [passwordBusy, setPasswordBusy] = useState(false);
   const adminLinkRef = useRef<HTMLButtonElement>(null);
   const step = passwordOpen ? "password" : emailStep === "code" ? "code" : "choose";
   const hasAlternatives = Boolean(googleHref) || showPasskey;
 
   function closePassword() {
-    // Focus returns to the link that opened the form, instead of dropping to <body>.
+    // Focus stays on the link that opened the form, even where a click does not focus buttons.
     flushSync(() => setPasswordOpen(false));
     adminLinkRef.current?.focus();
   }
@@ -72,19 +73,19 @@ export function SignInMethods({
       footer={
         <>
           <span>Your producer gives you access.</span>
-          {step !== "password" ? (
-            // Deliberately quieter than the other entry footers (ENTRY_FOOTER_CONTROL): it is for the
-            // super admin only, so it reads as a link rather than inviting students to press it.
-            <Button
-              ref={adminLinkRef}
-              type="button"
-              variant="ghost"
-              className={cn(ENTRY_QUIET_CONTROL, "-mr-3 ml-auto text-[13px] font-normal text-muted-foreground")}
-              onClick={() => setPasswordOpen(true)}
-            >
-              Admin password sign-in
-            </Button>
-          ) : null}
+          {/* Deliberately quieter than the other entry footers (ENTRY_FOOTER_CONTROL): it is for the
+              super admin only, so it reads as a link rather than inviting students to press it. The
+              same button leads back, so the footer keeps its height. */}
+          <Button
+            ref={adminLinkRef}
+            type="button"
+            variant="ghost"
+            className={cn(ENTRY_QUIET_CONTROL, "text-[13px] font-normal text-muted-foreground max-sm:-ml-3 sm:-mr-3")}
+            disabled={passwordBusy}
+            onClick={passwordOpen ? closePassword : () => setPasswordOpen(true)}
+          >
+            {passwordOpen ? "Back to sign-in options" : "Admin password sign-in"}
+          </Button>
         </>
       }
     >
@@ -103,7 +104,7 @@ export function SignInMethods({
           {alternatives}
         </>
       ) : null}
-      {step === "password" ? <PasswordSignInForm returnTo={returnTo} onBack={closePassword} /> : null}
+      {step === "password" ? <PasswordSignInForm returnTo={returnTo} onBusyChange={setPasswordBusy} /> : null}
     </EntryPanel>
   );
 }

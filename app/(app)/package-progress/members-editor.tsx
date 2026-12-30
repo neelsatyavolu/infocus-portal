@@ -33,11 +33,11 @@ type Props = {
 const MAX_MATCHES = 8;
 
 /**
- * A member chip: 24px, first name, full name on hover. Ink 3, stepping up to Ink 4 while its row
- * is hovered or has its menu open (the row itself turns Ink 3 then).
+ * A member chip: 24px, first name, full name on hover. a well, stepping up to selected while its row
+ * is hovered or has its menu open (the row itself turns a well then).
  */
 export const MEMBER_CHIP_CLASS =
-  "inline-flex h-6 max-w-full items-center gap-0.5 rounded-sm bg-[var(--ink-3)] px-2 text-xs font-medium text-foreground group-hover/row:bg-[var(--ink-4)] group-data-[menu-open=true]/row:bg-[var(--ink-4)]";
+  "inline-flex h-6 max-w-full items-center gap-0.5 rounded-sm bg-well px-2 text-xs font-medium text-foreground group-hover/row:bg-selected group-data-[menu-open=true]/row:bg-selected";
 
 function pickFirstName(user: MembersEditorUser): string {
   const source = user.name?.trim() || user.email?.split("@")[0]?.trim() || "User";
@@ -166,7 +166,7 @@ export function MembersEditor({
 
   const picker = (
     <div onClick={stop} onPointerDown={stop} onContextMenu={stop} className="min-w-0">
-      <div className="flex h-10 items-center gap-2 border-b border-border px-3 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring md:h-9">
+      <div className="flex h-control items-center gap-2 rounded-t-lg px-3 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         <input
           ref={inputRef}
@@ -223,14 +223,14 @@ export function MembersEditor({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => addMember(user.id)}
               className={cn(
-                "flex min-h-10 cursor-pointer flex-col justify-center gap-0.5 rounded-sm px-2 py-1.5",
-                active ? "bg-[var(--ink-3)]" : "hover:bg-[var(--ink-3)]"
+                "flex min-h-11 cursor-pointer flex-col justify-center gap-0.5 rounded-sm px-2 py-1.5",
+                active ? "bg-well" : "hover:bg-well"
               )}
             >
               <span className="text-[13px] font-medium text-foreground">{displayName(user)}</span>
               {user.email ? <span className="truncate text-xs text-muted-foreground">{user.email}</span> : null}
               {repeats.length > 0 ? (
-                <span className="flex items-center gap-1 text-xs font-medium text-[var(--brand-amber)]">
+                <span className="flex items-center gap-1 text-xs font-medium text-warning">
                   <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />
                   Same group last cycle as {repeats.join(", ")}
                 </span>
@@ -246,11 +246,11 @@ export function MembersEditor({
     <div
       ref={fieldRef}
       className={cn(
-        // 40px in card mode (touch), 32px in table mode: the same line height as the other cells.
-        "flex min-h-10 min-w-0 flex-wrap items-center gap-1 rounded-md @4xl:min-h-8",
+        // 44px in card mode (touch), 32px in table mode: the same line height as the other cells.
+        "flex min-h-11 min-w-0 flex-wrap items-center gap-1 rounded-md @4xl:min-h-8",
         disabled
           ? "py-1"
-          : "-mx-1 border border-transparent p-[3px] group-hover/row:border-input focus-within:border-input pointer-coarse:border-input"
+          : "border border-transparent p-[3px] @4xl:-mx-1 group-hover/row:border-input focus-within:border-input pointer-coarse:border-input"
       )}
     >
       {selected.map((user) => (
@@ -261,7 +261,7 @@ export function MembersEditor({
               type="button"
               aria-label={`Remove ${pickFirstName(user)}`}
               onClick={() => removeMember(user.id)}
-              className="relative grid h-5 w-5 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-lg:after:absolute max-lg:after:-inset-2.5"
+              className="relative grid h-5 w-5 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-well hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-lg:after:absolute max-lg:after:-inset-2.5"
             >
               <X className="h-3 w-3" aria-hidden />
             </button>
@@ -280,8 +280,8 @@ export function MembersEditor({
           aria-expanded={open}
           aria-label={addLabel}
           onClick={() => (open ? close() : setOpen(true))}
-          // 24px to sit with the chips; the hit area grows to 40px tall on touch-size screens.
-          className="relative inline-flex h-6 items-center gap-1 rounded-sm px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-[var(--ink-4)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-lg:after:absolute max-lg:after:-inset-x-1 max-lg:after:-inset-y-2"
+          // 24px to sit with the chips; the hit area grows to 44px tall on touch-size screens.
+          className="relative inline-flex h-6 items-center gap-1 rounded-sm px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-selected hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-lg:after:absolute max-lg:after:-inset-x-1 max-lg:after:-inset-y-2"
         >
           <Plus className="h-4 w-4" aria-hidden />
           Add

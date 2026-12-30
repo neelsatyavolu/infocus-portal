@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AI_DETECTION_MIN_WORDS } from "@/src/lib/applications/ai-detection";
+import { SmoothHeight } from "@/components/public-entry/motion";
 
 type Status = { connected: boolean; email: string | null };
 
@@ -52,10 +53,10 @@ export function PangramSettings({ initial, readOnly }: { initial: Status; readOn
   return (
     <Panel
       title="AI-writing check"
-      padding="md"
       status={status.connected ? <StatusTag tone="success">Pangram connected</StatusTag> : <StatusTag tone="muted">Off</StatusTag>}
       description={`Pangram scores every answer over ${AI_DETECTION_MIN_WORDS} words when an application is submitted, using this login's dashboard credits (1 per 100 words). One login for all rounds. Reviewers see the score on each answer; applicants never do.`}
     >
+      <SmoothHeight>
       {editing && !readOnly ? (
         <form onSubmit={(event) => void save(event)} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <div className="space-y-1.5">
@@ -67,11 +68,11 @@ export function PangramSettings({ initial, readOnly }: { initial: Status; readOn
             <Input id="pangram-password" type="password" autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
           </div>
           <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={busy}>
+            <Button type="submit" className="h-field" disabled={busy}>
               {busy ? "Checking…" : "Save login"}
             </Button>
             {status.connected ? (
-              <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(false)}>
+              <Button type="button" className="h-field" variant="ghost" disabled={busy} onClick={() => setEditing(false)}>
                 Cancel
               </Button>
             ) : null}
@@ -92,6 +93,7 @@ export function PangramSettings({ initial, readOnly }: { initial: Status; readOn
           )}
         </div>
       )}
+      </SmoothHeight>
     </Panel>
   );
 }

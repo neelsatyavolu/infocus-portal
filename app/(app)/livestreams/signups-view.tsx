@@ -39,7 +39,7 @@ function RequestRow({
 }) {
   const name = personLabel(request.user);
   return (
-    <li className="grid min-w-0 gap-x-4 gap-y-2 border-t border-border px-4 py-3 md:grid-cols-[14rem_minmax(0,1fr)_4rem_11rem] md:items-center md:px-5">
+    <li className="grid min-w-0 gap-x-4 gap-y-2 border-t border-border px-4 py-3 md:grid-cols-[14rem_minmax(0,1fr)_4rem_12rem] md:items-center md:px-6">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {isNew ? <StatusDot tone="new" label="New since your last visit" /> : null}
         <span className="truncate text-sm font-medium text-foreground" title={name}>
@@ -51,7 +51,7 @@ function RequestRow({
         {request.note || "No note"}
       </p>
       <p
-        className="font-mono-broadcast text-xs tabular-nums text-muted-foreground md:text-right"
+        className="text-[13px] tabular-nums text-muted-foreground md:text-right"
         title={`Requested ${formatWhen(request.createdAt)}`}
       >
         <span className="md:sr-only">Requested </span>
@@ -63,19 +63,19 @@ function RequestRow({
           type="button"
           variant="outline"
           size="sm"
-          className="h-10 text-sm md:h-8 md:text-xs"
+          className="max-md:h-11"
           disabled={pending !== null}
           aria-label={`Approve ${name}`}
           onClick={() => onReview(request, "APPROVED")}
         >
-          {pending === "APPROVED" ? <Spinner /> : <Check aria-hidden className="text-[var(--brand-green)]" />}
+          {pending === "APPROVED" ? <Spinner /> : <Check aria-hidden className="text-accent" />}
           Approve
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="h-10 text-sm md:h-8 md:text-xs"
+          className="max-md:h-11"
           disabled={pending !== null}
           aria-label={`Deny ${name}`}
           onClick={() => onReview(request, "DENIED")}
@@ -108,12 +108,12 @@ function GroupPanel({
     <section
       id={signupGroupId(group.key)}
       aria-label={group.title}
-      className="scroll-mt-24 overflow-hidden rounded-md border border-border bg-card"
+      className="scroll-mt-24 overflow-hidden rounded-xl bg-card"
     >
-      <header className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 md:px-5">
+      <header className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pb-3 pt-4 md:px-6 md:pt-5">
         <div className="min-w-0">
-          <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold leading-snug tracking-[-0.01em] text-foreground">
-            <span className="truncate">{group.title}</span>
+          <h2 className="flex min-w-0 items-center gap-2 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
+            <span className="min-w-0 break-words">{group.title}</span>
             {group.otherSemester ? <StatusTag>Other semester</StatusTag> : null}
           </h2>
           <p className="text-[13px] tabular-nums text-muted-foreground">
@@ -124,7 +124,7 @@ function GroupPanel({
         {event ? (
           <p className="flex shrink-0 items-center gap-2 text-[13px] text-muted-foreground">
             Crew
-            <span className="font-mono-broadcast tabular-nums text-foreground">
+            <span className="tabular-nums text-foreground">
               {event.attendeeCount}/{event.capacity}
             </span>
             {tag ? <StatusTag tone={tag.tone}>{tag.label}</StatusTag> : null}
@@ -184,8 +184,8 @@ export function SignupsView({
     // The pending count is on the Sign ups tab; the header line says what a decision does.
     <section aria-label="Sign-up requests" className="space-y-3">
       {groups.length === 0 ? (
-        <div className="rounded-md border border-border bg-card">
-          <EmptyState icon={CheckCircle2} title="No pending sign-ups." />
+        <div className="rounded-xl bg-card">
+          <EmptyState icon={CheckCircle2} title="No pending sign-ups" />
         </div>
       ) : (
         <div className="space-y-4">

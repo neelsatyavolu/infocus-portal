@@ -44,22 +44,23 @@ import {
   TurnedInField
 } from "./row-fields";
 
-/** Check-in dropdowns: a 64px box (4px insets), wide enough for "5 · auto", "Ungraded" and "Exempt". */
-const CHECK_IN_WIDTH = 72;
-/** Feedback (32) + Publish (84) + History (32), 4px gaps, px-2 either side. */
-const ACTIONS_WIDTH = 172;
+/** Check-in dropdowns: a 62px box (4px insets), wide enough for "5 · auto", "Ungraded" and "Exempt". */
+const CHECK_IN_WIDTH = 70;
+/** Feedback (32) + Publish (80) + History (32), 4px gaps, px-2 either side. */
+const ACTIONS_WIDTH = 168;
 /**
- * From lg, Status and Actions are pinned to the right edge (opaque, with the group's hairline on
- * their left), so per-row Publish stays in reach while the middle columns scroll on a laptop.
+ * From lg, Status and Actions are pinned to the right edge (opaque, with a hairline on their left
+ * while the table can scroll), so per-row Publish stays in reach while the middle columns scroll on a laptop.
  * The offsets must match ACTIONS_WIDTH.
  */
-const PIN_STATUS = "lg:sticky lg:right-[172px] lg:z-10";
+const PIN_STATUS = "lg:sticky lg:right-[168px] lg:z-10";
 const PIN_ACTIONS = "lg:sticky lg:right-0 lg:z-10";
-const PIN_STATUS_HEAD = "lg:right-[172px] lg:z-30";
+const PIN_STATUS_HEAD = "lg:right-[168px] lg:z-30";
 const PIN_ACTIONS_HEAD = "lg:right-0 lg:z-30";
+const PIN_EDGE = "lg:max-[1439px]:border-l lg:max-[1439px]:border-border";
 
 /**
- * Column budget: 1,148px, which fits the work panel at 1440 with the full sidebar (and at 1280
+ * Column budget: 1,180px, which fits the work panel at 1440 with the full sidebar (and at 1280
  * once the shell collapses this route to the rail). The Final Cut columns sit right after the
  * reporter and Status / Actions are pinned right, so on a narrower window only the check-ins and
  * participation (mostly automatic) scroll sideways.
@@ -75,7 +76,7 @@ function cycleGroups(locked: boolean, grading: GradingPolicy): HeaderGroup[] {
           label: "Score",
           sub: `/${finalCutMax}`,
           title: `Final Cut score out of ${finalCutMax} and its percentage after any late penalty`,
-          width: 132
+          width: 144
         },
         {
           label: "Turned in",
@@ -92,7 +93,7 @@ function cycleGroups(locked: boolean, grading: GradingPolicy): HeaderGroup[] {
         ...CHECK_IN_STAGES.map((stage) => ({
           label: CHECK_IN_SHORT_LABELS[stage],
           title: CHECK_IN_LABELS[stage],
-          width: CHECK_IN_WIDTH,
+          width: stage === CHECK_IN_STAGES[0] ? CHECK_IN_WIDTH + 12 : CHECK_IN_WIDTH,
           className: TIGHT_INSET
         })),
         {
@@ -109,9 +110,9 @@ function cycleGroups(locked: boolean, grading: GradingPolicy): HeaderGroup[] {
     },
     {
       label: "Publishing",
-      className: PIN_ACTIONS_HEAD,
+      className: cn(PIN_ACTIONS_HEAD, PIN_EDGE),
       columns: [
-        { label: "Status", width: 112, className: PIN_STATUS_HEAD },
+        { label: "Status", width: 112, className: cn(PIN_STATUS_HEAD, PIN_EDGE) },
         { label: "Actions", title: "Feedback, publish and publish history", width: ACTIONS_WIDTH, className: PIN_ACTIONS_HEAD }
       ]
     }
@@ -226,7 +227,7 @@ function CycleGradeRow({
   const name = rowLabel(row);
 
   return (
-    <tr data-dirty={dirty || undefined}>
+    <tr>
       <ReporterCell name={name} email={row.email} onOpen={() => handlers.onOpenStudent(row.userId)}>
         <RowSaveMark saving={state.savingUserId === row.userId} dirty={dirty} failed={state.failedUserId === row.userId} />
       </ReporterCell>
@@ -279,7 +280,7 @@ function CycleGradeRow({
           <span className="font-mono-broadcast text-[13px] text-muted-foreground">—</span>
         )}
       </td>
-      <td className={cn(CELL, GROUP_START, PIN_STATUS)}>
+      <td className={cn(CELL, GROUP_START, PIN_STATUS, PIN_EDGE)}>
         <RowStatusTag row={row} />
       </td>
       <td className={cn(CELL, PIN_ACTIONS)}>

@@ -70,9 +70,9 @@ export function toneFromStatusClass(className: string | null | undefined): Statu
 
 /** Text color for a tone when it is used on an icon or a number (not a tag). */
 const TEXT_CLASS: Record<StatusTone, string> = {
-  neutral: "text-[var(--ink-text)]",
-  success: "text-[var(--brand-green)]",
-  warning: "text-[var(--brand-amber)]",
+  neutral: "text-subtle",
+  success: "text-accent",
+  warning: "text-warning",
   danger: "text-danger",
   review: "text-foreground",
   info: "text-foreground",

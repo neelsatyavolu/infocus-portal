@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { StatusTag } from "@/components/kit/status-tag";
-import type { StatusToneInput } from "@/components/kit/tone";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useExitCall, useMeetEmbedded } from "./embed-context";
 import { CallPlate } from "./status-plate";
@@ -29,7 +28,6 @@ export function WaitingScreen({ onLeave, meetingTitle }: { onLeave: () => void; 
   return (
     <CallPlate
       ariaLive
-      eyebrow="Lobby"
       tag={
         <StatusTag tone="warning" spinner>
           Waiting
@@ -39,7 +37,7 @@ export function WaitingScreen({ onLeave, meetingTitle }: { onLeave: () => void; 
       body="Stay on this page. You'll join as soon as a host admits you."
       context={meetingTitle}
       actions={
-        <Button variant="destructive-quiet" onClick={onLeave}>
+        <Button variant="destructive-quiet" className="bg-fill" onClick={onLeave}>
           Leave
         </Button>
       }
@@ -51,8 +49,6 @@ export function DeniedScreen({ onAskAgain }: { onAskAgain: () => void }) {
   return (
     <CallPlate
       ariaLive
-      eyebrow="Lobby"
-      tag={<StatusTag tone="danger">Not let in</StatusTag>}
       title="A host didn't let you in"
       body="You can ask again if this was a mistake."
       actions={
@@ -72,7 +68,6 @@ export function JoiningScreen() {
   return (
     <CallPlate
       ariaLive
-      eyebrow="Meeting"
       tag={
         <StatusTag tone="neutral" spinner>
           Joining
@@ -102,16 +97,6 @@ function SignInAgain() {
 
 type EndKind = "left" | "removed" | "ended" | "error" | "unsupported" | "full" | "signin";
 
-const END_TAG: Record<EndKind, { tone: StatusToneInput; label: string }> = {
-  left: { tone: "neutral", label: "Left" },
-  removed: { tone: "danger", label: "Removed" },
-  ended: { tone: "neutral", label: "Ended" },
-  error: { tone: "danger", label: "Error" },
-  signin: { tone: "warning", label: "Signed out" },
-  full: { tone: "warning", label: "Full" },
-  unsupported: { tone: "warning", label: "Browser not supported" }
-};
-
 export function EndScreen({
   kind,
   message,
@@ -131,12 +116,9 @@ export function EndScreen({
     unsupported: { title: "This browser can't join", body: message ?? "Use a current Chrome or Safari." }
   }[kind];
   const rejoin = Boolean(onRejoin) && (kind === "left" || kind === "error" || kind === "full");
-  const tag = END_TAG[kind];
   return (
     <CallPlate
       ariaLive
-      eyebrow="Meeting"
-      tag={<StatusTag tone={tag.tone}>{tag.label}</StatusTag>}
       title={copy.title}
       body={copy.body}
       actions={

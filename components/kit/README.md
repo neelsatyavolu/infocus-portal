@@ -1,9 +1,14 @@
 # InFocus Portal UI kit
 
 Shared building blocks for every Portal screen. They follow `DESIGN.md` §10, §13 and §14:
-square plates, 6px cards, 4px tags, 1px lines, no shadows or gradients, InFocus Green fills with
-Soft White text, Green on Dark for small marks, Lexend for words, Geist Mono (tabular) for data,
-semantic tokens only (so Light mode works), visible focus rings, and 40px touch targets on phones.
+planes instead of lines (page → card → well → selected), borderless 14px cards, 8px controls, one Ink
+(Soft White on dark) main button, `accent` green only for links, focus, things that are on, and
+progress, one shadow (`shadow-float`) on menus and dialogs, Lexend for words, dates and counts, Geist
+Mono for timecodes, IDs and compared numbers, semantic tokens only, and 44px touch targets on phones.
+
+**Planes.** `bg-background`, `bg-card`, `bg-well` (a box inside a card), `bg-selected` (the chosen row
+or nav item), `bg-popover` (menus, dialogs). Never put a card in a card. `bg-fill` is the quiet
+control fill that reads on all of them; `bg-raised` is the gliding highlight inside a tab strip.
 
 **Importing.** Import from the file (`@/components/kit/status-tag`) or from the barrel
 (`@/components/kit`). Client components on hot paths should import from the file. Files marked
@@ -12,14 +17,14 @@ semantic tokens only (so Light mode works), visible focus rings, and 40px touch 
 server component.
 
 **Naming conventions.**
-- Sizes: controls take `size?: ControlSize` = `"sm"` (32px) | `"md"` (36px, the default) |
-  `"touch"` (40px on phones, 36px from md). `CONTROL_HEIGHT[size]` is the class.
+- Sizes: controls take `size?: ControlSize` = `"sm"` (32px, 36 on phones) | `"md"` (38px,
+  44 on phones, the default) | `"touch"` (same as md). `CONTROL_HEIGHT[size]` is the class.
 - Labels: widgets whose name is required take `ariaLabel` (SegmentedControl, FilterChips,
   ViewTabs, SegmentNav, PhoneTabBar, SearchField, pickers). Plain containers take an optional
   `aria-label` (ActionBar, Toolbar, ButtonGroup, List, GridList, ScrollStrip, Panel). Icon-only
   buttons take `label`, which is both the accessible name and the tooltip.
 - Icons: pass a Lucide component (`icon={Check}`) or an element (`icon={<Check />}`). Both are
-  drawn at the slot's size (16px in buttons and rows, 12px in tags).
+  drawn at the slot's size (16px in buttons and rows, 14px in tags).
 
 ---
 
@@ -28,32 +33,28 @@ server component.
 1. **One content column.** The app shell owns the page width. It renders the hub tabs, the
    package stage bar and the page inside one container, `mx-auto w-full max-w-[80rem]`. Wide
    routes use the full main width instead; the shell decides with `isWideRoute(pathname)` in
-   `src/lib/sidebar-nav.ts`. The wide routes are `/projects/*`, `/groups/<row>`,
-   `/groups/<row>/<stage>`, `/master-calendar`, `/grade-editor`, `/package-progress`,
-   `/class-board` and `/teleprompter`. **Pages never add their own outer `mx-auto max-w-*`
+   `src/lib/sidebar-nav.ts`. The wide routes are `/projects/*`,
+   `/master-calendar` (and Cycle Dates), `/grade-editor`, `/class-board` and `/teleprompter`. **Pages never add their own outer `mx-auto max-w-*`
    wrapper**; remove the ones that exist. Inner reading widths for prose are fine. Everything on
    a page shares the same left and right edges.
-2. **Matched controls.** Controls in one row share one height (`h-9` by default, `h-8` small)
+2. **Matched controls.** Controls in one row share one height (`h-control` by default, `h-control-sm` small)
    and one family (primary plus outline or ghost), with 16px icons. Use at most one primary
    (filled) button per view, and put it last. `ActionBar` and `Toolbar` hold every direct child
-   to the row height (Tailwind `*:h-9`, which beats a child's own `h-8`). Composite controls
+   to the row height (`*:h-control`). Composite controls
    (`ButtonGroup`, `DateStepper`, `SegmentedControl`, `SearchField`) fill whatever height the row
    gives them. `FilterChips` sizes itself (it can wrap), so give it the row's `size`.
 3. **Status is a tag, not a button.** Stage, approval, revisions, locked, due, live and saved
-   are all shown with a `StatusTag`. Put it beside the title or eyebrow (`PageHeader status`,
+   are all shown with a `StatusTag`. Put it beside the title (`PageHeader status`,
    `Panel status`, `SectionHeader status`, `SettingsHeader status`) or in a row's status slot.
-   Never put it in an actions row, and never make it button-sized. `.status-pill-lg` is now
-   tag-sized and deprecated; the owner of `StageStatusChip` should drop `size="lg"` and render
-   through `StatusTag`.
+   Never put it in an actions row, and never make it button-sized.
 4. **Grid and rhythm.** Use the 4px scale (`gap-2/3/4/5/6/8`). Cards in a grid are equal
    height: `Panel`, `EntityCard`, `StatTile`, `MediaTile` fill their cell, and `StatGrid` and
-   `CardGrid` stretch them. Card padding is `p-4`, or `p-4 md:p-5`; panel footers use the same
-   side padding as the body. Sections use `space-y-5` or `space-y-6`. Labels and values line up
+   `CardGrid` stretch them. Card padding is `p-4 md:p-6`; panel footers use the same
+   side padding as the body. Cards sit 16px apart, groups 24–32px, sections 48px. Labels and values line up
    in columns (`KeyValueList`, `GridList`, `DataTable`).
 
 **Gotcha:** these classes in `app/globals.css` are unlayered CSS, so they beat Tailwind
-utilities: `.status-pill`, `.status-*`, `.eyebrow`, `.brand-hero-panel`, `.display-*` and
-`.rec-dot`. To change a tag's display, padding or white-space, use `!` (for example
+utilities: `.status-pill`, `.status-*`, `.eyebrow`, `.display-*` and `.rec-dot`. To change a tag's display, padding or white-space, use `!` (for example
 `whitespace-normal!`) or style a wrapping span.
 
 ### Page skeleton
@@ -61,7 +62,6 @@ utilities: `.status-pill`, `.status-*`, `.eyebrow`, `.brand-hero-panel`, `.displ
 ```tsx
 <div className="space-y-5">
   <PageHeader
-    eyebrow="Producing"
     status={<StatusTag tone="warning">2 waiting</StatusTag>}
     title="Groups"
     description="One line of context."
@@ -93,15 +93,15 @@ warning, `error` → danger. So `GroupTileStatusTone` plugs in directly.
 | `toneTextClass(tone)` | Text color for an icon or number in that tone |
 | `formatCount(n, max = 99)` | Caps the number ("99+"), never negative |
 | `relativeDaysLabel(days)` / `dueTone(days)` | "Today", "in 3d", "2d ago"; danger below 0, warning at 0 or 1 |
-| `cycleLabel(n, focus?)` (`format.ts`) | "Cycle 03 · Sports" |
+| `cycleLabel(n, focus?)` (`format.ts`) | "Cycle 3 · Sports" |
 
 ---
 
 ## Status marks: `status-tag.tsx`
 
 ### StatusTag (alias StatusBadge)
-THE tag. A `<span>`, 20px tall (18px for `sm`), 11px caps, 4px radius, tinted by tone. Long
-labels truncate and show the full label on hover.
+THE state mark: a 7px dot (or an icon) in the state color, then the word. A `<span>`, 13px (12px for
+`sm`), no fill. Write labels in sentence case. Long labels truncate and show in full on hover.
 
 ```ts
 { tone?: StatusToneInput = "neutral"; size?: "sm" | "md"; icon?: KitIcon | ReactNode; dot?: boolean;
@@ -111,7 +111,7 @@ labels truncate and show the full label on hover.
 ```tsx
 <StatusTag tone="danger">Revisions</StatusTag>
 <StatusTag tone={toneFromStatusClass(CYCLE_STAGE_STATUS_CLASS[s])} dot={s === "approved"}>{CYCLE_STAGE_STATUS_LABELS[s]}</StatusTag>
-<StatusTag tone="live">Live</StatusTag> {/* Ink tag with the one Record Red dot */}
+<StatusTag tone="live">Live</StatusTag> {/* the one Record Red dot */}
 ```
 
 ### StatusDot
@@ -119,19 +119,18 @@ The "something happened" mark for the sidebar rail, phone tabs, tabs and list ro
 
 `{ tone?: "new" | "warning" | "danger" | "live" | "neutral" = "new"; size?: 6 | 8; label?: string; className? }`
 
-`new` is Green on Dark. `live` is pulsing Record Red; use it only for something on air. Without
+`new` is the text color. `live` is pulsing Record Red; use it only for something on air. Without
 `label` the dot is decorative, so say the meaning in nearby text.
 
 ### CountBadge
-A Geist Mono tabular count: 18px, 4px radius, caps at "99+". It renders nothing below 1 unless
+A round 18px count, caps at "99+". It renders nothing below 1 unless
 `showZero` is set.
 
 `{ count: number; max?: number = 99; tone?: "brand" | "onBrand" | "neutral" | "warning" | "danger" | "quiet" = "brand"; srLabel?: string; showZero?: boolean; className? }`
 
 - `brand`: unread, or waiting on you.
-- `onBrand`: on an active green nav item.
 - `neutral`: a plain total.
-- `quiet`: a bare green number.
+- `quiet`: a bare number.
 
 ```tsx
 <CountBadge count={unread} srLabel={`${unread} unread`} />
@@ -147,44 +146,44 @@ Autosave state as a tag (Saving… / Saved / 3 unsaved / Couldn't save), announc
 matching due tone. The caller computes whole `days` from today.
 
 ### Spinner (`spinner.tsx`)
-`{ size?: "sm" | "md"; label?: string; className? }`: Loader2 at 12px or 16px. It stops spinning
-under reduced motion. Pass `label` only when nothing nearby says it is busy.
+`{ size?: "sm" | "md"; label?: string; className? }`: the lens ring at 12px or 16px. It holds
+still under reduced motion. Pass `label` only when nothing nearby says it is busy.
 
 ---
 
 ## Headers and sections
 
 ### PageHeader: `@/components/page-header`
-The square Ink 2 nameplate with the green strip. Backward compatible.
+A plain title on the page, one context line, actions on the right.
 
 `{ eyebrow?; status?; title: ReactNode; description?; actions?; size?: "compact" | "default" | "display"; className? }`
 
-- `status`: StatusTags in the eyebrow row, above the title.
-- `actions`: controls only, held to h-9 through ActionBar. One primary, last. On phones they
+- `status`: StatusTags beside the title.
+- `actions`: controls only, held to one height through ActionBar. One primary, last. On phones they
   share the full width; square icon buttons stay square.
-- `size`: `compact` (py-4, smaller title) for tool pages; `display` for landing heroes.
+- `size`: `compact` (smaller title) for tool pages; `display` for landing pages.
+- `eyebrow`: only a fact the title doesn't say. Never repeat the section's name.
 
 ```tsx
 <PageHeader
-  eyebrow="Cycle 03 · Initial Cut"
   status={<><StatusTag tone="review">Stage 1</StatusTag><StatusTag tone="danger">Revisions</StatusTag></>}
   title="Robotics team"
-  description="Upload a new version after the notes."
+  description="Cycle 3 · Initial Cut. Upload a new version after the notes."
   actions={<><IconButton label="Refresh" icon={RotateCw} variant="outline" /><Button variant="outline">View feedback</Button><Button>Upload</Button></>}
 />
 ```
 
 ### SectionHeader: `section.tsx`
-A heading row for a section outside a Panel: H2 or H3, a mono count, status tags, one muted
-line, h-8 actions on the right.
+A heading row for a section outside a Panel: H2 or H3, a count, status tags, one muted
+line, h-control-sm actions on the right.
 
 `{ title; as?: "h2" | "h3"; id?; eyebrow?; count?: number | null; status?; description?; actions?; collapsible?: { open; onToggle; controlsId }; className? }`
 
 `collapsible` turns the title into a disclosure button; you own the open state.
 
 ### SectionLabel: `section.tsx`
-An 11px caps label with an end slot, for field groups, list group labels and day headers
-("MATERIALS … 3 of 4 in").
+A 13px label with an end slot, for field groups, list group labels and day headers
+("Materials … 3 of 4 in").
 
 `{ children; end?; count?: number | null; rule?: boolean; as?: "div" | "h2" | "h3" | "h4" | "label" | "legend"; htmlFor?; id?; className? }`
 
@@ -193,8 +192,8 @@ With `as="legend"` the whole row is the `<legend>`; put it first in its `<fields
 
 ### Disclosure, DisclosureToggle: `disclosure.tsx` (client)
 - `Disclosure { summary; count?; actions?; open?; onOpenChange?; defaultOpen? = false; storageKey?; variant?: "row" | "section" = "row"; headingAs?: "h2" | "h3" | "h4" = "h3"; className?; bodyClassName?; children }`:
-  a section whose body folds away. `row` is a 40px caps row (folded lists); `section` is a real
-  heading whose text is the toggle. Actions (h-8) never toggle it. Control `open`, or remember
+  a section whose body folds away. `row` is a 40px quiet row (folded lists); `section` is a real
+  heading whose text is the toggle. Actions (h-control-sm) never toggle it. Control `open`, or remember
   it per browser with `storageKey` (version it, e.g. `"grades:how:v1"`).
 - `DisclosureToggle { open; onToggle; closedLabel; openLabel; controls?; className? }`: a
   full-width "Show 12 reviewed" / "Hide reviewed" footer for a long list.
@@ -230,7 +229,7 @@ The one row under the page header.
 `{ start?; end?; meta?; size?: ControlSize; busy?: boolean; className?; "aria-label"? }`
 
 Filters and search go at the start, secondary actions at the end, and a muted count in `meta`
-(Geist Mono for the number). It wraps on phones. `busy` draws a 2px progress line under the row
+. It wraps on phones. `busy` draws a 2px progress line under the row
 and sets aria-busy. With `aria-label` it is a labelled group (not `role="toolbar"`, which would
 promise arrow-key movement).
 
@@ -253,8 +252,8 @@ A square button that matches the buttons in its row, with a tooltip built in.
 ```
 
 ### ButtonGroup, DateStepper, PrevNextNav, BackLink: `button-group.tsx`
-- `ButtonGroup { size?: ControlSize; className?; children; "aria-label"? }`: joined outline
-  buttons that share their borders. Children fill the group's height, so inside an ActionBar it
+- `ButtonGroup { size?: ControlSize; className?; children; "aria-label"? }`: joined
+  buttons on the quiet fill. Children fill the group's height, so inside an ActionBar it
   follows the row.
 - `DateStepper { label?; onPrevious; onNext; previousLabel; nextLabel; previousDisabled?; nextDisabled?; onReset?; resetLabel? = "Today"; isCurrent?; size?; labelClassName?; children? }`:
   a grouped [‹ label ›] control plus a reset button. `isCurrent` disables the reset but keeps it
@@ -262,7 +261,7 @@ A square button that matches the buttons in its row, with a tooltip built in.
 - `PrevNextNav { previousHref; nextHref; previousLabel; nextLabel; position?: { index; total }; keys?: [prev, next]; size?; children? }`:
   a missing href keeps a disabled twin in place (a link with aria-disabled), so nothing shifts.
   `keys` adds the letters to the hover text; bind them with `useListHotkeys`.
-- `BackLink { href; children; className? }`: an h-8 "← Back" link, flush with the left edge.
+- `BackLink { href; children; className? }`: an h-control-sm "← Back" link, flush with the left edge.
 
 ### SegmentedControl: `segmented-control.tsx` (client)
 A joined one-of-N choice.
@@ -274,24 +273,24 @@ A joined one-of-N choice.
 ```
 
 - The outer box is exactly the row height, so it lines up with buttons.
-- The active segment uses the green fill.
+- A raised highlight glides to the active segment.
 - It is a radiogroup with ←/→/Home/End. Options with `href` render as links with aria-current.
 - It scrolls inside itself if the options don't fit.
 
 The `SegmentedControl` in `settings-layout` delegates to this one.
 
 ### FilterChips: `filter-chips.tsx` (client)
-Single-select chips with mono counts. They scroll sideways on phones and wrap from sm.
+Round single-select chips with counts; the chosen one is the action color. They scroll sideways on phones and wrap from sm.
 
 `{ options: { value; label; count?; tone?; hidden?; hideWhenZero?; title? }[]; value; onChange; ariaLabel: string; size?: ControlSize = "md"; className? }`
 
-- Match the row: `md` in a Toolbar beside h-9 buttons, `sm` in a panel header.
+- Match the row: `md` in a Toolbar beside buttons, `sm` in a panel header.
 - `tone` colors the count while the chip is not selected (`warning` for "Needs you").
 - `hideWhenZero` hides an empty chip, but never the selected one.
 - To remember the choice, keep `value` in `useRememberedState`.
 
 ### ViewTabs, ViewTabPanel: `view-tabs.tsx` (client)
-In-page tabs that look exactly like HubTabs (40px, 2px green underline).
+In-page tabs: a well with a raised highlight that glides to the current one, like HubTabs.
 
 - `ViewTabs { items: { value; label; count?; countTone?; countLabel?; dot?; dotLabel?; disabled?; title? }[]; value; onChange; ariaLabel; idPrefix?; size?: "md" | "lg"; className? }`
 - `ViewTabPanel { idPrefix; value; active; className?; children }`
@@ -326,23 +325,21 @@ row are equal height with aligned footers.
 ```ts
 Panel {
   title?; titleAs?: "h2" | "h3" | "h4" = "h3"; eyebrow?; count?: number | null; status?; description?;
-  actions? (h-8); footer?; padding?: "none" | "md" | "lg" = "lg"; divided?: boolean;
-  tone?: "default" | "danger" | "brand"; as?: "section" | "div" | "article" | "form" = "section";
+  actions? (h-control-sm); footer?; padding?: "none" | "md" | "lg" = "lg"; divided?: boolean;
+  as?: "section" | "div" | "article" | "form" = "section";
   id?; className?; bodyClassName?; "aria-label"?; children
 }
-PanelSection { title? (caps label); status?; actions?; id?; grow?: boolean; className?; children }  // inside <Panel divided>
+PanelSection { title? (13px label); status?; actions?; id?; grow?: boolean; className?; children }  // inside <Panel divided>
 PanelHeader  { title?; titleAs?; titleId?; eyebrow?; count?; status?; description?; actions?; className? }
 PanelFooter  { children; justify?: "between" | "end" | "start"; className? }
-PanelLink    { href; children; className? }  // the one "See all →" style
+PanelLink    { href; children; className? }  // the one "See all" style
 ```
 
-- `padding="lg"` is p-4, and p-5 from md. `md` is p-4 everywhere. The footer follows the same
+- `padding="lg"` is p-4, and p-6 from md. `md` is p-4 everywhere. The footer follows the same
   side padding.
-- `padding="none"` is for flush lists and tables; the header gets its own padding and a rule.
+- `padding="none"` is for flush lists and tables; the header gets its own padding.
 - `id` also names the title `${id}-title` and labels the section with it (`as="div"` is not
   labelled, since a plain div can't carry a name).
-- `tone="danger"` draws a Danger-tinted edge (danger zones); `brand` a green edge for the one
-  item that needs attention.
 
 ```tsx
 <Panel id="media" title="Media" status={<StatusTag tone="success">Approved</StatusTag>} actions={<PanelLink href="/drive">Open</PanelLink>}>…</Panel>
@@ -353,11 +350,11 @@ PanelLink    { href; children; className? }  // the one "See all →" style
 A card whose whole surface is one link (a stretched title link). Action buttons sit above the
 link layer, so there is never a button inside an anchor.
 
-`{ href; title; eyebrow?; icon? (drawn in a brand IconTile); meta?; status?; actions? (h-8); footer?; className?; children? }`
+`{ href; title; eyebrow?; icon? (drawn in a brand IconTile); meta?; status?; actions? (h-control-sm); footer?; className?; children? }`
 
 ### StatTile, StatGrid, MetricStrip: `stat-tile.tsx`
 - `StatTile { label; value; mono? = true; unit?; hint?; tag?; icon?; tone?; progress? (0–1 or null); loading?; href?; onClick?; pressed?; className? }`:
-  a caps label over a 22px mono value. With `href` or `onClick` the whole tile is the control;
+  a label over a 26px value. With `href` or `onClick` the whole tile is the control;
   with `onClick` + `pressed` it is a filter toggle.
 - `StatGrid { columns?: 2 | 3 | 4 | 5 | 6 = 4; className?; children }`: two tiles across on
   phones, `columns` across from lg, all equal height.
@@ -366,7 +363,7 @@ link layer, so there is never a button inside an anchor.
   KPI rows.
 
 ### KeyValueList, KeyValueRow: `key-value.tsx`
-A `<dl>` with caps labels in a fixed column and aligned values. Labels stack above values on
+A `<dl>` with muted labels in a fixed column and aligned values. Labels stack above values on
 phones.
 
 ```ts
@@ -376,18 +373,18 @@ KeyValueList { items?: { key?; label; value; mono?; trailing?; tone?; hidden? }[
 ```
 
 ### List, ListRow, NavList, NavListItem: `list-row.tsx`
-- `List { label?; className?; children; "aria-label"? }`: a bordered card of rows with hairlines
-  between them.
+- `List { label?; className?; children; "aria-label"? }`: a card of rows; hover and
+  selection are rounded planes inside it.
 - `ListRow { leading?; title; tags?; meta?; subtitle?; trailing?; href?; external?; onClick?; active?; emphasized?; busy?; disabled?; size?: "md" | "lg"; className? }`:
-  56px rows (64px with `lg`). It renders its own `<li>`.
+  52px rows (60px with `lg`). It renders its own `<li>`.
   - `leading`: an Avatar or IconTile element, or an icon component drawn in a 32px tile.
-  - `tags` sit right after the title; `meta` (a mono time or count) sits at the right of line 1.
+  - `tags` sit right after the title; `meta` (a time or count) sits at the right of line 1.
   - `trailing` is a right column outside the link, so it can hold controls.
-  - `active` marks the selected row in a list/detail: an Ink 3 fill under the whole row, a 3px
-    green bar, and aria-current. `emphasized` is a SemiBold title for unread rows.
+  - `active` marks the selected row in a list/detail: the selected
+    plane and aria-current. `emphasized` is a SemiBold title for unread rows.
 - `NavList { label?; className?; children }` and `NavListItem { href?; onClick?; icon?; label; active?; trailing?; depth?; title? }`:
   secondary navigation such as the Settings and Admin rails or a folder tree. The active item
-  uses the green fill and aria-current.
+  sits on the selected plane, with aria-current.
 
 ### DataTable, TableShell, GridList: `data-table.tsx`
 - `DataTable<T>`:
@@ -400,8 +397,8 @@ KeyValueList { items?: { key?; label; value; mono?; trailing?; tone?; hidden? }[
     empty?; loading?; skeletonRows? = 5; stickyFirstColumn?; minWidth?; maxHeight?; dense?; caption?; className? }
   ```
 
-  - Label-style header, 48px rows (40px `dense`), Ink 3 hover, mono right-aligned numbers, and a
-    right-aligned actions column (h-8 buttons or an ActionMenu).
+  - Quiet sentence-case header, 52px rows (40px `dense`), row dividers only, well hover, mono right-aligned numbers, and a
+    right-aligned actions column (h-control-sm buttons or an ActionMenu).
   - `groups` render one `<tbody>` per group with a header row.
   - `rowHref`: the first cell's link covers the whole row (with `stickyFirstColumn` it covers
     only that cell). `onRowClick` is a mouse convenience; keep a keyboard path too.
@@ -414,13 +411,13 @@ KeyValueList { items?: { key?; label; value; mono?; trailing?; tone?; hidden? }[
 - `GridList { columns (grid-template-columns from md); header?: { label; align? }[]; className?; children; "aria-label"? }`,
   with `GridListRow { href?; onClick?; active?; sub?; className?; children }` and
   `GridListCell { label?; align?: "start" | "end"; mono?; className?; children }`: rows that share
-  one grid template, with a caps header from md. On phones each row stacks its cells and shows
+  one grid template, with a quiet header from md. On phones each row stacks its cells and shows
   each cell's label. `sub` is a full-width second line aligned with the cells.
 
 ### Alert, InlineNote, InlineError: `alert.tsx`
-- `Alert { tone?: "info" | "success" | "warning" | "danger" | "neutral" = "info"; icon?: KitIcon | ReactNode | false; title?; children?; action? (h-8); onDismiss?; dismissLabel?; role?: "alert" | "status" | "note"; compact?; className? }`:
-  tint, a 1px line in the same hue, an icon and plain words. Its role is alert for danger and
-  status otherwise. It replaces the hand-rolled `text-amber-100` banners.
+- `Alert { tone?: "info" | "success" | "warning" | "danger" | "neutral" = "info"; icon?: KitIcon | ReactNode | false; title?; children?; action? (h-control-sm); onDismiss?; dismissLabel?; role?: "alert" | "status" | "note"; compact?; className? }`:
+  a neutral well, an icon in the state color and plain words. Its role is alert for danger and
+  status otherwise.
 - `InlineNote { icon?; tone?: "muted" | "warning"; children; className? }`: a quiet one-line
   caveat with no box.
 - `InlineError { id?; children; className? }`: the error line (icon + Danger words, role alert)
@@ -428,7 +425,7 @@ KeyValueList { items?: { key?; label; value; mono?; trailing?; tone?; hidden? }[
 
 ### EmptyState, ErrorState: `empty-state.tsx`
 - `EmptyState { icon?; eyebrow?; title; description?; meta?; action?; tone?: "neutral" | "danger"; size?: "page" | "panel" | "inline" = "panel"; align?: "center" | "start"; role?; className? }`:
-  a monochrome icon (48px page, 32px panel), one SemiBold line, one muted line and at most one
+  a monochrome icon (28px page, 24px panel), one line, one muted line and at most one
   action. `inline` is one compact row for filter-empty results.
 - `ErrorState { title? = "Couldn't load this"; message?; onRetry?; retryLabel? = "Try again"; busy?; size?; className? }`:
   a Danger icon, what went wrong, and an outline "Try again" that shows a spinner while `busy`.
@@ -443,10 +440,10 @@ KeyValueList { items?: { key?; label; value; mono?; trailing?; tone?; hidden? }[
 ### SegmentNav, StepList: `segment-nav.tsx`
 - `SegmentNav { items: SegmentItem[]; ariaLabel; columns?: 2–6; scrollOnPhone?; trailing?; className? }`, with
   `SegmentItem { key; index?; label; state: "done" | "current" | "upcoming" | "locked"; active?; href?; onSelect?; tag?; count?; countLabel?; meta?; title? }`:
-  the flat stage strip with a 4px top rule per cell. One look for the package stage bar, Home's
+  the stage strip, a card per stage whose lens ring closes as it is done. One look for the package stage bar, Home's
   stage steps, a group's stage tabs, and (without hrefs) the read-only approval path.
   - `active` is the cell whose page is open (aria-current="page"). Without it, the `current`
-    stage gets the tint and aria-current="step".
+    stage gets the selected plane and aria-current="step".
   - `locked` cells are not links; put the reason in `title`.
   - Two cells per row on phones, or one scrolling row with `scrollOnPhone`; all in a row from sm.
 - `StepList { steps: { key?; title; body?; state?: "done" | "current" | "upcoming" | "blocked" | "skipped"; tag?; tally? }[]; className? }`:
@@ -457,7 +454,7 @@ KeyValueList { items?: { key?; label; value; mono?; trailing?; tone?; hidden? }[
   one neutral tone, no rotating palette. Helper: `initialsFor(name, email)`.
 - `AvatarStack { people: { id; name?; email?; imageUrl? }[]; max? = 3; size?: 20 | 24 | 28 | 32; className? }`.
 - `IconTile { icon; tone?: "brand" | "neutral" = "neutral"; size?: 32 | 36 | 40 = 40; className? }`:
-  `brand` is a Green on Dark icon on a green tint (works in Light mode).
+  a neutral well; `brand` only makes the icon the primary text color.
 
 ### MediaThumb, MediaTile, MediaBadge: `media.tsx` (client)
 - `MediaThumb { src?; alt?; size?: "xs" | "sm" | "md" | "fill"; fit?: "cover" | "contain"; sizes?; priority?; topLeft?; topRight?; bottomLeft?; bottomRight?; fallback?; className? }`:
@@ -470,7 +467,7 @@ KeyValueList { items?: { key?; label; value; mono?; trailing?; tone?; hidden? }[
 - `VideoPlayer { src; label; poster?; preload? = "metadata"; chapters?; className?; ref?; onError?; onLoadedMetadata? }`:
   the Portal's player. Use it for every playable video instead of `<video controls>` (the review
   page keeps its own timeline player; meeting tiles are live feeds). A black 16:9 frame with a
-  flat control plate: green progress, chapter marks and a hover time on the seek bar
+  flat control plate: accent progress, chapter marks and a hover time on the seek bar
   (`video-seek-bar.tsx`), Geist Mono time, speed, picture in picture, full screen. Controls hide
   while playing. Keys once focused: Space/K, J/L, arrows, M, F, 0–9. Pass the frame's border and
   radius in `className`; `ref` reaches the `<video>`.
@@ -513,11 +510,11 @@ Sticky panes sit below `--app-header-h` (falls back to 0).
   - Right-click menus: pass `anchorPoint` with a controlled `open`.
   - `visibleMenuEntries(items)` drops hidden items and stray separators.
 - **Dialog** (`ui/dialog.tsx`): `DialogContent hideClose?` and `DialogFooter sticky?` (a pinned
-  footer with a hairline for long dialogs). The scrim is 60% black, per DESIGN.
+  footer with a hairline for long dialogs). The scrim is 50% black. Under md it is a bottom sheet.
 - **ConfirmDialog** (`ui/confirm-dialog.tsx`): adds `children?` (a preview of what will be
   deleted), `busyLabel?` ("Deleting…") and `error?` (shown inside the dialog).
 - **Popover** (`ui/popover.tsx`, client): `Popover`, `PopoverTrigger`, `PopoverAnchor`,
-  `PopoverClose`, `PopoverContent` (the Ink 2 menu surface, portaled, start-aligned).
+  `PopoverClose`, `PopoverContent` (the float plane, portaled, start-aligned).
 
 ---
 
@@ -533,7 +530,7 @@ Sticky panes sit below `--app-header-h` (falls back to 0).
 - **Checkbox** (`ui/checkbox.tsx`, client): a real `<input type="checkbox">`, so `required` and
   form validation work. `checked?: boolean | "indeterminate"` (leave it out for an uncontrolled
   box with `defaultChecked`), `onCheckedChange?(checked)`, `onChange?`, `size?: "sm" | "md"`,
-  `labelClassName?`, and optional label `children`. A lone `md` box is a 40px clickable area;
+  `labelClassName?`, and optional label `children`. A lone `md` box is a full-size clickable area;
   give it an `aria-label`.
 - **RadioCards** (`radio-cards.tsx`): `{ name; value; onChange; options: { value; label; description?; disabled? }[]; legend; hideLegend?; required?; columns?: 1 | 2 | 3 | 4 = 2; size?: "default" | "sm"; className? }`.
   Equal-height option cards on real radio inputs; also the A-roll vs B-roll picker.
@@ -557,12 +554,23 @@ Sticky panes sit below `--app-header-h` (falls back to 0).
   For shells outside AppShell (/live, equipment). Put `PHONE_TABBAR_ROOT_CLASS.lg` (or `.md`) on
   that shell's root so fixed bottom elements sit above it.
 - **StatusPlate** (`status-plate.tsx`): `{ eyebrow?; tag?; title; body?; children?; actions?; ariaLive?; fullHeight? = true; className? }`.
-  A centred nameplate for a lobby, "the call ended", not found, access denied or maintenance.
-- **Toasts** (`ui/sonner.tsx`): brand-styled (Lexend, card surface, 6px radius). To lift them
+  A centred card for a lobby, "the call ended", not found, access denied or maintenance.
+- **Toasts** (`ui/sonner.tsx`): brand-styled (Lexend, float plane, 12px radius). To lift them
   above a bottom bar, set `--toast-offset-bottom` or `--toast-offset-right` on `<html>`.
 - **UploadProgressToast** (`components/upload-progress-toast.tsx`): same props as before. It sits
   above the ✱ launcher, uses kit tags, counts and bars, and announces only "N of M uploaded"
   changes to screen readers (not every percent).
+
+---
+
+## Motion: `motion.tsx` and `lens-ring.tsx` (client)
+
+- `useGlide(ref?)`: put the returned ref on a strip with the `glide` class and `data-on` on its current
+  item; the highlight slides between items. `--glide-bg` sets its plane.
+- `useCascade(key)`: a list enters once, 28ms apart, for the first 12 rows.
+- `Reveal { open; id?; className?; children }`: a disclosure body that unfolds.
+- `LensRing { value; className? }` (0 to 1) and `LensSpinner { className? }`: the brand's progress mark.
+- `SPRING`, `SPRING_MS`, `canAnimate()`: for one-off Web Animations. All of it stops under Reduce Motion.
 
 ---
 
@@ -622,12 +630,12 @@ export default function Loading() {
 - No outer max-width; it fills the shell's column. The phone section strip is sticky under
   `--app-header-h`. The content column is an `@container`.
 - `SettingsHeader { eyebrow; title; description?; status?; actions?; meta? }`: `status` (tags
-  such as the role or "3 pending") sits in the eyebrow row; `actions` holds controls. `meta` is
+  such as the role or "3 pending") sits beside the title; `actions` holds controls. `meta` is
   the older name for `status` and renders in the same place.
 - `SettingsNavItem.status?: { label; tone: "ok" | "warn" | "danger" | "neutral" } | null`: a tag
   on the rail. On the phone strip, warn and danger show an icon with screen-reader words.
 - `SettingsSection { id; title; description?; status?; actions?; tone?; children }`: tags right
-  after the H2; actions (h-8 controls or a SaveStatus) stay on the right.
+  after the H2; actions (h-control-sm controls or a SaveStatus) stay on the right.
 - `SettingsRow { title; description?; htmlFor?; inline?; className?; children? }`: `inline`
   keeps a compact control on the right at every width.
 - `SettingsGrid { columns?: 2 | 3; className?; children }` and
@@ -643,8 +651,7 @@ export default function Loading() {
 
 - Set `--app-header-h` on the AppShell root (0 when the chrome is hidden) so sticky panes clear
   the top bar.
-- Sidebar statuses: `CountBadge` for unread and needs-you counts (`onBrand` on the active
-  item), and `StatusDot` on the rail and phone tabs (`danger` when a My package stage is in
+- Sidebar statuses: `CountBadge` for unread and needs-you counts , and `StatusDot` on the rail and phone tabs (`danger` when a My package stage is in
   REVISIONS, `new` for unread).
 - Hub tab statuses: pass `count` or `dot` on `HubTabWithStatus`.
 - Put the refresh events in `src/lib`, next to `EXTENSION_REQUESTS_CHANGED_EVENT`:

@@ -1,8 +1,9 @@
 "use client";
 
+import { RevealValue } from "@/components/kit/motion";
 import { pointerSafeAutoFocus } from "@/components/meetings/focus-modality";
 import { useState, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { InlineError } from "@/components/kit/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -65,12 +66,17 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent onOpenAutoFocus={pointerSafeAutoFocus} className="outline-none max-w-md [&>*]:min-w-0">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        {children ? <div className="min-w-0">{children}</div> : null}
-        {error ? <InlineError>{error}</InlineError> : null}
+        {/* One box, so a closed error leaves no gap from the dialog's grid. */}
+        <div>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          {children ? <div className="min-w-0 pt-4">{children}</div> : null}
+          <RevealValue value={error || null} className="pt-3">
+            {(message) => <InlineError>{message}</InlineError>}
+          </RevealValue>
+        </div>
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
             {cancelLabel}
@@ -80,7 +86,7 @@ export function ConfirmDialog({
             onClick={() => void confirm()}
             disabled={busy}
           >
-            {busy ? <Loader2 className="motion-safe:animate-spin" aria-hidden /> : null}
+            {busy ? <LensSpinner className="" aria-hidden /> : null}
             {busy && busyLabel ? busyLabel : confirmLabel}
           </Button>
         </DialogFooter>

@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { InlineError } from "@/components/kit/alert";
 import { Field } from "@/components/kit/field";
+import { Reveal } from "@/components/kit/motion";
 import { SegmentedControl } from "@/components/kit/segmented-control";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ type RequestsState = {
 };
 
 const ENDPOINT = "/api/show-roles/anchor-requests";
-const CONTROL = "w-full rounded-md border border-input bg-transparent px-3 text-sm text-foreground";
+const CONTROL = "w-full rounded-md border border-input bg-card px-3 text-sm text-foreground";
 
 async function send(method: "GET" | "POST" | "PATCH", body?: unknown, query = "") {
   const response = await fetch(`${ENDPOINT}${query}`, {
@@ -115,67 +116,70 @@ export function AnchorSlotRequest({ showDate }: { showDate: string }) {
             Withdraw
           </Button>
         </div>
-      ) : open ? (
-        <form className="space-y-3" onSubmit={submit}>
-          {state.mine?.lateNotice ? (
-            <p className="text-[13px] leading-snug text-[var(--brand-amber)]">
-              This show is less than 48 hours away, so the request will be marked as late notice.
-            </p>
-          ) : null}
-          <SegmentedControl<Kind>
-            ariaLabel="Request type"
-            value={kind}
-            onChange={setKind}
-            size="sm"
-            fullWidth
-            options={[
-              { value: "DROP", label: "Drop my slot" },
-              { value: "SWAP", label: "Swap" }
-            ]}
-          />
-          {kind === "SWAP" ? (
-            <Field label="Classmate" htmlFor="anchor-swap-with" required>
-              <select
-                id="anchor-swap-with"
-                required
-                value={swapWithUserId}
-                onChange={(event) => setSwapWithUserId(event.target.value)}
-                className={`${CONTROL} h-9`}
-              >
-                <option value="">Pick someone</option>
-                {state.classmates.map((person) => (
-                  <option key={person.id} value={person.id}>
-                    {person.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          ) : null}
-          <Field label="Reason" htmlFor="anchor-request-reason" hint="Optional. A producer approves or denies the request.">
-            <textarea
-              id="anchor-request-reason"
-              rows={2}
-              maxLength={500}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              className={`${CONTROL} py-2`}
-            />
-          </Field>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" size="sm" disabled={busy || (kind === "SWAP" && !swapWithUserId)}>
-              {busy ? "Sending…" : "Send request"}
+      ) : (
+        <div>
+          <div className="flex min-h-control flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted-foreground">You&apos;re anchoring this show.</p>
+            <Button type="button" variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+              Can&apos;t make it?
             </Button>
           </div>
-        </form>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">You&apos;re anchoring this show.</p>
-          <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-            Can&apos;t make it?
-          </Button>
+          <Reveal open={open} className="pt-3">
+            <form className="space-y-3" onSubmit={submit}>
+              {state.mine?.lateNotice ? (
+                <p className="text-[13px] leading-snug text-warning">
+                  This show is less than 48 hours away, so the request will be marked as late notice.
+                </p>
+              ) : null}
+              <SegmentedControl<Kind>
+                ariaLabel="Request type"
+                value={kind}
+                onChange={setKind}
+                size="sm"
+                fullWidth
+                options={[
+                  { value: "DROP", label: "Drop my slot" },
+                  { value: "SWAP", label: "Swap" }
+                ]}
+              />
+              {kind === "SWAP" ? (
+                <Field label="Classmate" htmlFor="anchor-swap-with" required>
+                  <select
+                    id="anchor-swap-with"
+                    required
+                    value={swapWithUserId}
+                    onChange={(event) => setSwapWithUserId(event.target.value)}
+                    className={`${CONTROL} h-field`}
+                  >
+                    <option value="">Pick someone</option>
+                    {state.classmates.map((person) => (
+                      <option key={person.id} value={person.id}>
+                        {person.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              ) : null}
+              <Field label="Reason" htmlFor="anchor-request-reason" hint="Optional. A producer approves or denies the request.">
+                <textarea
+                  id="anchor-request-reason"
+                  rows={2}
+                  maxLength={500}
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                  className={`${CONTROL} py-2`}
+                />
+              </Field>
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm" disabled={busy || (kind === "SWAP" && !swapWithUserId)}>
+                  {busy ? "Sending…" : "Send request"}
+                </Button>
+              </div>
+            </form>
+          </Reveal>
         </div>
       )}
       {error ? <InlineError>{error}</InlineError> : null}

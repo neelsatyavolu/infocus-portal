@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/src/lib/utils";
 
-/** sm 32px, md 36px, touch 40px on phones and 36px from md (matches the buttons beside it). */
+/** Same heights as the buttons beside it. */
 export type IconButtonSize = ControlSize;
 
 type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
@@ -36,7 +36,7 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">
 };
 
 /**
- * Square icon-only button that matches text buttons in the same row (h-8 / h-9, 16px icon),
+ * Square icon-only button that matches text buttons in the same row (16px icon),
  * with a required label and a tooltip. Use it for Refresh, ⋯, Close, Undo and similar.
  */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -66,7 +66,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     "relative aspect-square w-auto shrink-0 px-0",
     CONTROL_HEIGHT[size],
     tone === "danger" && "text-danger hover:bg-danger-tint hover:text-danger",
-    on && "bg-[rgb(43_179_110/0.12)] text-[var(--brand-green)] hover:bg-[rgb(43_179_110/0.18)] hover:text-[var(--brand-green)]",
+    on && "bg-selected text-foreground hover:bg-selected",
     className
   );
   const content = (

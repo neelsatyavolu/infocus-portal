@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { formatTimestamp, parseTimestamp, type CutNote } from "@/src/lib/applications/answers";
 import { isCoarsePointer, shouldEnterSend } from "@/src/lib/enter-to-send";
+import { SmoothHeight, useRowMotion } from "@/components/public-entry/motion";
 import { cn } from "@/src/lib/utils";
 
 type Props = {
@@ -26,7 +27,7 @@ type Props = {
 };
 
 const TIME_TAG_CLASS =
-  "inline-flex h-6 shrink-0 items-center rounded-sm bg-[var(--brand-green)]/12 px-1.5 font-mono-broadcast text-[11px] font-medium tabular-nums text-[var(--brand-green)]";
+  "inline-flex h-7 shrink-0 items-center rounded-sm bg-fill px-2 font-mono-broadcast text-[13px] font-medium tabular-nums text-foreground";
 /** Card actions: shown on hover or focus with a mouse; always shown on touch (like Review comments). */
 const REVEAL_CLASS =
   "flex items-center gap-0.5 transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/note:opacity-100 pointer-fine:group-focus-within/note:opacity-100";
@@ -52,22 +53,23 @@ function enterSends(event: KeyboardEvent<HTMLTextAreaElement>) {
 export function CutNotes({ notes, categories, minNotes, maxNotes, maxChars, playhead, onPause, onSeek, onChange }: Props) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const full = notes.length >= maxNotes;
+  const listRef = useRowMotion<HTMLOListElement>();
 
   return (
-    <section aria-label="Your notes" className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card">
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-border px-4 py-2">
-        <h3 className="text-sm font-semibold">Notes</h3>
-        <span className={cn("font-mono text-[12px] tabular-nums", notes.length < minNotes ? "text-muted-foreground" : "text-foreground")}>
+    <section aria-label="Your notes" className="flex min-w-0 flex-col overflow-hidden rounded-xl bg-card">
+      <div className="flex min-h-12 items-center justify-between gap-3 px-4 pt-2">
+        <h3 className="text-[17px] font-semibold">Notes</h3>
+        <span className={cn("text-[13px]", notes.length < minNotes ? "text-muted-foreground" : "text-foreground")}>
           {notes.length} of {minNotes}–{maxNotes}
         </span>
       </div>
 
       {notes.length === 0 ? (
-        <p className="px-4 py-5 text-sm text-muted-foreground">
+        <p className="px-4 pb-5 pt-2 text-sm text-muted-foreground">
           Play the cut. When something needs fixing, type a note below; it&apos;s saved at that moment in the video.
         </p>
       ) : (
-        <ol className="space-y-2 overflow-y-auto p-3 lg:max-h-[min(60vh,34rem)]">
+        <ol ref={listRef} className="relative space-y-2 overflow-y-auto px-4 pb-4 pt-2 lg:max-h-[min(60vh,34rem)]">
           {notes.map((note, index) => (
             <NoteCard
               key={note.id}
@@ -148,7 +150,7 @@ function Composer({
         maxHeightPx={160}
         placeholder="What should the reporter fix here, and how?"
         aria-label="Note at the current moment"
-        className="min-h-14 resize-none border-[var(--brand-green)]/60 focus-visible:border-[var(--brand-green)]"
+        className="min-h-14 resize-none"
       />
       <div className="flex flex-wrap items-center gap-2">
         <span className={TIME_TAG_CLASS} aria-label={`At ${formatTimestamp(playhead)}`}>
@@ -168,7 +170,7 @@ function Composer({
             </option>
           ))}
         </NativeSelect>
-        <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+        <span className="text-[13px] text-muted-foreground">
           {text.length}/{maxChars}
         </span>
         <Button type="button" size="sm" className="ml-auto" onClick={add} disabled={!canAdd} title={category ? "Add note (Enter)" : "Pick a category first"}>
@@ -202,34 +204,36 @@ function NoteCard({
   onDelete: () => void;
 }) {
   return (
-    <li className="group/note min-w-0 rounded-md border border-border bg-[var(--ink-2)] p-3">
+    <li className="group/note min-w-0 rounded-lg bg-well p-3">
       <div className="flex min-h-6 min-w-0 items-center gap-2">
         <button
           type="button"
           onClick={() => onSeek(note.t)}
           title="Jump to this moment"
-          className={cn(TIME_TAG_CLASS, "hover:bg-[var(--brand-green)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
+          className={cn(TIME_TAG_CLASS, "transition-colors hover:bg-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
         >
           {formatTimestamp(note.t)}
         </button>
-        {note.category ? (
-          <StatusTag size="sm" tone="neutral">
-            {note.category}
-          </StatusTag>
-        ) : (
-          <StatusTag size="sm" tone="warning">
-            No category
-          </StatusTag>
-        )}
-        <span className="min-w-2 flex-1" />
+        <span className="flex min-w-0 flex-1 *:min-w-0">
+          {note.category ? (
+            <StatusTag size="sm" tone="neutral">
+              {note.category}
+            </StatusTag>
+          ) : (
+            <StatusTag size="sm" tone="warning">
+              No category
+            </StatusTag>
+          )}
+        </span>
         {editing ? null : (
           <div className={REVEAL_CLASS}>
             <IconButton label={`Edit note ${number}`} icon={Pencil} size="sm" onClick={onEdit} />
             <IconButton label={`Delete note ${number}`} icon={Trash2} size="sm" tone="danger" onClick={onDelete} />
           </div>
         )}
-        <span className="shrink-0 font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">#{number}</span>
+        <span className="shrink-0 text-[13px] text-muted-foreground">#{number}</span>
       </div>
+      <SmoothHeight>
       {editing ? (
         <NoteEditor note={note} categories={categories} maxChars={maxChars} onDone={onDone} />
       ) : (
@@ -237,6 +241,7 @@ function NoteCard({
           {note.text || "Empty note"}
         </p>
       )}
+      </SmoothHeight>
     </li>
   );
 }
@@ -290,7 +295,7 @@ function NoteEditor({
           value={time}
           aria-invalid={parsed === null}
           onChange={(event) => setTime(event.target.value)}
-          className="h-8 w-20 font-mono tabular-nums"
+          className="h-control-sm w-20 font-mono tabular-nums"
         />
         <NativeSelect
           size="sm"

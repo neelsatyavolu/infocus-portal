@@ -66,12 +66,12 @@ function PeriodStepper({ scoreboard, dispatch }: Omit<CardProps, "now">) {
 function GameReadout({ scoreboard, now }: Omit<CardProps, "dispatch">) {
   const { period, time, score } = gameReadout(scoreboard, now);
   return (
-    <span className="flex min-w-0 items-baseline gap-2 font-mono-broadcast text-sm font-medium tabular-nums">
+    <span className="flex min-w-0 items-baseline gap-2 font-mono-broadcast text-[13px] font-medium tabular-nums">
       <span className="flex min-w-0 items-baseline gap-1.5 text-foreground">
         {period ? <span className="min-w-0 truncate">{period}</span> : null}
         <span className="shrink-0">{time}</span>
       </span>
-      <span className="min-w-0 shrink-100 truncate text-[var(--ink-text)]">{score}</span>
+      <span className="min-w-0 shrink-100 truncate text-subtle">{score}</span>
     </span>
   );
 }
@@ -139,7 +139,7 @@ export function ClockCard({
             initial={formatClock(ms, sport).replace(/^(\d+)\.(\d)$/, "0:$1.$2")}
             parse={parseClockInput}
             onCommit={(value) => dispatch({ type: "clockSet", ms: value })}
-            display={<span className={running ? "text-foreground" : "text-[var(--ink-text)]"}>{formatClock(ms, sport)}</span>}
+            display={<span className={running ? "text-foreground" : "text-subtle"}>{formatClock(ms, sport)}</span>}
             className={cn("justify-self-center", CLOCK_TEXT)}
             inputClassName={cn("w-full max-w-[calc(5ch+1.25rem)] justify-self-center text-center", CLOCK_TEXT)}
             inputMode="text"
@@ -152,17 +152,17 @@ export function ClockCard({
             <Button
               type="button"
               onClick={() => dispatch({ type: "clockToggle" })}
-              className={cn("h-11 w-36 shrink-0 text-base font-semibold md:h-14 md:w-40", running && KEY_CLASS)}
+              className={cn("h-11 w-32 shrink-0 text-base font-semibold md:h-14 md:w-40", running && KEY_CLASS)}
               disabled={!running && countingDown && ms <= 0}
             >
               {running ? "Stop clock" : "Start clock"}
-              <Kbd className="hidden border-current/30 bg-transparent px-1.5 text-current opacity-70 md:inline-flex">Space</Kbd>
+              <Kbd className="hidden border-0 bg-current/15 px-1.5 text-current opacity-70 md:inline-flex">Space</Kbd>
             </Button>
           </ActionDock>
         </div>
 
         {/* Phones: nudges, then (Other) direction, period length and Reset, then the hint.
-            From md one wrapping row, with the hint between the nudges and Reset. */}
+            From md one wrapping row, with the hint between the nudges and Reset (Other: under them). */}
         <div className="grid grid-cols-4 gap-2 md:flex md:flex-wrap md:items-center">
           {NUDGES.map((delta) => (
             <Button
@@ -207,13 +207,13 @@ export function ClockCard({
               ) : null}
             </>
           ) : null}
-          <div className="col-span-4 min-w-0 max-md:order-last md:flex-[1_1_12rem]">
+          <div className={cn("order-last col-span-4 min-w-0", other ? "md:basis-full" : "md:order-none md:flex-[1_1_12rem]")}>
             {notice ?? <p className="text-[13px] leading-snug text-muted-foreground">{CLOCK_HINT}</p>}
           </div>
           <Button
             type="button"
             variant="outline"
-            className={cn("h-11", other && countingDown ? "col-span-2" : "col-span-4")}
+            className={cn("h-11 md:ml-auto", other && countingDown ? "col-span-2" : "col-span-4")}
             onClick={() => dispatch({ type: "clockReset" })}
           >
             Reset clock

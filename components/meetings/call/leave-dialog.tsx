@@ -47,7 +47,7 @@ export function LeaveDialog({
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent onOpenAutoFocus={pointerSafeAutoFocus} className="max-w-sm outline-none [&>*]:min-w-0">
-          <DialogHeader className="pr-8 text-left">
+          <DialogHeader className="pr-8">
             <DialogTitle>{choices.title}</DialogTitle>
             {choices.description ? <DialogDescription>{choices.description}</DialogDescription> : null}
           </DialogHeader>
@@ -68,7 +68,7 @@ export function LeaveDialog({
               <Button
                 variant="destructive-quiet"
                 size="lg"
-                className="w-full px-4"
+                className="w-full bg-fill px-4"
                 onClick={() => {
                   onOpenChange(false);
                   setConfirmEnd(true);

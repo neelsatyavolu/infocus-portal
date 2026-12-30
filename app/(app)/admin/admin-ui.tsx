@@ -10,7 +10,7 @@ import { formatWhen, formatWhenFull } from "./admin-types";
 /** A timestamp in the one Admin format, mono and tabular, with the full time on hover. */
 export function When({ iso, className }: { iso: string; className?: string }) {
   return (
-    <time dateTime={iso} title={formatWhenFull(iso)} className={cn("font-mono tabular-nums", className)}>
+    <time dateTime={iso} title={formatWhenFull(iso)} className={className}>
       {formatWhen(iso)}
     </time>
   );
@@ -44,7 +44,7 @@ export function HealthLine({ tone, children }: { tone: Health["tone"]; children:
       )}
     >
       {tone === "ok" ? (
-        <CheckCircle2 className="mt-px h-4 w-4 shrink-0 text-[var(--brand-green)]" aria-hidden="true" />
+        <CheckCircle2 className="mt-px h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
       ) : tone === "danger" ? (
         <AlertTriangle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
       ) : null}
@@ -55,7 +55,7 @@ export function HealthLine({ tone, children }: { tone: Health["tone"]; children:
 
 /** Caps column labels over a grid list (shown from `sm`, the rows stack below it). */
 export const COLUMN_LABEL_CLASS =
-  "text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+  "text-[13px] font-medium leading-tight text-muted-foreground";
 
 /**
  * Every size="sm" control on Admin (row actions and section-header actions): 40px touch targets
@@ -66,7 +66,7 @@ export const ROW_ACTION_CLASS = "max-sm:h-10";
 /** Placeholder lines for a panel body that is still loading (school years, days off, backups). */
 export function RowsSkeleton({ rows = 3, className }: { rows?: number; className?: string }) {
   return (
-    <div aria-hidden="true" className={cn("space-y-3 px-4 py-4 md:px-5", className)}>
+    <div aria-hidden="true" className={cn("space-y-3 px-4 py-4 md:px-6", className)}>
       {Array.from({ length: rows }, (_, row) => (
         <Skeleton key={row} className={cn("h-4", row % 2 ? "w-4/5" : "w-full")} />
       ))}
@@ -76,8 +76,8 @@ export function RowsSkeleton({ rows = 3, className }: { rows?: number; className
 
 /**
  * The one "remove from this list" control on Admin (people, producer roles, school years, days
- * off): a quiet trash icon that turns Danger on hover. 32px in list rows, 36px beside h-9 inputs,
- * 40px on phones.
+ * off): a quiet trash icon that turns Danger on hover. 32px in list rows, control height beside inputs,
+ * 40px on phones. Pulled right so the icon, not its hit area, sits on the edge.
  */
 export function RemoveButton({
   label,
@@ -101,7 +101,7 @@ export function RemoveButton({
       busy={busy}
       disabled={disabled}
       onClick={onClick}
-      className={cn(ROW_ACTION_CLASS, "text-muted-foreground")}
+      className={cn(ROW_ACTION_CLASS, "-mr-2 text-muted-foreground")}
     />
   );
 }

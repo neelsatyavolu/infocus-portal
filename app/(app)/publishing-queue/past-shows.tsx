@@ -14,12 +14,10 @@ export function pastRowAnchorId(rowId: string) {
 
 /** Full archive. Row actions retain their own targeted confirmation dialogs. */
 export function PastShows({
-  canEdit,
   past,
   focusRowId,
   renderRow
 }: {
-  canEdit: boolean;
   past: PastShowView[];
   /** Scrolled into view on open (a failed upload or a published package from a summary tile). */
   focusRowId: string | null;
@@ -36,22 +34,21 @@ export function PastShows({
   }, [focusRowId]);
 
   return (
-    <section aria-label="Past shows" className="space-y-4">
-      {canEdit ? <p className="text-sm text-muted-foreground">You can still move, publish, download or remove these packages.</p> : null}
+    <section aria-label="Past shows">
       {past.length === 0 ? (
-        <EmptyState icon={History} title="No past shows yet." />
+        <EmptyState icon={History} title="No past shows yet" className="rounded-xl bg-card" />
       ) : (
-        <ol aria-label="Past shows" className="divide-y divide-border border border-border bg-card">
+        <ol aria-label="Past shows" className="space-y-0.5 rounded-xl bg-card p-1.5 md:p-2">
           {past.map((show) => {
             const full = show.rows.length >= MAX_PACKAGES_PER_SHOW;
             return (
-              <li key={show.date} className="grid items-start gap-3 p-4 @min-[56rem]:grid-cols-[12rem_minmax(0,1fr)]">
-                <div className="flex flex-wrap items-center justify-between gap-2 @min-[56rem]:flex-col @min-[56rem]:items-start">
-                  <h2 className="min-w-0 break-words text-base font-semibold text-foreground">{show.label}</h2>
+              <li key={show.date} className="grid items-center gap-x-4 gap-y-2 px-2.5 py-3 md:px-4 @min-[54rem]:grid-cols-[13rem_minmax(0,1fr)]">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 @min-[54rem]:flex-col @min-[54rem]:items-start">
+                  <h2 className="min-w-0 break-words text-[15px] font-semibold text-foreground">{show.label}</h2>
                   {full ? (
                     <StatusTag size="sm">Full</StatusTag>
                   ) : (
-                    <span className="font-mono-broadcast text-xs tabular-nums text-muted-foreground">
+                    <span className="text-[13px] text-muted-foreground">
                       <span aria-hidden>
                         {show.rows.length}/{MAX_PACKAGES_PER_SHOW}
                       </span>
@@ -61,7 +58,7 @@ export function PastShows({
                     </span>
                   )}
                 </div>
-                <div className="grid min-w-0 gap-3 @min-[46rem]:grid-cols-2">{show.rows.map((row) => renderRow(row))}</div>
+                <div className="grid min-w-0 gap-2">{show.rows.map((row) => renderRow(row))}</div>
               </li>
             );
           })}

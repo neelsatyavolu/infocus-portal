@@ -46,6 +46,7 @@ export function StudentHome({
         now={now}
         actions={
           <>
+            <Link href="/master-calendar" className={heroOutline}><CalendarDays aria-hidden />Calendar</Link>
             {current ? (
               <Link href={current.href as never} className={buttonVariants()}>Open {stage}<ArrowRight aria-hidden /></Link>
             ) : upNext ? (
@@ -53,14 +54,13 @@ export function StudentHome({
             ) : (
               <Link href="/information" className={buttonVariants()}><BookOpen aria-hidden />Cycle guide</Link>
             )}
-            <Link href="/master-calendar" className={heroOutline}><CalendarDays aria-hidden />Calendar</Link>
           </>
         }
       >
         {upNext ? (
           <>
             <p>{current ? `${stage} · ${stageAction(current.status) ?? currentDue ?? "Submit when ready"}` : "All stages submitted"}</p>
-            <p className="mt-1 text-sm">Cycle {cycleNumberInSemester(upNext.cycleNumber)} · {upNext.groupTopic?.trim() || "Untitled package"}</p>
+            <p>Cycle {cycleNumberInSemester(upNext.cycleNumber)} · {upNext.groupTopic?.trim() || "Untitled package"}</p>
           </>
         ) : "You aren’t on a package this cycle yet. Ask a producer to add you."}
       </HomeHero>
@@ -69,7 +69,7 @@ export function StudentHome({
       ) : null}
       {finalGrade ? <FinalGradePanel grade={finalGrade} /> : null}
       {upNext ? (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <MyPackagePanel
             upNext={upNext}
             peopleLine={peopleLine}
@@ -79,13 +79,14 @@ export function StudentHome({
             className="md:col-span-2"
           />
           <GradePanel snapshot={snapshot} />
-          <ThisWeekPanel snapshot={snapshot} className="xl:col-start-3 xl:row-start-2" />
+          {/* As tall as its content: an empty week must not stretch beside a long activity list. */}
+          <ThisWeekPanel snapshot={snapshot} className="h-auto self-start xl:col-start-3 xl:row-start-2" />
           <ActivityPanel activity={activity} className="md:col-span-2 xl:col-start-1 xl:row-start-2" />
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <GradePanel snapshot={snapshot} />
-          <ThisWeekPanel snapshot={snapshot} />
+          <ThisWeekPanel snapshot={snapshot} className="h-auto self-start" />
           <ActivityPanel activity={activity} className="md:col-span-2" />
         </div>
       )}

@@ -8,7 +8,7 @@ import type { Health } from "./admin-status";
 export type HealthItem = { key: string; label: string; health: Health; target: string };
 
 const CELL_CLASS =
-  "group min-w-0 bg-card px-3 py-3 text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-4 sm:py-3.5 md:px-5";
+  "group min-w-0 rounded-xl bg-card p-4 text-left transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-6 md:py-5";
 
 function Detail({ health }: { health: Health }) {
   if (health.code === "checking") return <Skeleton className="h-3.5 w-32 max-w-full" />;
@@ -20,8 +20,8 @@ function Detail({ health }: { health: Health }) {
 }
 
 /**
- * Admin → Overview: is anything broken? One cell per integration, backups and Paly's calendar
- * check. A cell opens the section where it is fixed. Phones get a compact 2×2 (label and tag;
+ * Admin → Overview: is anything broken? One card per integration, backups and Paly's calendar
+ * check. A card opens the section where it is fixed. Phones get a compact 2×2 (label and tag;
  * the tag carries the state), so the access-request queue stays near the top. Executive
  * producers see only Paly's calendar, drawn as one full-width row.
  */
@@ -32,7 +32,7 @@ export function HealthStrip({ items, onSelect }: { items: HealthItem[]; onSelect
     <SettingsSection id="admin-health" title="Status">
       <div
         className={cn(
-          "grid gap-px overflow-hidden rounded-md border border-border bg-border",
+          "grid gap-3 md:gap-4",
           !single && "grid-cols-2 @5xl:grid-cols-4"
         )}
       >

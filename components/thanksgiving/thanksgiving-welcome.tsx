@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useWelcomeOpen } from "@/components/season-notice";
+import { Kbd } from "@/components/kit/kbd";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useHolidayContests } from "@/components/use-holiday-contests";
@@ -20,7 +21,7 @@ const WHAT_HAPPENS = [
 
 const CLIMB_THE_BOARD = [
   "Climb the board.",
-  "Every leaf, pie, wishbone, giant turkey sighting and pardoned turkey counts on the class leaderboard (Leaderboard in the sidebar)."
+  "Every leaf, pie, wishbone, giant turkey sighting and pardoned turkey counts on the class leaderboard (Leaderboard in the menu)."
 ] as const;
 
 /** The leaderboard line only while there is a leaderboard to climb (a contest year, before the reveal). */
@@ -49,7 +50,7 @@ function markWelcomed() {
  * that there are secrets to find, and where to turn things off (Settings → Appearance).
  */
 export function ThanksgivingWelcome({ onClosed }: { onClosed?: () => void }) {
-  const [open, setOpen] = useState(needsWelcome);
+  const [open, setOpen] = useWelcomeOpen(needsWelcome);
   const { thanksgiving: contest } = useHolidayContests();
 
   function close() {
@@ -66,11 +67,11 @@ export function ThanksgivingWelcome({ onClosed }: { onClosed?: () => void }) {
           <TurkeySprite />
           <PieSprite />
         </div>
-        <DialogHeader>
+        <DialogHeader className="pr-0">
           <DialogTitle className="text-xl">The Portal is stuffed</DialogTitle>
           <DialogDescription>Through November 30, InFocus Portal is dressed for the harvest.</DialogDescription>
         </DialogHeader>
-        <ul className="space-y-3 text-sm">
+        <ul className="space-y-3 text-sm leading-normal">
           {whatHappens(contest).map(([title, detail]) => (
             <li key={title}>
               <span className="font-semibold text-foreground">{title}</span>{" "}
@@ -78,18 +79,18 @@ export function ThanksgivingWelcome({ onClosed }: { onClosed?: () => void }) {
             </li>
           ))}
         </ul>
-        <p className="tg-welcome-secret text-sm">
-          Secrets are hidden all over the Portal. Try typing <kbd>g</kbd> <kbd>o</kbd> <kbd>b</kbd> <kbd>b</kbd> <kbd>l</kbd>{" "}
-          <kbd>e</kbd> anywhere outside a text box. That&apos;s one. There are more, and not all of them are typed.
+        <p className="rounded-lg bg-fill p-4 text-sm leading-6 text-foreground">
+          Secrets are hidden all over the Portal. Try typing <Kbd className="bg-popover">g</Kbd> <Kbd className="bg-popover">o</Kbd> <Kbd className="bg-popover">b</Kbd> <Kbd className="bg-popover">b</Kbd> <Kbd className="bg-popover">l</Kbd>{" "}
+          <Kbd className="bg-popover">e</Kbd> anywhere outside a text box. That&apos;s one. There are more, and not all of them are typed.
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           Too much? Turn the colors, sounds or the giant turkey off in{" "}
           <Link href="/settings#appearance" className="underline underline-offset-2" onClick={close}>
             Settings → Appearance
           </Link>
           .
         </p>
-        <DialogFooter>
+        <DialogFooter sticky>
           <Button onClick={close} className="w-full sm:w-auto">
             Pass the gravy
           </Button>

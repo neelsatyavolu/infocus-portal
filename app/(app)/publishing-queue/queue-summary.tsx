@@ -25,11 +25,11 @@ function TileLabel({ short, long }: { short: string; long: string }) {
   );
 }
 
-const TILE = "max-sm:p-3";
+const TILE = "md:p-5";
 
-/** Tile values step down to 16px on phones, where two tiles share one row. */
+/** Tile values step down to 18px on phones, where two tiles share one row. */
 function Value({ children }: { children: ReactNode }) {
-  return <span className="max-sm:text-base">{children}</span>;
+  return <span className="max-sm:text-lg">{children}</span>;
 }
 
 function inFlightText(count: number) {
@@ -48,7 +48,7 @@ function joined(parts: Array<ReactNode | null | false | undefined>) {
 
 function NextShowTile({ next, canEdit, onJump }: { next: ShowView | null; canEdit: boolean; onJump: (date: string) => void }) {
   if (!next) {
-    return <StatTile className={TILE} label="Next show" value={<Value>None</Value>} mono={false} hint={<Hint>No show days coming up</Hint>} />;
+    return <StatTile className={TILE} mono={false} label="Next show" value={<Value>None</Value>} hint={<Hint>No show days coming up</Hint>} />;
   }
   const count = next.rows.length;
   // Producers act on an empty regular show; special shows are skipped by auto-assign on purpose.
@@ -57,8 +57,8 @@ function NextShowTile({ next, canEdit, onJump }: { next: ShowView | null; canEdi
   return (
     <StatTile
       className={TILE}
-      label={<TileLabel short="Next" long="Next show" />}
       mono={false}
+      label={<TileLabel short="Next" long="Next show" />}
       value={
         <Value>
           <span className="max-sm:hidden">{weekday}, </span>
@@ -89,6 +89,7 @@ function OpenShowsTile({ summary, onJump, onJumpUnassigned }: { summary: Summary
   return (
     <StatTile
       className={TILE}
+      mono={false}
       label={<TileLabel short="Open" long="Open shows" />}
       value={<Value>{openRegular}</Value>}
       tone={openRegular === 0 && regularCount > 0 ? "success" : undefined}
@@ -106,7 +107,7 @@ function OpenShowsTile({ summary, onJump, onJumpUnassigned }: { summary: Summary
           </Hint>
           {/* Needs action, so it shows at every width (phones hide the rest of the hint). */}
           {unassignedCount > 0 ? (
-            <span className="text-[var(--brand-amber)]">
+            <span className="text-warning">
               <span aria-hidden className="max-sm:hidden">
                 {" · "}
               </span>
@@ -142,10 +143,10 @@ function YoutubeTile({
     return (
       <StatTile
         className={tile}
+        mono={false}
         label={label}
         value={<Value>Not set up</Value>}
-        mono={false}
-        tone="muted"
+          tone="muted"
         hint={
           <>
             <span className="sr-only">YouTube publishing is not configured yet. </span>
@@ -161,6 +162,7 @@ function YoutubeTile({
     return (
       <StatTile
         className={tile}
+        mono={false}
         label={label}
         tone="danger"
         value={
@@ -179,6 +181,7 @@ function YoutubeTile({
   return (
     <StatTile
       className={tile}
+      mono={false}
       label={label}
       value={<Value>{published}</Value>}
       hint={joined([canEdit ? "on YouTube" : "published packages", inFlightText(inFlight)])}
@@ -199,6 +202,7 @@ function OverflowTile({ projection }: { projection: OverflowProjection }) {
   return (
     <StatTile
       className={cn(TILE, "max-sm:col-span-2")}
+      mono={false}
       label={<TileLabel short="Overflow" long="Projected overflow" />}
       value={<Value>{overflow}</Value>}
       tone={overflow > 0 ? "warning" : "success"}
@@ -246,7 +250,7 @@ export function QueueSummary({
   return (
     <div
       className={cn(
-        "grid grid-cols-2 gap-3 *:h-full @min-[56rem]:gap-4",
+        "grid grid-cols-2 gap-3 *:h-full sm:gap-4",
         canEdit && (overflow ? "@min-[56rem]:grid-cols-4" : "sm:grid-cols-3")
       )}
     >

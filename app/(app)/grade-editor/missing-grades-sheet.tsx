@@ -10,6 +10,7 @@ import { SegmentedControl } from "@/components/kit/segmented-control";
 import { Sheet } from "@/components/kit/sheet";
 import { ListSkeleton } from "@/components/kit/skeleton";
 import { StatusTag } from "@/components/kit/status-tag";
+import { Reveal, SPRING_MS } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { MissingPayload, MissingPerson, MissingStatus } from "./grade-editor-types";
@@ -22,8 +23,8 @@ const STATUS_TAG: Record<MissingStatus, { label: string; tone: (typeof STATUS_TO
   unpublished: { label: "Unpublished", tone: STATUS_TONE.unpublished }
 };
 
-/** 40px on phones (this is a bottom sheet there), 32px from md. */
-const ROW_BUTTON = "h-10 shrink-0 md:h-8";
+/** 44px on phones (this is a bottom sheet there), 32px from md. */
+const ROW_BUTTON = "h-11 shrink-0 md:h-8";
 
 type Tab = "missing" | "exclude";
 
@@ -87,6 +88,16 @@ export function MissingGradesSheet({
 }) {
   const [tab, setTab] = useState<Tab>("missing");
   const [query, setQuery] = useState("");
+  /** Excluded a moment ago: their rows fold away before the list drops them. */
+  const [leaving, setLeaving] = useState<string[]>([]);
+
+  function exclude(userId: string) {
+    setLeaving((current) => [...current, userId]);
+    setTimeout(() => {
+      toggleExcluded(userId);
+      setLeaving((current) => current.filter((id) => id !== userId));
+    }, SPRING_MS);
+  }
 
   const groups = useMemo(() => (data ? groupByCycle(data, excludedIds) : []), [data, excludedIds]);
   const missingPeople = useMemo(
@@ -142,18 +153,18 @@ export function MissingGradesSheet({
           {people.length === 0 ? (
             <EmptyState size="inline" title="No people to show." />
           ) : (
-            <ul className="divide-y divide-border rounded-md border border-border">
+            <ul className="divide-y divide-border overflow-hidden rounded-lg bg-well">
               {people.map((person) => (
                 <li key={person.userId}>
                   <Checkbox
                     checked={isExcluded(person.userId)}
                     onCheckedChange={() => toggleExcluded(person.userId)}
-                    labelClassName="flex min-h-12 w-full items-center gap-3 px-3 py-2 hover:bg-[var(--ink-3)]"
+                    labelClassName="flex min-h-12 w-full items-center gap-3 px-4 py-2 hover:bg-selected"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm text-foreground">{personLabel(person)}</span>
                       {person.email ? (
-                        <span className="block truncate font-mono-broadcast text-xs text-muted-foreground">{person.email}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{person.email}</span>
                       ) : null}
                     </span>
                   </Checkbox>
@@ -170,17 +181,17 @@ export function MissingGradesSheet({
             <section key={group.cycleNumber} aria-labelledby={`missing-cycle-${group.cycleNumber}`} className="space-y-2">
               <div className="flex min-h-8 items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 id={`missing-cycle-${group.cycleNumber}`} className="truncate text-sm font-semibold text-foreground">
+                  <h3 id={`missing-cycle-${group.cycleNumber}`} className="truncate text-[15px] font-semibold text-foreground">
                     Cycle {cycleNumberInSemester(group.cycleNumber)}
                     {group.focus ? <span className="font-normal text-muted-foreground"> · {group.focus}</span> : null}
                   </h3>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[13px] text-muted-foreground">
                     {[
                       group.notEntered > 0 ? `${group.notEntered} not entered` : null,
                       group.unpublished > 0 ? `${group.unpublished} unpublished` : null
                     ]
                       .filter(Boolean)
-                      .join(" · ")}
+                      .join(" ·\u00a0")}
                   </p>
                 </div>
                 <Button
@@ -195,29 +206,31 @@ export function MissingGradesSheet({
                   Open cycle {group.cycleNumber}
                 </Button>
               </div>
-              <ul className="divide-y divide-border rounded-md border border-border">
+              <ul className="divide-y divide-border overflow-hidden rounded-lg bg-well">
                 {group.entries.map(({ person, status }) => (
-                  <li key={`${person.userId}-${status}`} className="flex min-h-12 items-center gap-3 px-3 py-1.5">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm text-foreground">{personLabel(person)}</span>
-                      {person.email ? (
-                        <span className="block truncate font-mono-broadcast text-xs text-muted-foreground">{person.email}</span>
-                      ) : null}
-                    </span>
-                    <StatusTag size="sm" tone={STATUS_TAG[status].tone}>
-                      {STATUS_TAG[status].label}
-                    </StatusTag>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className={ROW_BUTTON}
-                      aria-label={`Exclude ${personLabel(person)}`}
-                      onClick={() => toggleExcluded(person.userId)}
-                    >
-                      <UserMinus aria-hidden />
-                      Exclude
-                    </Button>
+                  <li key={`${person.userId}-${status}`}>
+                    <Reveal open={!leaving.includes(person.userId)} className="flex min-h-14 items-center gap-2 py-1.5 pl-4 pr-1.5">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm text-foreground">{personLabel(person)}</span>
+                        {person.email ? (
+                          <span className="block truncate text-xs text-muted-foreground">{person.email}</span>
+                        ) : null}
+                      </span>
+                      <StatusTag size="sm" tone={STATUS_TAG[status].tone}>
+                        {STATUS_TAG[status].label}
+                      </StatusTag>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className={ROW_BUTTON}
+                        aria-label={`Exclude ${personLabel(person)}`}
+                        onClick={() => exclude(person.userId)}
+                      >
+                        <UserMinus aria-hidden />
+                        Exclude
+                      </Button>
+                    </Reveal>
                   </li>
                 ))}
               </ul>

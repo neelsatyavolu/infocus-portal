@@ -97,9 +97,8 @@ export default function EquipmentRequestClient() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
-        eyebrow="Equipment"
         title="Request equipment"
         description="Pick available gear and send it to a manager. Approved items are held for you."
       />

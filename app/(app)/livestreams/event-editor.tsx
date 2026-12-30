@@ -31,7 +31,7 @@ import {
 import { memberLabel, personLabel, type EventRow, type LivestreamStatus, type Member, type Person } from "./livestreams-model";
 import { errorMessage } from "./use-livestreams-data";
 
-export type EditorTarget = { key: number; event: EventRow | null; complete: boolean };
+export type EditorTarget = { key: number; open: boolean; event: EventRow | null; complete: boolean };
 
 const STATUS_OPTIONS: Array<{ value: LivestreamStatus; label: string }> = [
   { value: "SCHEDULED", label: "Scheduled" },
@@ -203,12 +203,12 @@ export function EventEditor({
   return (
     <>
       <Sheet
-        open
+        open={target.open}
         onOpenChange={(open) => {
           if (!open) onClose();
         }}
         side="right"
-        className="border-0 bg-background md:max-w-none [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-6xl"
+        className="bg-background md:max-w-none [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-6xl"
         title={event ? "Edit livestream" : "New livestream"}
         description={event ? "Update schedule details, crew, and hours." : "Add an event to the semester schedule."}
         headerExtra={
@@ -240,8 +240,8 @@ export function EventEditor({
         }
       >
         {/* noValidate: validateForm's inline errors show for Save and ⌘/Ctrl+Enter alike, never the browser bubble. */}
-        <form id={formId} noValidate onSubmit={onSubmit} onKeyDown={onKeyDown} className="grid items-start gap-6 lg:grid-cols-2">
-          <div className="min-w-0 space-y-6 border border-border bg-card p-4 sm:p-6">
+        <form id={formId} noValidate onSubmit={onSubmit} onKeyDown={onKeyDown} className="grid items-start gap-4 lg:grid-cols-2">
+          <div className="min-w-0 space-y-6 rounded-xl bg-card p-4 sm:p-6">
             <FormSection title="Event" cols={2}>
               <Field label="Event name" htmlFor={ids.title} error={errors.title} span={2}>
                 <input
@@ -314,7 +314,7 @@ export function EventEditor({
                     min={0}
                     max={24}
                     step={0.25}
-                    className={cn(fieldClass, "font-mono-broadcast tabular-nums sm:w-40")}
+                    className={cn(fieldClass, "tabular-nums sm:w-40")}
                     value={form.hours}
                     aria-invalid={Boolean(errors.hours) || undefined}
                     aria-describedby={errors.hours ? `${ids.hours}-error` : `${ids.hours}-hint`}
@@ -343,7 +343,7 @@ export function EventEditor({
                   type="number"
                   min={1}
                   max={50}
-                  className={cn(fieldClass, "font-mono-broadcast tabular-nums")}
+                  className={cn(fieldClass, "tabular-nums")}
                   value={form.capacity}
                   aria-invalid={Boolean(errors.capacity) || undefined}
                   aria-describedby={errors.capacity ? `${ids.capacity}-error` : undefined}
@@ -352,7 +352,7 @@ export function EventEditor({
               </Field>
             </FormSection>
           </div>
-          <div className="min-w-0 space-y-6 border border-border bg-card p-4 sm:p-6">
+          <div className="min-w-0 space-y-6 rounded-xl bg-card p-4 sm:p-6">
             <CrewField
               attendeeIds={form.attendeeUserIds}
               credits={form.attendeeCredits}

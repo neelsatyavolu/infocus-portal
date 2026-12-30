@@ -127,9 +127,9 @@ export function EmailSignInForm({
 
       {codeSent ? (
         <>
-          <div className="flex min-w-0 items-center justify-between gap-3">
-            <p className="min-w-0 truncate text-sm font-medium text-foreground" title={email}>{email}</p>
-            <Button type="button" variant="ghost" className={cn(ENTRY_QUIET_CONTROL, "-mr-3 shrink-0")} disabled={Boolean(busy)}
+          <div className="flex min-w-0 items-center justify-between gap-x-3 max-sm:flex-col max-sm:items-start">
+            <p className="min-w-0 max-w-full break-words text-sm font-medium text-foreground" title={email}>{email}</p>
+            <Button type="button" variant="ghost" className={cn(ENTRY_QUIET_CONTROL, "shrink-0 max-sm:-ml-3 sm:-mr-3")} disabled={Boolean(busy)}
               onClick={changeEmail}>
               Use a different email
             </Button>
@@ -140,7 +140,7 @@ export function EmailSignInForm({
           <Field label="Sign-in code" htmlFor="sign-in-code">
             <Input id="sign-in-code" type="text" inputMode="numeric" autoComplete="one-time-code"
               pattern="[0-9]{6,32}" maxLength={32} required autoFocus value={code} disabled={Boolean(busy)}
-              className={cn(ENTRY_CONTROL, "font-mono-broadcast text-lg tracking-[0.3em] tabular-nums md:text-base")}
+              className={cn(ENTRY_CONTROL, "font-mono-broadcast text-lg tabular-nums md:text-base")}
               onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} />
           </Field>
         </>
@@ -157,7 +157,7 @@ export function EmailSignInForm({
         <Button type="button" variant="ghost" className={cn(ENTRY_QUIET_CONTROL, "-ml-3")}
           disabled={Boolean(busy) || resendWait > 0} onClick={resend}>
           {resendWait > 0 ? (
-            <>Resend in <span className="font-mono-broadcast tabular-nums">{formatWait(resendWait)}</span></>
+            <>Resend in <span className="tabular-nums">{formatWait(resendWait)}</span></>
           ) : "Resend code"}
         </Button>
       ) : null}

@@ -19,7 +19,7 @@ export default async function InterviewSheetPage({ params }: { params: Promise<{
   const summaryFor = (key: string) => (interview?.answers ?? []).filter((answer) => answer.key === key).map((answer) => answer.summary).join(" ");
 
   return (
-    <article className="mx-auto max-w-[52rem] space-y-6 print:max-w-none print:text-[11pt]">
+    <article className="mx-auto max-w-[56rem] space-y-6 rounded-xl bg-card p-4 md:p-8 print:max-w-none print:bg-transparent print:p-0 print:text-[11pt]">
       <div className="flex items-center justify-between gap-3 print:hidden">
         <Link href={`/applications/manage/${roundId}/a/${applicationId}` as never} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -28,21 +28,21 @@ export default async function InterviewSheetPage({ params }: { params: Promise<{
         <PrintButton />
       </div>
       <header className="space-y-1 border-b border-border pb-3">
-        <p className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">{round.title} · Interview sheet</p>
-        <h1 className="text-2xl font-semibold">{application.name}</h1>
+        <p className="text-[13px] font-medium text-muted-foreground">{round.title} · Interview sheet</p>
+        <h1 className="text-3xl font-semibold">{application.name}</h1>
         <p className="text-sm text-muted-foreground">{application.submittedAt ? `Submitted ${formatPacific(application.submittedAt)}` : "Not submitted"}</p>
       </header>
 
       {guide.length || followUps.length ? (
       <section className="space-y-2 print:break-inside-avoid">
-        <h2 className="text-base font-semibold">Interview questions</h2>
+        <h2 className="text-[17px] font-semibold">Interview questions</h2>
         <ol className="list-decimal space-y-3 pl-5 text-sm">
           {guide.map((question) => {
             const summary = summaryFor(question.key);
             return (
               <li key={question.key}>
                 <p className="whitespace-pre-line">
-                  {question.question} <span className="font-mono text-[12px] text-muted-foreground">({question.minutes} min)</span>
+                  {question.question} <span className="text-[13px] text-muted-foreground">({question.minutes} min)</span>
                 </p>
                 <p className="text-[13px] text-muted-foreground">Listen for: {question.listenFor}</p>
                 {summary ? (
@@ -65,8 +65,8 @@ export default async function InterviewSheetPage({ params }: { params: Promise<{
 
       {ai ? (
         <section className="space-y-2 print:break-inside-avoid">
-          <h2 className="text-base font-semibold">AI read (reference only)</h2>
-          <p className="font-mono text-sm tabular-nums">
+          <h2 className="text-[17px] font-semibold">AI read (reference only)</h2>
+          <p className="text-sm">
             {config.rubric.map((criterion) => `${criterion.label} ${ai.scores[criterion.key]?.score ?? "–"}`).join(" · ")}
             {ai.standing ? ` · ${ai.standing.place} of ${ai.standing.of}` : ""}
           </p>

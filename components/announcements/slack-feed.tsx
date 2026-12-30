@@ -1,4 +1,5 @@
-import { ChevronRight, ExternalLink as ExternalLinkIcon, FileText } from "lucide-react";
+import { ExternalLink as ExternalLinkIcon, FileText } from "lucide-react";
+import { Disclosure } from "@/components/kit/disclosure";
 import { StatusTag } from "@/components/kit/status-tag";
 import { NEW_POST_TAG_CLASS } from "@/components/announcements/announcements-seen";
 import { buttonVariants } from "@/components/ui/button";
@@ -67,10 +68,10 @@ function initials(name: string) {
 }
 
 function AuthorAvatar({ item }: { item: SlackAnnouncementItem }) {
-  const size = "h-8 w-8 sm:h-9 sm:w-9";
+  const size = "h-8 w-8 sm:h-control sm:w-control";
   return (
     // Same height as the name line and pinned to the top, so the avatar centres on the name, not the post.
-    <div className="flex min-h-8 items-center self-start sm:min-h-9 pointer-coarse:min-h-10">
+    <div className="flex min-h-8 items-center self-start sm:min-h-9 pointer-coarse:min-h-11">
       {item.authorImageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -83,7 +84,7 @@ function AuthorAvatar({ item }: { item: SlackAnnouncementItem }) {
           className={cn(size, "shrink-0 rounded-full object-cover")}
         />
       ) : (
-        <div className={cn(size, "grid shrink-0 place-items-center rounded-full av-gray text-[11px] font-bold")}>
+        <div className={cn(size, "grid shrink-0 place-items-center rounded-full av-gray text-xs font-semibold")}>
           {initials(item.authorName)}
         </div>
       )}
@@ -108,7 +109,7 @@ function AttachmentImage({ file, image }: { file: SlackFileAttachment; image: { 
       target="_blank"
       rel="noopener noreferrer"
       title={file.title}
-      className="block w-fit max-w-full overflow-hidden rounded-md border border-border bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="block w-fit max-w-full overflow-hidden rounded-lg bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -131,11 +132,11 @@ function AttachmentCard({ file }: { file: SlackFileAttachment }) {
       href={`/api/slack/files/${file.id}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex h-10 w-full max-w-sm min-w-0 items-center gap-3 rounded-md border border-border px-3 text-sm text-foreground transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+      className="flex h-control w-full max-w-sm min-w-0 items-center gap-3 rounded-lg bg-well px-3 text-sm text-foreground transition-colors hover:bg-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       <span className="min-w-0 flex-1 truncate font-medium">{file.title}</span>
-      {file.prettyType ? <StatusTag size="sm">{file.prettyType}</StatusTag> : null}
+      {file.prettyType ? <span className="shrink-0 text-[13px] text-muted-foreground">{file.prettyType}</span> : null}
       {NEW_TAB}
     </a>
   );
@@ -156,7 +157,7 @@ function AnnouncementBody({ item }: { item: SlackAnnouncementItem }) {
                 href={part.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="break-all text-[var(--brand-green)] underline decoration-[var(--brand-green)]/40 underline-offset-2 hover:decoration-[var(--brand-green)]"
+                className="break-all text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
               >
                 {part.label}
                 {NEW_TAB}
@@ -193,19 +194,21 @@ function SlackPost({ item }: { item: SlackAnnouncementItem }) {
     >
       <AuthorAvatar item={item} />
       <div className="min-w-0">
-        <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-2 sm:min-h-9 pointer-coarse:min-h-10">
-          <span className="min-w-0 break-words text-[15px] font-semibold text-foreground">{item.authorName}</span>
-          <time
-            dateTime={item.postedAt}
-            className="shrink-0 font-mono-broadcast text-xs tabular-nums text-muted-foreground"
-          >
-            {item.timeLabel}
-          </time>
-          <span className={cn("hidden shrink-0", NEW_POST_TAG_CLASS)}>
-            <StatusTag tone="success" size="sm">
-              New
-            </StatusTag>
-          </span>
+        <div className="flex min-h-8 min-w-0 items-center gap-2 sm:min-h-9 pointer-coarse:min-h-11">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+            <span className="min-w-0 break-words text-[15px] font-semibold text-foreground">{item.authorName}</span>
+            <time
+              dateTime={item.postedAt}
+              className="shrink-0 text-[13px] text-muted-foreground"
+            >
+              {item.timeLabel}
+            </time>
+            <span className={cn("hidden shrink-0", NEW_POST_TAG_CLASS)}>
+              <StatusTag tone="success" size="sm">
+                New
+              </StatusTag>
+            </span>
+          </div>
           <a
             href={item.permalink}
             target="_blank"
@@ -214,7 +217,7 @@ function SlackPost({ item }: { item: SlackAnnouncementItem }) {
             title="Open in Slack"
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon-sm" }),
-              "-ml-1 shrink-0 text-muted-foreground pointer-coarse:h-10 pointer-coarse:w-10"
+              "-ml-1 shrink-0 text-muted-foreground pointer-coarse:h-11 pointer-coarse:w-11"
             )}
           >
             <ExternalLinkIcon aria-hidden />
@@ -226,7 +229,7 @@ function SlackPost({ item }: { item: SlackAnnouncementItem }) {
   );
 }
 
-/** The feed: a label row per day (day, rule, post count) over one card of post rows. */
+/** The feed: a label row per day (day, post count) over one card of post rows. */
 export function SlackFeed({ days }: { days: FeedDay[] }) {
   return (
     <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
@@ -239,12 +242,12 @@ export function SlackFeed({ days }: { days: FeedDay[] }) {
           className="scroll-mt-[calc(var(--app-header-h,0px)+2rem)] space-y-3 [contain-intrinsic-size:auto_24rem] [content-visibility:auto]"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id={`${day.id}-title`} className="text-lg font-semibold tracking-tight md:text-xl">{day.label}</h2>
+            <h2 id={`${day.id}-title`} className="text-lg font-semibold tracking-[-0.01em]">{day.label}</h2>
             <span className="text-[13px] text-muted-foreground">
               {day.items.length} {day.items.length === 1 ? "post" : "posts"}
             </span>
           </div>
-          <ol className="divide-y divide-border border border-border bg-card">
+          <ol className="divide-y divide-border rounded-xl bg-card">
             {day.items.map((item) => (
               <li key={item.id}>
                 <SlackPost item={item} />
@@ -271,47 +274,48 @@ export function groupFeedDaysByMonth(days: FeedDay[]) {
   return months;
 }
 
+/** "Tue 15" in December → "Tue, Dec 15"; a day with no readable date keeps its own label. */
+function phoneDayLabel(day: FeedDay) {
+  const [weekday, date] = day.shortLabel.split(" ");
+  return day.monthLabel === "Earlier" || !date ? day.shortLabel : `${weekday}, ${day.monthLabel.slice(0, 3)} ${date}`;
+}
+
 /** A horizontal date strip on phones, a month index beside the feed on desktop. */
 export function SlackDayIndex({ days }: { days: FeedDay[] }) {
   const months = groupFeedDaysByMonth(days);
   return (
-    <nav aria-label="Jump to a day" className="flex min-w-0 flex-col border border-border bg-card lg:max-h-[calc(100dvh-var(--app-header-h,0px)-4rem)]">
-      <div className="hidden min-h-12 shrink-0 lg:flex items-center justify-between gap-3 border-b border-border px-4">
-        <h2 id="feed-days-title" className="text-base font-semibold leading-snug tracking-[-0.01em] text-foreground">
+    <nav aria-label="Jump to a day" className="flex min-w-0 flex-col overflow-hidden rounded-xl bg-card lg:max-h-[calc(100dvh-var(--app-header-h,0px)-4rem)]">
+      <div className="hidden shrink-0 items-baseline justify-between gap-3 px-5 pb-1 pt-4 lg:flex">
+        <h2 id="feed-days-title" className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">
           Days
         </h2>
-        <span className="font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">{days.length}</span>
+        <span className="text-[13px] text-muted-foreground">{days.length}</span>
       </div>
-      <div className="flex overflow-x-auto overscroll-x-contain lg:hidden">
+      <div className="flex gap-1 overflow-x-auto overscroll-x-contain p-1 lg:hidden">
         {days.map((day) => (
           <a key={day.id} href={`#${day.id}`} aria-label={day.label}
-            className="flex min-h-11 shrink-0 items-center border-r border-border px-4 text-sm hover:bg-[var(--ink-3)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-            {day.monthLabel.split(" ")[0].slice(0, 3)} {day.shortLabel}
+            className="flex min-h-11 shrink-0 items-center rounded-lg px-3.5 text-sm transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+            {phoneDayLabel(day)}
           </a>
         ))}
       </div>
-      <div className="hidden min-h-0 flex-1 overflow-y-auto py-1 lg:block">
+      <div className="hidden min-h-0 flex-1 overflow-y-auto px-2 pb-2 lg:block">
         {months.map((month, index) => (
-          <details key={`${month.label}-${index}`} open={index === 0} className="group">
-            <summary className="flex h-10 cursor-pointer list-none items-center gap-2 px-4 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-              <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-90" />
-              <span className="min-w-0 flex-1 truncate">{month.label}</span>
-              <span className="font-mono-broadcast tabular-nums">{month.posts}</span>
-            </summary>
+          <Disclosure key={`${month.label}-${index}`} summary={month.label} count={month.posts} defaultOpen={index === 0} className="[&_button]:px-2" bodyClassName="pt-0">
             <ul className="pb-1">
               {month.days.map((day) => (
                 <li key={day.id}>
                   <a
                     href={`#${day.id}`}
-                    className="flex h-10 items-center gap-2 pl-9 pr-4 text-[13px] text-[var(--ink-text)] transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="flex h-10 items-center gap-2 rounded-lg pl-8 pr-3 text-sm text-subtle transition-colors hover:bg-well hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     <span className="min-w-0 flex-1 truncate">{day.shortLabel}</span>
-                    <span className="font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">{day.items.length}</span>
+                    <span className="text-[13px] text-muted-foreground">{day.items.length}</span>
                   </a>
                 </li>
               ))}
             </ul>
-          </details>
+          </Disclosure>
         ))}
       </div>
     </nav>

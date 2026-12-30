@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Download, Loader2, RotateCcw } from "lucide-react";
+import { ChevronRight, Download, RotateCcw } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { Alert } from "@/components/kit/alert";
+import { Reveal } from "@/components/kit/motion";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,17 +17,17 @@ import {
 } from "@/src/lib/show-editor";
 import type { ShowEditDebugLog } from "@/src/lib/show-editor-debug-logs";
 
-export const LABEL_CLASS = "text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+export const LABEL_CLASS = "text-[13px] font-medium leading-tight text-muted-foreground";
 
 export const pacificTime = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
 });
 
-/** The Editing header's editor pill: online or offline, the active machine and its version. */
+/** The Editing header's line: online or offline, the active machine and its version. */
 export function EditorStatusTag({ worker, devices }: { worker: ShowEditWorker; devices: ShowEditorDeviceView[] }) {
-  if (devices.length === 0) return <StatusTag tone="danger" dot>No editor linked</StatusTag>;
+  if (devices.length === 0) return <StatusTag tone="danger">No editor linked</StatusTag>;
   const status = editorStatus(worker, new Date(), devices.find((device) => device.active)?.name);
-  return <StatusTag tone={status.tone} dot>{status.label}</StatusTag>;
+  return <StatusTag tone={status.tone} wrap className="items-start! before:mt-[6.5px]">{status.label}</StatusTag>;
 }
 
 export function FlaggedDecisions({ decisions, failures, title = "Check these before scheduling" }: {
@@ -85,16 +87,16 @@ function NoteForm({
         });
       }}
     >
-      <label htmlFor={id} className={LABEL_CLASS}>{label}</label>
+      <label htmlFor={id} className="block text-[13px] font-medium">{label}</label>
       <Textarea id={id} rows={3} value={text} maxLength={max} placeholder={placeholder} onChange={(event) => setText(event.target.value)} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         {extra === "remember" ? (
           <Checkbox checked={checked} onCheckedChange={setChecked}>Remember this for future shows</Checkbox>
         ) : extra === "recomposite" ? (
           <RecompositeCheckbox checked={checked} disabled={busy} onChange={setChecked} />
         ) : <span />}
         <Button type="submit" variant="outline" disabled={busy || (!optional && !text.trim())}>
-          {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
+          {busy ? <LensSpinner /> : null}
           {submitLabel}
         </Button>
       </div>
@@ -112,10 +114,10 @@ export function RecompositeCheckbox({ checked, disabled, onChange }: {
   checked: boolean; disabled?: boolean; onChange: (checked: boolean) => void;
 }) {
   return (
-    <div>
-      <Checkbox checked={checked} disabled={disabled} onCheckedChange={onChange}>{RECOMPOSITE_LABEL}</Checkbox>
-      <span className="block pl-6 text-[12px] text-muted-foreground">{RECOMPOSITE_HELP}</span>
-    </div>
+    <Checkbox checked={checked} disabled={disabled} onCheckedChange={onChange} className="mt-0.5" labelClassName="items-start">
+      {RECOMPOSITE_LABEL}
+      <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{RECOMPOSITE_HELP}</span>
+    </Checkbox>
   );
 }
 
@@ -164,12 +166,12 @@ export function RedoControl({ busy, recomposite, onRedo }: {
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="space-y-2">
+    <div>
       <Button type="button" variant="outline" disabled={busy} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <RotateCcw aria-hidden />
         Redo automatic edit
       </Button>
-      {open ? (
+      <Reveal open={open} className="pt-4">
         <RedoForm
           busy={busy}
           recomposite={recomposite}
@@ -179,7 +181,7 @@ export function RedoControl({ busy, recomposite, onRedo }: {
             return done;
           }}
         />
-      ) : null}
+      </Reveal>
     </div>
   );
 }
@@ -205,7 +207,7 @@ export function FixHistory({ conversation }: { conversation: ShowEditMessage[] }
   return (
     <ol className="space-y-2 text-sm" aria-label="Send-backs and replies">
       {conversation.map((entry, index) => (
-        <li key={index} className={entry.from === "producer" ? "rounded-md border border-border p-2.5" : "rounded-md bg-[var(--ink-2)] p-2.5"}>
+        <li key={index} className={entry.from === "producer" ? "rounded-lg bg-well p-3" : "p-3"}>
           <div className={LABEL_CLASS}>
             {entry.from === "producer" ? "Producer" : `Editor${entry.version ? ` · v${entry.version}` : ""}`}
           </div>
@@ -229,16 +231,16 @@ export function DetectedStructure({ decisions }: { decisions: ShowEditDecision[]
   const found = structureDecisions(decisions);
   if (found.length === 0) return null;
   return (
-    <ul className="space-y-0.5 text-sm">
+    <ul className="space-y-2 text-sm">
       {found.map((decision, index) => (
-        <li key={index} className={decision.flagged ? "text-[var(--brand-amber)]" : undefined}>{decision.detail}</li>
+        <li key={index} className={decision.flagged ? "text-warning" : undefined}>{decision.detail}</li>
       ))}
     </ul>
   );
 }
 
 const DEBUG_LOG_HINT = "Editor log and AI transcript for this run. Share it when reporting a problem.";
-export const LINK_CLASS = "inline-flex items-center gap-1.5 text-[var(--brand-green)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+export const LINK_CLASS = "inline-flex items-center gap-1.5 text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function DebugLogLink({ log, label }: { log: ShowEditDebugLog & { url: string }; label: string }) {
   return (
@@ -264,7 +266,7 @@ export function DebugLogLinks({ logs }: { logs: ShowEditDebugLog[] }) {
       {earlier.length > 0 ? (
         <details className="group">
           <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-90" aria-hidden />
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-[420ms] ease-spring group-open:rotate-90" aria-hidden />
             Earlier versions ({earlier.length})
           </summary>
           <ul className="mt-1.5 space-y-1 pl-5">

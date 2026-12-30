@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { FormStatus } from "@/components/equipment/equipment-api";
+import { MotionList } from "@/components/equipment/motion-list";
 import { StatusAlert } from "@/components/equipment/status-alert";
 import { isoToPacificWallTime } from "@/src/lib/meetings/client/time";
-import { cn } from "@/src/lib/utils";
 import type { PublicItem } from "./request-catalog";
 
 export const REQUEST_FORM_ID = "equipment-request-form";
@@ -23,8 +23,6 @@ export type RequestFields = {
   pickupAt: string;
   returnAt: string;
 };
-
-const FIELD = "h-10 md:h-9";
 
 /**
  * "Your request": the picked items, who is asking, and Submit. The sticky rail beside the catalog
@@ -70,42 +68,37 @@ export function RequestPanel({
       bodyClassName="flex flex-col lg:min-h-0"
     >
       <form id={REQUEST_FORM_ID} onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
-        <div className="space-y-4 p-4 md:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-          {selected.length === 0 ? (
-            <div className="rounded-md border border-border">
-              <EmptyState size="inline" icon={ClipboardList} title="No items selected." description="Add gear from the list." />
-            </div>
-          ) : (
-            <ul
-              aria-label="Selected items"
-              className="divide-y divide-border overflow-hidden rounded-md border border-border"
-            >
-              {selected.map((barcode) => {
-                const item = items.find((entry) => entry.barcode === barcode);
-                const label = item ? item.name : barcode;
-                return (
-                  <li key={barcode} className="flex min-h-12 items-center gap-3 py-1.5 pl-3 pr-1.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="break-words text-sm text-foreground">{label}</p>
-                      {item ? (
-                        <p className="break-all font-mono text-xs tabular-nums text-muted-foreground">{item.barcode}</p>
-                      ) : null}
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      className="shrink-0 max-md:h-10 max-md:w-10"
-                      aria-label={`Remove ${label}`}
-                      onClick={() => onRemove(barcode)}
-                    >
-                      <X aria-hidden />
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+        <div className="space-y-4 px-4 pb-4 pt-2 md:px-6 md:pb-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          <MotionList
+            label="Selected items"
+            items={selected}
+            rowKey={(barcode) => barcode}
+            empty={<EmptyState size="inline" icon={ClipboardList} title="No items selected." description="Add gear from the list." />}
+            renderRow={(barcode) => {
+              const item = items.find((entry) => entry.barcode === barcode);
+              const label = item ? item.name : barcode;
+              return (
+                <div className="flex min-h-14 items-center gap-3 py-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm text-foreground">{label}</p>
+                    {item ? (
+                      <p className="break-all font-mono text-xs tabular-nums text-muted-foreground">{item.barcode}</p>
+                    ) : null}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="-mr-2 shrink-0 max-md:h-11 max-md:w-11"
+                    aria-label={`Remove ${label}`}
+                    onClick={() => onRemove(barcode)}
+                  >
+                    <X aria-hidden />
+                  </Button>
+                </div>
+              );
+            }}
+          />
 
           <div className="space-y-2">
             <Label htmlFor="request-name">Name</Label>
@@ -115,7 +108,6 @@ export function RequestPanel({
               onChange={(event) => onFormChange("studentName", event.target.value)}
               autoComplete="name"
               required
-              className={FIELD}
             />
           </div>
           <div className="space-y-2">
@@ -125,7 +117,6 @@ export function RequestPanel({
               value={form.studentId}
               onChange={(event) => onFormChange("studentId", event.target.value)}
               required
-              className={FIELD}
             />
           </div>
           <div className="space-y-2">
@@ -137,11 +128,10 @@ export function RequestPanel({
               onChange={(event) => onFormChange("email", event.target.value)}
               autoComplete="email"
               required
-              className={FIELD}
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
             <div className="space-y-2">
               <Label htmlFor="request-pickup">Pickup (Pacific)</Label>
               <Input
@@ -151,7 +141,7 @@ export function RequestPanel({
                 min={minPickup}
                 onChange={(event) => onFormChange("pickupAt", event.target.value)}
                 required
-                className={cn(FIELD, "font-mono text-sm tabular-nums")}
+                className="block md:leading-7"
               />
             </div>
             <div className="space-y-2">
@@ -163,7 +153,7 @@ export function RequestPanel({
                 min={form.pickupAt || minPickup}
                 onChange={(event) => onFormChange("returnAt", event.target.value)}
                 required
-                className={cn(FIELD, "font-mono text-sm tabular-nums")}
+                className="block md:leading-7"
               />
             </div>
           </div>
@@ -172,9 +162,9 @@ export function RequestPanel({
           <StatusAlert status={status} compact className="lg:hidden" />
         </div>
 
-        <div className="hidden shrink-0 space-y-3 border-t border-border p-4 md:p-5 lg:block">
+        <div className="hidden shrink-0 space-y-3 border-t border-border p-6 pt-5 lg:block">
           <StatusAlert status={status} compact />
-          <Button type="submit" className="h-10 w-full" disabled={busy}>
+          <Button type="submit" className="w-full" disabled={busy}>
             {busy ? "Submitting…" : "Submit request"}
           </Button>
         </div>

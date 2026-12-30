@@ -1,11 +1,16 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HubTabs } from "@/components/hub-tabs";
 import { ViewTabs } from "@/components/kit/view-tabs";
 import { PublicFrame, EntryHeading } from "@/components/public-entry/public-frame";
 import { HomeHero, GetAroundSection } from "@/components/public-marketing/home-sections";
 import { AdminHeader } from "@/app/(app)/admin/admin-header";
 import { SectionLinks, SettingsLayout } from "@/components/settings-layout";
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ prefetch: () => undefined })
+}));
 
 describe("Portal section navigation", () => {
   it("keeps The Show destinations as page links in one responsive section menu", () => {
@@ -41,7 +46,6 @@ describe("Portal section navigation", () => {
         <button>Continue</button>
       </PublicFrame>
     );
-    expect(entry).toContain("/brand/campus.webp");
     expect(entry).toContain(">Sign in</h1>");
     expect(entry).toContain(">Continue</button>");
     const home = renderToStaticMarkup(<><HomeHero /><GetAroundSection /></>);

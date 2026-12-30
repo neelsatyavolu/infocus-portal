@@ -4,7 +4,8 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { FolderPlus, Loader2, RefreshCw, Share2, Terminal, Trash2, UploadCloud } from "lucide-react";
+import { FolderPlus, RefreshCw, Share2, Terminal, Trash2, UploadCloud } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { ActionMenu } from "@/components/kit/menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -167,7 +168,7 @@ export function ProjectHeaderActions({
           {
             key: "sync-all",
             label: "Sync all turn-in dates",
-            icon: syncingTurnedInDates ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden /> : RefreshCw,
+            icon: syncingTurnedInDates ? <LensSpinner className="h-4 w-4" aria-hidden /> : RefreshCw,
             hidden: !showSyncAll || !active,
             disabled: syncingTurnedInDates,
             onSelect: () => void syncTurnedInDates()

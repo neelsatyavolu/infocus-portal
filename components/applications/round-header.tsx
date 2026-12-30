@@ -24,7 +24,7 @@ export function RoundHeader({
 }: {
   round: { id: string; title: string; positionLabel: string; status: "DRAFT" | "PUBLISHED" | "CLOSED"; dueAt: string; releaseAt: string | null };
   tab: RoundTab;
-  /** Round-level tools on the right of the tab row (h-8). null: the page draws its own tab row with RoundTabs. */
+  /** Round-level tools on the right of the tab row. null: the page draws its own tab row with RoundTabs. */
   toolbar?: ReactNode | null;
 }) {
   const status = STATUS[round.status];

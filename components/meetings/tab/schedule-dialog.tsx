@@ -2,7 +2,8 @@
 
 import { pointerSafeAutoFocus } from "@/components/meetings/focus-modality";
 import { useState, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
+import { Reveal, useGlide } from "@/components/kit/motion";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,8 +25,6 @@ import { PeoplePicker, useMeetingPeople } from "../people-picker";
 
 const DURATIONS = [15, 30, 45, 60, 90, 120];
 const TITLE_MAX = 120;
-/** Every field and button in the dialog: 40px touch targets on phones, 36px from md. */
-const TOUCH = "max-md:h-10";
 
 function defaultStart() {
   const next = new Date(Date.now() + 60 * 60 * 1000);
@@ -45,8 +44,8 @@ export function accessOptions(canCreateRestricted: boolean): Array<[MeetingAcces
 }
 
 /**
- * "Who can join" as equal segments on real radio inputs (arrow keys move between them), the same
- * height as the fields above (40px on phones, 36px from md), stacked on phones.
+ * "Who can join" as equal segments on real radio inputs (arrow keys move between them), stacked
+ * on phones.
  */
 function AccessChoice({
   options,
@@ -60,20 +59,25 @@ function AccessChoice({
   /** Execs see that this can't be changed later. */
   lockedNote: boolean;
 }) {
+  const track = useGlide<HTMLDivElement>();
   return (
     <fieldset className="min-w-0 space-y-2">
       <legend className="mb-1.5 text-sm font-medium text-foreground">Who can join</legend>
-      <div className="grid grid-cols-1 gap-2 sm:auto-cols-fr sm:grid-flow-col">
+      <div
+        ref={track}
+        className="glide grid grid-cols-1 rounded-lg bg-well p-1 [--glide-bg:var(--raised)] sm:auto-cols-fr sm:grid-flow-col"
+      >
         {options.map(([option, label]) => {
           const checked = value === option;
           return (
             <label
               key={option}
+              data-on={checked ? "" : undefined}
               className={cn(
-                "flex h-10 min-w-0 cursor-pointer items-center justify-center rounded-md border px-3 text-center text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring md:h-9",
+                "flex h-control min-w-0 cursor-pointer items-center justify-center rounded-md px-3 text-center text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                 checked
-                  ? "border-[var(--brand-green)] bg-[var(--brand-green)]/10 font-medium text-foreground"
-                  : "border-input text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               <input
@@ -89,12 +93,10 @@ function AccessChoice({
           );
         })}
       </div>
-      {value === "EXECS_ONLY" ? (
-        <p className="text-xs text-muted-foreground">
-          Executive producers, the adviser and super admin. Nobody else can see this meeting or its notes.
-        </p>
-      ) : null}
-      {lockedNote ? <p className="text-xs text-muted-foreground">Who can join can&rsquo;t be changed later.</p> : null}
+      <Reveal open={value === "EXECS_ONLY"} className="text-[13px] text-muted-foreground">
+        Executive producers, the adviser and super admin. Nobody else can see this meeting or its notes.
+      </Reveal>
+      {lockedNote ? <p className="text-[13px] text-muted-foreground">Who can join can&rsquo;t be changed later.</p> : null}
     </fieldset>
   );
 }
@@ -175,7 +177,7 @@ export function ScheduleDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onOpenAutoFocus={pointerSafeAutoFocus} className="outline-none max-w-xl [&>*]:min-w-0">
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-5">
           <DialogHeader>
             <DialogTitle>{mode === "private-now" ? "Start a private meeting" : "Schedule a meeting"}</DialogTitle>
             <DialogDescription>
@@ -185,19 +187,19 @@ export function ScheduleDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="meeting-title">Title</Label>
-            <Input id="meeting-title" value={title} maxLength={TITLE_MAX} onChange={(e) => setTitle(e.target.value)} placeholder="Rundown check" required className={TOUCH} />
+            <Input id="meeting-title" value={title} maxLength={TITLE_MAX} onChange={(e) => setTitle(e.target.value)} placeholder="Rundown check" required />
           </div>
 
           {mode === "schedule" ? (
-            <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+            <div className="grid gap-5 sm:grid-cols-[1fr_10rem] sm:gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="meeting-when">Date and time (Pacific)</Label>
-                <Input id="meeting-when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required className={TOUCH} />
+                <Input id="meeting-when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="meeting-duration">Duration</Label>
                 <Select value={duration} onValueChange={setDuration}>
-                  <SelectTrigger id="meeting-duration" className={cn("focus:ring-0 focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]", TOUCH)}>
+                  <SelectTrigger id="meeting-duration" className="focus:ring-0 focus-visible:ring-2 focus-visible:ring-ring">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -216,15 +218,17 @@ export function ScheduleDialog({
             <AccessChoice options={accessOptions(canCreateInviteOnly)} value={access} onChange={setAccess} lockedNote={canCreateInviteOnly} />
           ) : null}
 
-          {inviteOnly ? <PeoplePicker people={people} error={error} selected={invitees} onChange={setInvitees} /> : null}
+          <Reveal open={inviteOnly}>
+            <PeoplePicker people={people} error={error} selected={invitees} onChange={setInvitees} />
+          </Reveal>
 
           {/* Pinned to the bottom of the dialog's scroll, so the actions stay in reach on phones. */}
           <DialogFooter sticky>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className={TOUCH}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={saving} className={TOUCH}>
-              {saving ? <Loader2 className="animate-spin" aria-hidden /> : null}
+            <Button type="submit" disabled={saving}>
+              {saving ? <LensSpinner className="" aria-hidden /> : null}
               {mode === "private-now" ? "Start meeting" : "Schedule"}
             </Button>
           </DialogFooter>

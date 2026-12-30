@@ -227,6 +227,7 @@ export async function sendBrandedEmails(payload: {
   ctaLabel: string;
   ctaUrl: string;
   extraHtml?: string;
+  code?: string;
   /** Mac app notification to the same people. Defaults to the subject, first non-greeting paragraph and button link; false skips it. */
   push?: false | { title?: string; body?: string; url?: string };
   /** Same key → Resend sends that email only once (for 24 hours). */
@@ -238,6 +239,7 @@ export async function sendBrandedEmails(payload: {
     heading: payload.heading,
     paragraphs: payload.paragraphs,
     extraHtml: payload.extraHtml,
+    code: payload.code,
     ctaLabel: payload.ctaLabel,
     ctaUrl: payload.ctaUrl,
     preview: payload.paragraphs[0]
@@ -274,6 +276,7 @@ export async function sendSignInCodeEmail(email: string, code: string) {
     recipients: [email],
     subject: "Your InFocus Portal sign-in code",
     heading: "Your sign-in code",
+    code,
     paragraphs: [
       `Your code is ${code}.`,
       "Enter this code in the browser where you requested it. It expires in 10 minutes and can only be used once.",
@@ -379,9 +382,9 @@ export async function sendMediaProcessedEmail(payload: MediaProcessedEmailPayloa
 async function sendMediaProcessedMail(payload: MediaProcessedEmailPayload) {
   const folderLabel = payload.folderName?.trim() || "No folder";
   const extraHtml = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px;border-collapse:collapse;">
-  <tr><td style="padding:4px 16px 4px 0;color:${EMAIL_BRAND.muted};font-size:11px;font-weight:500;letter-spacing:0.11em;text-transform:uppercase;font-family:${EMAIL_BRAND.font};">Title</td><td style="padding:4px 0;color:${EMAIL_BRAND.paper};font-size:14px;font-family:${EMAIL_BRAND.font};">${escapeHtml(payload.mediaTitle)}</td></tr>
-  <tr><td style="padding:4px 16px 4px 0;color:${EMAIL_BRAND.muted};font-size:11px;font-weight:500;letter-spacing:0.11em;text-transform:uppercase;font-family:${EMAIL_BRAND.font};">Cycle</td><td style="padding:4px 0;color:${EMAIL_BRAND.paper};font-size:14px;font-family:${EMAIL_BRAND.font};">${escapeHtml(payload.projectName)}</td></tr>
-  <tr><td style="padding:4px 16px 4px 0;color:${EMAIL_BRAND.muted};font-size:11px;font-weight:500;letter-spacing:0.11em;text-transform:uppercase;font-family:${EMAIL_BRAND.font};">Folder</td><td style="padding:4px 0;color:${EMAIL_BRAND.paper};font-size:14px;font-family:${EMAIL_BRAND.font};">${escapeHtml(folderLabel)}</td></tr>
+  <tr><td style="padding:4px 16px 4px 0;color:${EMAIL_BRAND.muted};font-size:14px;font-family:${EMAIL_BRAND.font};">Title</td><td style="padding:4px 0;color:${EMAIL_BRAND.ink};font-size:14px;font-family:${EMAIL_BRAND.font};">${escapeHtml(payload.mediaTitle)}</td></tr>
+  <tr><td style="padding:4px 16px 4px 0;color:${EMAIL_BRAND.muted};font-size:14px;font-family:${EMAIL_BRAND.font};">Cycle</td><td style="padding:4px 0;color:${EMAIL_BRAND.ink};font-size:14px;font-family:${EMAIL_BRAND.font};">${escapeHtml(payload.projectName)}</td></tr>
+  <tr><td style="padding:4px 16px 4px 0;color:${EMAIL_BRAND.muted};font-size:14px;font-family:${EMAIL_BRAND.font};">Folder</td><td style="padding:4px 0;color:${EMAIL_BRAND.ink};font-size:14px;font-family:${EMAIL_BRAND.font};">${escapeHtml(folderLabel)}</td></tr>
 </table>`;
 
   const branded = renderBrandedEmail({

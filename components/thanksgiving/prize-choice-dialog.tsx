@@ -65,7 +65,7 @@ export function PrizeChoiceDialog({ season: seasonProp }: { season?: PrizeDialog
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-[22px] font-medium tracking-[-0.015em]">You won the {season.name} leaderboard</DialogTitle>
+          <DialogTitle className="text-xl">You won the {season.name} leaderboard</DialogTitle>
           <DialogDescription>
             Pick who gets your {season.prizeDays} extension {season.prizeDays === 1 ? "day" : "days"}.
           </DialogDescription>

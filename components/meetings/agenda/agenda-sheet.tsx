@@ -42,7 +42,7 @@ export function AgendaSheet({
       width="md"
       footer={
         showFooter ? (
-          // The footer row holds controls at one height; the add form sets its own (h-11, h-9 from md).
+          // The footer row holds controls at one height; the add form sets its own.
           <div className="grid h-auto! w-full min-w-0 gap-2">
             <AgendaComposer agenda={agenda} />
             <AgendaReorderHint agenda={agenda} />

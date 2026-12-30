@@ -26,7 +26,7 @@ const FILTERS: ReadonlyArray<{ value: CutFilter; label: string }> = [
   { value: "initial", label: "Initial" },
   { value: "final", label: "Final" }
 ];
-const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]";
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 /** Side padding shared by every band of the dialog, so their edges line up. */
 const BAND = "px-4 sm:px-6";
 
@@ -48,10 +48,10 @@ function VersionChip({
       onClick={onSelect}
       onDoubleClick={onStart}
       className={cn(
-        "inline-flex h-10 items-center gap-1.5 rounded-md border px-2.5 font-mono text-xs tabular-nums transition-colors sm:h-8",
+        "inline-flex h-10 items-center gap-1.5 rounded-md px-2.5 text-[13px] tabular-nums transition-colors sm:h-8",
         selected
-          ? "border-transparent bg-primary text-primary-foreground"
-          : "border-border text-foreground hover:bg-[var(--ink-3)]",
+          ? "bg-primary text-primary-foreground"
+          : "bg-fill text-foreground hover:bg-fill-hover",
         FOCUS
       )}
     >
@@ -78,17 +78,17 @@ function GroupCard({
 }) {
   const kinds: MeetingCutKind[] = filter === "all" ? ["initial", "final"] : [filter];
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-md border border-border p-4">
+    <li className="flex min-w-0 flex-col gap-3 rounded-lg bg-well p-4">
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold text-foreground">{group.topic}</p>
-        {group.members.length ? <p className="truncate text-xs text-muted-foreground">{group.members.join(", ")}</p> : null}
+        {group.members.length ? <p className="truncate text-[13px] text-muted-foreground">{group.members.join(", ")}</p> : null}
       </div>
       <div className="grid gap-2">
         {kinds.map((kind) => {
           const versions = group[kind];
           return (
             <div key={kind} className="grid grid-cols-[56px_minmax(0,1fr)] items-start gap-2">
-              <span className="flex h-10 items-center text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground sm:h-8">
+              <span className="flex h-10 items-center text-[13px] font-medium text-muted-foreground sm:h-8">
                 {KIND_LABEL[kind]}
               </span>
               {versions.length ? (
@@ -107,7 +107,7 @@ function GroupCard({
                   })}
                 </div>
               ) : (
-                <span className="flex h-10 items-center text-xs text-muted-foreground sm:h-8">Not uploaded yet</span>
+                <span className="flex h-10 items-center text-[13px] text-muted-foreground sm:h-8">Not uploaded yet</span>
               )}
             </div>
           );
@@ -122,7 +122,7 @@ function CardsSkeleton() {
     <LoadingRegion label="Loading the package cuts">
       <div aria-hidden className="grid gap-3 md:grid-cols-2">
         {Array.from({ length: 6 }, (_, index) => (
-          <div key={index} className="space-y-3 rounded-md border border-border p-4">
+          <div key={index} className="space-y-3 rounded-lg bg-well p-4">
             <Skeleton className="h-4 w-2/3" />
             <Skeleton className="h-3 w-1/2" />
             <div className="flex gap-1.5 pt-1">
@@ -202,7 +202,13 @@ export function CutPickerDialog({
   ) : groups.length === 0 ? (
     <EmptyState
       icon={Clapperboard}
-      title={catalog?.cycle === null ? "No cuts have been uploaded yet." : "No groups match."}
+      title={
+        catalog?.cycle === null
+          ? "No cuts have been uploaded yet."
+          : narrowed
+            ? "No groups match."
+            : "No cuts in this cycle yet."
+      }
       action={
         narrowed && catalog?.cycle !== null ? (
           <Button
@@ -230,7 +236,7 @@ export function CutPickerDialog({
       <DialogContent
         hideClose
         onOpenAutoFocus={pointerSafeAutoFocus}
-        className="flex h-[min(720px,85dvh)] max-w-3xl flex-col gap-0 p-0 outline-none sm:p-0 [&>*]:min-w-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:max-w-none max-sm:border-0 max-sm:pt-[env(safe-area-inset-top)]"
+        className="flex h-[min(720px,85dvh)] max-w-3xl flex-col gap-0 p-0 outline-none sm:p-0 [&>*]:min-w-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:max-w-none max-sm:rounded-none max-sm:pt-[env(safe-area-inset-top)]"
       >
         {/* Own close button in the header row, so on a full-screen phone it sits below the safe area, beside the title. */}
         <div className={cn("flex shrink-0 items-start gap-3 pt-4 sm:pt-6", BAND)}>
@@ -238,22 +244,23 @@ export function CutPickerDialog({
             <DialogTitle>Watch together</DialogTitle>
             <DialogDescription>Pick a cut. Everyone in the call watches it in sync, and anyone can pause or scrub.</DialogDescription>
           </DialogHeader>
-          <IconButton label="Close" className="-mr-2 -mt-1.5 max-sm:h-10 max-sm:w-10" onClick={() => onOpenChange(false)}>
+          <IconButton label="Close" className="-mr-2 -mt-1.5 " onClick={() => onOpenChange(false)}>
             <X />
           </IconButton>
         </div>
 
         {catalog && catalog.cycles.length > 0 ? (
-          <ViewTabs
-            ariaLabel="Cycle"
-            className={cn("mt-3 shrink-0", BAND)}
-            items={catalog.cycles.map((n) => ({ value: String(n), label: `Cycle ${n}` }))}
-            value={String(cycle ?? catalog.cycle)}
-            onChange={(value) => {
-              setCycle(Number(value));
-              setSelected(null);
-            }}
-          />
+          <div className={cn("mt-4 min-w-0 shrink-0", BAND)}>
+            <ViewTabs
+              ariaLabel="Cycle"
+              items={catalog.cycles.map((n) => ({ value: String(n), label: `Cycle ${n}` }))}
+              value={String(cycle ?? catalog.cycle)}
+              onChange={(value) => {
+                setCycle(Number(value));
+                setSelected(null);
+              }}
+            />
+          </div>
         ) : null}
 
         <div className={cn("flex shrink-0 flex-col gap-2 py-3 sm:flex-row sm:items-center", BAND)}>
@@ -282,7 +289,7 @@ export function CutPickerDialog({
               {selected ? `${selected.group.topic} · ${KIND_LABEL[selected.kind]} Cut v${selected.version.versionNumber}` : "Choose a version."}
             </p>
             {/* Kept while a version is picked: that is the moment someone is about to press Watch. */}
-            {replacing ? <p className="truncate text-xs text-[var(--brand-amber)]">This replaces the video everyone is watching.</p> : null}
+            {replacing ? <p className="truncate text-[13px] text-warning">This replaces the video everyone is watching.</p> : null}
           </div>
           <ActionBar size="touch" fullWidthOnPhone className="shrink-0">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>

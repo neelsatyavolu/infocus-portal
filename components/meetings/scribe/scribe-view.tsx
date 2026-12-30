@@ -29,7 +29,7 @@ export default function ScribeView() {
   }, [params, supported]);
 
   return (
-    <main className="p-4 font-mono text-xs text-muted-foreground" aria-live="polite">
+    <main className="p-4 text-sm text-muted-foreground" aria-live="polite">
       Scribe: {status}
     </main>
   );

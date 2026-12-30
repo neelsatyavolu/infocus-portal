@@ -72,10 +72,9 @@ export default function LivePinGate({ signedIn }: { signedIn: boolean }) {
 
   return (
     <main className="flex min-h-dvh touch-manipulation items-center justify-center bg-background px-4 py-8 text-foreground [@media(max-height:700px)]:py-4">
-      <div className="brand-hero-panel w-full max-w-sm p-6 [@media(max-height:700px)]:p-5">
-        <BrandWordmark className="h-9 w-[128px] object-cover" priority />
-        <p className="eyebrow mt-5">InFocus Live</p>
-        <h1 className="display-md mt-1">Livestream dashboard</h1>
+      <div className="w-full max-w-sm rounded-2xl bg-card p-6 [@media(max-height:700px)]:p-5">
+        <BrandWordmark className="h-control w-[128px] object-cover" priority />
+        <h1 className="display-md mt-5">Livestream dashboard</h1>
 
         {signedIn ? (
           <Alert tone="warning" compact className="mt-4">
@@ -86,15 +85,11 @@ export default function LivePinGate({ signedIn }: { signedIn: boolean }) {
             <a href="/sign-in?returnTo=%2Flive" className={cn(buttonVariants(), "mt-5 h-11 w-full text-base")}>
               Sign in to the Portal
             </a>
-            <p className="mt-4 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
-              <span aria-hidden className="h-px flex-1 bg-border" />
-              or enter the 6-digit PIN
-              <span aria-hidden className="h-px flex-1 bg-border" />
-            </p>
+            <p className="mt-5 text-[13px] font-medium text-muted-foreground">Or enter the 6-digit PIN</p>
           </>
         )}
 
-        <div className="mt-4" aria-live="polite">
+        <div className={signedIn ? "mt-4" : "mt-2"} aria-live="polite">
           <span className="sr-only">
             {pin.length ? `PIN: ${pin.split("").join(" ")}` : "No digits entered"}, {pin.length} of {PIN_LENGTH}
           </span>
@@ -103,10 +98,9 @@ export default function LivePinGate({ signedIn }: { signedIn: boolean }) {
               <span
                 key={index}
                 className={cn(
-                  "flex h-14 items-center justify-center rounded-md border bg-background font-mono-broadcast text-2xl font-medium tabular-nums",
+                  "flex h-14 items-center justify-center rounded-md bg-well font-mono-broadcast text-2xl font-medium tabular-nums",
                   SHORT_SCREEN,
-                  index < pin.length ? "border-input text-foreground" : "border-border text-muted-foreground",
-                  index === pin.length && !pending && "border-b-2 border-b-[var(--brand-green)]"
+                  index === pin.length && !pending && "ring-2 ring-inset ring-accent"
                 )}
               >
                 {pin[index] ?? ""}
@@ -134,7 +128,7 @@ export default function LivePinGate({ signedIn }: { signedIn: boolean }) {
               onClick={() => press(key)}
               disabled={pending}
               className={cn(
-                "h-14 rounded-md border border-border bg-[var(--ink-3)] font-semibold text-foreground transition-[transform,background-color] hover:bg-[var(--ink-4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] disabled:opacity-60",
+                "h-14 rounded-md bg-fill font-semibold text-foreground transition-[transform,background-color] hover:bg-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] disabled:opacity-60",
                 SHORT_SCREEN,
                 key === "clear" || key === "back" ? "text-sm" : "text-2xl"
               )}

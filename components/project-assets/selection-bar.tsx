@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { DropdownOption } from "@/components/video-card-menu";
-import { LIST_CHECK_INSET } from "@/components/project-assets/list-layout";
+import { CHECK_FLUSH, LIST_CHECK_INSET } from "@/components/project-assets/list-layout";
 import type { ScopeMode } from "@/components/project-assets/types";
 import { cn } from "@/src/lib/utils";
 
@@ -27,7 +27,7 @@ function folderOptionElements({ folderOptions, commonFolder }: Pick<FolderPicker
 }
 
 /**
- * "Move to…": a select from sm; on phones a 40px folder button with the native select laid over
+ * "Move to…": a select from sm; on phones a folder button with the native select laid over
  * it (the phone's own picker opens), so the bar fits beside the ✱ launcher.
  */
 function MoveToFolder({ folderOptions, commonFolder, moving, onMoveTo }: FolderPickerProps) {
@@ -43,14 +43,14 @@ function MoveToFolder({ folderOptions, commonFolder, moving, onMoveTo }: FolderP
         placeholderOption={moving ? "Moving…" : "Move to…"}
         onChange={(event) => onChange(event.target.value)}
         wrapperClassName="w-40 max-sm:hidden"
-        className="h-10 md:h-9"
+        className="h-control"
       >
         {folderOptionElements({ folderOptions, commonFolder })}
       </NativeSelect>
       <span
         title="Move to folder"
         className={cn(
-          "relative inline-flex w-10 shrink-0 items-center justify-center rounded-md border border-input text-foreground focus-within:ring-2 focus-within:ring-ring sm:hidden",
+          "relative inline-flex w-control shrink-0 items-center justify-center rounded-md bg-fill text-foreground focus-within:ring-2 focus-within:ring-ring sm:hidden",
           moving && "opacity-50"
         )}
       >
@@ -75,12 +75,12 @@ function MoveToFolder({ folderOptions, commonFolder, moving, onMoveTo }: FolderP
  * portaled into <body>, outside the shell root that sets --phone-tabbar-h, so they read these on
  * <html> (`!important` beats the shell's inline --toast-offset-bottom; the shell root keeps its
  * own --phone-tabbar-h). The bar's top edge is the tab bar (3.75rem + safe area) plus the bar
- * (at most 4rem + its 1px border: 40px controls below md, 36px from md). Sonner goes 0.5rem above it; the upload toast adds its own
+ * (44px controls and 12px above and below). Sonner goes 0.5rem above it; the upload toast adds its own
  * max(1.25rem, safe area) + 3.5rem to --phone-tabbar-h, so 4.25rem less lands it at least 0.5rem above.
  */
 const LIFT_TOASTS_CSS = `@media (max-width: 1023.98px) {
   :root {
-    --pa-selection-top: calc(7.75rem + 1px + env(safe-area-inset-bottom, 0px));
+    --pa-selection-top: calc(8rem + 1px + env(safe-area-inset-bottom, 0px));
     --toast-offset-bottom: calc(var(--pa-selection-top) + 0.5rem) !important;
     --phone-tabbar-h: calc(var(--pa-selection-top) - 4.25rem) !important;
   }
@@ -90,7 +90,7 @@ const LIFT_TOASTS_CSS = `@media (max-width: 1023.98px) {
  * Bulk actions for the selected assets. From lg it takes the toolbar's place (same row, same
  * height, the select-all box in the same spot) and sticks under the top bar while the grid
  * scrolls. Below lg it is fixed above the phone tab bar, leaving a right gutter for the ✱
- * launcher. Its controls follow the toolbar's touch size (40px below md, 36px from md). Below xl
+ * launcher. Below xl
  * (where the shell's rail and Assets sidebar leave the page too narrow), "Upload new version"
  * and "Move into version" fold into a ⋯ menu. In List view the select-all box moves over the
  * rows' checkbox column, as the toolbar's does.
@@ -164,34 +164,34 @@ export function SelectionBar({
         // of both. With no tab bar (--phone-tabbar-h unset) the ×100 terms drop the lift and the
         // bar takes the safe area as bottom padding instead. m-0: the page's space-y margin
         // would otherwise lift the fixed bar off the tab bar.
-        "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(var(--phone-tabbar-h,0px)_+_min(env(safe-area-inset-bottom,0px),var(--phone-tabbar-h,0px)*100))] max-lg:z-30 max-lg:m-0 max-lg:border-t max-lg:border-border max-lg:bg-background max-lg:px-4 max-lg:py-3 max-lg:pb-[max(0.75rem,calc(env(safe-area-inset-bottom,0px)_-_var(--phone-tabbar-h,0px)*100))] max-lg:pr-[calc(max(1.25rem,env(safe-area-inset-right))+3.5rem)]",
+        "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(var(--phone-tabbar-h,0px)_+_min(env(safe-area-inset-bottom,0px),var(--phone-tabbar-h,0px)*100))] max-lg:z-30 max-lg:m-0 max-lg:animate-[from-bottom_420ms_var(--settle)] max-lg:bg-card max-lg:shadow-float max-lg:px-4 max-lg:py-3 max-lg:pb-[max(0.75rem,calc(env(safe-area-inset-bottom,0px)_-_var(--phone-tabbar-h,0px)*100))] max-lg:pr-[calc(max(1.25rem,env(safe-area-inset-right))+3.5rem)]",
         // From lg it stays in reach under the top bar. The 8px padding keeps scrolled cards off
-        // its edges; the margins take it back out so it fills the toolbar's 36px slot (the page
-        // stacks with space-y-5: 1.25rem = 0.75rem margin + 0.5rem padding on each side).
-        "lg:sticky lg:top-[var(--app-header-h,0px)] lg:z-20 lg:-mt-2 lg:mb-3 lg:bg-background lg:py-2"
+        // its edges; the margins take it back out so it fills the toolbar's slot (the page
+        // stacks with space-y-6: 1.5rem = 1rem margin + 0.5rem padding on each side).
+        "lg:sticky lg:top-[var(--app-header-h,0px)] lg:z-20 lg:-mt-2 lg:mb-4 lg:bg-background lg:py-2"
       )}
     >
       <style>{LIFT_TOASTS_CSS}</style>
       <div className="flex shrink-0 items-center gap-2">
-        <span className={cn("hidden h-9 items-center lg:flex", listView && LIST_CHECK_INSET.selectionBar)}>
+        <span className={cn("hidden h-control items-center lg:flex", listView ? LIST_CHECK_INSET.selectionBar : CHECK_FLUSH)}>
           <Checkbox
             size="md"
             checked={selectAll === "all" ? true : selectAll === "some" ? "indeterminate" : false}
             onCheckedChange={onToggleAll}
             aria-label={selectAll === "all" ? "Deselect all" : "Select all on this page"}
-            className="h-9"
+            className="h-control"
           />
         </span>
         <IconButton label="Clear selection" icon={X} size="touch" tooltip={false} onClick={onClear} className="lg:hidden" />
         <span aria-live="polite" className="whitespace-nowrap text-sm font-medium text-foreground">
-          <span className="font-mono-broadcast tabular-nums">{count}</span> selected
+          {count} selected
         </span>
         <Button type="button" variant="ghost" onClick={onClear} className="max-lg:hidden">
           Clear
         </Button>
       </div>
 
-      <div className="ml-auto flex min-w-0 items-center gap-2 *:h-10 md:*:h-9">
+      <div className="ml-auto flex min-w-0 items-center gap-2 *:h-control">
         {active ? (
           <>
             {canUpload ? (
@@ -216,7 +216,7 @@ export function SelectionBar({
               onClick={onDelete}
               disabled={deleting}
               aria-label="Delete selected"
-              className="max-sm:w-10 max-sm:px-0"
+              className="max-sm:w-control max-sm:px-0"
             >
               <Trash2 aria-hidden />
               <span aria-hidden className="max-sm:hidden">
@@ -225,7 +225,7 @@ export function SelectionBar({
             </Button>
             {hasOverflow ? (
               <span className="flex xl:hidden">
-                <ActionMenu items={overflow} label="More for selected" variant="outline" className="max-md:h-10" />
+                <ActionMenu items={overflow} label="More for selected" variant="outline" className="h-full" />
               </span>
             ) : null}
           </>
@@ -241,7 +241,7 @@ export function SelectionBar({
               onClick={onDeletePermanently}
               disabled={deleting}
               aria-label="Delete selected permanently"
-              className="max-sm:w-10 max-sm:px-0"
+              className="max-sm:w-control max-sm:px-0"
             >
               <Trash2 aria-hidden />
               <span aria-hidden className="max-sm:hidden">

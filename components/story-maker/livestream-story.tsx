@@ -18,7 +18,7 @@ export function LivestreamForm({ fields, onChange }: { fields: LivestreamFields;
   );
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-4">
       <Segmented
         label="Layout"
         value={fields.template}
@@ -35,7 +35,7 @@ export function LivestreamForm({ fields, onChange }: { fields: LivestreamFields;
         input("title", "Title", 60, "e.g. Senior Night or Spring Concert")
       )}
       {input("location", "Location", 30)}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(10rem,100%),1fr))] gap-4">
         <StoryField id="ls-date" label="Date">
           <Input id="ls-date" type="date" value={fields.date} onChange={(event) => set("date")(event.target.value)} />
         </StoryField>
@@ -43,7 +43,7 @@ export function LivestreamForm({ fields, onChange }: { fields: LivestreamFields;
           <Input id="ls-time" type="time" value={fields.time} onChange={(event) => set("time")(event.target.value)} />
         </StoryField>
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-[13px] leading-snug text-muted-foreground">
         This is the same design as the thumbnail on the livestream dashboard, so it stays dark. On a story, put the link sticker in the gap at the bottom.
       </p>
     </div>
@@ -80,10 +80,10 @@ export function LivestreamPreview({ query, format }: { query: string; format: St
         onError={() => setStatus("failed")}
       />
       {status === "loading" ? (
-        <span className="absolute right-2 top-2 rounded bg-black/70 px-2 py-1 text-xs text-soft-white">Rendering…</span>
+        <span className="absolute right-2 top-2 rounded-md bg-black/70 px-2 py-1 text-xs text-soft-white">Rendering…</span>
       ) : null}
       {status === "failed" ? (
-        <p role="alert" className="absolute inset-x-3 top-3 rounded-md border border-danger bg-danger-tint px-3 py-2 text-sm text-danger">
+        <p role="alert" className="absolute inset-x-3 top-3 rounded-lg bg-popover px-4 py-3 text-sm text-danger shadow-float">
           Couldn’t render the preview. Check the fields and try again.
         </p>
       ) : null}

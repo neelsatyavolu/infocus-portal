@@ -164,7 +164,7 @@ export function TurnInReopenSection() {
           ) : null}
         </SettingsPanelBody>
         {active.map((entry) => (
-          <div key={entry.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 md:px-5">
+          <div key={entry.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 md:px-6">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-foreground">{packageLabel(entry)}</p>
               <p className="truncate text-[13px] text-muted-foreground">

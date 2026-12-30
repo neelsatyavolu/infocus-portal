@@ -1,20 +1,33 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
-/** Content-box size of an element, kept current with a ResizeObserver (callback ref). */
+/**
+ * Content-box size of an element (callback ref). Measured again after every render, so a layout
+ * change made by that render is settled before it paints; a ResizeObserver covers the rest.
+ */
 export function useElementSize<T extends HTMLElement>() {
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const ref = useCallback((el: T | null) => {
-    if (!el) return;
-    const update = () => {
-      const { width, height } = el.getBoundingClientRect();
-      setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
+  const element = useRef<T | null>(null);
+  const measure = useCallback(() => {
+    if (!element.current) return;
+    const { width, height } = element.current.getBoundingClientRect();
+    setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
   }, []);
+  const ref = useCallback(
+    (el: T | null) => {
+      element.current = el;
+      if (!el) return;
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(el);
+      return () => {
+        observer.disconnect();
+        element.current = null;
+      };
+    },
+    [measure]
+  );
+  useLayoutEffect(measure);
   return [ref, size] as const;
 }

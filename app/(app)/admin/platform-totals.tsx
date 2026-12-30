@@ -25,7 +25,7 @@ function cellsFor(stats: PlatformStats | null): Cell[] {
 }
 
 /**
- * Admin → Overview: six platform totals in one hairline strip (2 across on phones, 3 at medium
+ * Admin → Overview: six platform totals in one card (2 across on phones, 3 at medium
  * widths, 6 on wide content). Each cell pulses until the background stats load. If they can't
  * load, the cells read "—" and one line under the strip says why.
  */
@@ -33,21 +33,21 @@ export function PlatformTotals({ stats, error }: { stats: PlatformStats | null; 
   const loading = stats === null && !error;
   return (
     <SettingsSection id="admin-totals" title="Platform totals">
-      <div className="overflow-hidden rounded-md border border-border bg-card" aria-busy={loading || undefined}>
-        <dl className="-mb-px -mr-px grid grid-cols-2 *:border-b *:border-r *:border-border @2xl:grid-cols-3 @5xl:grid-cols-6">
+      <div className="overflow-hidden rounded-xl bg-card" aria-busy={loading || undefined}>
+        <dl className="grid grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-6">
           {cellsFor(stats).map(({ Icon, label, value, detail }) => (
-            <div key={label} className="flex min-w-0 flex-col px-4 py-4 md:px-5">
+            <div key={label} className="flex min-w-0 flex-col px-4 py-4 md:px-6">
               <dt className={cn(COLUMN_LABEL_CLASS, "flex items-center gap-1.5")}>
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{label}</span>
               </dt>
               <dd className="mt-1.5">
                 {value !== null ? (
-                  <span className="block truncate font-mono text-[22px] font-medium leading-tight tabular-nums text-foreground">{value}</span>
+                  <span className="block truncate text-[22px] font-medium leading-tight text-foreground">{value}</span>
                 ) : loading ? (
-                  <span aria-hidden="true" className="block h-7 w-16 rounded-sm bg-[var(--ink-3)] motion-safe:animate-pulse" />
+                  <span aria-hidden="true" className="block h-7 w-16 rounded-sm bg-well motion-safe:animate-pulse" />
                 ) : (
-                  <span className="block font-mono text-[22px] font-medium leading-tight text-muted-foreground">—</span>
+                  <span className="block text-[22px] font-medium leading-tight text-muted-foreground">—</span>
                 )}
               </dd>
               <dd className="mt-1 min-h-4 truncate text-xs text-muted-foreground">{detail}</dd>

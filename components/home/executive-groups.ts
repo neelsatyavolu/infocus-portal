@@ -80,7 +80,7 @@ export type ClassOverview = {
 
 /**
  * The cycle's groups by the stage each is waiting in (Done once every check-in is in), how many
- * are behind schedule, and how many owe revisions (the tile's red "Needs Revisions" status).
+ * are behind schedule, and how many owe revisions (the tile's red "needs revisions" status).
  */
 export function buildClassOverview(views: readonly GroupRowView[]): ClassOverview {
   const counts = new Map<OverviewStageKey, number>();

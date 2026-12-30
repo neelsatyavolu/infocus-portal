@@ -6,20 +6,18 @@ import { cn } from "@/src/lib/utils";
  * Tag sizes, from board tokens:
  * - `rail`: --b-tag, for the right rail and the nameplate.
  * - `lane`: --lane-tag, which follows the race's lane height (never taller than the topic).
- * - `inline`: inside a lane's names line, at the lane tag's size (no larger than the names) with
- *   less padding, so the line keeps its height.
+ * - `inline`: inside a lane's names line, at the lane tag's size (no larger than the names).
  */
 const SIZE_CLASS = {
-  rail: "text-[length:var(--b-tag)]! py-[0.25em]! leading-[1.15]",
-  lane: "text-[length:var(--lane-tag)]! py-[0.25em]! leading-[1.15]",
-  inline: "text-[length:min(var(--lane-tag),var(--lane-meta))]! py-[0.1em]! leading-[1.1]"
+  rail: "text-[length:var(--b-tag)]! leading-[1.3]!",
+  lane: "text-[length:var(--lane-tag)]! leading-[1.3]!",
+  inline: "text-[length:min(var(--lane-tag),var(--lane-meta))]! leading-[1.3]!"
 } as const;
 
 /**
- * The kit's status tag (`.status-pill` + `.status-*`: 4px radius, caps label, tone tint, the same
- * tones as Groups tiles and the Livestream Tracker), sized in em from a board token so the TV can
- * scale it. `.status-pill` is unlayered CSS, so every override of its own properties (size,
- * padding, gap, alignment, wrapping) needs `!`.
+ * The kit's status tag (`.status-pill` + `.status-*`: a dot and a word, the same tones as Groups
+ * tiles and the Livestream Tracker), sized in em from a board token so the TV can scale it. `.status-pill` is unlayered CSS, so every override of its own properties (size,
+ * gap, alignment, wrapping) needs `!`.
  */
 export function BoardTag({
   tone = "neutral",
@@ -49,10 +47,10 @@ export function BoardTag({
     <span
       title={title ?? (typeof children === "string" ? children : undefined)}
       className={cn(
-        "status-pill min-w-0 max-w-full shrink-0 gap-[0.4em]! px-[0.55em]! tabular-nums",
+        "status-pill min-w-0 max-w-full shrink-0 gap-[0.5em]! tabular-nums before:size-[0.5em]!",
         "[&>svg]:size-[1.05em] [&>svg]:shrink-0",
         SIZE_CLASS[size],
-        wrap && "items-start! whitespace-normal! text-left",
+        wrap && "items-start! whitespace-normal! text-left before:mt-[0.4em]",
         statusTagClass(tone),
         className
       )}

@@ -31,12 +31,14 @@ function closeOnDismiss(onClose: () => void) {
 }
 
 export function FeedbackDialog({
+  open,
   row,
   cycleNumber,
   saveState,
   onChange,
   onClose
 }: {
+  open: boolean;
   row: GradeRow;
   cycleNumber: number;
   saveState: SaveStateValue;
@@ -44,7 +46,7 @@ export function FeedbackDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog open onOpenChange={closeOnDismiss(onClose)}>
+    <Dialog open={open} onOpenChange={closeOnDismiss(onClose)}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit feedback</DialogTitle>
@@ -74,29 +76,31 @@ export function FeedbackDialog({
 }
 
 export function PublishHistoryDialog({
+  open,
   row,
   cycleNumber,
   onClose
 }: {
+  open: boolean;
   row: GradeRow;
   cycleNumber: number;
   onClose: () => void;
 }) {
   return (
-    <Dialog open onOpenChange={closeOnDismiss(onClose)}>
+    <Dialog open={open} onOpenChange={closeOnDismiss(onClose)}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>Publish history</DialogTitle>
           <DialogDescription>{`${rowLabel(row)} · Cycle ${cycleNumberInSemester(cycleNumber)}`}</DialogDescription>
         </DialogHeader>
         {row.publicationHistory.length > 0 ? (
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border rounded-lg bg-well px-4">
             {row.publicationHistory.map((event, index) => (
-              <li key={`${event.eventType}-${event.occurredAt ?? index}`} className="flex min-h-10 items-center justify-between gap-3 px-3 py-2">
+              <li key={`${event.eventType}-${event.occurredAt ?? index}`} className="flex min-h-12 items-center justify-between gap-3 py-2">
                 <StatusTag tone={event.eventType === "PUBLISHED" ? "success" : "warning"}>
                   {historyEventLabel(event.eventType)}
                 </StatusTag>
-                <span className="font-mono-broadcast text-xs tabular-nums text-[var(--ink-text)]">
+                <span className="text-[13px] text-muted-foreground">
                   {formatHistoryTimestamp(event.occurredAt)}
                 </span>
               </li>
@@ -115,18 +119,20 @@ export function PublishHistoryDialog({
  * too); kept so it can be wired from the row once that is approved.
  */
 export function ExtensionExceptionDialog({
+  open,
   row,
   cycleNumber,
   finalCutDate,
   onClose
 }: {
+  open: boolean;
   row: GradeRow;
   cycleNumber: number;
   finalCutDate: string | null;
   onClose: () => void;
 }) {
   return (
-    <Dialog open onOpenChange={closeOnDismiss(onClose)}>
+    <Dialog open={open} onOpenChange={closeOnDismiss(onClose)}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Extension exception</DialogTitle>
@@ -148,12 +154,14 @@ export function ExtensionExceptionDialog({
 }
 
 export function TotalNotesDialog({
+  open,
   row,
   notes,
   saveState,
   onChange,
   onClose
 }: {
+  open: boolean;
   row: TotalsRow;
   notes: string;
   saveState: SaveStateValue;
@@ -161,7 +169,7 @@ export function TotalNotesDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog open onOpenChange={closeOnDismiss(onClose)}>
+    <Dialog open={open} onOpenChange={closeOnDismiss(onClose)}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Total grade notes</DialogTitle>

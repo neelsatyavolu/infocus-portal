@@ -21,8 +21,7 @@ function healthItems(health: AdminHealth): HealthItem[] {
 
 /**
  * Admin → Overview: the status strip (does anything need fixing?), the access-request queue,
- * Reopen turn-in (only after the semester's last turn-in day), then the platform totals. Strip / panel / strip, so the edges match whether the queue is
- * empty or long. A waiting queue moves to the top, since it is the work here.
+ * Reopen turn-in (only after the semester's last turn-in day), then the platform totals. A waiting queue moves to the top, since it is the work here.
  */
 export function OverviewView({
   health,
@@ -31,7 +30,8 @@ export function OverviewView({
   onChanged,
   onMessage,
   stats,
-  statsError
+  statsError,
+  canReopenTurnIn
 }: {
   health: AdminHealth;
   onNavigate: (target: string) => void;
@@ -40,15 +40,17 @@ export function OverviewView({
   onMessage: ReportMessage;
   stats: PlatformStats | null;
   statsError: string | null;
+  /** The API only lets people who manage platform roles reopen turn-in. */
+  canReopenTurnIn: boolean;
 }) {
   const waiting = requests.some((entry) => entry.status === "PENDING");
   return (
-    <div id="overview" className="flex scroll-mt-24 flex-col gap-6">
+    <div id="overview" className="flex scroll-mt-24 flex-col gap-12">
       <HealthStrip items={healthItems(health)} onSelect={onNavigate} />
       <div className={cn("min-w-0", waiting && "order-first")}>
         <AccessRequestsSection requests={requests} onChanged={onChanged} onMessage={onMessage} />
       </div>
-      <TurnInReopenSection />
+      {canReopenTurnIn ? <TurnInReopenSection /> : null}
       <PlatformTotals stats={stats} error={statsError} />
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Alert } from "@/components/kit/alert";
+import { Disclosure } from "@/components/kit/disclosure";
 import { EmptyState } from "@/components/kit/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { ChristmasBoard } from "@/components/christmas/christmas-board";
@@ -69,19 +70,16 @@ export default async function ChristmasLeaderboardPage() {
   const gapLine = flagged || hidden ? null : viewerGapLine(board.rows, userId, "shooting stars");
 
   return (
-    <div className="route-enter mx-auto max-w-[68rem] space-y-6">
+    <div className="route-enter space-y-6">
       <PageHeader
-        eyebrow={`Christmas ${board.year}`}
-        title="Leaderboard"
-        size="display"
+        title="Christmas leaderboard"
         description={gapLine ?? undefined}
       />
-      <details className="border border-border bg-card px-5">
-        <summary className="cursor-pointer py-4 text-sm font-medium">How to earn points</summary>
-        <p className="max-w-[70ch] pb-5 text-sm leading-relaxed text-[var(--ink-text)]">
+      <Disclosure summary="How to earn points" className="rounded-xl bg-card px-4 py-1 md:px-6 md:py-2">
+        <p className="max-w-[70ch] pb-3 text-sm leading-relaxed text-subtle">
           {`Catch falling presents, chase the gingerbread man, sip the cocoa and catch a shooting star. Everything counts one point, a shooting star counts five. First at ${contest.closesLabel} wins a pre-approved extension day for their Cycle ${cycleNumberInSemester(cycle)} group.`}
         </p>
-      </details>
+      </Disclosure>
       <PrizePanel
         choosers={choosers}
         options={options}
@@ -100,12 +98,12 @@ export default async function ChristmasLeaderboardPage() {
         </Alert>
       ) : null}
       {hidden ? (
-        <section aria-label="Your points" className="rounded-lg border border-border bg-card p-4 sm:p-5">
+        <section aria-label="Your points" className="rounded-xl bg-card p-4 md:p-6">
           <p className="text-sm text-muted-foreground">Your points</p>
-          <p className="font-mono-broadcast text-[40px] font-medium leading-none tabular-nums text-foreground">
+          <p className="mt-1 text-[40px] font-semibold leading-none tabular-nums text-foreground">
             {viewerPoints(board, userId)}
           </p>
-          <p className="mt-3 text-sm text-[var(--ink-text)]">
+          <p className="mt-3 text-sm text-subtle">
             The standings are hidden until the winner is revealed at {contest.revealLabel}.
           </p>
         </section>
@@ -135,8 +133,8 @@ async function PrizeOnlyPage({ userId, reviewer, now, contest }: { userId: strin
   if (choosers.length === 0) redirect("/dashboard");
   const [options, cycle] = await Promise.all([loadChristmasPrizeOptions(), christmasPrizeCycle(contest)]);
   return (
-    <div className="route-enter mx-auto max-w-[68rem] space-y-6">
-      <PageHeader eyebrow={`Christmas ${contest.year}`} title="Leaderboard prize" />
+    <div className="route-enter space-y-6">
+      <PageHeader title="Christmas leaderboard prize" />
       <PrizePanel
         choosers={choosers}
         options={options}

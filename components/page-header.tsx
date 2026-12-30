@@ -9,15 +9,15 @@ const TITLE_CLASS = {
 } as const;
 
 /**
- * The page nameplate (DESIGN.md §10): a square Ink 2 plate with the green strip, an eyebrow,
- * the title, one line of context, and at most one primary action on the right.
+ * The page's title (DESIGN.md §10): plain text on the page, its state beside it, one line of
+ * context under it, and at most one main action on the right.
  *
- * - `status`: small StatusTags shown in the eyebrow row, next to the eyebrow. Status never goes
- *   in `actions` (rule 3).
- * - `actions`: controls only, held to one height (h-9). One primary (filled) button at most, last.
- *   Below sm the actions take the full width and share it.
- * - `size`: `compact` for tool pages that need the height (review player), `display` for landing
- *   heroes.
+ * - `status`: StatusTags beside the title. Status never goes in `actions`.
+ * - `actions`: controls only, held to one height. One main button at most, last. Below sm they
+ *   take the full width and share it.
+ * - `eyebrow`: only for a fact the title doesn't say (which cycle, which show). Never repeat the
+ *   section's name.
+ * - `size`: `compact` for tool pages that need the height, `display` for landing pages.
  */
 export function PageHeader({
   eyebrow,
@@ -40,20 +40,17 @@ export function PageHeader({
   return (
     <section
       className={cn(
-        "brand-hero-panel flex flex-wrap items-end gap-x-6 gap-y-4 px-4 md:px-6",
-        size === "compact" ? "py-4" : "py-5",
+        "flex min-w-0 flex-wrap items-end gap-x-6 gap-y-4",
         className
       )}
     >
       <div className="min-w-0 flex-[1_1_320px]">
-        {eyebrow || status ? (
-          <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
-            {eyebrow ? <div className="eyebrow flex min-w-0 items-center gap-2">{eyebrow}</div> : null}
-            {status ? <div className="flex flex-wrap items-center gap-1.5">{status}</div> : null}
-          </div>
-        ) : null}
-        <h1 className={cn(TITLE_CLASS[size], "min-w-0 break-words text-foreground", (eyebrow || status) && "mt-1.5")}>{title}</h1>
-        {description ? <div className="mt-1.5 max-w-3xl text-sm text-[var(--ink-text)]">{description}</div> : null}
+        {eyebrow ? <div className="eyebrow mb-1 flex min-w-0 flex-wrap items-center gap-2">{eyebrow}</div> : null}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+          <h1 className={cn(TITLE_CLASS[size], "min-w-0 break-words")}>{title}</h1>
+          {status ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{status}</div> : null}
+        </div>
+        {description ? <div className="mt-1.5 max-w-[70ch] text-[15px] leading-normal text-subtle">{description}</div> : null}
       </div>
       {actions ? (
         <ActionBar fullWidthOnPhone className="sm:justify-end">

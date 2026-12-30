@@ -14,42 +14,37 @@ import {
 
 /**
  * Pieces shared by the read-only schedule and the editor, so a cycle's row looks and lines up
- * the same in both modes (same columns, same cycle cell, same current-row mark).
+ * the same in both modes (same columns, same cycle cell).
  */
 
 /**
  * Both modes measure the same box: each mode's root is the `dates` container (the full width of
  * the Stage dates section). The read view's table shows from 45rem (a 768px tablet, where each
  * stage column still fits "Thu, Oct 16"); cycle cards below. The editor's table of date fields
- * needs 64rem, so it shows only where it fits whole (64rem plus the box's 2px border) and never
+ * needs 64rem, so it shows only where it fits whole (64rem plus the box's padding) and never
  * scrolls sideways; narrower boxes (tablets, most laptops, phones) get one form card per cycle.
  */
 export const DATES_CONTAINER = "@container/dates";
 export const TABLE_ONLY = "hidden @min-[45rem]/dates:block";
 export const CARDS_ONLY = "@min-[45rem]/dates:hidden";
-export const EDITOR_TABLE_ONLY = "hidden @min-[64.125rem]/dates:block";
-export const EDITOR_CARDS_ONLY = "@min-[64.125rem]/dates:hidden";
+export const EDITOR_TABLE_ONLY = "hidden @min-[65rem]/dates:block";
+export const EDITOR_CARDS_ONLY = "@min-[65rem]/dates:hidden";
 
 /** Remembers whether closed cycles are unfolded; the schedule and the card editor share it. */
 export const CLOSED_CYCLES_STORAGE_KEY = "cycle-dates:show-closed:v1";
 
-/** The current cycle's tint (DESIGN: a selected row is a 10–18% tint). */
-export const CURRENT_TINT = "bg-[var(--brand-green)]/10";
+/** The current cycle's row or card sits on its own plane. */
+export const CURRENT_ROW = "[&>*]:bg-well [&>*:first-child]:rounded-l-lg [&>*:last-child]:rounded-r-lg";
 
-export const LABEL_TEXT = "text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
-
-/** The 3px green bar at the left edge of the current cycle (the kit's active-row bar). */
-export function CurrentBar() {
-  return <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-[var(--brand-green)]" />;
-}
+export const LABEL_TEXT = "text-[13px] font-medium leading-tight text-muted-foreground";
 
 /** The S2 marker for cycles that belong to semester 2 (cycle 4 and later). */
 export function SemesterTag({ cycleNumber }: { cycleNumber: number }) {
   if (cycleSemesterTerm(cycleNumber) !== 2) return null;
   return (
-    <StatusTag tone="neutral" title="Semester 2">
+    <span className="text-[13px] text-muted-foreground" title="Semester 2">
       S2
-    </StatusTag>
+    </span>
   );
 }
 
@@ -61,12 +56,12 @@ export function CycleName({ cycle, section, tags }: { cycle: PackageCycle; secti
       <span className="flex min-h-5 min-w-0 items-baseline gap-1 whitespace-nowrap">
         <span className="text-sm font-semibold leading-5 text-foreground">{cycleLabel(cycle.cycleNumber)}</span>
         {month ? (
-          <span title={month} className="min-w-0 truncate text-xs text-muted-foreground">
+          <span title={month} className="min-w-0 truncate text-[13px] text-muted-foreground">
             · {month}
           </span>
         ) : null}
       </span>
-      <span className="mt-1 flex min-h-5 flex-wrap items-center gap-1.5">
+      <span className="mt-1 flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1.5">
         <StatusTag tone={SECTION_TONE[section]}>{SECTION_LABEL[section]}</StatusTag>
         <SemesterTag cycleNumber={cycle.cycleNumber} />
         {tags}
@@ -81,7 +76,7 @@ const HEAD_CELL = cn(LABEL_TEXT, "px-2.5 pb-2.5 pt-3 text-left align-bottom");
 export function ScheduleColumns({ withActions = false }: { withActions?: boolean }) {
   return (
     <colgroup>
-      <col className="w-44" />
+      <col className="w-52" />
       {STAGE_FIELDS.map((stage) => (
         <col key={stage.key} />
       ))}
@@ -117,15 +112,12 @@ export function ScheduleHead({ actionsLabel }: { actionsLabel?: string }) {
   );
 }
 
-/**
- * The "Closed 1" label row that starts the closed cycles' row group. The rule sits on the cell
- * too, because the editor's table separates its borders.
- */
+/** The "Closed 1" label row that starts the closed cycles' row group. */
 export function ClosedGroupRow({ count, colSpan }: { count: number; colSpan: number }) {
   return (
-    <tr className="border-t border-border">
-      <th colSpan={colSpan} scope="rowgroup" className={cn(LABEL_TEXT, "border-t border-border py-2 pl-4 pr-3 text-left")}>
-        Closed <span className="ml-1 font-mono-broadcast font-normal tabular-nums">{count}</span>
+    <tr>
+      <th colSpan={colSpan} scope="rowgroup" className={cn(LABEL_TEXT, "pb-1 pt-4 pl-4 pr-3 text-left")}>
+        Closed <span className="ml-1 font-normal">{count}</span>
       </th>
     </tr>
   );

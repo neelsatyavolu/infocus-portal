@@ -251,7 +251,7 @@ export function ProfileSection({ state }: { state: ProfileState }) {
                 disabled={state.loading || state.saving}
                 className="min-w-0 flex-1"
               />
-              <Button type="submit" variant="outline" disabled={state.loading || state.saving || state.unchanged}>
+              <Button type="submit" variant="outline" className="h-field" disabled={state.loading || state.saving || state.unchanged}>
                 {state.saving ? "Saving…" : "Save"}
               </Button>
             </form>
@@ -260,19 +260,23 @@ export function ProfileSection({ state }: { state: ProfileState }) {
             <SettingsCell
               title="Google account"
               description={
-                state.firstLoad ? <Skeleton className="mt-1 h-3.5 w-32" /> : (profile?.name ?? undefined)
-              }
-            >
-              <div className="flex h-9 min-w-0 items-center">
-                {state.firstLoad ? (
-                  <Skeleton className="h-3.5 w-48 max-w-full" />
-                ) : profile?.email ? (
-                  <span className="truncate text-sm text-muted-foreground" title={profile.email}>
-                    {profile.email}
+                state.firstLoad ? (
+                  <span className="block space-y-2 pt-1">
+                    <Skeleton className="h-3.5 w-32" />
+                    <Skeleton className="h-3.5 w-48 max-w-full" />
                   </span>
-                ) : null}
-              </div>
-            </SettingsCell>
+                ) : (
+                  <>
+                    {profile?.name ? <span className="block">{profile.name}</span> : null}
+                    {profile?.email ? (
+                      <span className="block truncate" title={profile.email}>
+                        {profile.email}
+                      </span>
+                    ) : null}
+                  </>
+                )
+              }
+            />
           ) : null}
           <BirthdayCell state={state} fullWidth={showAccount} />
         </SettingsGrid>
@@ -323,11 +327,11 @@ function BirthdayCell({ state, fullWidth }: { state: ProfileState; fullWidth: bo
             </option>
           ))}
         </NativeSelect>
-        <Button type="submit" variant="outline" disabled={busy || state.birthdayUnchanged}>
+        <Button type="submit" variant="outline" className="h-field" disabled={busy || state.birthdayUnchanged}>
           {state.saving ? "Saving…" : "Save"}
         </Button>
         {state.hasBirthday ? (
-          <Button type="button" variant="ghost" disabled={busy} onClick={() => void state.removeBirthday()}>
+          <Button type="button" variant="ghost" className="h-field" disabled={busy} onClick={() => void state.removeBirthday()}>
             Remove
           </Button>
         ) : null}

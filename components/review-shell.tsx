@@ -378,7 +378,8 @@ export function ReviewShell({ data, guestToken, isGuest = false, allowComment = 
   // Header: status says it once (tag), the strip shows the path, the line says what to do (on a
   // desktop the strip takes the line's place and the instruction sits under the decision buttons).
   const status = primaryStatus(currentVersion, packageReview);
-  const eyebrow = guestToken ? data.projectName : `Review · ${data.projectName}${data.folderName ? ` / ${data.folderName}` : ""}`;
+  // Signed in, the breadcrumbs already name the project and folder; guests have none.
+  const eyebrow = guestToken ? data.projectName : null;
   const approvalStrip = packageReview ? (
     <ApprovalStrip
       steps={packageApprovalSteps(packageReview, latestVersion)}
@@ -520,6 +521,7 @@ export function ReviewShell({ data, guestToken, isGuest = false, allowComment = 
               version={currentVersion}
               title={title}
               isImageReview={isImageReview}
+              avoidLauncher={hasAssistantLauncher}
               playback={playback}
               timelineDuration={timelineDuration}
               timeline={timeline}

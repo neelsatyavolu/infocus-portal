@@ -25,13 +25,12 @@ import {
   Video,
   VideoOff
 } from "lucide-react";
-import { StatusTag } from "@/components/kit/status-tag";
+import { CountBadge, StatusTag } from "@/components/kit/status-tag";
 import { MEETING_REACTIONS, type MeetingReaction } from "@/src/lib/meetings/protocol";
 import type { LayoutMode } from "@/src/lib/meetings/client/layout";
 import { ordinal } from "@/src/lib/meetings/client/hands";
 import { cn } from "@/src/lib/utils";
 import { CallButton, LeaveButton, PanelToggle } from "./call-button";
-import { CallCount } from "./call-count";
 import { MENU_SURFACE } from "./menu-row";
 import { MoreMenu, type MoreRowItem, type MoreTile } from "./more-menu";
 import type { CallPanelId } from "./panel-tabs";
@@ -99,14 +98,14 @@ function ReactionPicker({ onReact }: { onReact: (emoji: MeetingReaction) => void
         </CallButton>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content onOpenAutoFocus={pointerSafeAutoFocus} side="top" sideOffset={12} className={cn(MENU_SURFACE, "flex gap-1 p-1")}>
+        <Popover.Content onOpenAutoFocus={pointerSafeAutoFocus} side="top" sideOffset={12} className={cn(MENU_SURFACE, "flex gap-1")}>
           {MEETING_REACTIONS.map((emoji) => (
             <button
               key={emoji}
               type="button"
               onClick={() => onReact(emoji)}
               aria-label={`React ${emoji}`}
-              className="flex h-11 w-11 items-center justify-center rounded-md text-2xl leading-none hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
+              className="flex h-11 w-11 items-center justify-center rounded-md text-2xl leading-none hover:bg-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {emoji}
             </button>
@@ -132,14 +131,14 @@ function unreadText(count: number) {
 }
 
 function waitingBadge(count: number) {
-  return count > 0 ? <CallCount count={count} tone="warn" srLabel={waitingText(count)} /> : undefined;
+  return count > 0 ? <CountBadge count={count} tone="brand" srLabel={waitingText(count)} /> : undefined;
 }
 
 function unreadBadge(count: number) {
-  return count > 0 ? <CallCount count={count} tone="brand" srLabel={unreadText(count)} /> : undefined;
+  return count > 0 ? <CountBadge count={count} tone="brand" srLabel={unreadText(count)} /> : undefined;
 }
 
-/** Mic, camera and hand: the same three plates in every form. */
+/** Mic, camera and hand: the same buttons in every form. */
 function MediaButtons({ props, compact, side }: { props: ControlsProps; compact: boolean; side: "top" | "left" }) {
   return (
     <>
@@ -193,7 +192,7 @@ function phoneTiles(props: ControlsProps): MoreTile[] {
       onSelect: props.onPeople,
       badge: (
         <>
-          <CallCount count={props.peopleCount} tone="neutral" srLabel={`${props.peopleCount} in the call`} />
+          <CountBadge count={props.peopleCount} tone="neutral" srLabel={`${props.peopleCount} in the call`} />
           {waitingBadge(props.waitingCount)}
         </>
       )
@@ -203,7 +202,7 @@ function phoneTiles(props: ControlsProps): MoreTile[] {
       label: "Agenda",
       icon: <ListChecks />,
       onSelect: props.onAgenda,
-      badge: props.agendaRemaining ? <CallCount count={props.agendaRemaining} tone="neutral" srLabel={`${props.agendaRemaining} left`} /> : undefined
+      badge: props.agendaRemaining ? <CountBadge count={props.agendaRemaining} tone="neutral" srLabel={`${props.agendaRemaining} left`} /> : undefined
     },
     props.canShare
       ? {
@@ -302,7 +301,7 @@ function PhoneControls({ props, side, moreOpen, setMoreOpen }: { props: Controls
 /**
  * Desktop (72px, grid-like): an empty left cell so the media controls are truly centered from
  * 1024px | mic cam share hand react more · leave | the People / Chat / Agenda panel toggles.
- * Phones: six equal 44px plates (mic, camera, hand, chat, more, leave); on their side, the same
+ * Phones: six equal 44px buttons (mic, camera, hand, chat, more, leave); on their side, the same
  * six in CallRoom's right-hand rail column, under the time and status tags.
  */
 export function ControlsBar(props: ControlsProps) {
@@ -321,7 +320,7 @@ export function ControlsBar(props: ControlsProps) {
     return (
       <nav
         aria-label="Call controls"
-        className="shrink-0 border-t border-[var(--ink-4)] bg-[var(--ink)] pb-[env(safe-area-inset-bottom)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
+        className="shrink-0 bg-background pb-[env(safe-area-inset-bottom)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
       >
         <div className="mx-auto grid h-16 max-w-sm grid-cols-6 place-items-center">
           <PhoneControls props={props} side="top" moreOpen={moreOpen} setMoreOpen={setMoreOpen} />
@@ -334,7 +333,7 @@ export function ControlsBar(props: ControlsProps) {
   return (
     <nav
       aria-label="Call controls"
-      className="shrink-0 border-t border-[var(--ink-4)] bg-[var(--ink)] pb-[env(safe-area-inset-bottom)] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
+      className="shrink-0 bg-background pb-[env(safe-area-inset-bottom)] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
     >
       <div className="flex h-[72px] items-center gap-4">
         <div aria-hidden className="hidden min-w-0 flex-1 lg:block" />

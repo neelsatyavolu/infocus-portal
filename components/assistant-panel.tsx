@@ -14,10 +14,12 @@ import { useAssistantChat } from "@/components/assistant/use-assistant-chat";
 import { usePanelBox, type PanelBox } from "@/components/assistant/use-panel-box";
 import { useStickToBottom } from "@/components/assistant/use-stick-to-bottom";
 import { readRemembered, writeRemembered } from "@/components/kit/remembered-state";
+import { Reveal } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import type { AssistantAudience } from "@/src/lib/assistant-access";
 import type { AssistantPlacePreview } from "@/src/lib/assistant-places";
 import { cn } from "@/src/lib/utils";
+import "./assistant/panel-motion.css";
 
 // Only rendered once Messages is opened, so keep it out of the panel's own chunk too.
 const HubMessages = dynamic(() => import("@/components/hub-messages").then((m) => m.HubMessages), {
@@ -40,18 +42,16 @@ function browserStorage() {
 }
 
 // The phone sheet covers everything, the phone tab bar included.
-const SHEET_CLASS = "fixed inset-x-0 top-0 z-[70] flex flex-col overflow-hidden bg-card";
+const SHEET_CLASS = "fixed inset-x-0 top-0 z-[70] flex flex-col overflow-hidden bg-popover";
 
 // The corner card opens where the ✱ sits: same right edge, same bottom (above the phone tab bar),
 // and its top stays 1.25rem below the sticky top bar (--app-header-h) so it never hides it.
 // z-[51]: over the upload toast that shares this corner (z-50, portaled to <body>), the top bar
 // and the tab bar (z-40); under the phone nav drawer (z-60). While a modal layer is open (dialog,
 // ⌘K, menu, select: Radix marks <body data-scroll-locked>) it drops to z-[45], so that layer's
-// overlay dims the card and the layer sits on top. No shadow is allowed (DESIGN §14), so its edge
-// is the 3:1 control line (border-input): the card stays distinct where it overlaps page cards.
+// overlay dims the card and the layer sits on top.
 const CARD_CLASS = cn(
-  "fixed z-[51] [body[data-scroll-locked]_&]:z-[45] flex flex-col overflow-hidden rounded-md border border-input bg-card",
-  "motion-safe:animate-[card-enter_200ms_cubic-bezier(0.16,1,0.3,1)_both]",
+  "fixed z-[51] [body[data-scroll-locked]_&]:z-[45] flex flex-col overflow-hidden rounded-2xl bg-popover shadow-float",
   "right-[max(1.25rem,env(safe-area-inset-right))] bottom-[calc(var(--phone-tabbar-h,0px)+max(1.25rem,env(safe-area-inset-bottom)))]",
   "w-[min(28rem,calc(100vw-2.5rem))] h-[min(42.5rem,calc(100dvh-var(--app-header-h,0px)-var(--phone-tabbar-h,0px)-2.5rem))]"
 );
@@ -119,7 +119,14 @@ export function AssistantPanel({
   // the tabs, so focus stays on the tablist and the next arrow press still switches tabs.
   const [focusPaneOnShow, setFocusPaneOnShow] = useState(true);
   const pinnedRef = useStickToBottom(scrollRef, open && mode === "assistant");
-  const box = usePanelBox(open);
+  // Stays on screen until it has closed back into the ✱.
+  const [leaving, setLeaving] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setLeaving(!open);
+  }
+  const box = usePanelBox(open || leaving);
   const sheet = box?.mode === "sheet";
   const touch = sheet || Boolean(box?.coarse);
   const keyboardOpen = box?.mode === "sheet" && box.keyboard;
@@ -257,18 +264,24 @@ export function AssistantPanel({
     router.push(place.href as never);
   }
 
-  if (!open) {
+  if (!open && !leaving) {
     return null;
   }
 
   return (
     <section
       ref={panelRef}
+      data-state={open ? "open" : "closed"}
+      data-sheet={sheet}
+      inert={!open}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && !open) setLeaving(false);
+      }}
       id={panelId}
       role="dialog"
       aria-label="Assistant and Messages"
       aria-modal={sheet || undefined}
-      className={sheet ? SHEET_CLASS : CARD_CLASS}
+      className={cn("assistant-motion", sheet ? SHEET_CLASS : CARD_CLASS)}
       style={frameStyle(box)}
     >
       <PanelHeader
@@ -325,22 +338,22 @@ export function AssistantPanel({
           onGoToPlace={goToPlace}
           onDismissPlace={(id) => chat.setPlace(id, "dismissed")}
         />
-        {chat.cleared ? (
+        <Reveal open={Boolean(chat.cleared)}>
           <div
             role="status"
-            className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-1 text-[13px] text-[var(--ink-text)]"
+            className="flex shrink-0 items-center justify-between gap-3 px-4 py-1 text-[13px] text-subtle"
           >
             <span>Conversation cleared.</span>
             <Button
               type="button"
               variant="ghost"
               onClick={chat.undoClear}
-              className={cn("-mr-3 px-3 text-brand-green hover:text-brand-green", touch ? "h-10" : "h-8")}
+              className={cn("-mr-3 px-3 text-accent hover:text-accent", touch ? "h-10" : "h-8")}
             >
               Undo
             </Button>
           </div>
-        ) : null}
+        </Reveal>
         <ChatComposer
           ref={inputRef}
           value={chat.input}

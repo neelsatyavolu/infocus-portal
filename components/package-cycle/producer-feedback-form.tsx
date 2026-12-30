@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { cycleLabel } from "@/components/kit/format";
 import { StatusTag } from "@/components/kit/status-tag";
+import { RevealValue } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { isSubmitShortcut, SubmitShortcutHint } from "@/components/ui/submit-shortcut";
@@ -65,7 +67,7 @@ function ReviewForm({ group, saved }: { group: ProducerFeedbackGroup; saved: () 
     }
   }
   return (
-    <form onSubmit={(e) => void submit(e)} className="space-y-5 rounded-md border border-border bg-card p-4 md:p-5">
+    <form onSubmit={(e) => void submit(e)} className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-foreground">{group.topic}</h2>
@@ -103,7 +105,7 @@ function ReviewForm({ group, saved }: { group: ProducerFeedbackGroup; saved: () 
             </label>
           ))}
           <label className="block space-y-1.5">
-            <span className={FIELD_LABEL}>What has helped, and what could improve?</span>
+            <span className={`block ${FIELD_LABEL}`}>What has helped, and what could improve?</span>
             <Textarea
               required
               minLength={10}
@@ -119,27 +121,25 @@ function ReviewForm({ group, saved }: { group: ProducerFeedbackGroup; saved: () 
               }}
               placeholder="Use specific examples about the support and feedback your group received."
             />
-            <span className="block font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">
+            <span className="block text-[13px] tabular-nums text-muted-foreground">
               10–2,000 characters · {body.length}/2,000
             </span>
           </label>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={busy}>
-              {busy ? "Saving…" : group.submitted ? "Replace group review" : "Submit group review"}
-            </Button>
-            <SubmitShortcutHint action="submit" />
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="submit" disabled={busy}>
+                {busy ? "Saving…" : group.submitted ? "Replace group review" : "Submit group review"}
+              </Button>
+              <SubmitShortcutHint action="submit" />
+            </div>
+            <RevealValue value={message} className="pt-3">
+              {(text) => <p role="status" className="text-sm text-subtle">{text}</p>}
+            </RevealValue>
+            <RevealValue value={error} className="pt-3">
+              {(text) => <p role="alert" className="text-sm text-danger">{text}</p>}
+            </RevealValue>
           </div>
         </>
-      )}
-      {message && (
-        <p role="status" className="text-sm text-[var(--brand-green)]">
-          {message}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
       )}
     </form>
   );
@@ -161,7 +161,7 @@ export default function ProducerFeedbackForm({
   return (
     <div className="space-y-5">
       {!groups.length ? (
-        <p className="rounded-md border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-lg bg-well p-8 text-center text-sm text-muted-foreground">
           You’ll be able to leave feedback once you’re on a package group’s roster.
         </p>
       ) : (
@@ -180,7 +180,7 @@ export default function ProducerFeedbackForm({
               >
                 {cycles.map((c) => (
                   <option key={c} value={c}>
-                    Cycle {c}
+                    {cycleLabel(c)}
                   </option>
                 ))}
               </NativeSelect>

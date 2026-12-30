@@ -13,13 +13,13 @@ export function DangerZoneSection({ onReset }: { onReset: () => Promise<void> })
   const [resetAllOpen, setResetAllOpen] = useState(false);
 
   return (
-    <SettingsSection id="danger-zone" title="Danger zone" tone="danger">
-      <SettingsPanel tone="danger">
+    <SettingsSection id="danger-zone" title="Danger zone">
+      <SettingsPanel>
         <SettingsRow
           title="Reset a semester"
           description="Ends a semester and starts the next one: semester 2's cycles appear only after semester 1 is reset. Clears the semester's rosters, A-roll/B-roll, Initial Cuts, grades, extensions and cycle dates. Each student's final grade is saved first and kept 14 days (Grade Editor → S1 grades; students see theirs on Home). Packages with a Final Cut stay on the publishing queue. Members and general producer notes stay. You pick what goes before you confirm. Semester 1 resets after its last turn-in day."
         >
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-sm:-ml-4 sm:-mr-4">
             <Button variant="destructive-quiet" onClick={() => setTerm(1)}>
               <Trash2 aria-hidden="true" />
               Reset S1…
@@ -34,7 +34,7 @@ export function DangerZoneSection({ onReset }: { onReset: () => Promise<void> })
           title="Reset all"
           description="The end of the year, after semester 2. Deletes every member account except executive producers, super admins and advisers, and the year's packages, grades, shows, announcements, meetings and history. Unaired packages on the Publishing Queue, open application rounds, equipment inventory and settings stay. You pick what goes before you confirm."
         >
-          <Button variant="destructive-quiet" onClick={() => setResetAllOpen(true)}>
+          <Button variant="destructive-quiet" className="max-sm:-ml-4 sm:-mr-4" onClick={() => setResetAllOpen(true)}>
             <Trash2 aria-hidden="true" />
             Reset all…
           </Button>

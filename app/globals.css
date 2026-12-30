@@ -5,120 +5,119 @@
 @custom-variant light (&:is(.light *));
 
 /* ============================================================
-   InFocus Design System 2026 tokens — dark (Ink) by default.
-   Ink #0F110F · InFocus Green #0B6E3E (fills, white text) ·
-   Green on Dark #2BB36E (text and small marks only) ·
-   Record Red #EE3A2A (the rec dot / LIVE marker only) · Mist #DCE2DE.
-   Errors and destructive actions use the separate Danger set.
+   InFocus Design System 2027 tokens (DESIGN.md §10, §13).
+   Planes step from page to card to well to selected; cards have no border.
+   --primary is the main action (Ink on light, Soft White on dark). --accent is
+   InFocus Green and only marks links, focus, things that are on, and progress.
+   Record Red is the live dot only; errors use the Danger set.
    The theme follows the device (System) unless Settings → Appearance pins
    Light or Dark; Light is <html class="light">. :root holds the dark values.
    ============================================================ */
 
 :root {
-  --radius: 6px;
+  --radius: 8px;
 
-  /* Dark on :root — dark is the default, so pages render dark even before the class is set. */
-  --background: 120 6% 6%;
-  --foreground: 96 14% 93%;
-  --card: 120 6% 9%;
-  --card-foreground: 96 14% 93%;
-  --popover: 120 6% 9%;
-  --popover-foreground: 96 14% 93%;
+  /* Planes */
+  --background: #0F110F;
+  --card: #191C19;
+  --well: #232723;
+  --selected: #2D322D;
+  --fill: rgb(236 239 234 / 0.075);       /* quiet controls: reads on the page, a card or a well */
+  --fill-hover: rgb(236 239 234 / 0.13);
+  --raised: #343A34;            /* the highlight inside a well (tabs, segments) */
+  --popover: #1F231F;
+  --border: #2B302B;            /* row dividers only */
+  --input: #6B726D;             /* field and checkbox borders: 3:1 */
 
-  --primary: 151 82% 24%;
-  --primary-foreground: 96 14% 93%;
+  /* Text */
+  --foreground: #ECEFEA;
+  --subtle: #C3CAC5;
+  --muted-foreground: #A3ABA6;
 
-  --secondary: 120 5% 12%;
-  --secondary-foreground: 96 14% 93%;
-  --muted: 120 5% 10%;
-  --muted-foreground: 141 6% 66%;
-  --accent: 151 40% 13%;
-  --accent-foreground: 150 45% 82%;
+  /* Actions and state */
+  --primary: #ECEFEA;
+  --primary-foreground: #0F110F;
+  --accent: #2BB36E;
+  --accent-foreground: #0F110F;
+  --warning: #F2A516;
+  --destructive: #C21F3A;
+  --destructive-foreground: #ECEFEA;
+  --danger: #C21F3A;            /* Fill, with Soft White text */
+  --danger-text: #FF7A8A;
+  --danger-tint: #3A1218;       /* Hover on quiet delete buttons */
 
-  --destructive: 350 72% 44%;
-  --destructive-foreground: 96 14% 93%;
+  /* Charts (DESIGN.md §11) */
+  --chart-1: #2BB36E;
+  --chart-2: #DCE2DE;
+  --chart-3: #4E8F6C;
+  --chart-4: #F2A516;
+  --chart-5: #6B726D;
 
-  --border: 120 5% 18%;
-  --input: 137 3% 43%;        /* #6B726D — field borders need 3:1 (DESIGN.md §10) */
-  --ring: 150 61% 43.5%;
-
-  --chart-1: 150 61% 43.5%;
-  --chart-2: 5 85% 55%;
-  --chart-3: 38 92% 50%;
-  --chart-4: 220 90% 60%;
-  --chart-5: 280 70% 60%;
-
-  /* Brand — exposed for utilities */
-  --brand-green: #2BB36E;       /* Green on Dark: text, links, icons, small marks. Never a large fill. */
-  --brand-green-deep: #23955C;  /* Hover for green text/marks */
-  --brand-fill: #0B6E3E;        /* InFocus Green: buttons, active states, header bands */
-  --brand-fill-hover: #0E7D47;
-  --on-brand: #ECEFEA;          /* Soft White: text on InFocus Green and Danger fills (never pure #FFFFFF) */
-  --soft-white: #ECEFEA;        /* Text and logo white on dark surfaces */
-  --brand-red: #EE3A2A;         /* Record Red: rec dot and LIVE markers only */
-  --brand-amber: #F2A516;
+  /* Brand */
+  --brand-green: var(--accent);
+  --brand-fill: #0B6E3E;        /* On-air previews and seasonal art, never an app surface */
+  --brand-red: #EE3A2A;
+  --on-brand: #ECEFEA;
+  --soft-white: #ECEFEA;
   --mist: #DCE2DE;
 
-  /* Danger — errors and destructive actions (never Record Red) */
-  --danger: #C21F3A;            /* Fills with white text */
-  --danger-text: #FF7A8A;       /* Error text, icons, borders on Ink */
-  --danger-tint: #3A1218;       /* Error banner backgrounds on Ink */
+  /* Control sizes: 44px targets on phones */
+  --control-h: 38px;
+  --control-sm-h: 32px;
+  --field-h: 40px;
 
-  --ink: #0F110F;
-  --ink-2: #1A1D1A;
-  --ink-3: #252925;
-  --ink-4: #343934;
-  --ink-5: #6B726D;
-  --ink-text: #DCE2DE;
-  --paper: #FFFFFF;
-  --paper-2: #F4F6F5;
+  /* Motion */
+  --dur-spring: 420ms;
+  --dur-leave: 180ms;
+  --spring: linear(0, 0.0503, 0.1665, 0.3098, 0.4554, 0.5889, 0.7032, 0.796, 0.868, 0.9213, 0.9591, 0.9846, 1.0005, 1.0096, 1.014, 1.0152, 1.0145, 1.0127, 1.0105, 1.0083, 1.0063, 1.0046, 1.0031, 1.002, 1.0012, 1.0006, 1.0002, 1, 1);
+  --leave: cubic-bezier(0.4, 0, 1, 1);
+  --unfold: cubic-bezier(0.4, 0, 0.2, 1);   /* sections start and stop at rest */
+  --settle: cubic-bezier(0.22, 1, 0.36, 1); /* edge panels: the spring's overshoot would lift them off the edge */
 
   /* Type families: Lexend for everything people read; Geist Mono for data only. */
   --font-display: var(--font-lexend), system-ui, sans-serif;
   --font-mono-broadcast: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-/* ============================================================
-   Light theme. The ink scale flips with the theme: --ink is the base
-   surface, --ink-2…4 are raised surfaces and lines, --ink-text is
-   supporting text. Green text deepens to InFocus Green so it reads on white.
-   ============================================================ */
+@media (max-width: 767px) {
+  :root {
+    --control-h: 44px;
+    --control-sm-h: 36px;
+    --field-h: 44px;
+  }
+}
 
 :root.light {
   color-scheme: light;
 
-  --background: 141 12% 96%;
-  --foreground: 120 6% 6%;
-  --card: 0 0% 100%;
-  --card-foreground: 120 6% 6%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 120 6% 6%;
+  --background: #F4F6F4;
+  --card: #FFFFFF;
+  --well: #EDF0EE;
+  --selected: #E1E6E2;
+  --fill: rgb(15 17 15 / 0.065);
+  --fill-hover: rgb(15 17 15 / 0.11);
+  --raised: #FFFFFF;
+  --popover: #FFFFFF;
+  --border: #E1E6E2;
+  --input: #7F8782;
 
-  --primary: 151 82% 24%;
-  --primary-foreground: 96 14% 93%;
+  --foreground: #0F110F;
+  --subtle: #4B524D;
+  --muted-foreground: #5A615C;
 
-  --secondary: 141 10% 92%;
-  --secondary-foreground: 120 6% 6%;
-  --muted: 141 10% 94%;
-  --muted-foreground: 140 5% 34%;
-  --accent: 150 40% 92%;
-  --accent-foreground: 151 82% 18%;
-
-  --border: 141 9% 85%;
-  --input: 143 3% 51%;        /* #7F8782 */
-  --ring: 151 82% 24%;
-
-  --brand-green: #0B6E3E;
-  --brand-green-deep: #085A32;
-  --brand-fill-hover: #085A32;
-  --brand-amber: #B45309;
+  --primary: #0F110F;
+  --primary-foreground: #ECEFEA;
+  --accent: #0B6E3E;
+  --accent-foreground: #ECEFEA;
+  --warning: #B45309;
   --danger-text: #C21F3A;
   --danger-tint: #FDECEE;
-  --ink: #FFFFFF;
-  --ink-2: #F1F4F2;
-  --ink-3: #E3E8E5;
-  --ink-4: #CDD4CF;
-  --ink-text: #4B524D;
+
+  --chart-1: #0B6E3E;
+  --chart-2: #8F9892;
+  --chart-3: #7FC9A2;
+  --chart-4: #B45309;
+  --chart-5: #5A615C;
 
   /* Dark-first markup uses the pale 50–300 tints as status text (text-amber-200 on
      black). On white they are unreadable, so in light mode they resolve to the
@@ -165,28 +164,14 @@
    ============================================================ */
 
 :root.halloween {
-  --primary: 21 89% 37%;
-  --accent: 21 40% 13%;
-  --accent-foreground: 25 90% 82%;
-  --ring: 25 100% 55%;
-  --chart-1: 25 100% 55%;
-
-  --brand-green: #FF7A1A;
-  --brand-green-deep: #E8650F;
+  --accent: #FF7A1A;
   --brand-fill: #B4440A;
-  --brand-fill-hover: #C24E10;
   --brand-red: #9B5CFF;
 }
 
 /* Light: pumpkin text deepens to Deep Pumpkin so it reads on white. */
 :root.halloween.light {
-  --accent: 25 80% 93%;
-  --accent-foreground: 21 89% 28%;
-  --ring: 21 89% 37%;
-
-  --brand-green: #B4440A;
-  --brand-green-deep: #8F3507;
-  --brand-fill-hover: #8F3507;
+  --accent: #B4440A;
 }
 
 /* ============================================================
@@ -198,28 +183,14 @@
    ============================================================ */
 
 :root.thanksgiving {
-  --primary: 19 71% 38%;
-  --accent: 30 35% 13%;
-  --accent-foreground: 38 90% 80%;
-  --ring: 36 88% 59%;
-  --chart-1: 36 88% 59%;
-
-  --brand-green: #F2A93B;
-  --brand-green-deep: #DB8F22;
+  --accent: #F2A93B;
   --brand-fill: #A4471C;
-  --brand-fill-hover: #B55322;
   --brand-red: #C23A52;
 }
 
 /* Light: gold text deepens to Toasted Maple so it reads on white. */
 :root.thanksgiving.light {
-  --accent: 36 80% 93%;
-  --accent-foreground: 19 71% 28%;
-  --ring: 19 71% 38%;
-
-  --brand-green: #9A4A10;
-  --brand-green-deep: #7A3A0C;
-  --brand-fill-hover: #8A3B14;
+  --accent: #9A4A10;
 }
 
 /* ============================================================
@@ -231,28 +202,14 @@
    ============================================================ */
 
 :root.christmas {
-  --primary: 152 83% 23%;
-  --accent: 356 35% 14%;
-  --accent-foreground: 0 85% 85%;
-  --ring: 147 64% 38%;
-  --chart-1: 0 66% 50%;
-
-  --brand-green: #23A05C;
-  --brand-green-deep: #1C8A4E;
+  --accent: #23A05C;
   --brand-fill: #0A6B3C;
-  --brand-fill-hover: #0D7C46;
   --brand-red: #D42B2B;
 }
 
 /* Light: deep holly text and deep scarlet so they read on white. */
 :root.christmas.light {
-  --accent: 0 70% 95%;
-  --accent-foreground: 356 70% 32%;
-  --ring: 152 83% 23%;
-
-  --brand-green: #0A6B3C;
-  --brand-green-deep: #08552F;
-  --brand-fill-hover: #08552F;
+  --accent: #0A6B3C;
   --brand-red: #C42020;
 }
 
@@ -268,55 +225,62 @@
 }
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-chart-1: hsl(var(--chart-1));
-  --color-chart-2: hsl(var(--chart-2));
-  --color-chart-3: hsl(var(--chart-3));
-  --color-chart-4: hsl(var(--chart-4));
-  --color-chart-5: hsl(var(--chart-5));
-  --color-brand-green: var(--brand-green);
-  --color-brand-green-deep: var(--brand-green-deep);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-subtle: var(--subtle);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-well: var(--well);
+  --color-selected: var(--selected);
+  --color-raised: var(--raised);
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--well);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--well);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--accent);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --color-brand-fill: var(--brand-fill);
   --color-on-brand: var(--on-brand);
   --color-brand-red: var(--brand-red);
-  --color-brand-amber: var(--brand-amber);
   --color-danger: var(--danger-text);
   --color-danger-fill: var(--danger);
   --color-danger-tint: var(--danger-tint);
   --color-mist: var(--mist);
   --color-soft-white: var(--soft-white);
-  /* One small radius for everyday UI. No big curves: plates and heroes are square (DESIGN.md §4). */
-  --radius-sm: 4px;
-  --radius-md: var(--radius);
-  --radius-lg: var(--radius);
-  --radius-xl: var(--radius);
-  --radius-2xl: var(--radius);
-  --radius-3xl: var(--radius);
-  --radius-4xl: var(--radius);
+  /* One radius per kind of thing (DESIGN.md §4): controls 8, wells and menus 12, cards 14, sheets 20. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 20px;
+  --radius-4xl: 20px;
+  --spacing-control: var(--control-h);
+  --spacing-control-sm: var(--control-sm-h);
+  --spacing-field: var(--field-h);
   --font-sans: var(--font-lexend), system-ui, sans-serif;
   --font-display: var(--font-display);
   --font-mono: var(--font-mono-broadcast);
 }
 
-/* Flat color: no drop shadows. Brand motion curves (DESIGN.md §5, §10). */
+/* Flat color: the only shadow is under things that float (menus, dialogs, toasts). */
 @theme {
   --shadow: 0 0 #0000;
   --shadow-2xs: 0 0 #0000;
@@ -326,6 +290,7 @@
   --shadow-lg: 0 0 #0000;
   --shadow-xl: 0 0 #0000;
   --shadow-2xl: 0 0 #0000;
+  --shadow-float: 0 12px 40px rgb(0 0 0 / 0.18);
   --drop-shadow-xs: 0 0 #0000;
   --drop-shadow-sm: 0 0 #0000;
   --drop-shadow-md: 0 0 #0000;
@@ -335,23 +300,27 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-back-out: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --default-transition-duration: 200ms;
-  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: linear(0, 0.0503, 0.1665, 0.3098, 0.4554, 0.5889, 0.7032, 0.796, 0.868, 0.9213, 0.9591, 0.9846, 1.0005, 1.0096, 1.014, 1.0152, 1.0145, 1.0127, 1.0105, 1.0083, 1.0063, 1.0046, 1.0031, 1.002, 1.0012, 1.0006, 1.0002, 1, 1);
+  /* Color is the common case: a plain 150ms ease. Movement asks for ease-spring. */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease;
 }
 
 html {
   color-scheme: dark;
   background-color: #0F110F;
-  background-color: hsl(var(--background));
+  background-color: var(--background);
   -webkit-text-size-adjust: 100%;
 }
 
-*,
-::after,
-::before,
-::backdrop {
-  border-color: hsl(var(--border));
+/* In the base layer, so `border-input` and other border colors win. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
+    border-color: var(--border);
+  }
 }
 
 /* On <html>, not only <body>: the page's own scroll reads it from the root element. Without it the
@@ -362,8 +331,8 @@ html {
 }
 
 body {
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
+  background-color: var(--background);
+  color: var(--foreground);
   min-height: 100vh;
   overflow-x: hidden;
   overscroll-behavior: none;
@@ -386,7 +355,7 @@ video {
    plus `ring-*` utilities) win and never show both. */
 @layer base {
   :where(input, select, textarea, button, a, [tabindex]:not([tabindex="-1"]), summary):focus-visible {
-    outline: 2px solid var(--brand-green);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
@@ -395,108 +364,74 @@ video {
    Brand utilities
    ============================================================ */
 
-.font-display {
-  font-family: var(--font-display);
-}
-
 .font-mono-broadcast {
   font-family: var(--font-mono-broadcast);
 }
 
-/* Headlines — Lexend SemiBold, tight tracking, sentence or title case */
-.display-xl,
+/* Titles: Lexend SemiBold, sentence case */
 .display-lg,
 .display-md,
 .display-sm {
   font-family: var(--font-display);
-  font-style: normal;
   font-weight: 600;
-  text-transform: none;
-  letter-spacing: -0.015em;
-  line-height: 1.1;
-  color: hsl(var(--foreground));
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--foreground);
 }
-.display-xl { font-size: clamp(2.25rem, 2.5vw + 1.5rem, 3.5rem); letter-spacing: -0.02em; line-height: 1.05; }
-.display-lg { font-size: clamp(1.875rem, 1.5vw + 1.25rem, 2.75rem); letter-spacing: -0.02em; line-height: 1.08; }
-.display-md { font-size: clamp(1.375rem, 0.75vw + 1rem, 1.875rem); line-height: 1.15; }
-.display-sm { font-size: clamp(1.125rem, 0.4vw + 0.95rem, 1.375rem); line-height: 1.2; }
+.display-lg { font-size: clamp(1.875rem, 1.5vw + 1.25rem, 2.75rem); line-height: 1.08; }
+.display-md { font-size: clamp(1.625rem, 0.5vw + 1.45rem, 1.875rem); line-height: 1.15; }
+.display-sm { font-size: clamp(1.25rem, 0.3vw + 1.15rem, 1.375rem); line-height: 1.25; }
 
-/* Eyebrow / kicker — ALL CAPS Medium, wide tracking, Green on Dark */
+/* A quiet line above or below a title: sentence case, muted */
 .eyebrow {
-  font-family: var(--font-display);
   font-weight: 500;
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--brand-green);
-}
-.eyebrow-ink { color: hsl(var(--foreground)); }
-.eyebrow-red { color: var(--danger-text); }
-.eyebrow-muted { color: hsl(var(--muted-foreground)); }
-
-/* Wordmark style */
-.wordmark {
-  font-weight: 600;
-  font-size: 14px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
 }
 
-/* Status tags — ALL CAPS Medium labels, small square-ish corners */
+/* State: a 7px dot (or the caller's icon) in the state color, then the word in primary text.
+   Never a filled badge (DESIGN.md §10). */
 .status-pill {
+  --state: var(--muted-foreground);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-family: var(--font-display);
+  gap: 7px;
   font-weight: 500;
-  font-size: 0.6875rem;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm, 4px);
-  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--foreground);
   white-space: nowrap;
 }
-.status-pill-sm {
-  font-size: 0.625rem;
-  letter-spacing: 0.11em;
-  padding: 2px 6px;
-  gap: 3px;
-}
-/* Deprecated: status is a tag, never a button-sized block (the user flagged the old 40px "lg"
-   blocks in page headers). Kept as a slightly larger tag so old markup still lines up; new code
-   uses <StatusTag> from components/kit/status-tag.tsx. */
-.status-pill-lg {
-  font-size: 0.75rem;
-  letter-spacing: 0.11em;
-  padding: 3px 8px;
-  gap: 5px;
-}
-/* LIVE: an Ink tag with the one red dot, not a red fill. */
-.status-live      { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
-.status-live::before {
+.status-pill-sm { font-size: 0.75rem; gap: 6px; }
+.status-pill > svg { color: var(--state); flex-shrink: 0; }
+.status-pill:not(:has(> svg))::before {
   content: "";
-  width: 6px;
-  height: 6px;
+  flex: none;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--brand-red);
+  background: var(--state);
 }
-.status-review    { background: hsl(var(--background)); color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
-.status-approved  { background: rgb(43 179 110 / 0.14); color: var(--brand-green); border-color: rgb(43 179 110 / 0.30); }
-.status-warn      { background: rgb(242 165 22 / 0.16); color: var(--brand-amber); border-color: rgb(242 165 22 / 0.40); }
-.status-danger    { background: var(--danger-tint); color: var(--danger-text); border-color: color-mix(in srgb, var(--danger-text) 40%, transparent); }
-.status-neutral   { background: hsl(var(--card)); color: var(--ink-text); border-color: hsl(var(--border)); }
-/* Past, closed, later: quieter than neutral (no fill). */
-.status-muted     { background: transparent; color: hsl(var(--muted-foreground)); border-color: hsl(var(--border)); }
+.status-live { --state: var(--brand-red); }
+.status-live::before { animation: rec-pulse 1.8s ease-in-out infinite; }
+.status-review { --state: var(--foreground); }
+.status-approved { --state: var(--accent); }
+.status-warn { --state: var(--warning); }
+.status-danger { --state: var(--danger-text); }
+.status-neutral { color: var(--subtle); }
+/* Past, closed, later: quieter than neutral. */
+.status-muted { color: var(--muted-foreground); }
+.status-muted:not(:has(> svg))::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted-foreground); }
 
-/* REC / live dot — the one touch of Record Red */
+/* The live dot, the one touch of Record Red */
 .rec-dot {
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--soft-white);
-  animation: rec-pulse 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: rec-pulse 1.8s ease-in-out infinite;
 }
 .rec-dot-red { background: var(--brand-red); }
 @keyframes rec-pulse {
@@ -504,202 +439,121 @@ video {
   50%      { opacity: 0.35; }
 }
 
-/* Meta tags (sidebar to hero) */
-.meta-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm, 4px);
-  background: hsl(var(--secondary));
-  border: 1px solid hsl(var(--border));
-  color: hsl(var(--foreground));
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-/* Flat brand panels for project tiles (no gradients — DESIGN.md §4) */
-.brand-gradient-1 { background: var(--brand-fill); color: var(--on-brand); }
-.brand-gradient-2 { background: #1A1D1A; color: var(--on-brand); }
-.brand-gradient-3 { background: #08492A; color: var(--on-brand); }
-.brand-gradient-4 { background: #252925; color: var(--on-brand); }
-.brand-gradient-5 { background: #0E5C36; color: var(--on-brand); }
-.brand-gradient-ink { background: var(--ink-2); }
-.brand-gradient-green { background: var(--brand-fill); color: var(--on-brand); }
-.brand-gradient-red { background: var(--danger); color: var(--on-brand); }
-
-/* Page hero — a square Ink plate with an InFocus Green strip below
-   (the lower-third nameplate, flattened for the web). */
-.brand-hero-gradient,
-.brand-hero-panel {
-  background: hsl(var(--card));
-  /* Only the green strip, even if markup adds `border`. */
-  border-width: 0 0 4px 0;
-  border-style: solid;
-  border-color: var(--brand-fill);
-  border-radius: 0;
-}
-
-/* Tile chrome — kept as a positioning hook; no blur orbs (flat color) */
-.brand-tile-orbs {
-  position: relative;
-  overflow: hidden;
-}
-
-/* Remaining-days buttons (Extensions) */
-.rem-pill-ok {
-  background: rgb(43 179 110 / 0.10);
-  color: var(--brand-green);
-  border-color: rgb(43 179 110 / 0.30);
-}
-.rem-pill-ok:hover { background: rgb(43 179 110 / 0.18); }
-.rem-pill-warn {
-  background: rgb(242 165 22 / 0.12);
-  color: var(--brand-amber);
-  border-color: rgb(242 165 22 / 0.40);
-}
-.rem-pill-warn:hover { background: rgb(242 165 22 / 0.20); }
-.rem-pill-over {
-  background: var(--danger-tint);
-  color: var(--danger-text);
-  border-color: color-mix(in srgb, var(--danger-text) 40%, transparent);
-}
-.rem-pill-over:hover { background: color-mix(in srgb, var(--danger-text) 18%, var(--danger-tint)); }
-
-/* Avatar palette — flat brand tones for initial badges */
-.av-green  { background: var(--brand-fill); color: var(--on-brand); }
-.av-red    { background: #DCE2DE; color: #0F110F; }
-.av-purple { background: #08492A; color: var(--on-brand); }
-.av-blue   { background: #2BB36E; color: #0F110F; }
+/* Avatar palette: flat tones for initials */
 .av-gray   { background: #343934; color: var(--on-brand); }
 
-/* Halloween versions of the flat greens above (the 2026 tokens cover the rest). */
-.halloween .brand-gradient-3 { background: #6E2A06; }
-.halloween .brand-gradient-5 { background: #8A3608; }
-.halloween .av-purple { background: #4A2A80; }
-.halloween .av-blue   { background: #FF7A1A; }
 /* Approved stays a success green, not pumpkin, so it never reads as a warning. */
-.halloween .status-approved,
-.halloween .rem-pill-ok { color: #2BB36E; }
-.halloween.light .status-approved,
-.halloween.light .rem-pill-ok { color: #0B6E3E; }
+.halloween .status-approved { --state: #2BB36E; }
+.halloween.light .status-approved { --state: #0B6E3E; }
 
-/* Thanksgiving versions of the same flat greens. */
-.thanksgiving .brand-gradient-3 { background: #5E2A10; }
-.thanksgiving .brand-gradient-5 { background: #7A3614; }
-.thanksgiving .av-purple { background: #7A2333; }
-.thanksgiving .av-blue   { background: #F2A93B; }
-.thanksgiving .status-approved,
-.thanksgiving .rem-pill-ok { color: #2BB36E; }
-.thanksgiving.light .status-approved,
-.thanksgiving.light .rem-pill-ok { color: #0B6E3E; }
+.thanksgiving .status-approved { --state: #2BB36E; }
+.thanksgiving.light .status-approved { --state: #0B6E3E; }
 
-/* Christmas versions of the same flat greens. */
-.christmas .brand-gradient-3 { background: #08492A; }
-.christmas .brand-gradient-5 { background: #8E1A26; }
-.christmas .av-purple { background: #B01E2E; }
-.christmas .av-blue   { background: #23A05C; }
-
-/* Timecode — Geist Mono is for data only */
+/* Timecode: Geist Mono is for data only */
 .timecode {
   font-family: var(--font-mono-broadcast);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-  color: hsl(var(--muted-foreground));
+  color: var(--muted-foreground);
 }
 
 /* ============================================================
-   Animations
+   Motion (DESIGN.md §5, §10). Movement comes first on the spring; a fade only
+   softens it. JS helpers are in components/kit/motion.tsx.
+   Entrances end on `transform: none` with no forwards fill, so a leftover
+   transform never traps `position: fixed` descendants.
    ============================================================ */
 
-.card-enter {
-  animation: card-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+/* One highlight that travels between nav items, tabs and segments (useGlide). */
+/* Base layer: a strip that is `sticky` keeps its own position. */
+@layer base { .glide { position: relative; } }
+.glide { isolation: isolate; }
+.glide > * { position: relative; }
+.glide > [data-on]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glide-bg, var(--selected));
 }
 
-.route-enter {
-  animation: route-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.card-enter,
+.route-enter { animation: rise-in var(--dur-spring) var(--spring) backwards; }
+
+/* Menus grow from the control that opened them. */
+.pop-motion[data-state="open"] { animation: pop-in 260ms var(--spring); transform-origin: var(--pop-origin, top); }
+.pop-motion[data-state="closed"] { animation: pop-out 130ms var(--leave) forwards; transform-origin: var(--pop-origin, top); }
+
+/* Dialogs rise into place. They are centered with `translate`, so `transform` is free. */
+.scrim-motion[data-state="open"] { animation: fade-in 150ms ease; }
+.scrim-motion[data-state="closed"] { animation: fade-out var(--dur-leave) ease forwards; }
+.dialog-motion[data-state="open"] { animation: dialog-in var(--dur-spring) var(--spring); }
+.dialog-motion[data-state="closed"] { animation: dialog-out var(--dur-leave) var(--leave) forwards; }
+.sheet-right-motion[data-state="open"] { animation: from-right var(--dur-spring) var(--settle); }
+.sheet-right-motion[data-state="closed"] { animation: to-right var(--dur-leave) var(--leave) forwards; }
+.sheet-bottom-motion[data-state="open"] { animation: from-bottom var(--dur-spring) var(--settle); }
+.sheet-bottom-motion[data-state="closed"] { animation: to-bottom var(--dur-leave) var(--leave) forwards; }
+@media (max-width: 767px) {
+  .dialog-motion[data-state="open"],
+  .sheet-auto-motion[data-state="open"] { animation: from-bottom var(--dur-spring) var(--settle); }
+  .dialog-motion[data-state="closed"],
+  .sheet-auto-motion[data-state="closed"] { animation: to-bottom var(--dur-leave) var(--leave) forwards; }
+}
+@media (min-width: 768px) {
+  .sheet-auto-motion[data-state="open"] { animation: from-right var(--dur-spring) var(--settle); }
+  .sheet-auto-motion[data-state="closed"] { animation: to-right var(--dur-leave) var(--leave) forwards; }
 }
 
-/* Portal page swaps (app/(app)/template.tsx): opacity only, so no transform ever traps
-   `position: fixed` descendants, and short enough not to slow navigation down. */
-.route-fade {
-  animation: route-fade 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
+/* A tab's content softens in from a visible start, so switching never flashes blank. */
+[role="tabpanel"]:not([hidden]) { animation: tab-in 180ms ease; }
+@keyframes tab-in { from { opacity: 0.35; } }
 
-/* Entrances end on `transform: none`, not translateY(0): with fill-mode `both` a leftover
-   transform would make the element the containing block for `position: fixed` descendants
-   (bottom tab docks, toasts), pinning them to the page instead of the screen. */
-@keyframes card-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* Disclosures unfold and what is below slides (Reveal). */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-spring) var(--unfold), margin var(--dur-spring) var(--unfold), opacity 200ms ease;
 }
+/* Closed, it takes no room at all, even in a `space-y-*` stack. */
+.reveal:not([data-open]) { margin-block: 0; }
+.reveal > * { min-height: 0; overflow: hidden; }
+.reveal[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.reveal[data-settled] > * { overflow: visible; }
 
-@keyframes route-enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } 50% { opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.94); } 50% { opacity: 1; } }
+@keyframes pop-out { to { opacity: 0; transform: scale(0.97); } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(20px) scale(0.98); } 40% { opacity: 1; } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(8px); } }
+@keyframes from-right { from { transform: translateX(100%); } }
+@keyframes to-right { to { transform: translateX(100%); } }
+@keyframes from-bottom { from { transform: translateY(100%); } }
+@keyframes to-bottom { to { transform: translateY(100%); } }
 
-@keyframes route-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Indeterminate progress: a third-width bar sliding across its track (`animate-[loading-bar_…]`). */
+/* Indeterminate progress: a third-width bar sliding across its track. */
 @keyframes loading-bar {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(300%);
-  }
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
 }
 
-/* Kit Sheet entrances (components/kit/sheet.tsx): an 8–16px move plus a fade, ending on
-   `transform: none` so fixed descendants are not trapped. */
-@keyframes sheet-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes sheet-in-bottom {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* The lens ring closes around, then opens again, while work runs (LensSpinner). */
+@keyframes lens-close {
+  0% { stroke-dashoffset: 88; }
+  55%, 65% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -88; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-enter,
-  .route-enter,
-  .route-fade,
-  .rec-dot {
-    animation: none !important;
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

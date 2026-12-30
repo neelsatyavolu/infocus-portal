@@ -52,6 +52,7 @@ import { UploadProgressToast } from "@/components/upload-progress-toast";
 import type { DropdownOption } from "@/components/video-card-menu";
 import { Button } from "@/components/ui/button";
 import { folderDisplayName, folderPathSegments, isDirectChildFolder } from "@/src/lib/project-folders";
+import { Reveal } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 
 const DragPreview = dynamic(() => import("@/components/project-assets/drag-preview"), { ssr: false });
@@ -78,10 +79,8 @@ function popoverOpen() {
 
 type ProjectMediaTilesProps = {
   projectId: string;
-  /** The header plate's title at the project root (from the shell data the page already loads). */
+  /** The header's title at the project root (from the shell data the page already loads). */
   projectName: string;
-  /** The header's eyebrow at the project root. */
-  workspaceName: string;
   /** Active assets in the whole project (folders included), for the header at the root. */
   projectAssetCount: number;
   /** "videos" for the Videos collection view. */
@@ -117,7 +116,6 @@ type ProjectMediaTilesProps = {
 export function ProjectMediaTiles({
   projectId,
   projectName,
-  workspaceName,
   projectAssetCount,
   collection,
   collectionDescription,
@@ -580,7 +578,6 @@ export function ProjectMediaTiles({
 
       <ProjectHeader
         projectName={projectName}
-        workspaceName={workspaceName}
         projectAssetCount={projectAssetCount}
         scope={scope}
         collection={collection}
@@ -627,12 +624,10 @@ export function ProjectMediaTiles({
         onToggleAll={toggleSelectAll}
         meta={
           assetItems.length === 0 ? null : pagination.totalPages > 1 ? (
-            <span className="font-mono-broadcast tabular-nums">
-              {range.start}–{range.end} <span className="font-sans">of</span> {pagination.totalItems}
-            </span>
+            `${range.start}–${range.end} of ${pagination.totalItems}`
           ) : (
             <>
-              <span className="font-mono-broadcast tabular-nums">{assetItems.length}</span>{" "}
+              {assetItems.length}{" "}
               {viewCountNoun(assetItems.length, filterValue, scope)}
             </>
           )
@@ -668,7 +663,7 @@ export function ProjectMediaTiles({
 
       <div
         aria-busy={queryNavigationPending || undefined}
-        className={cn("min-w-0 space-y-6 transition-opacity", queryNavigationPending && "opacity-60")}
+        className={cn("min-w-0 space-y-8 transition-opacity", queryNavigationPending && "opacity-60")}
       >
         {shouldShowEmptyState ? (
           <AssetsEmptyState
@@ -690,21 +685,21 @@ export function ProjectMediaTiles({
               open={sections.folders}
               onToggle={() => setSections((current) => ({ ...current, folders: !current.folders }))}
             />
-            {sections.folders ? (
-              viewMode === "list" ? (
-                <ul id="project-folders" className={cn(LIST_SHELL, "divide-y divide-border")}>
+            <Reveal id="project-folders" open={sections.folders}>
+              {viewMode === "list" ? (
+                <ul className={cn(LIST_SHELL, "divide-y divide-border")}>
                   {folderCards.map((folder) => (
                     <FolderRow key={folder.id} {...folderTileProps(folder)} showPeople={peopleColumn} />
                   ))}
                 </ul>
               ) : (
-                <div id="project-folders" className={TILE_GRID}>
+                <div className={TILE_GRID}>
                   {folderCards.map((folder) => (
                     <FolderTile key={folder.id} {...folderTileProps(folder)} />
                   ))}
                 </div>
-              )
-            ) : null}
+              )}
+            </Reveal>
           </section>
         ) : null}
 
@@ -720,13 +715,13 @@ export function ProjectMediaTiles({
                 onToggle={() => setSections((current) => ({ ...current, assets: !current.assets }))}
               />
             ) : null}
-            {sections.assets || folderCards.length === 0 ? (
-              filterMatchesNothing ? (
-                <div id="project-assets" className={LIST_SHELL}>
+            <Reveal id="project-assets" open={sections.assets || folderCards.length === 0}>
+              {filterMatchesNothing ? (
+                <div className={LIST_SHELL}>
                   <AssetsFilterEmpty onShowAll={() => updateQuery({ filter: "all" })} />
                 </div>
               ) : viewMode === "list" ? (
-                <div id="project-assets" className={LIST_SHELL}>
+                <div className={LIST_SHELL}>
                   <AssetListHeader showPeople={peopleColumn} deleted={scope === "deleted"} />
                   <ul className="divide-y divide-border">
                     {assetItems.map((item) => {
@@ -736,28 +731,26 @@ export function ProjectMediaTiles({
                   </ul>
                 </div>
               ) : (
-                <div id="project-assets" className={TILE_GRID}>
+                <div className={TILE_GRID}>
                   {assetItems.map((item) => {
                     const props = assetItemProps(item);
                     return props ? <AssetCard key={item.id} {...props} /> : null;
                   })}
                 </div>
-              )
-            ) : null}
+              )}
+            </Reveal>
           </section>
         ) : null}
 
         {pagination.totalPages > 1 ? (
           <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              Page <span className="font-mono-broadcast tabular-nums">{pagination.page}</span> of{" "}
-              <span className="font-mono-broadcast tabular-nums">{pagination.totalPages}</span>
+              Page {pagination.page} of {pagination.totalPages}
             </p>
             <div className="flex items-center gap-2 max-sm:grid max-sm:w-full max-sm:grid-cols-2">
               <Button
                 type="button"
                 variant="outline"
-                className="h-10 md:h-9"
                 disabled={pagination.page <= 1}
                 onClick={() => updateQuery({ page: pagination.page - 1, preservePage: true })}
               >
@@ -766,7 +759,6 @@ export function ProjectMediaTiles({
               <Button
                 type="button"
                 variant="outline"
-                className="h-10 md:h-9"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => updateQuery({ page: pagination.page + 1, preservePage: true })}
               >

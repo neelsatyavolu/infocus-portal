@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { isChristmasLeaderboardOpen } from "@/src/lib/christmas-board";
 import { inFinalHourOf } from "@/src/lib/seasonal-contest";
 import { formatCountdown } from "@/src/lib/thanksgiving-standings";
 import { cn } from "@/src/lib/utils";
+import { Reveal } from "@/components/kit/motion";
 import { usePoll } from "@/components/thanksgiving/contest-countdown";
 import { useHolidayContests } from "@/components/use-holiday-contests";
 import { TreeStarSprite } from "./sprites";
@@ -56,16 +57,15 @@ function ChristmasCountdownStrip() {
 
   usePoll(finalHour, checkPoints);
 
-  if (!finalHour) return null;
-  const parts = ["Final hour", `${formatCountdown(contest.closesAt.getTime() - now)} left`, "The board is dark", mine];
+  const parts = ["Final hour", `${formatCountdown(Math.max(0, contest.closesAt.getTime() - now))} left`, "The board is dark", mine];
 
   return (
-    // No live region: it ticks every second.
-    <div className="border-t border-border bg-[var(--brand-fill)]/15">
+    // No live region: it ticks every second. The room on top is for the garland, which hangs over it.
+    <Reveal open={finalHour} className="bg-well">
       <Link
         href="/christmas"
         className={cn(
-          "mx-auto flex min-h-9 max-w-[80rem] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-1.5 text-center text-sm text-foreground md:px-6",
+          "mx-auto flex min-h-9 max-w-[80rem] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 pb-1.5 pt-6 text-center text-sm text-foreground md:px-6",
           "hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         )}
       >
@@ -73,14 +73,17 @@ function ChristmasCountdownStrip() {
           <TreeStarSprite />
         </span>
         {parts.filter(Boolean).map((part, index) => (
-          <span
-            key={index}
-            className={cn(index === 0 ? "font-medium text-[var(--brand-green)]" : "", index > 0 && "before:mr-2 before:text-muted-foreground before:content-['·']")}
-          >
-            {index === 1 ? <span className="font-mono-broadcast tabular-nums">{part}</span> : part}
-          </span>
+          <Fragment key={index}>
+            {/* Phones: always two lines, so a line never starts with a dot. */}
+            {index === 2 ? <span aria-hidden className="h-0 basis-full sm:hidden" /> : null}
+            <span
+              className={cn(index === 0 ? "font-medium" : "", index > 0 && "before:mr-2 before:text-muted-foreground before:content-['·']", index === 2 && "max-sm:before:hidden")}
+            >
+              {index === 1 ? <span className="font-mono-broadcast tabular-nums">{part}</span> : part}
+            </span>
+          </Fragment>
         ))}
       </Link>
-    </div>
+    </Reveal>
   );
 }

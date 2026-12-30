@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ApproveFeedbackDialog } from "@/components/package-cycle/approve-feedback-dialog";
 import { Button } from "@/components/ui/button";
 
-/** Approve a pending pitch from its Groups tile (outline, tile-footer size, green check). */
+/** Approve a pending pitch from its Groups tile (outline, tile-footer size). */
 export default function ApprovePitchButton({ rowId, onApproved }: {
   rowId: string;
   onApproved: () => void;
@@ -39,11 +39,12 @@ export default function ApprovePitchButton({ rowId, onApproved }: {
       <Button
         type="button"
         variant="outline"
-        className="relative z-10 h-10 md:h-8 md:px-3"
+        size="sm"
+        className="relative z-10 max-md:h-11"
         disabled={saving}
         onClick={() => setOpen(true)}
       >
-        <Check aria-hidden className="text-[var(--brand-green)]" />
+        <Check aria-hidden />
         Approve pitch
       </Button>
       <ApproveFeedbackDialog

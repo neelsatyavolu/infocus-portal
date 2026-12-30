@@ -43,11 +43,6 @@ function StageStrip({ stages, className }: { stages: FolderStage[]; className?: 
   );
 }
 
-/** Every folder icon is neutral; it turns green only while an asset is dragged over it. */
-function FolderIcon({ dragOver, className }: { dragOver: boolean; className?: string }) {
-  return <IconTile icon={Folder} size={36} tone={dragOver ? "brand" : "neutral"} className={className} />;
-}
-
 function FolderTag({ folder, className }: { folder: FolderItem; className?: string }) {
   const tag = folderTag(folder);
   if (!tag) {
@@ -94,7 +89,7 @@ function metaText({ folder, dragActive, dragOver }: FolderTileProps) {
 /**
  * A folder in the grid: 72px (64px on phones), a neutral icon, the name, its item count
  * (subfolders included), the stage strip for Cycle groups, and an "Empty" tag when it holds
- * nothing (under the name on phones). Click opens it.
+ * nothing. Click opens it.
  */
 export const FolderTile = memo(function FolderTile(props: FolderTileProps) {
   const { folder, stages, dragActive, dragOver, onOpen, onPrefetch } = props;
@@ -108,27 +103,25 @@ export const FolderTile = memo(function FolderTile(props: FolderTileProps) {
       onFocus={() => onPrefetch(folder.id)}
       {...dropTargetProps(props)}
       className={cn(
-        "group flex h-full min-h-16 w-full min-w-0 items-center gap-3 rounded-md border bg-card px-3 py-3 text-left transition-colors sm:min-h-[72px]",
-        "hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group flex h-full min-h-16 w-full min-w-0 items-center gap-3 rounded-xl bg-card px-4 py-3 text-left transition-colors sm:min-h-[72px]",
+        "hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         dragOver
-          ? "border-[var(--brand-green)] bg-[var(--brand-green)]/10"
-          : dragActive
-            ? "border-dashed border-[var(--brand-green)]/60"
-            : "border-border"
+          ? "bg-well ring-2 ring-accent"
+          : dragActive && "outline-dashed outline-1 -outline-offset-1 outline-input"
       )}
     >
-      <FolderIcon dragOver={dragOver} className="max-sm:hidden" />
+      {/* Every folder icon is neutral; it turns green only while an asset is dragged over it. */}
+      <IconTile icon={Folder} size={36} tone={dragOver ? "brand" : "neutral"} className="max-sm:hidden" />
       <span className="min-w-0 flex-1">
-        <span className="block break-words text-sm font-semibold text-foreground" title={folder.name}>
+        <span className="block break-words text-sm font-medium text-foreground" title={folder.name}>
           {name}
         </span>
         <span className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
-          <span className={cn("truncate", dragOver && "text-[var(--brand-green)]")}>{metaText(props)}</span>
+          <span className={cn("truncate", dragOver && "text-accent")}>{metaText(props)}</span>
           {!dragActive && stages ? <StageStrip stages={stages} /> : null}
-          {!dragActive ? <FolderTag folder={folder} className="sm:hidden!" /> : null}
+          {!dragActive ? <FolderTag folder={folder} /> : null}
         </span>
       </span>
-      {!dragActive ? <FolderTag folder={folder} className="max-sm:hidden!" /> : null}
       <ChevronRight
         aria-hidden
         className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:hidden"
@@ -152,20 +145,22 @@ export const FolderRow = memo(function FolderRow(props: FolderTileProps & { show
         {...dropTargetProps(props)}
         className={cn(
           LIST_ROW,
-          "group w-full text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-          dragOver ? "bg-[var(--brand-green)]/10" : dragActive && "outline-dashed outline-1 -outline-offset-2 outline-[var(--brand-green)]/60"
+          "group w-full text-left transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          dragOver ? "bg-well outline-2 -outline-offset-2 outline-accent" : dragActive && "outline-dashed outline-1 -outline-offset-2 outline-input"
         )}
       >
         <span aria-hidden className={LIST_COLUMNS.check} />
-        <span className={cn(LIST_COLUMNS.thumb, "justify-center")}>
-          <FolderIcon dragOver={dragOver} />
+        <span className={LIST_COLUMNS.thumb}>
+          <span className={cn("grid aspect-video w-full place-items-center rounded-md bg-well group-hover:bg-selected", dragOver ? "text-accent" : "text-muted-foreground")}>
+            <Folder aria-hidden className="h-4 w-4" />
+          </span>
         </span>
         <span className={LIST_COLUMNS.name}>
-          <span className="block break-words text-sm font-semibold text-foreground" title={folder.name}>
+          <span className="block break-words text-sm font-medium text-foreground" title={folder.name}>
             {name}
           </span>
           <span className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
-            <span className={cn("truncate", dragOver && "text-[var(--brand-green)]")}>{metaText(props)}</span>
+            <span className={cn("truncate", dragOver && "text-accent")}>{metaText(props)}</span>
             {!dragActive && stages ? <StageStrip stages={stages} /> : null}
             {!dragActive ? <FolderTag folder={folder} className="@min-[36rem]:hidden!" /> : null}
           </span>
@@ -177,7 +172,7 @@ export const FolderRow = memo(function FolderRow(props: FolderTileProps & { show
         {props.showPeople ? <span aria-hidden className={LIST_COLUMNS.people} /> : null}
         <span aria-hidden className={LIST_COLUMNS.comments} />
         <span aria-hidden className={LIST_COLUMNS.uploaded} />
-        <span className={cn(LIST_COLUMNS.actions, "w-8 justify-center [@media(hover:none)]:w-10")}>
+        <span className={cn(LIST_COLUMNS.actions, "w-8 justify-center [@media(hover:none)]:w-11")}>
           <ChevronRight aria-hidden className="h-4 w-4 text-muted-foreground" />
         </span>
       </button>

@@ -14,9 +14,10 @@ import {
   type ReactNode,
   type SetStateAction
 } from "react";
+import { useGlide } from "@/components/kit/motion";
 import { rovingIndex } from "@/components/kit/roving";
+import { CountBadge } from "@/components/kit/status-tag";
 import { cn } from "@/src/lib/utils";
-import { CallCount } from "./call-count";
 
 export type CallPanelId = "people" | "chat" | "agenda";
 
@@ -46,8 +47,8 @@ type ChatDraft = readonly [string, Dispatch<SetStateAction<string>>];
 const ChatDraftContext = createContext<ChatDraft | null>(null);
 
 /**
- * People, Chat and Agenda as one tabbed panel. CallRoom wraps its panel area in this; SidePanel
- * reads it to draw tabs instead of a plain title (AgendaPanel keeps calling SidePanel as before).
+ * People, Chat and Agenda as one tabbed panel. CallRoom wraps its panel area in this; TabbedPanel
+ * draws the tabs and SidePanel fills the body.
  */
 export function PanelTabsProvider({
   active,
@@ -113,18 +114,19 @@ function TabCount({ tabs, id }: { tabs: PanelTabsValue; id: CallPanelId }) {
   if (id === "people") {
     return (
       <>
-        <CallCount count={tabs.people} tone="neutral" showZero srLabel={`${tabs.people} in the call`} />
-        <CallCount count={tabs.waiting} tone="warn" srLabel={`${tabs.waiting} waiting to join`} />
+        <CountBadge count={tabs.people} tone="quiet" showZero srLabel={`${tabs.people} in the call`} />
+        <CountBadge count={tabs.waiting} tone="brand" srLabel={`${tabs.waiting} waiting to join`} />
       </>
     );
   }
-  if (id === "chat") return <CallCount count={tabs.unread} tone="brand" srLabel={`${tabs.unread} unread`} />;
-  return <CallCount count={tabs.agendaLeft} tone="neutral" srLabel={`${tabs.agendaLeft} left`} />;
+  if (id === "chat") return <CountBadge count={tabs.unread} tone="brand" srLabel={`${tabs.unread} unread`} />;
+  return <CountBadge count={tabs.agendaLeft} tone="quiet" srLabel={`${tabs.agendaLeft} left`} />;
 }
 
-/** Tabs in the panel header: 48px tall, the active one with a 2px green underline. */
+/** Tabs in the panel header; the highlight glides to the active one. */
 export function PanelTabList({ tabs }: { tabs: PanelTabsValue }) {
-  // A keyboard switch remounts the panel; put focus back on the (new) active tab.
+  const row = useGlide<HTMLDivElement>();
+  // After a keyboard switch, move focus to the new active tab.
   const { active: activeTab, takeFocusTab } = tabs;
   useEffect(() => {
     if (!activeTab || !takeFocusTab()) return;
@@ -144,7 +146,12 @@ export function PanelTabList({ tabs }: { tabs: PanelTabsValue }) {
   }
 
   return (
-    <div role="tablist" aria-label="Call panels" className="flex min-w-0 items-stretch gap-1 overflow-x-auto [scrollbar-width:none]">
+    <div
+      ref={row}
+      role="tablist"
+      aria-label="Call panels"
+      className="glide flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]"
+    >
       {TABS.map((tab, index) => {
         const active = tabs.active === tab.id;
         return (
@@ -153,6 +160,7 @@ export function PanelTabList({ tabs }: { tabs: PanelTabsValue }) {
             id={panelTabId(tab.id)}
             type="button"
             role="tab"
+            data-on={active ? "" : undefined}
             aria-selected={active}
             aria-controls={active ? PANEL_BODY_ID : undefined}
             tabIndex={active ? 0 : -1}
@@ -160,13 +168,12 @@ export function PanelTabList({ tabs }: { tabs: PanelTabsValue }) {
             onClick={(event: MouseEvent<HTMLButtonElement>) => select(tab.id, event.detail === 0)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              "relative inline-flex h-12 shrink-0 items-center gap-1.5 px-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand-green)]",
+              "inline-flex h-control shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               active ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {tab.label}
             <TabCount tabs={tabs} id={tab.id} />
-            {active ? <span aria-hidden className="absolute inset-x-1 bottom-0 h-0.5 bg-[var(--brand-green)]" /> : null}
           </button>
         );
       })}

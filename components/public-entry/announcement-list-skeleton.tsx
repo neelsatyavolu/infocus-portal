@@ -17,9 +17,21 @@ export function AnnouncementListSkeleton() {
             <Skeleton className={cn(ROW_CONTROL, "w-24 rounded-md")} />
           </div>
           <div className="@container mt-3">
-            <div className="grid gap-3 @3xl:grid-cols-2">
+            <div className="grid gap-4 @3xl:grid-cols-2">
               {Array.from({ length: cards }, (_, index) => (
-                <Skeleton key={index} className="h-24 rounded-md" />
+                <div key={index} aria-hidden className="rounded-xl bg-card">
+                  <div className="space-y-4 p-4 md:p-5">
+                    <Skeleton className="h-3.5 w-48 max-w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                  </div>
+                  <div className="flex items-center justify-between gap-4 border-t border-border px-4 py-3 md:px-5">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <Skeleton className="h-3.5 w-32 max-w-full" />
+                      <Skeleton className="h-3 w-44 max-w-full" />
+                    </div>
+                    <Skeleton className={cn(ROW_CONTROL, "w-20 rounded-md")} />
+                  </div>
+                </div>
               ))}
             </div>
           </div>

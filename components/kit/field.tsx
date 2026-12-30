@@ -3,17 +3,17 @@ import { InlineError } from "@/components/kit/alert";
 import { cn } from "@/src/lib/utils";
 
 /**
- * The text-field look as a class (h-9, 6px, 3:1 control border, transparent fill, 16px text on
+ * The text-field look as a class (40px, 8px radius, 3:1 control border, card fill, 16px text on
  * phones, 2px focus ring) for custom inputs that can't use components/ui/input.
  */
 export const fieldClass =
-  "flex h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-base text-foreground transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger md:text-sm";
+  "flex h-field w-full min-w-0 rounded-md border border-input bg-card px-3 text-base text-foreground transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger md:text-sm";
 
-/** Caps label for a field (11px, +11% tracking). */
-export const fieldLabelClass = "block text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+/** Label above a field. */
+export const fieldLabelClass = "block text-[13px] font-medium leading-tight text-foreground";
 
 /**
- * One form field: caps label above, the control, a muted hint and an error line with an icon.
+ * One form field: label above, the control, a muted hint and an error line with an icon.
  * Fields in a row stay bottom-aligned because hint and error sit under the control. Give the
  * control `id={htmlFor}`, and `aria-invalid` / `aria-describedby={`${htmlFor}-hint`}` as needed.
  */

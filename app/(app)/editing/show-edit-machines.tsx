@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
+import { Reveal } from "@/components/kit/motion";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -19,21 +20,21 @@ const PAIRING_COPY = "Run this on your computer. You'll sign in there; the editi
 function backendTag(connected: boolean, pairing: PairingStatus | undefined) {
   if (pairing?.status === "waiting") return <StatusTag tone="info">Waiting for sign-in</StatusTag>;
   if (pairing?.status === "sent") return <StatusTag tone="info">Installing</StatusTag>;
-  if (connected) return <StatusTag tone="success" dot>Connected</StatusTag>;
+  if (connected) return <StatusTag tone="success">Connected</StatusTag>;
   if (pairing?.status === "failed") return <StatusTag tone="danger">Failed</StatusTag>;
   return <StatusTag tone="neutral">Not connected</StatusTag>;
 }
 
 function MachineAiAccounts({ device, pairings }: { device: ShowEditorDeviceView; pairings: PairingStatus[] }) {
   return (
-    <ul className="space-y-1 text-sm" aria-label={`AI accounts on ${device.name}`}>
+    <ul className="space-y-1.5 text-sm" aria-label={`AI accounts on ${device.name}`}>
       {SHOW_EDIT_BACKENDS.map((backend) => {
         const reported = device.backends.find((entry) => entry.name === backend);
         const pairing = pairings.find((entry) => entry.deviceId === device.id && entry.backend === backend);
         const note = pairing?.status === "failed" && !reported?.connected ? pairing.error : reported?.detail;
         return (
           <li key={backend} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="w-14 text-[13px]">{SHOW_EDIT_BACKEND_LABELS[backend]}</span>
+            <span className="w-14 text-sm">{SHOW_EDIT_BACKEND_LABELS[backend]}</span>
             {backendTag(Boolean(reported?.connected), pairing)}
             {note ? <span className="text-[13px] text-muted-foreground">{note}</span> : null}
           </li>
@@ -59,11 +60,11 @@ function CommandResults({ commands }: { commands: ShowEditorCommandView[] }) {
             <StatusTag tone={command.status === "DONE" ? "success" : command.status === "FAILED" ? "danger" : "info"}>
               {command.status === "PENDING" ? "Waiting" : command.status === "SENT" ? "Running" : command.status === "DONE" ? "Done" : "Failed"}
             </StatusTag>
-            <span className="text-[12px] text-muted-foreground">{pacificTime.format(new Date(command.finishedAt ?? command.createdAt))}</span>
+            <span className="text-[13px] text-muted-foreground">{pacificTime.format(new Date(command.finishedAt ?? command.createdAt))}</span>
           </div>
           {command.output ? (
             <pre
-              className={`overflow-auto whitespace-pre-wrap rounded bg-[var(--ink-2)] p-2 font-mono text-[12px] ${command.kind === "logs" ? "max-h-64" : "max-h-32"}`}
+              className={`overflow-auto whitespace-pre-wrap rounded-md bg-card p-3 font-mono text-[12px] ${command.kind === "logs" ? "max-h-64" : "max-h-32"}`}
               tabIndex={0}
               aria-label={`${SHOW_EDITOR_COMMAND_LABELS[command.kind]} output`}
             >
@@ -90,9 +91,9 @@ function MachineRow({
   const [confirmUnlink, setConfirmUnlink] = useState(false);
   const problems = device.health && !device.health.ok ? device.health.problems : [];
   return (
-    <li className="space-y-3 rounded-md border border-border p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{device.name}</span>
+    <li className="space-y-4 rounded-lg bg-well p-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="text-[15px] font-medium">{device.name}</span>
         {device.active ? <StatusTag tone="success">Active</StatusTag> : null}
         <StatusTag tone="neutral">{device.kind === "personal" ? "Personal" : "Dedicated"}</StatusTag>
         <span className="text-[13px] text-muted-foreground">
@@ -101,7 +102,7 @@ function MachineRow({
         </span>
       </div>
       {problems.length > 0 ? (
-        <ul className="list-disc space-y-0.5 pl-5 text-[13px] text-[var(--brand-amber)]" aria-label={`Problems on ${device.name}`}>
+        <ul className="list-disc space-y-0.5 pl-5 text-[13px] text-warning" aria-label={`Problems on ${device.name}`}>
           {problems.map((problem) => <li key={problem}>{problem}</li>)}
         </ul>
       ) : null}
@@ -145,9 +146,12 @@ export function ConnectAiAccount({
   const live = shown ? pairings.find((entry) => entry.deviceId === shown.deviceId && entry.backend === shown.backend) : undefined;
   // The command stays up until the machine has the sign-in (or the code failed).
   const showCommand = shown && (!live || live.status === "waiting" || live.status === "sent");
+  // Kept while the box folds away.
+  const [lastShown, setLastShown] = useState(shown);
+  if (shown && shown !== lastShown) setLastShown(shown);
   if (!target) return null;
   return (
-    <div className="space-y-2">
+    <div>
       <div className="flex flex-wrap items-center gap-2">
         {devices.length > 1 ? (
           <NativeSelect
@@ -168,33 +172,35 @@ export function ConnectAiAccount({
           </Button>
         ))}
       </div>
-      {showCommand && shown ? (
-        <div className="space-y-2 rounded-md border border-border p-3" aria-live="polite">
-          <p className="text-sm">{PAIRING_COPY}</p>
-          <div className="flex items-start gap-2">
-            <code className="min-w-0 flex-1 break-all rounded bg-[var(--ink-2)] px-2 py-1.5 font-mono text-[12px]">{shown.command}</code>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                void navigator.clipboard.writeText(shown.command).then(
-                  () => toast.success("Copied."),
-                  () => toast.error("Couldn't copy. Select the text and copy it.")
-                );
-              }}
-            >
-              <Copy aria-hidden />
-              Copy
-            </Button>
+      <Reveal open={Boolean(showCommand)} className="pt-2">
+        {lastShown ? (
+          <div className="space-y-3 rounded-lg bg-well p-4" aria-live="polite">
+            <p className="text-sm">{PAIRING_COPY}</p>
+            <div className="flex items-start gap-2">
+              <code className="min-w-0 flex-1 break-all rounded-md bg-card px-2.5 py-2 font-mono text-[12px]">{lastShown.command}</code>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  void navigator.clipboard.writeText(lastShown.command).then(
+                    () => toast.success("Copied."),
+                    () => toast.error("Couldn't copy. Select the text and copy it.")
+                  );
+                }}
+              >
+                <Copy aria-hidden />
+                Copy
+              </Button>
+            </div>
+            <p className="text-[13px] text-muted-foreground">
+              {live?.status === "sent"
+                ? "Sign-in received. The editing machine is installing it…"
+                : `Code ${lastShown.code} works once, until ${pacificTime.format(new Date(lastShown.expiresAt))}.`}
+            </p>
           </div>
-          <p className="text-[13px] text-muted-foreground">
-            {live?.status === "sent"
-              ? "Sign-in received. The editing machine is installing it…"
-              : `Code ${shown.code} works once, until ${pacificTime.format(new Date(shown.expiresAt))}.`}
-          </p>
-        </div>
-      ) : null}
+        ) : null}
+      </Reveal>
     </div>
   );
 }

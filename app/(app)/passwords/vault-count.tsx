@@ -1,6 +1,6 @@
 import type { VaultCounts } from "./vault-logic";
 
-const NUM = "tabular-nums font-mono-broadcast text-[var(--ink-text)]";
+const NUM = "text-subtle";
 
 /**
  * "24 logins · 9 with 2FA", or "3 of 24 logins" while a search or chip is on. Beside the
@@ -45,7 +45,7 @@ export function VaultCount({
   }
 
   return (
-    <p aria-live="polite" className="whitespace-nowrap text-xs text-muted-foreground">
+    <p aria-live="polite" className="whitespace-nowrap text-[13px] text-muted-foreground">
       {content}
     </p>
   );

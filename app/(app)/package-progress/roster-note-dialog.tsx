@@ -34,7 +34,7 @@ function firstLineOf(text: string) {
  * type in the dialog and it saves when the dialog closes; everyone else reads it there. Rendered
  * in edit mode, or in view mode when the note has text (the cell leaves empty ones out).
  *
- * Card mode: a key/value line (caps label, then the preview or "+ Add"), 40px.
+ * Card mode: a key/value line (caps label, then the preview or "+ Add"), 44px.
  * Table mode: the 16px icon then the preview on one 32px line. An empty note shrinks to a small
  * "+ icon" button, so a row with no notes stays one line.
  */
@@ -78,10 +78,10 @@ export function NoteField({
   }
 
   const buttonClass = cn(
-    "-ml-1.5 flex min-w-0 items-center rounded-md px-[5px] text-left text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+    "flex min-w-0 items-center rounded-md px-[5px] text-left text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
     LINE_HEIGHT,
     IN_ROW_HOVER,
-    editing ? FIELD_BORDER : "border border-transparent"
+    editing ? cn(FIELD_BORDER, "@4xl:-ml-1.5") : "-ml-1.5 border border-transparent"
   );
   const openDialog = (event: SyntheticEvent) => {
     event.stopPropagation();
@@ -103,7 +103,7 @@ export function NoteField({
         <span className="sr-only">
           {label} for {topicLabel}:{" "}
         </span>
-        <span className="min-w-0 truncate text-[var(--ink-text)]">{firstLineOf(text)}</span>
+        <span className="min-w-0 truncate text-subtle">{firstLineOf(text)}</span>
       </button>
     );
   } else {
@@ -161,12 +161,12 @@ export function NoteField({
                   onChange={(event) => setDraft(event.target.value.slice(0, PACKAGE_ROSTER_NOTE_MAX))}
                   className="min-h-48 resize-y leading-6"
                 />
-                <p className="mt-1.5 text-right font-mono-broadcast text-xs tabular-nums text-muted-foreground">
+                <p className="mt-1.5 text-right text-[13px] tabular-nums text-muted-foreground">
                   {draft.length.toLocaleString("en-US")} / {NOTE_MAX_LABEL}
                 </p>
               </div>
             ) : (
-              <div className="max-h-[60dvh] min-h-32 overflow-y-auto whitespace-pre-wrap break-words rounded-md border border-border px-3 py-2 text-sm leading-6 text-foreground">
+              <div className="max-h-[60dvh] min-h-32 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-well px-4 py-3 text-sm leading-6 text-foreground">
                 {value}
               </div>
             )}

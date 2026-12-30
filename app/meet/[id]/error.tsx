@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { CallPlate, PlateData } from "@/components/meetings/call/status-plate";
 
@@ -15,8 +14,6 @@ export default function MeetError({ error, reset }: { error: Error & { digest?: 
 
   return (
     <CallPlate
-      eyebrow="Meeting"
-      tag={<StatusTag tone="danger">Crashed</StatusTag>}
       title="Something went wrong in the call"
       actions={
         <>
@@ -28,8 +25,8 @@ export default function MeetError({ error, reset }: { error: Error & { digest?: 
         </>
       }
     >
-      <PlateData className="p-3">
-        <p className="break-words font-mono text-xs text-[var(--ink-text)]">
+      <PlateData className="px-4 py-3">
+        <p className="break-words font-mono text-xs text-subtle">
           {detail || "Unknown error"}
           {error.digest ? ` (ref ${error.digest})` : ""}
         </p>

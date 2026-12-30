@@ -74,7 +74,7 @@ export function SpiritWeekRuleGroup({ config, onSaved }: { config: ProgramConfig
       onSave={() => void save({ events }, onSaved, "Spirit Week saved.")}
     >
       <div>
-        <div aria-hidden="true" className={cn(DAY_GRID, "hidden border-b border-border px-4 py-2 @3xl:grid md:px-5")}>
+        <div aria-hidden="true" className={cn(DAY_GRID, "hidden border-b border-border px-4 py-2 @3xl:grid md:px-6")}>
           <span className={COLUMN_LABEL_CLASS}>Date</span>
           <span className={COLUMN_LABEL_CLASS}>Theme</span>
           <span className={COLUMN_LABEL_CLASS}>Brunch filmers</span>
@@ -89,7 +89,7 @@ export function SpiritWeekRuleGroup({ config, onSaved }: { config: ProgramConfig
               const dateError = dayError(index, "date");
               const themeError = dayError(index, "theme");
               return (
-                <li key={index} className={cn(DAY_GRID, "px-4 py-3 md:px-5")}>
+                <li key={index} className={cn(DAY_GRID, "px-4 py-3 md:px-6")}>
                   <label className="col-start-1 row-start-1 flex min-w-0 flex-col gap-1.5">
                     <span className={cn(COLUMN_LABEL_CLASS, "@3xl:sr-only")}>{name} date</span>
                     <Input
@@ -97,7 +97,7 @@ export function SpiritWeekRuleGroup({ config, onSaved }: { config: ProgramConfig
                       value={day.date}
                       onChange={(event) => update(moveSpiritDay(draft, index, event.target.value))}
                       aria-invalid={Boolean(dateError) || undefined}
-                      className="w-full font-mono tabular-nums aria-[invalid=true]:border-danger"
+                      className="w-full aria-[invalid=true]:border-danger"
                     />
                     {dateError ? <InlineError>Pick a date.</InlineError> : null}
                   </label>
@@ -127,7 +127,7 @@ export function SpiritWeekRuleGroup({ config, onSaved }: { config: ProgramConfig
             })}
           </ul>
         )}
-        <div className="border-t border-border px-4 py-3 md:px-5">
+        <div className="border-t border-border px-4 py-3 md:px-6">
           <Button
             type="button"
             variant="outline"
@@ -153,7 +153,7 @@ export function SpiritWeekRuleGroup({ config, onSaved }: { config: ProgramConfig
           id="rule-night-rally"
           value={draft.nightRally}
           onChange={(event) => update({ ...draft, nightRally: event.target.value })}
-          wrapperClassName="w-64 max-w-full"
+          wrapperClassName="w-80 max-w-full"
         >
           <option value="">No night rally</option>
           {draft.days

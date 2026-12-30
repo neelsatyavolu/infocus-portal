@@ -27,7 +27,7 @@ const IGNORED_API_PREFIXES = [
   "/api/teleprompter"
 ];
 
-/** Waits for a burst of writes (autosave, chunked uploads) to finish before refreshing once. */
+/** The first write refreshes at once, so a quick tab switch never shows the old copy; more writes in this time (autosave, chunked uploads) share one refresh at the end. */
 const REFRESH_DELAY_MS = 800;
 
 function requestMethod(input: RequestInfo | URL, init?: RequestInit) {
@@ -62,12 +62,18 @@ export function useRouterCachePurge() {
   useEffect(() => {
     const originalFetch = window.fetch;
     let timer: number | null = null;
+    let again = false;
 
     const scheduleRefresh = () => {
-      if (timer !== null) window.clearTimeout(timer);
+      if (timer === null) router.refresh();
+      else {
+        again = true;
+        window.clearTimeout(timer);
+      }
       timer = window.setTimeout(() => {
         timer = null;
-        router.refresh();
+        if (again) router.refresh();
+        again = false;
       }, REFRESH_DELAY_MS);
     };
 

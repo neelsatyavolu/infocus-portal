@@ -20,6 +20,7 @@ import { ordinal } from "@/src/lib/applications/desk";
 import { formatPacific } from "@/src/lib/applications/format";
 import { cn } from "@/src/lib/utils";
 import type { ApplicationDetail, RoundOverview } from "@/src/server/applications/review";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type Row = RoundOverview["applications"][number];
 type StatusFilter = "all" | "submitted" | "draft" | "mine";
@@ -43,17 +44,12 @@ export function ApplicantsWorkspace({
 
   return (
     <div className="space-y-5">
-      {/* Tabs, the list filter, round tools and the interview sheet share one row. */}
+      {/* Tabs, round tools and the interview sheet share one row; the filter sits on the list it filters. */}
       <Toolbar
         aria-label="Round"
         size="sm"
-        className="justify-between"
-        start={
-          <>
-            <RoundTabs roundId={overview.round.id} tab="applicants" />
-            <StatusFilterChips overview={overview} value={status} onChange={setStatus} />
-          </>
-        }
+        className="justify-between max-sm:[&>*:last-child]:justify-start"
+        start={<RoundTabs roundId={overview.round.id} tab="applicants" />}
         end={
           <>
             <RoundActions overview={overview} />
@@ -71,7 +67,12 @@ export function ApplicantsWorkspace({
         showDetailOnPhone={showDetailOnPhone}
         onBack={() => router.push(base as never)}
         backLabel="All applicants"
-        list={<ApplicantList overview={overview} status={status} selectedId={detail?.application.id ?? null} />}
+        list={
+          <div className="space-y-3">
+            <StatusFilterChips overview={overview} value={status} onChange={setStatus} />
+            <ApplicantList overview={overview} status={status} selectedId={detail?.application.id ?? null} />
+          </div>
+        }
         detail={
           detail ? (
             <ApplicantReview key={detail.application.id} detail={detail} />
@@ -120,9 +121,9 @@ function ApplicantList({ overview, status, selectedId }: { overview: RoundOvervi
   return (
     <nav aria-label="Applicants" className="space-y-3">
       {rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">Nobody matches.</p>
+        <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground">Nobody matches.</p>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+        <ul className="space-y-0.5 rounded-xl bg-card p-2">
           {rows.map((row) => (
             <ApplicantRow
               key={row.id}
@@ -163,19 +164,18 @@ function ApplicantRow({
         aria-current={active ? "page" : undefined}
         scroll={false}
         className={cn(
-          "relative flex min-h-16 flex-col justify-center gap-1 px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-          active ? "bg-[var(--ink-3)]" : "hover:bg-[var(--ink-3)]"
+          "flex min-h-16 flex-col justify-center gap-1 rounded-lg px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          active ? "bg-selected" : "hover:bg-well"
         )}
       >
-        {active ? <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-[var(--brand-green)]" /> : null}
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-medium">{row.name}</span>
           {row.isMock ? <StatusTag size="sm" tone="review">Mock</StatusTag> : null}
           {row.status === "DRAFT" ? <StatusTag size="sm" tone="warning">Draft</StatusTag> : null}
         </span>
-        {facts ? <span className="truncate text-[12px] text-muted-foreground">{facts}</span> : null}
+        {facts ? <span className="truncate text-[13px] text-muted-foreground">{facts}</span> : null}
         {row.status === "SUBMITTED" ? (
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-muted-foreground">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
             {row.picks ? (
               <span title="How many execs picked them">
                 {pickLists.map((list) => `${shortLabel(list.label)} ${row.picks?.[list.key] ?? 0}`).join(" · ")}
@@ -198,6 +198,7 @@ export function RoundActions({ overview }: { overview: RoundOverview }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
+  const [confirmingMocks, setConfirmingMocks] = useState(false);
   const { applications, viewer } = overview;
   const mockCount = applications.filter((row) => row.isMock).length;
 
@@ -238,7 +239,7 @@ export function RoundActions({ overview }: { overview: RoundOverview }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="contents">
       {progress ? <StatusTag spinner>{progress}</StatusTag> : null}
       <a href={`/api/applications/rounds/${overview.round.id}/export`} className={buttonVariants({ variant: "outline", size: "sm" })}>
         <Download aria-hidden />
@@ -272,10 +273,7 @@ export function RoundActions({ overview }: { overview: RoundOverview }) {
               size="sm"
               variant="destructive-quiet"
               disabled={busy}
-              onClick={() => {
-                if (window.confirm(`Remove ${mockCount} mock application${mockCount === 1 ? "" : "s"} (placeholders and exec test copies)?`))
-                  void act(async () => `Removed ${(await send<{ removed: number }>(`/api/applications/rounds/${overview.round.id}/mock`, "DELETE")).removed} mock applications.`);
-              }}
+              onClick={() => setConfirmingMocks(true)}
             >
               <Trash2 aria-hidden />
               Remove mocks
@@ -290,6 +288,14 @@ export function RoundActions({ overview }: { overview: RoundOverview }) {
             <FlaskConical aria-hidden />
             Add mock applicants
           </Button>
+          <ConfirmDialog
+            open={confirmingMocks}
+            onOpenChange={setConfirmingMocks}
+            title={`Remove ${mockCount} mock application${mockCount === 1 ? "" : "s"}?`}
+            description="This removes the placeholders and the test copies execs made."
+            confirmLabel="Remove mocks"
+            onConfirm={() => act(async () => `Removed ${(await send<{ removed: number }>(`/api/applications/rounds/${overview.round.id}/mock`, "DELETE")).removed} mock applications.`)}
+          />
         </>
       ) : null}
     </div>

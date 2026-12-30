@@ -7,6 +7,7 @@ import { Spinner } from "@/components/kit/spinner";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RevealValue } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import { docState, isDocDirty, type DocState } from "./brainstorm-view";
 
@@ -16,8 +17,8 @@ const STATE_TAG: Record<DocState, { tone: "success" | "warning" | "muted"; label
   dirty: { tone: "warning", label: "Unsaved changes" }
 };
 
-/** Phones get 40px controls (and 16px text, so iOS doesn't zoom); 36px from md. */
-const CONTROL = "h-10 md:h-9";
+/** 44px on phones, 38px from md. */
+const CONTROL = "h-control";
 
 /**
  * The brainstorm Google Doc link: a heading-level label with the link's state, the field, then
@@ -66,7 +67,7 @@ export function DocLinkField({
         <h3 className="shrink-0">
           <label
             htmlFor={inputId}
-            className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground"
+            className="text-[13px] font-medium leading-tight text-muted-foreground"
           >
             Brainstorm Google Doc
           </label>
@@ -78,50 +79,52 @@ export function DocLinkField({
           </StatusTag>
         </span>
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Input
-          id={inputId}
-          type="url"
-          inputMode="url"
-          autoComplete="off"
-          spellCheck={false}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${stateId} ${errorId}` : stateId}
-          value={value}
-          onChange={(event) => onDraftChange(event.target.value)}
-          placeholder="https://docs.google.com/document/d/…"
-          disabled={!canEdit}
-          className={cn(CONTROL, "min-w-0 flex-1")}
-        />
-        {hasOpen || canEdit ? (
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
-            {hasOpen ? (
-              <a
-                href={saved}
-                target="_blank"
-                rel="noreferrer"
-                className={cn(buttonVariants({ variant: "outline" }), CONTROL, !canEdit && "col-span-2")}
-              >
-                <ExternalLink aria-hidden />
-                Open
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            ) : null}
-            {canEdit ? (
-              <Button
-                type="submit"
-                variant={!dirty ? "outline" : clearing ? "destructive-quiet" : "default"}
-                disabled={saving}
-                className={cn(CONTROL, !hasOpen && "col-span-2")}
-              >
-                {saving ? <Spinner /> : null}
-                {clearing ? "Remove link" : "Save link"}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
+      <div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Input
+            id={inputId}
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${stateId} ${errorId}` : stateId}
+            value={value}
+            onChange={(event) => onDraftChange(event.target.value)}
+            placeholder="https://docs.google.com/document/d/…"
+            disabled={!canEdit}
+            className={cn(CONTROL, "min-w-0 flex-1")}
+          />
+          {hasOpen || canEdit ? (
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+              {hasOpen ? (
+                <a
+                  href={saved}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(buttonVariants({ variant: "outline" }), CONTROL, !canEdit && "col-span-2")}
+                >
+                  <ExternalLink aria-hidden />
+                  Open
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : null}
+              {canEdit ? (
+                <Button
+                  type="submit"
+                  variant={!dirty ? "outline" : clearing ? "destructive-quiet" : "default"}
+                  disabled={saving}
+                  className={cn(CONTROL, !hasOpen && "col-span-2")}
+                >
+                  {saving ? <Spinner /> : null}
+                  {clearing ? "Remove link" : "Save link"}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        <RevealValue value={error} className="pt-2">{(text) => <InlineError id={errorId}>{text}</InlineError>}</RevealValue>
       </div>
-      {error ? <InlineError id={errorId}>{error}</InlineError> : null}
     </form>
   );
 }

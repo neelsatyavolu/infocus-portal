@@ -7,10 +7,10 @@ function Text({ content }: { content: Inline[] }) {
     <>
       {content.map((part, index) => {
         if (part.type === "strong") return <strong key={index} className="font-semibold text-foreground">{part.text}</strong>;
-        if (part.type === "code") return <code key={index} className="rounded bg-muted px-1 py-0.5 font-mono text-[12.5px]">{part.text}</code>;
+        if (part.type === "code") return <code key={index} className="rounded-sm bg-well px-1 py-0.5 font-mono text-[12.5px]">{part.text}</code>;
         if (part.type === "link") {
           return (
-            <Link key={index} href={part.href as never} className="text-foreground underline underline-offset-2">
+            <Link key={index} href={part.href as never} className="text-accent underline-offset-4 hover:underline">
               {part.text}
             </Link>
           );
@@ -54,13 +54,13 @@ export function EditingHowToView({ markdown }: { markdown: string }) {
     return <p className="text-sm text-muted-foreground">The guide isn&rsquo;t available right now.</p>;
   }
   return (
-    <div className="mx-auto max-w-[72ch] space-y-6">
+    <div className="max-w-[76ch] space-y-4">
       {sections.map((section, index) => (
         <Panel
           key={section.heading?.text ?? `intro-${index}`}
           title={section.heading ? <Text content={section.heading.content} /> : undefined}
           titleAs="h2"
-          bodyClassName="space-y-4 break-words text-[15px] leading-relaxed text-[var(--ink-text)]"
+          bodyClassName="space-y-4 break-words text-[15px] leading-relaxed text-subtle"
         >
           {section.blocks.map((block, blockIndex) => <BlockView key={blockIndex} block={block} />)}
         </Panel>

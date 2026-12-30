@@ -1,7 +1,7 @@
 import { ListRow } from "@/components/kit/list-row";
 import { Panel, PanelLink } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
-import { EmptyLine, HOME_LIST_LIMIT, MoreLink, PanelError } from "@/components/home/executive-list";
+import { EmptyLine, HOME_LIST_CLASS, HOME_LIST_LIMIT, MoreLink, PanelError, RowTitle } from "@/components/home/executive-list";
 import type { LivestreamRow } from "@/components/home/executive-calendar";
 
 /** Livestreams in the next 14 days: when, crew against capacity, and sign-ups to review. */
@@ -23,14 +23,19 @@ export function ExecutiveLivestreamsPanel({ rows, className }: { rows: Livestrea
       ) : rows.length === 0 ? (
         <EmptyLine>No livestreams in the next two weeks.</EmptyLine>
       ) : (
-        <ul aria-label="Upcoming livestreams" className="divide-y divide-border">
+        <ul aria-label="Upcoming livestreams" className={HOME_LIST_CLASS}>
           {shown.map((row) => (
             <ListRow
               key={row.id}
               href="/livestreams"
-              title={row.title}
-              tags={row.pending > 0 ? <StatusTag tone="warning">{`${row.pending} to review`}</StatusTag> : null}
-              meta={<StatusTag tone={row.crew >= row.capacity ? "success" : "neutral"}>{row.openLabel}</StatusTag>}
+              title={<RowTitle>{row.title}</RowTitle>}
+              meta={
+                row.pending > 0 ? (
+                  <StatusTag tone="warning">{`${row.pending} to review`}</StatusTag>
+                ) : (
+                  <StatusTag tone={row.crew >= row.capacity ? "success" : "neutral"}>{row.openLabel}</StatusTag>
+                )
+              }
               subtitle={`${row.when} · crew ${row.crew} of ${row.capacity}`}
             />
           ))}

@@ -44,7 +44,7 @@ function ExtensionDaysInput({
 
 const DAYS_HINT = "0.1–30 days, one decimal (1.5 = 36 hours)";
 
-/** The Days field used by every dialog here: caps label, the input with a "days" suffix, the hint. */
+/** The Days field used by every dialog here: label, the input with a "days" suffix, the hint. */
 export function DaysField({
   id,
   value,
@@ -65,7 +65,7 @@ export function DaysField({
           aria-describedby={`${id}-hint`}
           value={value}
           onChange={onChange}
-          className={cn(fieldClass, "pr-12 font-mono-broadcast tabular-nums")}
+          className={cn(fieldClass, "pr-12")}
         />
         <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
           days

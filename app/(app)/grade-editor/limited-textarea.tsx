@@ -2,15 +2,15 @@
 
 import { cn } from "@/src/lib/utils";
 
-/** "n / 2000" in Geist Mono; amber near the limit, Danger at it. */
+/** "n / 2000"; amber near the limit, Danger at it. */
 export function TextCounter({ length, max, id }: { length: number; max: number; id?: string }) {
   const ratio = length / max;
   return (
     <span
       id={id}
       className={cn(
-        "font-mono-broadcast text-xs tabular-nums",
-        ratio >= 1 ? "text-danger" : ratio >= 0.9 ? "text-[var(--brand-amber)]" : "text-muted-foreground"
+        "text-xs",
+        ratio >= 1 ? "text-danger" : ratio >= 0.9 ? "text-warning" : "text-muted-foreground"
       )}
     >
       {length} / {max}

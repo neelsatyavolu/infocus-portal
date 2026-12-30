@@ -1,10 +1,11 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, type ComponentProps, type RefObject } from "react";
 import { AudioLines } from "lucide-react";
 import type { FollowMode } from "@/src/lib/teleprompter-align";
 import type { VoiceCommandResult } from "@/src/lib/teleprompter-voice-commands";
 import { cn } from "@/src/lib/utils";
 import { SPEECH_MODELS, listMicrophones, type ListenerLevel, type ListenerStatus, type MicChannel } from "./teleprompter-listener";
 import { RecordingSection } from "./teleprompter-recording-panel";
+import { BarStatus } from "./teleprompter-run-status";
 import type { AutoFollowSettings } from "./use-auto-follow";
 import type { PrompterRecordingControls } from "./use-prompter-recording";
 
@@ -19,28 +20,26 @@ export function AutoFollowButton({ on, onToggle }: { on: boolean; onToggle: () =
     <button
       type="button"
       className={cn(
-        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6E3E] pointer-coarse:h-9",
-        on ? "bg-[#0F110F] text-[#DCE2DE] hover:bg-[#252925]" : "text-[#0F110F] hover:bg-black/10"
+        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BB36E] pointer-coarse:h-9",
+        on ? "bg-[#2D322D] text-soft-white" : "text-[#C3CAC5] hover:bg-[#2D322D] hover:text-soft-white"
       )}
       onClick={onToggle}
       aria-pressed={on}
       title="Follow the anchor's voice (F)"
     >
       <AudioLines className="h-4 w-4" aria-hidden />
-      Auto
+      <span className="max-sm:sr-only">Auto</span>
     </button>
   );
 }
 
-const MODE_TAGS: Record<FollowMode | "paused", { label: string; className: string }> = {
-  follow: { label: "Following", className: "bg-[#2BB36E]/35 text-[#073B20]" },
-  paused: { label: "Paused", className: "bg-[#F2A516]/35 text-[#4A2F00]" },
-  hold: { label: "Holding", className: "bg-black/10 text-[#0F110F]" },
-  package: { label: "Package", className: "bg-black/10 text-[#0F110F]" },
-  search: { label: "Searching", className: "bg-[#F2A516]/35 text-[#4A2F00]" }
+const MODE_TAGS: Record<FollowMode | "paused", { label: string; tone: ComponentProps<typeof BarStatus>["tone"] }> = {
+  follow: { label: "Following", tone: "success" },
+  paused: { label: "Paused", tone: "warning" },
+  hold: { label: "Holding", tone: "neutral" },
+  package: { label: "Package", tone: "neutral" },
+  search: { label: "Searching", tone: "warning" }
 };
-
-const TAG_CLASS = "inline-flex h-5 items-center rounded-sm px-2 text-[11px] font-medium uppercase leading-none tracking-[0.11em]";
 
 export function AutoFollowTag({
   status,
@@ -55,37 +54,37 @@ export function AutoFollowTag({
   if (command && status?.phase === "listening") {
     if ("waiting" in command) {
       return (
-        <span className={cn(TAG_CLASS, "bg-[#2BB36E]/20 normal-case tracking-normal text-[#073B20]")} title={`Heard: ${command.heard}`}>
-          Listening for a command…
-        </span>
+        <BarStatus tone="success" title={`Heard: ${command.heard}`}>
+          Listening<span className="max-sm:sr-only"> for a command</span>…
+        </BarStatus>
       );
     }
     return command.ok ? (
-      <span className={cn(TAG_CLASS, "bg-[#2BB36E]/35 normal-case tracking-normal text-[#073B20]")} title="Voice command">
+      <BarStatus tone="success" title="Voice command">
         ✓ {command.label}
-      </span>
+      </BarStatus>
     ) : (
-      <span className={cn(TAG_CLASS, "bg-[#F2A516]/35 normal-case tracking-normal text-[#4A2F00]")} title={`Heard: ${command.heard}`}>
-        ? Didn&apos;t catch that
-      </span>
+      <BarStatus tone="warning" title={`Heard: ${command.heard}`}>
+        Didn&apos;t catch that
+      </BarStatus>
     );
   }
   if (!status || status.phase === "starting") {
-    return <span className={cn(TAG_CLASS, "bg-black/10 text-[#0F110F]")}>Starting</span>;
+    return <BarStatus tone="neutral">Starting</BarStatus>;
   }
   if (status.phase === "loading") {
     const percent = status.progress === null ? "" : ` ${Math.round(status.progress * 100)}%`;
-    return <span className={cn(TAG_CLASS, "bg-black/10 text-[#0F110F]")}>Loading{percent}</span>;
+    return <BarStatus tone="neutral">Loading{percent}</BarStatus>;
   }
   if (status.phase === "error") {
     return (
-      <span className={cn(TAG_CLASS, "bg-[#E5484D]/30 text-[#5C0B0E]")} title={status.message}>
+      <BarStatus tone="danger" title={status.message}>
         Auto failed
-      </span>
+      </BarStatus>
     );
   }
   const tag = MODE_TAGS[mode ?? "follow"];
-  return <span className={cn(TAG_CLASS, tag.className)}>{tag.label}</span>;
+  return <BarStatus tone={tag.tone}>{tag.label}</BarStatus>;
 }
 
 const READY_MS = 1200;
@@ -140,15 +139,15 @@ export function AutoFollowOverlay({ status, onCancel }: { status: ListenerStatus
     >
       <p
         className={cn(
-          "text-[clamp(2.5rem,8vw,6rem)] font-semibold uppercase leading-none tracking-[0.04em]",
-          failed ? "text-[#FF8A8E]" : startingUp ? "text-[#F2A516]" : "text-[#2BB36E]"
+          "text-[clamp(2.5rem,8vw,6rem)] font-semibold leading-none",
+          failed ? "text-[#FF7A8A]" : startingUp ? "text-[#F2A516]" : "text-[#2BB36E]"
         )}
       >
         {heading}
       </p>
-      <p className="max-w-2xl text-[clamp(1rem,2.4vw,1.6rem)] leading-snug text-[#DCE2DE]">{detail}</p>
+      <p className="max-w-2xl text-[clamp(1rem,2.4vw,1.6rem)] leading-snug text-[#C3CAC5]">{detail}</p>
       {status?.phase === "loading" ? (
-        <div className="h-3 w-full max-w-xl overflow-hidden rounded-sm bg-[#252925]" aria-hidden>
+        <div className="h-3 w-full max-w-xl overflow-hidden rounded-full bg-[#2D322D]" aria-hidden>
           <div
             className={cn("h-full bg-[#F2A516] transition-[width] duration-300", progress === null && "w-1/3 animate-pulse")}
             style={progress === null ? undefined : { width: `${Math.round(progress * 100)}%` }}
@@ -159,7 +158,7 @@ export function AutoFollowOverlay({ status, onCancel }: { status: ListenerStatus
         <button
           type="button"
           onClick={onCancel}
-          className="mt-2 inline-flex h-10 items-center rounded-md border border-[#2B302B] px-4 text-sm font-medium text-[#DCE2DE] transition-colors hover:bg-[#252925] hover:text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BB36E]"
+          className="mt-2 inline-flex h-control items-center rounded-md bg-[#232723] px-4 text-sm font-medium text-soft-white transition-colors hover:bg-[#2D322D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BB36E]"
         >
           {failed ? "Close, scroll by hand" : "Cancel, scroll by hand"}
         </button>
@@ -168,9 +167,9 @@ export function AutoFollowOverlay({ status, onCancel }: { status: ListenerStatus
   );
 }
 
-const LABEL_CLASS = "text-[11px] font-medium uppercase tracking-[0.11em] text-[#DCE2DE]";
+const LABEL_CLASS = "text-[13px] font-medium text-[#C3CAC5]";
 const SELECT_CLASS =
-  "mt-1.5 h-8 w-full min-w-0 rounded-md border border-[#2B302B] bg-[#252925] px-2 text-xs text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BB36E] pointer-coarse:h-10";
+  "mt-1.5 h-8 w-full min-w-0 rounded-md bg-[#2D322D] px-2 text-[13px] text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BB36E] pointer-coarse:h-10";
 const METER_FLOOR_DB = -70;
 
 function meterPercent(db: number) {
@@ -187,7 +186,7 @@ function LevelMeter({ levelRef }: { levelRef: RefObject<ListenerLevel | null> })
 
   return (
     <div className="mt-3">
-      <div className="relative h-2 overflow-hidden rounded-sm bg-[#252925]" aria-hidden>
+      <div className="relative h-2 overflow-hidden rounded-full bg-[#2D322D]" aria-hidden>
         <div
           className={cn("h-full transition-[width] duration-100", level?.speaking ? "bg-[#2BB36E]" : "bg-[#6b736e]")}
           style={{ width: `${level ? meterPercent(level.db) : 0}%` }}
@@ -197,7 +196,7 @@ function LevelMeter({ levelRef }: { levelRef: RefObject<ListenerLevel | null> })
       {level?.clipping ? (
         <p className="mt-1 text-xs text-[#F2A516]">Too loud: the sound is distorting. Turn down the board&apos;s output to this computer.</p>
       ) : (
-        <p className="mt-1 text-xs text-[#DCE2DE]">{level ? (level.speaking ? "Hearing speech" : "Quiet") : "Not listening"}</p>
+        <p className="mt-1 text-xs text-[#C3CAC5]">{level ? (level.speaking ? "Hearing speech" : "Quiet") : "Not listening"}</p>
       )}
     </div>
   );
@@ -252,9 +251,9 @@ export function AutoFollowSettingsSection({
   }, [listening]);
 
   return (
-    <div className="border-t border-[#2B302B] p-3">
+    <div className="px-4 pb-4 pt-2">
       <p className={LABEL_CLASS}>Auto follow</p>
-      <p className={cn("mt-1.5 text-xs leading-snug", status?.phase === "error" && enabled ? "text-[#FF8A8E]" : "text-[#DCE2DE]")}>
+      <p className={cn("mt-1.5 text-xs leading-snug", status?.phase === "error" && enabled ? "text-[#FF7A8A]" : "text-[#C3CAC5]")}>
         {statusLine(status, enabled)}
       </p>
       <label className="mt-3 block">
@@ -318,10 +317,10 @@ export function AutoFollowSettingsSection({
         </select>
       </label>
       {enabled ? <LevelMeter levelRef={levelRef} /> : null}
-      <p className="mt-2 text-xs leading-snug text-[#DCE2DE]">
+      <p className="mt-2 text-xs leading-snug text-[#C3CAC5]">
         Click a word to follow from there. Any key or arrow takes over by hand.
       </p>
-      <p className="mt-2 text-xs leading-snug text-[#DCE2DE]">
+      <p className="mt-2 text-xs leading-snug text-[#C3CAC5]">
         Voice: say <span className="text-soft-white">“Teleprompter, …”</span> go to the top · go to the second announcement · go
         to A3 / the closing · go to spirit week · next · back · line back · pause · resume · undo
       </p>

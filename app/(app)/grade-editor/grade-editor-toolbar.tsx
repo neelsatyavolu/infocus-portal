@@ -143,7 +143,7 @@ export function GradeEditorToolbar({
           size="touch"
           className="min-w-0 flex-1 md:max-w-72"
         />
-        <SortSelect value={sortBy} onChange={onSortChange} size="touch" className="w-36 shrink-0 max-md:hidden" />
+        <SortSelect value={sortBy} onChange={onSortChange} size="touch" className="w-40 shrink-0 max-md:hidden lg:w-36" />
         <span className="flex shrink-0 md:hidden">
           <ActionMenu label="Sort and table actions" items={phoneMenu} variant="outline" className="h-10 w-10" />
         </span>

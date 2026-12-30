@@ -1,24 +1,22 @@
 /**
  * Control heights for the Announcements hub, so every control in one row matches.
- * 40px on phones and on touch screens (iPads included, DESIGN.md §10 touch targets),
- * otherwise 36px in toolbars and 32px in section and card rows.
- * `pointer-coarse:` is emitted after the breakpoints, so it wins over `md:` on touch screens.
+ * full height in toolbars, small in section and card rows except on touch screens.
  */
-export const TOOLBAR_CONTROL = "h-10 md:h-9 pointer-coarse:h-10";
-export const ROW_CONTROL = "h-10 md:h-8 pointer-coarse:h-10";
+export const TOOLBAR_CONTROL = "h-control";
+export const ROW_CONTROL = "h-control-sm pointer-coarse:h-control";
 
 /**
  * The PA editor with its rail beside it. The rail starts at xl, so the editor keeps the width on
  * tablets and small laptops (the full sidebar is open from lg); below xl there is no rail and the
  * page header says who is on the mic.
  */
-export const HUB_RAIL_GRID = "grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_17rem]";
+export const HUB_RAIL_GRID = "grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_17rem]";
 /** The PA rail's sticky offset, below the app header. */
 export const HUB_RAIL_STICKY = "xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)]";
 
 /** The Days index leaves a readable column for posts. */
 export const FEED_RAIL_GRID =
-  "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_15rem]";
+  "grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]";
 export const FEED_RAIL_STICKY = "lg:sticky lg:top-[calc(var(--app-header-h,0px)+2rem)]";
 
 /**

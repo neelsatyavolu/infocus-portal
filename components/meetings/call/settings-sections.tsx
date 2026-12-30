@@ -38,15 +38,15 @@ function VoiceIsolationEngineNote() {
   const engine = useSyncExternalStore(subscribeVoiceIsolationEngine, getVoiceIsolationEngine, () => "off" as const);
   if (engine !== "browser") return null;
   return (
-    <p className="-mt-1 text-xs text-muted-foreground">Voice isolation: using your browser&rsquo;s noise suppression on this device</p>
+    <p className="-mt-1 text-[13px] text-muted-foreground">Voice isolation: using your browser&rsquo;s noise suppression on this device</p>
   );
 }
 
-/** A caps label, then the section's fields 16px apart (the same recipe in the dialog and the pre-join popover). */
+/** A heading, then the section's fields 16px apart (the same recipe in the dialog and the pre-join popover). */
 export function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="grid content-start gap-4">
-      <h3 className="border-b border-[var(--ink-4)] pb-2 text-[11px] font-medium uppercase leading-none tracking-[0.11em] text-muted-foreground">
+      <h3 className="text-base font-semibold text-foreground">
         {title}
       </h3>
       {children}
@@ -59,7 +59,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <div className="grid gap-1.5">
       <Label className="text-sm text-foreground">{label}</Label>
       {children}
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-[13px] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -83,7 +83,7 @@ export function AudioSettings({ media, showMeter = true }: { media: LocalMedia; 
       <DevicePicker label="Microphone" kind="mic" device={media.mic} />
       <SpeakerPicker value={media.speakerId} onChange={media.setSpeakerId} />
       {showMeter ? (
-        <div className="flex min-h-9 items-center gap-3 rounded-md bg-[var(--ink-3)] px-3 text-xs text-muted-foreground">
+        <div className="flex min-h-control items-center gap-3 rounded-lg bg-well px-3 text-[13px] text-muted-foreground">
           <LevelMeter track={micTrack} />
           <span>{micTestLabel(media.audioOn)}</span>
         </div>
@@ -94,7 +94,7 @@ export function AudioSettings({ media, showMeter = true }: { media: LocalMedia; 
         checked={media.settings.chimes}
         onChange={(chimes) => media.updateSettings({ chimes })}
       />
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
         <Info className="h-3.5 w-3.5 shrink-0" aria-hidden /> High quality audio (Opus, 64 kbps).
       </p>
     </SettingsSection>
@@ -112,7 +112,7 @@ function CameraPreview({ media }: { media: LocalMedia }) {
   const camera$ = useMemo(() => (show ? media.camera.localMonitorTrack$ : NEVER), [show, media.camera]);
   const track = useObservableTrack(camera$);
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-md bg-[var(--ink-3)]">
+    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-well">
       {show && track ? (
         <VideoView track={track} mirror={media.settings.mirror} />
       ) : (
@@ -158,7 +158,7 @@ export function VideoSettings({
           <Field label="Receive quality">
             <Segmented label="Receive quality" value={settings.receiveQuality} options={RECEIVE} onChange={(receiveQuality) => updateSettings({ receiveQuality })} />
           </Field>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             Estimate: about {estimateGbPerHour(people, settings.receiveQuality)} GB per hour in a {people}-person call.
           </p>
         </>

@@ -40,7 +40,7 @@ export const HolidayRunBar = memo(function HolidayRunBar({
 
   return (
     <div
-      className="relative hidden min-h-12 bg-background @min-[50rem]:grid"
+      className="relative hidden min-h-12 bg-card @min-[50rem]:grid"
       style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
     >
       {days.map((day, index) => {
@@ -58,19 +58,19 @@ export const HolidayRunBar = memo(function HolidayRunBar({
             onClick={(event) => onSelect(day.dateKey, event.detail === 0)}
             style={{ gridColumnStart: index + 1 }}
             className={cn(
-              "relative row-start-1 min-w-0 transition-colors hover:bg-[var(--ink-3)]",
+              "relative row-start-1 min-w-0 transition-colors hover:bg-well",
               "after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring",
-              selected ? "bg-[var(--ink-3)] outline-2 -outline-offset-2 outline-[var(--brand-green)]" : "outline-none"
+              "outline-none", selected && "bg-selected hover:bg-selected"
             )}
           />
         );
       })}
       {/* Drawn once over the day columns; clicks pass through to the day under the pointer. */}
       <div aria-hidden className="pointer-events-none relative col-span-full row-start-1 flex min-w-0 items-start gap-2 p-3">
-        <span className="flex h-6 shrink-0 items-center px-1 text-sm font-semibold leading-none tabular-nums text-foreground">
+        <span className="flex h-6 shrink-0 items-center text-lg font-semibold leading-none text-foreground">
           {Number(first.dateKey.slice(8))}–{Number(last.dateKey.slice(8))}
         </span>
-        <span className="min-w-0 truncate text-[13px] font-semibold leading-6 text-muted-foreground">{label}</span>
+        <span className="min-w-0 truncate text-[13px] leading-6 text-muted-foreground">{label}</span>
         {failed ? (
           <span className="flex h-6 shrink-0 items-center">
             <StatusTag tone="danger">Not saved</StatusTag>

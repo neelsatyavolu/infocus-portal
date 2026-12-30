@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { noticeOnce } from "@/components/season-notice";
 import { useMediaQuery } from "@/components/kit/remembered-state";
 import { unlockSpookySounds } from "@/components/halloween/spooky-sounds";
 import { isRunModeOpen } from "@/src/lib/run-mode-signal";
@@ -104,17 +105,6 @@ function bump(field: "gifts" | "treats"): number {
   const total = prefs[field] + 1;
   writeChristmasPrefs({ ...prefs, [field]: total });
   return total;
-}
-
-/** Shows a toast once per browser per `value`, if storage works. */
-function once(key: string, value: string, show: () => void) {
-  try {
-    if (window.localStorage.getItem(key) === value) return;
-    window.localStorage.setItem(key, value);
-  } catch {
-    return;
-  }
-  show();
 }
 
 /** The number to show: the synced total once the server has answered (plus what's unsent), else this browser's own. */
@@ -365,13 +355,14 @@ function Christmas({ canSummonDelivery }: { canSummonDelivery: boolean }) {
     const now = new Date();
     const today = now.toDateString();
     if (isChristmasEve(now)) {
-      once(COUNTDOWN_KEY, today, () => toast("It's Christmas Eve 🎄", { description: "Santa's sleigh is out tonight. Type s-a-n-t-a to see where he is." }));
-    } else if (isChristmasDay(now)) {
-      once(COUNTDOWN_KEY, today, () => toast("Merry Christmas from InFocus 🎁", { description: "Thanks for everything you made this year." }));
-    } else {
-      const days = daysUntilChristmas(now);
-      if (days > 0) once(COUNTDOWN_KEY, today, () => toast(sleeps(days), { description: "Catch presents while you wait. They pile up under the tree." }));
+      return noticeOnce(COUNTDOWN_KEY, today, () => toast("It's Christmas Eve 🎄", { description: "Santa's sleigh is out tonight. Type s-a-n-t-a to see where he is." }));
     }
+    if (isChristmasDay(now)) {
+      return noticeOnce(COUNTDOWN_KEY, today, () => toast("Merry Christmas from InFocus 🎁", { description: "Thanks for everything you made this year." }));
+    }
+    const days = daysUntilChristmas(now);
+    if (days <= 0) return;
+    return noticeOnce(COUNTDOWN_KEY, today, () => toast(sleeps(days), { description: "Catch presents while you wait. They pile up under the tree." }));
   }, []);
 
   const burst = useCallback(

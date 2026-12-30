@@ -101,13 +101,9 @@ export function withSavedNotes(payload: MembersPayload, saved: NoteMap): Members
   };
 }
 
-export function cycleCode(cycleNumber: number) {
-  return String(cycleNumber).padStart(2, "0");
-}
-
-/** "General" or "Cycle 03". */
+/** "General" or "Cycle 3". */
 export function tabTitle(cycleNumber: number) {
-  return cycleNumber === MEMBER_GENERAL_CYCLE_NUMBER ? "General" : `Cycle ${cycleCode(cycleNumber)}`;
+  return cycleNumber === MEMBER_GENERAL_CYCLE_NUMBER ? "General" : `Cycle ${cycleNumber}`;
 }
 
 /** The tabs (General = 0, then cycles) on which this member has a note, in the order given. */
@@ -115,14 +111,14 @@ export function tabsWithNotes(notes: NoteMap, memberId: string, tabs: number[]) 
   return tabs.filter((tab) => (notes[memberNoteKey(memberId, tab)] ?? "").trim().length > 0);
 }
 
-/** What the roster's coverage squares say, for screen readers. */
+/** What the roster's coverage dots say, for screen readers. */
 export function coverageLabel(tabsWithNote: number[]) {
   return tabsWithNote.length === 0 ? "No notes yet" : `Notes: ${tabsWithNote.map(tabTitle).join(", ")}`;
 }
 
-/** "No notes for Cycle 02, 04." */
+/** "No notes for Cycle 2, 4." */
 export function missingCyclesText(cycleNumbers: number[]) {
-  return `No notes for Cycle ${cycleNumbers.map(cycleCode).join(", ")}.`;
+  return `No notes for Cycle ${cycleNumbers.join(", ")}.`;
 }
 
 /** Header context for the active tab (copy kept from the old page). */

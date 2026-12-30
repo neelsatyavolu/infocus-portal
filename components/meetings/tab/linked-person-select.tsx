@@ -24,7 +24,7 @@ export function LinkedPersonSelect({
   disabled?: boolean;
   /** Accessible name when there's no visible label (the invite list rows). */
   label?: string;
-  /** Height and width; the trigger is h-9 and full width by default. */
+  /** Height and width; the trigger is field height and full width by default. */
   className?: string;
 }) {
   return (
@@ -36,7 +36,7 @@ export function LinkedPersonSelect({
       <SelectTrigger
         id={id}
         aria-label={label}
-        className={cn("h-9 w-full focus:ring-0 focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]", className)}
+        className={cn("w-full focus:ring-0 focus-visible:ring-2 focus-visible:ring-ring", className)}
       >
         <SelectValue placeholder={people ? "Not linked" : "Loading…"} />
       </SelectTrigger>

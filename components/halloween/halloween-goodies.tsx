@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { noticeOnce } from "@/components/season-notice";
 import { useMediaQuery } from "@/components/kit/remembered-state";
 import {
   isHalloweenDay,
@@ -248,14 +249,9 @@ function Haunting() {
   useEffect(() => {
     const now = new Date();
     if (!isHalloweenDay(now)) return;
-    try {
-      const today = now.toDateString();
-      if (window.localStorage.getItem(GREETED_KEY) === today) return;
-      window.localStorage.setItem(GREETED_KEY, today);
-    } catch {
-      return;
-    }
-    toast("Happy Halloween from InFocus 🎃", { description: "Watch for pumpkins. Type b-o-o or t-r-e-a-t if you dare." });
+    return noticeOnce(GREETED_KEY, now.toDateString(), () =>
+      toast("Happy Halloween from InFocus 🎃", { description: "Watch for pumpkins. Type b-o-o or t-r-e-a-t if you dare." })
+    );
   }, []);
 
   // Secrets: "boo" bursts ghosts, "treat" showers candy, "trick" shakes the page, Konami rains pumpkins.

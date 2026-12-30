@@ -66,14 +66,14 @@ export function SlackInviteSetting({ configuration }: { configuration: AdminConf
                 disabled={saving}
                 className="min-w-0 flex-1"
               />
-              <Button type="submit" variant="outline" disabled={!dirty || saving}>
+              <Button type="submit" variant="outline" className="h-field" disabled={!dirty || saving}>
                 {saving ? "Saving…" : "Save"}
               </Button>
             </form>
           ) : state === "error" ? (
             <p className="text-[13px] text-danger">Couldn&apos;t load the Slack invite.</p>
           ) : (
-            <Skeleton className="h-9 w-full sm:w-80 @4xl:w-[26rem]" />
+            <Skeleton className="h-field w-full sm:w-80 @4xl:w-[26rem]" />
           )}
         </SettingsRow>
       </SettingsPanel>

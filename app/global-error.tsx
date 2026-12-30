@@ -36,12 +36,12 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
               type="button"
               onClick={reset}
               style={{
-                height: 36,
+                height: 40,
                 padding: "0 16px",
                 border: 0,
-                borderRadius: 6,
-                background: "#0B6E3E",
-                color: "#ECEFEA",
+                borderRadius: 10,
+                background: "#ECEFEA",
+                color: "#0F110F",
                 font: "inherit",
                 fontSize: 14,
                 fontWeight: 500,
@@ -54,18 +54,18 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             <a
               href="/"
               style={{
-                height: 36,
+                height: 40,
                 padding: "0 16px",
                 display: "inline-flex",
                 alignItems: "center",
-                border: "1px solid #6B726D",
-                borderRadius: 6,
+                background: "#262B28",
+                borderRadius: 10,
                 color: "#ECEFEA",
                 fontSize: 14,
                 textDecoration: "none"
               }}
             >
-              Go home
+              Back home
             </a>
           </div>
         </main>

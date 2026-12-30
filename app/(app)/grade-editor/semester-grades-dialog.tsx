@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Download, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Spinner } from "@/components/kit/spinner";
-import { StatusTag } from "@/components/kit/status-tag";
+import { RevealValue } from "@/components/kit/motion";
+import { cn } from "@/src/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
@@ -31,31 +32,31 @@ function points(value: number | null, possible?: number | null) {
 
 function SavedGradesTable({ saved }: { saved: SemesterGrades }) {
   return (
-    <div className="max-h-[50vh] overflow-auto rounded-md border">
+    <div className="max-h-[50vh] overflow-auto rounded-lg bg-well">
       <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-card text-left text-xs text-muted-foreground">
+        <thead className="sticky top-0 bg-well text-left text-[13px] text-muted-foreground">
           <tr>
-            <th className="px-3 py-2 font-medium">Student</th>
-            <th className="px-3 py-2 text-right font-medium">Final</th>
+            <th className="whitespace-nowrap px-3 py-2 font-medium">Student</th>
+            <th className="whitespace-nowrap px-3 py-2 text-right font-medium">Final</th>
             {saved.cycles.map((cycle) => (
-              <th key={cycle.cycleNumber} className="px-3 py-2 text-right font-medium">{`Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`}</th>
+              <th key={cycle.cycleNumber} className="whitespace-nowrap px-3 py-2 text-right font-medium">{`Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`}</th>
             ))}
-            <th className="px-3 py-2 text-right font-medium">Check-ins</th>
-            <th className="px-3 py-2 text-right font-medium">Participation</th>
+            <th className="whitespace-nowrap px-3 py-2 text-right font-medium">Check-ins</th>
+            <th className="whitespace-nowrap px-3 py-2 text-right font-medium">Participation</th>
           </tr>
         </thead>
-        <tbody className="tabular-nums">
+        <tbody>
           {saved.students.map((student) => (
             <tr key={student.userId} className="border-t">
-              <td className="px-3 py-2">{student.name}</td>
-              <td className="px-3 py-2 text-right">
+              <td className="whitespace-nowrap px-3 py-2">{student.name}</td>
+              <td className="whitespace-nowrap px-3 py-2 text-right font-mono-broadcast text-[13px] tabular-nums">
                 {student.percentage === null ? "—" : `${student.percentage.toFixed(1)}% ${student.letter ?? ""}`}
               </td>
               {saved.cycles.map((cycle, index) => (
-                <td key={cycle.cycleNumber} className="px-3 py-2 text-right">{points(student.finalCutPoints[index] ?? null)}</td>
+                <td key={cycle.cycleNumber} className="whitespace-nowrap px-3 py-2 text-right font-mono-broadcast text-[13px] tabular-nums">{points(student.finalCutPoints[index] ?? null)}</td>
               ))}
-              <td className="px-3 py-2 text-right">{points(student.checkInPoints, student.checkInPossible)}</td>
-              <td className="px-3 py-2 text-right">{points(student.participationEarned, student.participationPossible)}</td>
+              <td className="whitespace-nowrap px-3 py-2 text-right font-mono-broadcast text-[13px] tabular-nums">{points(student.checkInPoints, student.checkInPossible)}</td>
+              <td className="whitespace-nowrap px-3 py-2 text-right font-mono-broadcast text-[13px] tabular-nums">{points(student.participationEarned, student.participationPossible)}</td>
             </tr>
           ))}
         </tbody>
@@ -113,21 +114,22 @@ export function SemesterGradesButton() {
 
   return (
     <>
-      <Button type="button" variant="outline" onClick={() => setOpen(true)} disabled={!state}>
+      <Button type="button" variant="outline" onClick={() => setOpen(true)} disabled={!state} title={state?.locked ? "Finalized: grade edits are locked" : undefined}>
         {state?.locked ? <Lock aria-hidden /> : null}
         {label}
-        {state?.locked ? <StatusTag tone="success" size="sm">Finalized</StatusTag> : null}
+        {state?.locked ? <span className="sr-only">, finalized</span> : null}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-4xl">
+        <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle>{label}</DialogTitle>
             <DialogDescription>
               Final grades count the portfolio as 100%. Schoology has the real portfolio score.
             </DialogDescription>
           </DialogHeader>
+          <div className="min-w-0">
           {resetSemester ? null : (
-            <label className="flex items-start justify-between gap-4 rounded-md border p-3">
+            <label className="flex items-start justify-between gap-4 rounded-lg bg-well p-4">
               <span className="space-y-1">
                 <span className="block text-sm font-medium">{`S${term} grades are finalized`}</span>
                 <span className="block text-sm text-muted-foreground">
@@ -137,8 +139,9 @@ export function SemesterGradesButton() {
               {busy ? <Spinner /> : <Switch checked={state?.locked ?? false} onCheckedChange={setFinalized} disabled={!state} aria-label={`S${term} grades are finalized`} />}
             </label>
           )}
-          {saved ? (
-            <div className="space-y-3">
+          <RevealValue value={saved} className={cn("space-y-3", !resetSemester && "pt-5")}>
+            {(saved) => (
+              <>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm text-muted-foreground">{savedLine(saved)}</p>
                 <a href="/api/grades/semester?format=csv" download className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -147,8 +150,10 @@ export function SemesterGradesButton() {
                 </a>
               </div>
               <SavedGradesTable saved={saved} />
-            </div>
-          ) : null}
+              </>
+            )}
+          </RevealValue>
+          </div>
         </DialogContent>
       </Dialog>
     </>

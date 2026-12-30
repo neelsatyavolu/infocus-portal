@@ -54,7 +54,7 @@ export function GradesOverview({
   const livestreamHours = gradebook?.livestreamHours ?? 0;
   const requiredHours = gradebook?.requiredLivestreamHours ?? livestreamRequiredHours(policy);
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <GradeBand estimated={estimated} packageTotals={packageTotals} otherTotals={otherTotals} weeks={weeks} />
 
       <div className={OVERVIEW_GRID_CLASS}>
@@ -89,10 +89,10 @@ export function GradesOverview({
 }
 
 /**
- * One card split by hairlines: the estimated grade, then Packages, Participation and Other
+ * One card: the estimated grade, then Packages, Participation and Other
  * (livestream + portfolio), with the same totals the screen has always shown. 2×2 from sm, four
  * across only from xl (the sidebar takes 240px at lg). Only real grade categories carry a weight;
- * Other is a grouping (livestream counts in Packages, the portfolio weight is in the plate line).
+ * Other is a grouping (livestream counts in Packages, the portfolio weight is in the header line).
  */
 function GradeBand({
   estimated,
@@ -109,7 +109,7 @@ function GradeBand({
   const participation = estimated?.participation ?? { earned: 0, possible: 0 };
   const gradedWeeks = weeks.filter((week) => week.graded).length;
   return (
-    <section aria-labelledby="grades-band-title" className="overflow-hidden rounded-md border border-border bg-card">
+    <section aria-labelledby="grades-band-title" className="rounded-xl bg-card">
       <h2 id="grades-band-title" className="sr-only">
         Estimated grade
       </h2>

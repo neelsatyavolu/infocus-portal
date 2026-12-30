@@ -2,15 +2,16 @@ import type { ReactNode } from "react";
 import { CircleAlert, CircleCheck, Info } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import type { FormStatus } from "@/components/equipment/equipment-api";
+import { HeldReveal } from "@/components/equipment/held-reveal";
 import { cn } from "@/src/lib/utils";
 
 const TONE = {
   error: { tone: "danger", icon: CircleAlert, text: "text-danger" },
-  success: { tone: "success", icon: CircleCheck, text: "text-[var(--brand-green)]" },
+  success: { tone: "success", icon: CircleCheck, text: "text-accent" },
   info: { tone: "neutral", icon: Info, text: "text-muted-foreground" }
 } as const;
 
-/** A form or action message as the kit banner: icon + words, never color alone (DESIGN.md §10). */
+/** A form or action message as the kit banner: icon + words, never color alone. It folds in and out. */
 export function StatusAlert({
   status,
   onDismiss,
@@ -24,12 +25,13 @@ export function StatusAlert({
   compact?: boolean;
   className?: string;
 }) {
-  if (!status?.text) return null;
-  const style = TONE[status.type];
+  const style = TONE[status?.type ?? "info"];
   return (
-    <Alert tone={style.tone} icon={style.icon} onDismiss={onDismiss} action={action} compact={compact} className={className}>
-      {status.text}
-    </Alert>
+    <HeldReveal open={Boolean(status?.text)}>
+      <Alert tone={style.tone} icon={style.icon} onDismiss={onDismiss} action={action} compact={compact} className={className}>
+        {status?.text}
+      </Alert>
+    </HeldReveal>
   );
 }
 

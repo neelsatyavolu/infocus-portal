@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TABLE_CHROME } from "@/components/kit/data-table";
 import { StatusTag } from "@/components/kit/status-tag";
 import { MoveTag } from "@/components/thanksgiving/harvest-board";
 import { CHRISTMAS_GAME, CHRISTMAS_KINDS, type ChristmasDisqualifiedEntry, type ChristmasKind, type ChristmasRankedEntry } from "@/src/lib/christmas-board";
@@ -39,21 +40,21 @@ export function ChristmasBoard({
 }) {
   const kinds = compact ? [] : CHRISTMAS_KINDS;
   return (
-    <div className="overflow-x-auto border border-border bg-card">
-      <table className="w-full min-w-0 text-sm">
+    <div className={cn("overflow-x-auto", compact ? "rounded-lg bg-well" : "rounded-xl bg-card")}>
+      <table className={cn(TABLE_CHROME, "[&_tbody_tr:hover]:bg-transparent", !compact && "md:[&_td:first-child]:pl-6 md:[&_td:last-child]:pr-6 md:[&_th:first-child]:pl-6 md:[&_th:last-child]:pr-6")}>
         <thead>
-          <tr className="border-b border-border bg-[var(--ink-3)] text-left text-[11px] uppercase tracking-[0.11em] text-muted-foreground">
-            <th scope="col" className="w-12 px-3 py-2 font-medium">
+          <tr>
+            <th scope="col" className="w-14">
               #
             </th>
-            <th scope="col" className="px-3 py-2 font-medium">
+            <th scope="col">
               Name
             </th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">
+            <th scope="col" className="text-right!">
               Points
             </th>
             {kinds.map((kind) => (
-              <th key={kind} scope="col" className="px-3 py-2 text-right font-medium">
+              <th key={kind} scope="col" className="text-right!">
                 <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                   <KindIcon kind={kind} />
                   {CHRISTMAS_GAME.labels[kind]}
@@ -62,20 +63,20 @@ export function ChristmasBoard({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody>
           {rows.map((row) => {
             const mine = row.userId === viewerId;
             return (
-              <tr key={row.userId} className={cn(mine && "bg-[var(--brand-green)]/10")} aria-current={mine ? "true" : undefined}>
-                <td className={cn(NUMBER, "px-3 py-2 text-muted-foreground")}>{row.rank}</td>
-                <td className="min-w-32 max-w-[16rem] break-words px-3 py-3 font-medium text-foreground">
+              <tr key={row.userId} className={cn(mine && "bg-selected hover:bg-selected!")} aria-current={mine ? "true" : undefined}>
+                <td className={cn(NUMBER, "text-muted-foreground")}>{row.rank}</td>
+                <td className="min-w-32 max-w-[16rem] break-words font-medium text-foreground md:min-w-52">
                   {row.name}
                   {mine ? <span className="ml-2 text-xs font-normal text-muted-foreground">You</span> : null}
                   <MoveTag move={moves?.[row.userId]} />
                 </td>
-                <td className={cn(NUMBER, "px-3 py-2 text-right text-foreground")}>{row.total}</td>
+                <td className={cn(NUMBER, "text-right text-foreground")}>{row.total}</td>
                 {kinds.map((kind) => (
-                  <td key={kind} className={cn(NUMBER, "px-3 py-2 text-right text-[var(--ink-text)]")}>
+                  <td key={kind} className={cn(NUMBER, "text-right text-subtle")}>
                     {row[kind]}
                   </td>
                 ))}
@@ -84,11 +85,11 @@ export function ChristmasBoard({
           })}
           {disqualified.map((row) => (
             <tr key={row.userId} className="text-muted-foreground">
-              <td className={cn(NUMBER, "px-3 py-2")}>
+              <td className={NUMBER}>
                 <span aria-hidden>–</span>
                 <span className="sr-only">Not ranked</span>
               </td>
-              <td className="max-w-[16rem] px-3 py-2">
+              <td className="max-w-[16rem]">
                 <span className="flex min-w-0 items-center gap-2">
                   <span className="truncate">{row.name}</span>
                   {row.userId === viewerId ? <span className="text-xs">You</span> : null}
@@ -97,9 +98,9 @@ export function ChristmasBoard({
                   </StatusTag>
                 </span>
               </td>
-              <td className={cn(NUMBER, "px-3 py-2 text-right line-through")}>{row.total}</td>
+              <td className={cn(NUMBER, "text-right line-through")}>{row.total}</td>
               {kinds.map((kind) => (
-                <td key={kind} className={cn(NUMBER, "px-3 py-2 text-right line-through")}>
+                <td key={kind} className={cn(NUMBER, "text-right line-through")}>
                   {row[kind]}
                 </td>
               ))}

@@ -26,21 +26,14 @@ export default async function AnnouncementsPage() {
   return (
     <div className="route-enter space-y-6">
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow={
-          <>
-            <Megaphone className="size-4" aria-hidden />
-            Slack · #announcements
-          </>
-        }
         title="Announcements"
         description={
           postCount > 0 ? (
             <>
-              <span className="font-mono-broadcast tabular-nums">{postCount}</span> {postCount === 1 ? "post" : "posts"} across {days.length} {days.length === 1 ? "day" : "days"}
+              {postCount} {postCount === 1 ? "post" : "posts"} across {days.length} {days.length === 1 ? "day" : "days"} from #announcements in Slack
             </>
           ) : (
-            "Posts from the class Slack channel."
+            "Posts from #announcements in the class Slack."
           )
         }
         actions={
@@ -65,7 +58,7 @@ export default async function AnnouncementsPage() {
           <NewPostsMarker newestTs={items[0]?.ts ?? null} />
         </div>
       ) : error ? null : (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <EmptyState
             size="page"
             icon={Megaphone}

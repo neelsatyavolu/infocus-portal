@@ -17,7 +17,7 @@ import type { DashboardActivityEntry, DashboardUpNext } from "@/src/server/dashb
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 function EmptyBox({ children }: { children: ReactNode }) {
-  return <div className="flex min-h-48 items-center justify-center rounded-md border border-border bg-card">{children}</div>;
+  return <div className="flex min-h-48 items-center justify-center rounded-xl bg-card">{children}</div>;
 }
 
 /**

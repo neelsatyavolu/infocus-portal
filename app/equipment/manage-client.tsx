@@ -5,14 +5,14 @@ import { RefreshCw } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { ErrorState } from "@/components/kit/empty-state";
 import { useRememberedState } from "@/components/kit/remembered-state";
-import { StatusTag } from "@/components/kit/status-tag";
 import { ViewTabPanel, ViewTabs } from "@/components/kit/view-tabs";
 import { PageHeader } from "@/components/page-header";
+import { IconButton } from "@/components/kit/icon-button";
 import { Button } from "@/components/ui/button";
 import { errorText, readJson, sendJson, type FormStatus } from "@/components/equipment/equipment-api";
 import { formatTime, isOverdueItem } from "@/components/equipment/equipment-status";
+import { HeldReveal } from "@/components/equipment/held-reveal";
 import { StatusAlert } from "@/components/equipment/status-alert";
-import { cn } from "@/src/lib/utils";
 import { ManageInventory } from "./_components/manage-inventory";
 import { ManageOut } from "./_components/manage-out";
 import { ManageRequests } from "./_components/manage-requests";
@@ -95,7 +95,7 @@ export default function EquipmentManageClient() {
     if (!visited.has(resource)) return null;
     if (error && !data.loaded[resource] && resource !== "settings") {
       return (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <ErrorState message={error} onRetry={() => retry(resource)} busy={data.loading[resource]} />
         </div>
       );
@@ -108,26 +108,29 @@ export default function EquipmentManageClient() {
   const bannerError = data.errors[tab] && (data.loaded[tab] || tab === "settings") ? data.errors[tab] : null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
-        eyebrow="Equipment"
-        status={data.updatedAt ? <StatusTag tone="muted">{`Updated ${formatTime(data.updatedAt)}`}</StatusTag> : null}
         title="Manage"
         description="Requests, gear that's out, inventory and managers."
-        actions={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setMessage(null);
-              // The open tab plus Out and Requests, so the tab badges are fresh too.
-              data.refresh(tab);
-            }}
-            disabled={refreshing || busy}
-          >
-            <RefreshCw aria-hidden className={cn(refreshing && "motion-safe:animate-spin")} />
-            Refresh
-          </Button>
+        status={
+          <span className="flex items-center gap-1 text-[13px] text-muted-foreground">
+            {data.updatedAt ? `Updated ${formatTime(data.updatedAt)}` : null}
+            <IconButton
+              label="Refresh"
+              title="Refresh"
+              // Equipment has no TooltipProvider.
+              tooltip={false}
+              icon={RefreshCw}
+              size="sm"
+              busy={refreshing}
+              disabled={busy}
+              onClick={() => {
+                setMessage(null);
+                // The open tab plus Out and Requests, so the tab badges are fresh too.
+                data.refresh(tab);
+              }}
+            />
+          </span>
         }
       />
 
@@ -147,10 +150,10 @@ export default function EquipmentManageClient() {
         ]}
       />
 
-      {bannerError || message ? (
-        // One message slot, pinned under the top bar (opaque, so rows never show through a tint).
-        <div className="sticky top-[calc(var(--app-header-h,0px)+0.5rem)] z-30 space-y-2 rounded-md bg-background">
-          {bannerError ? (
+      {/* One message slot, pinned under the top bar. */}
+      <div className="sticky top-[calc(var(--app-header-h,0px)+0.5rem)] z-30 [&:not(:has([data-open]))]:my-0!">
+        <div className="space-y-2">
+          <HeldReveal open={Boolean(bannerError)}>
             <Alert
               tone="danger"
               action={
@@ -161,10 +164,10 @@ export default function EquipmentManageClient() {
             >
               {bannerError}
             </Alert>
-          ) : null}
+          </HeldReveal>
           <StatusAlert status={message} onDismiss={() => setMessage(null)} />
         </div>
-      ) : null}
+      </div>
 
       <ViewTabPanel idPrefix={TAB_PREFIX} value="out" active={tab === "out"}>
         {tabBody(

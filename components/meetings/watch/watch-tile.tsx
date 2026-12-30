@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { Loader2, Volume2 } from "lucide-react";
+import { Volume2 } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import { diagEvent, errorText } from "@/src/lib/meetings/client/diagnostics";
@@ -151,7 +152,7 @@ export function WatchTile({
       ref={containerRef}
       onPointerUp={revealOnTap}
       aria-label={cut ? `Watching together: ${cut.topic}, ${cut.label}` : "Watching together"}
-      className="@container group relative h-full min-h-0 w-full overflow-hidden rounded-md bg-[#0F110F] outline outline-1 outline-[var(--ink-4)]"
+      className="@container group relative h-full min-h-0 w-full overflow-hidden rounded-xl bg-[#191C19]"
     >
       {src ? (
         <video
@@ -192,14 +193,14 @@ export function WatchTile({
         </Note>
       ) : !cut ? (
         <Note>
-          <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+          <LensSpinner className="h-5 w-5" aria-hidden />
           {!small ? <span>Loading the video…</span> : null}
         </Note>
       ) : countingDown ? (
         <Note>{small ? "Starting…" : `${watch.byName} started it. Starting…`}</Note>
       ) : buffering ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-[var(--soft-white)]" aria-label="Loading" />
+          <LensSpinner className="h-6 w-6 text-[var(--soft-white)]" aria-label="Loading" />
         </div>
       ) : null}
 
@@ -244,7 +245,7 @@ export function WatchTile({
   // On the main stage, an Initial Cut gets the review page's comment box under the picture.
   if (placement !== "main" || cut?.kind !== "initial") return player;
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden rounded-md bg-card">
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-xl bg-card">
       <div className="min-h-0 flex-1">{player}</div>
       <WatchCommentBox versionId={cut.versionId} time={scrub ?? time} />
     </div>

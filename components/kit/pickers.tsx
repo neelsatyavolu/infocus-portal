@@ -37,7 +37,7 @@ export function CyclePicker({
   if (hideWhenSingle && total <= 1) return null;
   return (
     <Select value={String(value)} onValueChange={(next) => onChange(Number(next))}>
-      <SelectTrigger aria-label={ariaLabel} className={cn("w-auto min-w-[9.5rem] max-w-[18rem] gap-2", size === "sm" ? "h-8" : "h-9", className)}>
+      <SelectTrigger aria-label={ariaLabel} className={cn("w-auto min-w-[9.5rem] max-w-[18rem] gap-2", size === "sm" ? "h-8" : "h-control", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="end">
@@ -79,7 +79,7 @@ export function NameSortSelect({
 }) {
   return (
     <Select value={value} onValueChange={(next) => onChange(next as NameSortKey)}>
-      <SelectTrigger aria-label={ariaLabel} className={cn("w-auto min-w-[9.5rem] gap-2", size === "sm" ? "h-8" : "h-9", className)}>
+      <SelectTrigger aria-label={ariaLabel} className={cn("w-auto min-w-[9.5rem] gap-2", size === "sm" ? "h-8" : "h-control", className)}>
         <ArrowUpDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         <span className="min-w-0 flex-1 truncate text-left">
           <SelectValue />

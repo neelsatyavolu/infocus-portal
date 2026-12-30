@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { ROW_CONTROL } from "@/components/announcements/sizes";
+import { Appear } from "@/components/public-entry/motion";
 import { CopyTextButton } from "@/components/copy-text-button";
 import { SubmittedAnnouncementCard, type SubmittedAnnouncement } from "@/components/submitted-announcement-card";
 import {
@@ -13,11 +14,11 @@ import {
 import { cn } from "@/src/lib/utils";
 
 /**
- * One bucket: a 40px header row (title and mono count on the left, Copy all on the right) over a
+ * One bucket: a header row (title and count on the left, Copy all on the right) over a
  * card grid. The grid follows its container, not the screen: two columns in the Portal, one in
  * the narrow public shared view. Ended starts folded; its whole title is the toggle, with the
  * chevron after the count so every section title starts at the same left edge as the cards.
- * Folded cards are not rendered until opened (Ended grows all year).
+ * Folded cards are not rendered (Ended grows all year).
  */
 function BucketSection({
   id,
@@ -42,7 +43,7 @@ function BucketSection({
   const titleId = `submitted-${id}-title`;
   const bodyId = `submitted-${id}-cards`;
   const countTag = (
-    <span className="font-mono-broadcast text-[13px] font-normal tabular-nums text-muted-foreground">
+    <span className="text-[13px] font-normal text-muted-foreground">
       <span className="sr-only">, </span>
       {count}
     </span>
@@ -51,7 +52,7 @@ function BucketSection({
   return (
     <section aria-labelledby={titleId}>
       <div className="flex min-h-10 min-w-0 items-center justify-between gap-3">
-        <h2 id={titleId} className="min-w-0 text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground">
+        <h2 id={titleId} className="min-w-0 text-xl font-semibold leading-snug text-foreground">
           {collapsible ? (
             <button
               type="button"
@@ -64,7 +65,7 @@ function BucketSection({
               {countTag}
               <ChevronDown
                 aria-hidden
-                className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", !expanded && "-rotate-90")}
+                className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-[420ms] ease-spring", !expanded && "-rotate-90")}
               />
             </button>
           ) : (
@@ -83,8 +84,8 @@ function BucketSection({
           className={cn("shrink-0", ROW_CONTROL)}
         />
       </div>
-      <div id={bodyId} hidden={!expanded} className="@container mt-3">
-        {expanded ? <div className="grid gap-3 @3xl:grid-cols-2">{children}</div> : null}
+      <div id={bodyId} className="@container">
+        <Appear>{expanded ? <div className="grid gap-4 pt-3 @3xl:grid-cols-2">{children}</div> : null}</Appear>
       </div>
     </section>
   );

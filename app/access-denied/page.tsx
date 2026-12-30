@@ -4,7 +4,6 @@ import { ENTRY_FOOTER_CONTROL } from "@/components/public-entry/entry-panel";
 import { EntryHeading, PublicFrame } from "@/components/public-entry/public-frame";
 import { getSessionUser } from "@/src/lib/auth";
 import { normalizeEmail } from "@/src/lib/platform-admin";
-import { cn } from "@/src/lib/utils";
 import { AccessRequestButton } from "@/components/access-request-button";
 
 type AccessDeniedPageProps = {
@@ -30,7 +29,6 @@ export default async function AccessDeniedPage({ searchParams }: AccessDeniedPag
   return (
     <PublicFrame width="narrow" intro={
       <EntryHeading
-        eyebrow="InFocus Portal"
         title="Access restricted"
         description={
           notOnPortal
@@ -46,13 +44,13 @@ export default async function AccessDeniedPage({ searchParams }: AccessDeniedPag
           <>
             <span>{`${requestEmail ? "Or ask" : "Ask"} a producer to add you in Admin → People.`}</span>
             {session ? (
-              <form action="/api/auth/sign-out?returnTo=/" method="post" className="ml-auto">
+              <form action="/api/auth/sign-out?returnTo=/" method="post">
                 <button type="submit" className={ENTRY_FOOTER_CONTROL}>
                   Sign out
                 </button>
               </form>
             ) : (
-              <Link href="/" className={cn(ENTRY_FOOTER_CONTROL, "ml-auto")}>
+              <Link href="/" className={ENTRY_FOOTER_CONTROL}>
                 Back home
               </Link>
             )}

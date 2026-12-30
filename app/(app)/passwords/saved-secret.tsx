@@ -13,8 +13,8 @@ function SavedBox({ removing, children }: { removing?: boolean; children: ReactN
     <span
       aria-live="polite"
       className={cn(
-        "flex h-9 min-w-[10rem] flex-1 items-center gap-2 rounded-md border border-dashed border-input px-3 text-sm",
-        removing ? "text-brand-amber" : "text-muted-foreground"
+        "flex h-control min-w-[10rem] flex-1 items-center gap-2 rounded-md border border-dashed border-input px-3 text-sm",
+        removing ? "text-warning" : "text-muted-foreground"
       )}
     >
       <Lock className="h-4 w-4 shrink-0" aria-hidden />

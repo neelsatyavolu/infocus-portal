@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Lock, ShieldCheck, UserCheck } from "lucide-react";
 import { InlineNote } from "@/components/kit/alert";
-import { IconTile } from "@/components/kit/avatar";
 import { PageHeader } from "@/components/page-header";
 import { MarketingPage } from "@/components/public-marketing/marketing-page";
 import { buttonVariants } from "@/components/ui/button";
@@ -32,7 +31,6 @@ export default function SecurityPage() {
     <MarketingPage active="security">
       <div className="space-y-6">
         <PageHeader
-          eyebrow="Security"
           title="Security and access"
           description="InFocus Portal limits who can see your media, lets you control guest links, and keeps a record of reviews."
           actions={
@@ -44,12 +42,12 @@ export default function SecurityPage() {
         />
 
         <div className="space-y-4">
-          <div className="divide-y divide-border border border-border bg-card px-5 md:px-8">
+          <div className="grid gap-4 md:grid-cols-3">
             {points.map((point) => (
-              <article key={point.title} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-5 md:grid-cols-[auto_16rem_minmax(0,1fr)]">
-                <IconTile icon={point.icon} tone="brand" size={36} />
-                <h2 className="text-lg font-semibold leading-snug">{point.title}</h2>
-                <p className="max-w-[60ch] text-[15px] leading-relaxed text-[var(--ink-text)] max-md:col-start-2">{point.description}</p>
+              <article key={point.title} className="rounded-xl bg-card p-4 md:p-6">
+                <point.icon aria-hidden className="h-5 w-5 text-muted-foreground" />
+                <h2 className="mt-4 text-[17px] font-semibold leading-snug">{point.title}</h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-subtle">{point.description}</p>
               </article>
             ))}
           </div>

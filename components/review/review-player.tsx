@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import type { MouseEvent, RefObject } from "react";
-import { AlertTriangle, AudioLines, Film, Image as ImageIcon, Loader2, Pause, Play, RotateCw, UploadCloud, Volume2, VolumeX } from "lucide-react";
+import { AlertTriangle, AudioLines, Film, Image as ImageIcon, Pause, Play, RotateCw, UploadCloud, Volume2, VolumeX } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { EmptyState } from "@/components/kit/empty-state";
 import { MediaRange } from "@/components/media-range";
 import { PlayheadSeekRange, PlayheadTimecode } from "@/components/review-playhead";
@@ -28,7 +29,7 @@ const PINNED_PLAYER_CLASS = cn(
 // On a phone the controls step aside while the composer has focus, so the frame and the keyboard both fit.
 const HIDE_WHILE_COMPOSING_CLASS = "pointer-coarse:max-lg:portrait:group-has-[[data-review-composer]:focus]/review:hidden";
 const OVERLAY_PLATE_CLASS =
-  "absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md bg-black/60 text-[var(--soft-white)]";
+  "absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-[var(--soft-white)]";
 
 type Pin = { xPct: number; yPct: number };
 
@@ -75,7 +76,7 @@ function NotReady({
     body = <EmptyState icon={Film} title="Processing…" description="Refresh to check again." action={checkAgain} />;
   }
   return (
-    <div className="grid aspect-video min-h-48 w-full place-items-center rounded-md border border-dashed border-border bg-[var(--ink-2)]">
+    <div className="grid aspect-video min-h-48 w-full place-items-center rounded-lg bg-well">
       {body}
     </div>
   );
@@ -92,6 +93,7 @@ export function ReviewPlayer({
   version,
   title,
   isImageReview,
+  avoidLauncher,
   playback,
   timelineDuration,
   timeline,
@@ -109,6 +111,8 @@ export function ReviewPlayer({
   version: ReviewVersion | undefined;
   title: string;
   isImageReview: boolean;
+  /** The app shell's floating ✱ button is on this page. */
+  avoidLauncher: boolean;
   playback: ReviewPlayback;
   timelineDuration: number;
   timeline: CommentThread[];
@@ -140,7 +144,7 @@ export function ReviewPlayer({
     stageContent = (
       <div
         ref={canvasRef}
-        className="relative overflow-hidden border border-border bg-black max-lg:portrait:border-0"
+        className="relative overflow-hidden rounded-lg bg-black"
         onClick={onCanvasClick}
       >
         <Image
@@ -170,11 +174,11 @@ export function ReviewPlayer({
                 title={`Comment #${number}${thread.root.resolvedAt !== null ? " · Resolved" : ""}`}
                 aria-label={`Comment ${number} by ${thread.root.authorName}`}
                 className={cn(
-                  "pointer-events-auto absolute grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-[10px] font-semibold transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] pointer-coarse:h-8 pointer-coarse:w-8",
-                  // Selected: InFocus Green with Soft White. Resolved: hollow and dashed, so it
+                  "pointer-events-auto absolute grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-[11px] font-semibold transition-transform duration-[420ms] ease-spring hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-8 pointer-coarse:w-8",
+                  // Selected: green with a Soft White ring. Resolved: hollow and dashed, so it
                   // doesn't rely on color alone.
                   selected
-                    ? "border-[var(--soft-white)] bg-[var(--brand-fill)] text-[var(--on-brand)]"
+                    ? "border-[var(--soft-white)] bg-[var(--brand-fill)] text-[var(--soft-white)] ring-2 ring-[var(--soft-white)]"
                     : thread.root.resolvedAt !== null
                       ? "border-dashed border-[var(--soft-white)] bg-black/60 text-[var(--soft-white)]"
                       : "border-black/40 bg-[var(--soft-white)] text-black"
@@ -188,7 +192,7 @@ export function ReviewPlayer({
           {allowComment && composerPin ? (
             <div
               aria-hidden
-              className="absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--brand-green)] bg-[var(--brand-green)]/40"
+              className="absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent bg-accent/40"
               style={{ left: `${composerPin.xPct}%`, top: `${composerPin.yPct}%` }}
             />
           ) : null}
@@ -198,7 +202,7 @@ export function ReviewPlayer({
   } else if (!isImageReview && version?.playbackUrl) {
     stageContent = (
       <>
-        <div className="relative overflow-hidden border border-border bg-black max-lg:portrait:border-0">
+        <div className="relative overflow-hidden rounded-lg bg-black">
           <video
             key={version.id}
             ref={videoRef}
@@ -211,14 +215,14 @@ export function ReviewPlayer({
           {meter.taps ? <AudioMeter taps={meter.taps} volume={volume} /> : null}
           {isBuffering ? (
             <div role="status" aria-label="Loading video" className={cn(OVERLAY_PLATE_CLASS, "pointer-events-none")}>
-              <Loader2 className="h-7 w-7 motion-safe:animate-spin" aria-hidden />
+              <LensSpinner className="h-7 w-7" aria-hidden />
             </div>
           ) : !isPlaying ? (
             <button
               type="button"
               aria-label="Play"
               onClick={() => void togglePlayback()}
-              className={cn(OVERLAY_PLATE_CLASS, "transition-colors hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]")}
+              className={cn(OVERLAY_PLATE_CLASS, "transition-colors hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
             >
               <Play className="ml-0.5 h-7 w-7 fill-current" aria-hidden />
             </button>
@@ -246,9 +250,9 @@ export function ReviewPlayer({
                 >
                   <span
                     className={cn(
-                      "block rounded-full transition-transform group-hover/marker:scale-150",
+                      "block rounded-full transition-transform duration-[420ms] ease-spring group-hover/marker:scale-150",
                       selected
-                        ? "h-2.5 w-2.5 bg-[var(--brand-green)] ring-2 ring-foreground/80"
+                        ? "h-2.5 w-2.5 bg-accent ring-2 ring-foreground/80"
                         : resolved
                           ? "h-2 w-2 border border-muted-foreground bg-transparent"
                           : "h-2 w-2 bg-foreground"
@@ -268,7 +272,8 @@ export function ReviewPlayer({
             className="max-lg:portrait:pointer-coarse:h-8"
           />
 
-          <div className="mt-1 flex items-center gap-1 sm:gap-2">
+          {/* On a tablet the controls end up beside the floating ✱ button: stop short of it. */}
+          <div className={cn("mt-1 flex items-center gap-1 sm:gap-2", avoidLauncher && "md:max-lg:pr-12")}>
             <Button
               type="button"
               variant="ghost"
@@ -294,7 +299,7 @@ export function ReviewPlayer({
               size="icon"
               className={cn(
                 "h-8 w-8 shrink-0 pointer-coarse:h-10 pointer-coarse:w-10",
-                meter.on && !meter.unavailable && "bg-[var(--ink-3)] text-[var(--brand-green)]"
+                meter.on && !meter.unavailable && "bg-selected"
               )}
               onClick={meter.toggle}
               aria-pressed={meter.on}
@@ -313,7 +318,7 @@ export function ReviewPlayer({
             <Select value={String(playbackRate)} onValueChange={(value) => setPlaybackRate(Number(value))}>
               <SelectTrigger
                 aria-label="Playback speed"
-                className="h-8 w-auto gap-1 border-0 bg-transparent px-2 text-xs tabular-nums hover:bg-[var(--ink-3)] pointer-coarse:h-10"
+                className="h-8 w-auto gap-1 border-0 bg-transparent px-2 text-xs tabular-nums hover:bg-fill pointer-coarse:h-10"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -339,9 +344,10 @@ export function ReviewPlayer({
     <div
       ref={cardRef}
       className={cn(
-        "border border-border bg-card p-2 sm:p-3 lg:flex lg:h-full lg:flex-col lg:justify-center",
-        // Upright phones and tablets: flush, so the picture uses the column's full width.
-        "max-lg:portrait:rounded-none max-lg:portrait:border-x-0 max-lg:portrait:p-0",
+        "rounded-xl bg-card p-2 sm:p-3 lg:flex lg:h-full lg:flex-col lg:justify-center",
+        // Upright phones and tablets: no card, so the picture uses the column's full width and
+        // the comments scroll away behind the page color.
+        "max-lg:portrait:rounded-none max-lg:portrait:bg-background max-lg:portrait:p-0",
         PINNED_PLAYER_CLASS
       )}
     >

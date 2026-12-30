@@ -75,7 +75,7 @@ const BoardSetupCard = memo(function BoardSetupCard({
       footer={
         <>
           <span>Team names and colors stay.</span>
-          <Button type="button" variant="destructive-quiet" className="h-11 md:h-9" onClick={resetBoard}>
+          <Button type="button" variant="destructive-quiet" className="-mx-4 h-11 md:h-control" onClick={resetBoard}>
             Reset scoreboard
           </Button>
         </>
@@ -89,7 +89,7 @@ const BoardSetupCard = memo(function BoardSetupCard({
           {/* A listbox, not a native select: it changes only on an explicit pick, so arrowing
               through it never raises the "clears the score" confirm. */}
           <Select value={sport} onValueChange={(next) => changeSport(next as Sport)}>
-            <SelectTrigger id="live-sport" className="h-11 md:h-9">
+            <SelectTrigger id="live-sport" className="h-11 md:h-control">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -111,7 +111,7 @@ const BoardSetupCard = memo(function BoardSetupCard({
             options={POSITION_OPTIONS}
             onChange={(next) => dispatch({ type: "position", position: next })}
             fullWidth
-            className="h-11 md:h-9"
+            className="h-11 md:h-control"
           />
         </div>
       </div>
@@ -139,12 +139,12 @@ function OnStreamCard({
       padding="md"
       aria-label="On stream"
       title="On stream"
-      status={<StatusTag>Source 1</StatusTag>}
+      status={<span className="text-[13px] text-muted-foreground">Source 1</span>}
       className={className}
     >
       <div className="grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-start lg:grid-cols-1">
         <div className="grid min-w-0 gap-3">
-          <LiveStage background="checker" className="rounded-sm">
+          <LiveStage background="checker" className="rounded-lg">
             <div className="lv-play">
               <Scorebug state={scoreboard} now={now} />
             </div>

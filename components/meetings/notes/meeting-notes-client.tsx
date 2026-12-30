@@ -1,8 +1,10 @@
 "use client";
 
+import { Reveal } from "@/components/kit/motion";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { toast } from "sonner";
 import { Alert, InlineNote } from "@/components/kit/alert";
 import { BackLink } from "@/components/kit/button-group";
@@ -12,8 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cachedValue, rememberValue } from "@/src/lib/client-cache";
 import type { MeetingDetail } from "@/src/lib/meetings/types";
 import { errorMessage, meetingsApi } from "@/src/lib/meetings/client/api";
-import { formatDuration, pacificDayLabel, pacificTimeLabel } from "@/src/lib/meetings/client/time";
-import { cn } from "@/src/lib/utils";
+import { pacificDayLabel, pacificTimeLabel } from "@/src/lib/meetings/client/time";
 import { InviteesDialog } from "../invitees-dialog";
 import { BoardColumns } from "../tab/board-columns";
 import { AccessTag, LiveTag, NotesTag } from "../tab/meeting-rows";
@@ -40,7 +41,8 @@ function SummaryBody({ meeting }: { meeting: MeetingDetail }) {
     // The reading column itself is the line length (BoardColumns "reading").
     return <MeetingMarkdown markdown={meeting.notesSummary} />;
   }
-  const copy = NOTES_COPY[meeting.notesStatus] || "No summary yet.";
+  const ahead = meeting.status === "SCHEDULED" && meeting.notesStatus === "NONE";
+  const copy = ahead ? "This meeting hasn't happened yet." : NOTES_COPY[meeting.notesStatus] || "No summary yet.";
   const reason = meeting.notesError ? <p className="mt-1">Reason: {meeting.notesError}</p> : null;
   if (meeting.notesStatus === "FAILED") {
     return (
@@ -99,15 +101,14 @@ export default function MeetingNotesClient({ meetingId }: { meetingId: string })
   const canEditInvitees = Boolean(meeting?.isHost && meeting.canEdit);
 
   return (
-    <div className="route-enter space-y-5">
-      {/* Block-level and closer to the plate than the page rhythm: it belongs to the header. */}
+    <div className="route-enter space-y-6">
+      {/* Closer to the title than the page rhythm: it belongs to the header. */}
       <BackLink href="/meetings" className="mb-2 flex w-fit">
         Meetings
       </BackLink>
 
       {meeting ? (
         <PageHeader
-          eyebrow="Meeting notes"
           status={
             <>
               {meeting.status === "LIVE" ? <LiveTag /> : null}
@@ -116,17 +117,12 @@ export default function MeetingNotesClient({ meetingId }: { meetingId: string })
             </>
           }
           title={meeting.title}
-          description={
-            <>
-              {pacificDayLabel(meeting.startsAt)} · {pacificTimeLabel(meeting.startsAt)} Pacific · {formatDuration(meeting.durationMinutes)} ·{" "}
-              <span className="font-mono tabular-nums">{meeting.participantCount}</span> attended
-            </>
-          }
+          description={`${pacificDayLabel(meeting.startsAt)}, ${pacificTimeLabel(meeting.startsAt)} Pacific`}
           actions={
             canEditInvitees || meeting.status === "LIVE" ? (
               <>
                 {canEditInvitees ? (
-                  <Button variant="outline" onClick={() => setEditInvitees(true)} className="max-md:h-10!">
+                  <Button variant="outline" onClick={() => setEditInvitees(true)}>
                     Edit invited people
                   </Button>
                 ) : null}
@@ -134,7 +130,7 @@ export default function MeetingNotesClient({ meetingId }: { meetingId: string })
                   <Link
                     href={`/meet/${encodeURIComponent(meeting.id)}` as never}
                     aria-label={`Join ${meeting.title}`}
-                    className={cn(buttonVariants(), "max-md:h-10!")}
+                    className={buttonVariants()}
                   >
                     Join
                   </Link>
@@ -149,7 +145,7 @@ export default function MeetingNotesClient({ meetingId }: { meetingId: string })
         <Alert
           tone="danger"
           action={
-            <Button size="sm" variant="outline" onClick={() => void load()} className="max-md:h-10!">
+            <Button size="sm" variant="outline" onClick={() => void load()}>
               Try again
             </Button>
           }
@@ -181,24 +177,24 @@ export default function MeetingNotesClient({ meetingId }: { meetingId: string })
                           variant="outline"
                           onClick={() => void showTranscript()}
                           disabled={loadingTranscript}
-                          className="max-md:h-10!"
                         >
-                          {loadingTranscript ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                          {loadingTranscript ? <LensSpinner className="" aria-hidden /> : null}
                           Load transcript
                         </Button>
                       ) : null
                     }
                   >
-                    {transcript !== null ? (
-                      // Flush in the card (no box in a box); it scrolls inside its own height.
-                      <pre className="max-h-[60dvh] overflow-auto whitespace-pre-wrap break-words px-4 py-4 font-sans text-sm leading-relaxed text-[var(--ink-text)] md:px-5">
+                    {/* Flush in the card (no box in a box); it scrolls inside its own height. */}
+                    <Reveal open={transcript !== null}>
+                      <pre className="max-h-[60dvh] overflow-auto whitespace-pre-wrap break-words px-4 pb-5 pt-1 font-sans text-sm leading-relaxed text-subtle md:px-6">
                         {transcript}
                       </pre>
-                    ) : (
-                      <InlineNote icon={Lock} className="px-4 py-3 md:px-5">
+                    </Reveal>
+                    <Reveal open={transcript === null}>
+                      <InlineNote icon={Lock} className="px-4 pb-5 md:px-6">
                         Stored on the InFocus Drive. Loaded only when you ask.
                       </InlineNote>
-                    )}
+                    </Reveal>
                   </Panel>
                 ) : null}
               </>

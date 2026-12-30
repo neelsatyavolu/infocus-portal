@@ -23,7 +23,7 @@ export function ReleaseWinnersButton({ cycleNumber, release }: { cycleNumber: nu
       type="button"
       variant="outline"
       size="sm"
-      className="h-6 gap-1 px-2 text-[11px]"
+      className="max-md:h-11"
       disabled={busy}
       title={
         released
@@ -32,7 +32,7 @@ export function ReleaseWinnersButton({ cycleNumber, release }: { cycleNumber: nu
       }
       onClick={() => release.onSet(cycleNumber, !released)}
     >
-      {released ? <EyeOff aria-hidden className="h-3 w-3" /> : <Award aria-hidden className="h-3 w-3" />}
+      {released ? <EyeOff aria-hidden /> : <Award aria-hidden />}
       {released ? "Hide winner" : "Release winner"}
     </Button>
   );

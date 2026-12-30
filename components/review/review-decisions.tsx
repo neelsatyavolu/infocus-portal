@@ -39,11 +39,20 @@ export function packageApprovalSteps(review: PackageReview, latestVersion: Revie
   });
 }
 
-const RULE: Record<ApprovalStep["state"], string> = {
-  done: "border-[var(--brand-fill)]",
-  current: "border-[var(--brand-green)] bg-[rgb(43_179_110/0.08)]",
-  upcoming: "border-[var(--ink-4)]"
-};
+/** A step's mark: a check when done, a solid dot on the current stage, a hollow one ahead. */
+function StepMark({ state }: { state: ApprovalStep["state"] }) {
+  return (
+    <span aria-hidden className="grid size-4 shrink-0 place-items-center">
+      {state === "done" ? (
+        <Check className="size-4 text-accent" />
+      ) : (
+        <span
+          className={cn("size-2 rounded-full", state === "current" ? "bg-foreground" : "ring-[1.5px] ring-inset ring-muted-foreground")}
+        />
+      )}
+    </span>
+  );
+}
 
 /** The step's own words, unless the status tag beside the title already says them. */
 function stepNote(step: ApprovalStep, statusLabel: string | undefined, you: boolean) {
@@ -54,10 +63,9 @@ function stepNote(step: ApprovalStep, statusLabel: string | undefined, you: bool
 }
 
 /**
- * The approval path, one cell per stage (Stage 1 producer → Stage 2 adviser → Stage 3
+ * The approval path, one step per stage (Stage 1 producer → Stage 2 adviser → Stage 3
  * executives), with the same steps and words as the Groups stage pages. "You" marks the stage the
- * viewer can decide on. Three cells side by side from sm; below that, one full-width line per
- * stage so nothing truncates.
+ * viewer can decide on. In one row from sm; below that, one line per stage so nothing truncates.
  */
 export function ApprovalStrip({
   steps,
@@ -72,7 +80,7 @@ export function ApprovalStrip({
   className?: string;
 }) {
   return (
-    <ol aria-label="Approval path" className={cn("grid min-w-0 grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2", className)}>
+    <ol aria-label="Approval path" className={cn("flex min-w-0 flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-x-6", className)}>
       {steps.map((step) => {
         const you = youCanDecide && step.state === "current";
         const note = stepNote(step, statusLabel, you);
@@ -80,16 +88,13 @@ export function ApprovalStrip({
           <li
             key={step.key}
             aria-current={step.state === "current" ? "step" : undefined}
-            className={cn(
-              "flex min-h-8 min-w-0 items-center gap-2 border-l-[3px] px-2 py-1.5 sm:border-l-0 sm:border-t-[3px]",
-              RULE[step.state]
-            )}
+            className="flex min-h-8 min-w-0 items-center gap-2"
           >
-            <span className="font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">{step.number}</span>
+            <StepMark state={step.state} />
             <span
               className={cn(
-                "min-w-0 truncate text-[13px] leading-tight",
-                step.state === "current" ? "font-semibold text-foreground" : step.state === "done" ? "text-foreground" : "text-muted-foreground"
+                "min-w-0 text-sm leading-tight",
+                step.state === "current" ? "font-medium text-foreground" : step.state === "done" ? "text-foreground" : "text-muted-foreground"
               )}
             >
               {step.label}
@@ -98,7 +103,7 @@ export function ApprovalStrip({
               <span
                 title={note}
                 className={cn(
-                  "ml-auto min-w-0 shrink-0 truncate text-[11px] font-medium uppercase leading-tight tracking-[0.11em] sm:shrink",
+                  "shrink-0 text-[13px] leading-tight max-sm:ml-auto",
                   toneTextClass(step.tone)
                 )}
               >

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Award, Download } from "lucide-react";
 import { toast } from "sonner";
 import { StatusTag } from "@/components/kit/status-tag";
-import { CardGrid } from "@/components/kit/layout";
 import { SectionHeader } from "@/components/kit/section";
 import { certificateHref } from "@/components/package-cycle/package-of-cycle-card";
 import { cachedValue, rememberValue } from "@/src/lib/client-cache";
@@ -29,7 +28,7 @@ export function releaseStateByCycle(data: WinnersResponse | null) {
 }
 
 const WINNERS_CACHE_KEY = "package-of-cycle-winners";
-const MEMBER_ROW = "inline-flex min-h-10 items-center gap-1.5 text-sm text-foreground md:min-h-0";
+const MEMBER_ROW = "inline-flex min-h-11 items-center gap-1.5 text-sm text-foreground md:min-h-0";
 
 /**
  * Package of the Cycle winners: the last copy at once, then a quiet refresh (src/lib/client-cache.ts).
@@ -113,12 +112,12 @@ export function CycleWinners({ data }: { data: WinnersResponse | null }) {
   return (
     <section aria-labelledby="package-of-cycle-title" className="space-y-3">
       <SectionHeader as="h2" id="package-of-cycle-title" title="Package of the Cycle" count={data.winners.length} />
-      <CardGrid>
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))]">
         {data.winners.map((winner) => (
-          <article key={winner.rowId} className="flex min-w-0 flex-col rounded-md border border-border bg-card p-4">
+          <article key={winner.rowId} className="flex min-w-0 flex-col rounded-xl bg-card p-4 md:px-6 md:py-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-[var(--brand-green)]">
-                <Award aria-hidden className="h-3 w-3 shrink-0" />
+              <p className="flex items-center gap-1.5 text-[13px] leading-tight text-muted-foreground">
+                <Award aria-hidden className="h-3.5 w-3.5 shrink-0" />
                 {cycleFullLabel(winner.cycleNumber)}
               </p>
               {winner.released ? null : (
@@ -141,7 +140,7 @@ export function CycleWinners({ data }: { data: WinnersResponse | null }) {
                       href={certificateHref(winner.rowId, member.userId)}
                       aria-label={`Download ${member.name}'s certificate`}
                       title={`Download ${member.name}'s certificate`}
-                      className={`${MEMBER_ROW} rounded-sm hover:text-[var(--brand-green)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                      className={`${MEMBER_ROW} rounded-sm hover:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
                     >
                       <Download aria-hidden className="h-4 w-4 shrink-0" />
                       {member.name}
@@ -156,7 +155,7 @@ export function CycleWinners({ data }: { data: WinnersResponse | null }) {
             </ul>
           </article>
         ))}
-      </CardGrid>
+      </div>
     </section>
   );
 }

@@ -35,7 +35,7 @@ function Step({ runDate, newest, label, icon }: { runDate: string | undefined; n
  * Header controls for moving between idea sets: [‹ older] [Past ideas ▾] [newer ›].
  * The arrows only show when the set on screen is in the list (a batch older than the 200 dates
  * listIdeaRunDates returns, or no batch at all, leaves just the menu). On phones the group takes
- * the full width at 40px; from md it is 36px like every header control.
+ * the full width.
  */
 export function IdeasSetNav({ runDates, current }: { runDates: string[]; current: string | null }) {
   const newest = runDates[0] ?? "";
@@ -52,9 +52,8 @@ export function IdeasSetNav({ runDates, current }: { runDates: string[]; current
   }));
 
   return (
-    // h-auto! lets the group's own 40px phone height through the header's h-9 action row.
-    <nav aria-label="Past ideas" className="flex h-auto! max-sm:w-full">
-      <ButtonGroup size="touch" className="max-sm:w-full">
+    <nav aria-label="Past ideas" className="flex max-sm:w-full">
+      <ButtonGroup className="max-sm:w-full">
         {index >= 0 ? <Step runDate={runDates[index + 1]} newest={newest} label="Older set" icon={<ChevronLeft aria-hidden />} /> : null}
         <PastIdeasMenu groups={groups} className="max-sm:flex-1" />
         {index >= 0 ? <Step runDate={runDates[index - 1]} newest={newest} label="Newer set" icon={<ChevronRight aria-hidden />} /> : null}

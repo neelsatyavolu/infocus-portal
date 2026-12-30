@@ -10,7 +10,7 @@ import { SettingsPanel, SettingsPanelHeader } from "@/components/settings-layout
 import { cn } from "@/src/lib/utils";
 
 /** Same hairline-row padding as every Admin panel. */
-export const RULE_ROW_PAD = "px-4 py-4 md:px-5";
+export const RULE_ROW_PAD = "px-4 py-4 md:px-6";
 
 /**
  * One class-rules group: header (title, save state, what the group controls), its rows, and a
@@ -48,8 +48,8 @@ export function RuleGroup({
         <SettingsPanelHeader title={title} titleId={`${id}-title`} status={<SaveState state={saveState} />} description={description} />
       </div>
       {children}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-5">
-        <Button type="button" variant="ghost" disabled={atDefault || saving} onClick={onReset} className="max-sm:w-full">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
+        <Button type="button" variant="ghost" disabled={atDefault || saving} onClick={onReset} className="sm:-ml-4 max-sm:w-full">
           <RotateCcw aria-hidden="true" />
           Reset to 2026–27 defaults
         </Button>

@@ -23,15 +23,15 @@ export async function generateMetadata({ searchParams }: SignInPageProps): Promi
 }
 
 /**
- * "Continue to Grades" when the link opens a known Portal place, otherwise "Sign in". Only labels
+ * "Continue to Grades" when the link opens a known Portal place, otherwise nothing. Only labels
  * from ASSISTANT_PLACES are shown, never words taken from the URL.
  */
 function destinationEyebrow(returnTo?: string) {
   const value = (returnTo ?? "").trim();
-  if (!value.startsWith("/") || value.startsWith("//")) return "Sign in";
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
   const segment = value.slice(1).split(/[/?#]/)[0].toLowerCase();
   const place = ASSISTANT_PLACES.find((entry) => !entry.external && entry.href === `/${segment}`);
-  return place ? `Continue to ${place.label}` : "Sign in";
+  return place ? `Continue to ${place.label}` : null;
 }
 
 export default async function SignInPage({ searchParams }: SignInPageProps) {

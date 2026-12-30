@@ -28,7 +28,7 @@ export function CustomElementArt({ el }: { el: CustomElement }) {
             fontVariantNumeric: style.mono ? "tabular-nums" : undefined,
             letterSpacing: `${style.tracking}em`,
             lineHeight: style.lineHeight,
-            textTransform: style.caps ? "uppercase" : "none",
+            textTransform: style.caps ? "" : "none",
             color: TEXT_COLORS[el.color].css,
             textAlign: el.align
           }}

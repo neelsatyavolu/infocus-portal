@@ -5,9 +5,10 @@ import { Check } from "lucide-react";
 import type { KitIcon } from "@/components/kit/icon";
 import { IconButton } from "@/components/kit/icon-button";
 import { cn } from "@/src/lib/utils";
+import { Appear } from "@/components/public-entry/motion";
 
-/** 11px caps label, shared by field rows and section labels on this page. */
-export const VAULT_LABEL_CLASS = "text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+/** Quiet label, shared by field rows and section labels on this page. */
+export const VAULT_LABEL_CLASS = "text-[13px] font-medium leading-tight text-muted-foreground";
 
 /**
  * Field rows for one login. A container query picks the layout from the space the list gets:
@@ -45,19 +46,21 @@ export function VaultFieldRow({
     <div className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2 @[28rem]:grid-cols-[7rem_minmax(0,1fr)_auto]">
       <span className={cn(VAULT_LABEL_CLASS, "col-start-1 row-start-1")}>{label}</span>
       <div className="col-start-1 row-start-2 min-w-0 @[28rem]:col-start-2 @[28rem]:row-start-1">{value}</div>
-      <div className="col-start-2 row-span-2 row-start-1 grid grid-cols-[repeat(2,2.5rem)] gap-1 lg:pointer-fine:grid-cols-[repeat(2,2rem)] @[28rem]:col-start-3 @[28rem]:row-span-1">
+      <div className="col-start-2 row-span-2 row-start-1 grid -mr-2.5 grid-cols-[repeat(2,2.75rem)] gap-1 lg:grid-cols-[repeat(2,2.25rem)] @[28rem]:col-start-3 @[28rem]:row-span-1">
         <span className="flex">{reveal}</span>
         <span className="flex" data-vault-copy-slot>
           {copy}
         </span>
       </div>
-      {expanded ? <div className="col-span-full row-start-3 min-w-0 pt-1 @[28rem]:row-start-2">{expanded}</div> : null}
+      <Appear className="col-span-full row-start-3 @[28rem]:row-start-2">
+        {expanded ? <div className="pt-1">{expanded}</div> : null}
+      </Appear>
     </div>
   );
 }
 
 /**
- * A slot's icon button: 40px on touch and phones, 32px with a mouse from lg, 16px icon, tooltip
+ * A slot's icon button: control height, 16px icon, tooltip
  * and aria-label from `label`. `done` swaps in a green check for the copy confirmation.
  */
 export function SlotButton({
@@ -76,16 +79,16 @@ export function SlotButton({
   return (
     <IconButton
       label={label}
-      icon={done ? <Check className="h-4 w-4 text-[var(--brand-green)]" aria-hidden /> : icon}
+      icon={done ? <Check className="h-4 w-4 text-accent" aria-hidden /> : icon}
       size="sm"
       busy={busy}
       onClick={onClick}
-      className="h-10 text-muted-foreground hover:text-foreground active:scale-[0.94] lg:pointer-fine:h-8"
+      className="h-control text-muted-foreground hover:text-foreground active:scale-[0.94]"
     />
   );
 }
 
 /** "Hides after 30 s" under a revealed value. */
 export function HidesCaption() {
-  return <span className="mt-0.5 block text-[11px] text-muted-foreground">Hides after 30 s</span>;
+  return <span className="mt-0.5 block text-[13px] text-muted-foreground">Hides after 30 s</span>;
 }

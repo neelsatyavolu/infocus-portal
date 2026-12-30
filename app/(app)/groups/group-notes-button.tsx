@@ -5,6 +5,7 @@ import { StickyNote } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { Skeleton } from "@/components/kit/skeleton";
 import { StatusDot } from "@/components/kit/status-tag";
+import { RevealValue } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { isSubmitShortcut, SubmitShortcutHint } from "@/components/ui/submit-shortcut";
@@ -93,7 +94,8 @@ export default function GroupNotesButton({ rowId, topic, hasNotes = false, onSav
         variant="outline"
         aria-label={`Notes for ${title}${hasNotes ? " (has notes)" : ""}`}
         title={hasNotes ? "Notes (has notes)" : "Notes"}
-        className="relative z-10 h-10 w-10 shrink-0 px-0 md:h-8 md:w-auto md:px-3"
+        size="sm"
+        className="relative z-10 shrink-0 max-md:size-11 max-md:px-0"
         onClick={() => setOpen(true)}
       >
         <StickyNote aria-hidden />
@@ -109,7 +111,22 @@ export default function GroupNotesButton({ rowId, topic, hasNotes = false, onSav
           {loading ? (
             <div role="status" className="space-y-2">
               <span className="sr-only">Loading notes…</span>
-              <Skeleton className="h-48 w-full rounded-md" />
+              <Skeleton className="h-[16.375rem] w-full rounded-md" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+          ) : loadFailed ? (
+            <div className="min-h-[17.875rem]">
+              <Alert
+                tone="danger"
+                compact
+                action={
+                  <Button type="button" variant="outline" size="sm" onClick={() => setAttempt((count) => count + 1)}>
+                    Try again
+                  </Button>
+                }
+              >
+                {error}
+              </Alert>
             </div>
           ) : loaded ? (
             <div className="space-y-2">
@@ -128,23 +145,13 @@ export default function GroupNotesButton({ rowId, topic, hasNotes = false, onSav
                 placeholder="Notes…"
                 className="min-h-[12rem] resize-y leading-6"
               />
-              <SubmitShortcutHint action="save" />
+              <div>
+                <SubmitShortcutHint action="save" />
+                <RevealValue value={error} className="pt-3">
+                  {(message) => <Alert tone="danger" compact>{message}</Alert>}
+                </RevealValue>
+              </div>
             </div>
-          ) : null}
-          {error ? (
-            <Alert
-              tone="danger"
-              compact
-              action={
-                loadFailed ? (
-                  <Button type="button" variant="outline" size="sm" onClick={() => setAttempt((count) => count + 1)}>
-                    Try again
-                  </Button>
-                ) : undefined
-              }
-            >
-              {error}
-            </Alert>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" disabled={saving} onClick={() => setOpen(false)}>Cancel</Button>

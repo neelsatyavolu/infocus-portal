@@ -9,8 +9,8 @@ import { getMemberDisplayName } from "@/components/project-assets/format";
 import type { AssignedMember } from "@/components/project-assets/types";
 import { cn } from "@/src/lib/utils";
 
-/** 32px, 40px on touch screens. */
-const TOUCH = "[@media(hover:none)]:h-10";
+/** 32px, 44px on touch screens. */
+const TOUCH = "[@media(hover:none)]:h-11";
 
 /**
  * Final Cut people on a card or row: the avatar stack (and, on a card, their names; phones show
@@ -77,8 +77,8 @@ export function PeopleControl({
               "h-8 shrink-0 gap-1.5 px-2 text-muted-foreground",
               TOUCH,
               row
-                ? "@max-[44rem]:w-8 @max-[44rem]:px-0 @max-[44rem]:[@media(hover:none)]:w-10"
-                : "max-sm:w-8 max-sm:px-0 max-sm:[@media(hover:none)]:w-10"
+                ? "@max-[44rem]:w-8 @max-[44rem]:px-0 @max-[44rem]:[@media(hover:none)]:w-11"
+                : "max-sm:w-8 max-sm:px-0 max-sm:[@media(hover:none)]:w-11"
             )}
           >
             <Users aria-hidden />
@@ -88,7 +88,7 @@ export function PeopleControl({
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-72 p-0" data-prevent-review-open="true">
-          <p className="px-3 pb-1 pt-3 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+          <p className="px-3 pb-1 pt-3 text-[13px] font-medium text-muted-foreground">
             People on this video
           </p>
           <div className="max-h-56 overflow-y-auto px-1">
@@ -110,7 +110,7 @@ export function PeopleControl({
                         onClick={() => onRemove(member.userId)}
                         disabled={busy}
                         aria-label={`Remove ${name}`}
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-danger-tint hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [@media(hover:none)]:h-10 [@media(hover:none)]:w-10"
+                        className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-danger-tint hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [@media(hover:none)]:h-11 [@media(hover:none)]:w-11"
                       >
                         <X className="h-4 w-4" aria-hidden />
                       </button>
@@ -120,7 +120,7 @@ export function PeopleControl({
               </ul>
             )}
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
+          <div className="flex items-center justify-between gap-2 px-3 pb-3 pt-1">
             <Button type="button" variant="outline" size="sm" onClick={onAddPeople} disabled={busy} className={TOUCH}>
               <UserPlus aria-hidden />
               Add people

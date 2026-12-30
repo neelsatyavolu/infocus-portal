@@ -115,7 +115,7 @@ export function AudioMeter({ taps, volume }: { taps: MeterTaps; volume: number }
     <div
       role="img"
       aria-label="Audio levels, left and right"
-      className="pointer-events-none absolute bottom-2 right-2 top-2 flex w-9 gap-1 rounded-sm bg-black/65 p-1"
+      className="pointer-events-none absolute bottom-2 right-2 top-2 flex w-control gap-1 rounded-sm bg-black/65 p-1"
     >
       <canvas ref={canvasRef} className="h-full min-w-0 flex-1" />
       <ol aria-hidden className="relative w-3 font-mono-broadcast text-[9px] leading-none text-white/60">

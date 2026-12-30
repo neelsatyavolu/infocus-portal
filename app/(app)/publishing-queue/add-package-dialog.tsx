@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Loader2, Plus, RotateCw, Upload } from "lucide-react";
+import { Plus, RotateCw, Upload } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { toast } from "sonner";
 import { Alert } from "@/components/kit/alert";
 import { StatusTag } from "@/components/kit/status-tag";
@@ -92,7 +93,7 @@ function FinalCutList({
       <EmptyState
         size="inline"
         title="No other packages to add."
-        className="rounded-md border border-border px-3"
+        className="rounded-lg bg-well px-3"
         action={
           <Button type="button" size="sm" variant="link" className="px-0" onClick={onUploadInstead}>
             Upload a video instead
@@ -108,10 +109,10 @@ function FinalCutList({
         <SearchField value={filter} onChange={setFilter} placeholder="Filter by topic or name" className="shrink-0" />
       ) : null}
       {shown.length === 0 ? (
-        <EmptyState size="inline" title="No packages match." className="rounded-md border border-border px-3" />
+        <EmptyState size="inline" title="No packages match." className="rounded-lg bg-well px-3" />
       ) : (
-        <div className="min-h-0 min-w-0 flex-auto overflow-y-auto rounded-md border border-border">
-          <ul aria-label="Packages to add" className="divide-y divide-border">
+        <div className="-mx-3 min-h-0 min-w-0 flex-auto overflow-y-auto">
+          <ul aria-label="Packages to add">
             {shown.map((row) => {
               const busy = busyId === row.id;
               return (
@@ -131,7 +132,7 @@ function FinalCutList({
                   onClick={busy ? undefined : () => onAdd(row.id)}
                   meta={
                     busy ? undefined : (
-                      <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--brand-green)]">
+                      <span className="inline-flex items-center gap-1 text-[13px] font-medium text-foreground">
                         <Plus className="h-4 w-4" aria-hidden />
                         Add
                       </span>
@@ -221,29 +222,29 @@ export function AddPackageDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {/* Same layout as Past shows: fixed header and switch, one scrolling body, a bordered footer that never scrolls away. */}
+      {/* Fixed header and switch, one scrolling body, and a footer that never scrolls away. */}
       <DialogContent
         hideClose={uploading}
         className="flex max-h-[85dvh] max-w-lg flex-col gap-0 overflow-hidden p-0 sm:p-0 [&>*]:min-w-0"
       >
-        <DialogHeader className="shrink-0 border-b border-border px-4 py-4 pr-12 sm:px-6">
+        <DialogHeader className="shrink-0 px-5 pt-5 pr-14 sm:px-6 sm:pt-6">
           <DialogTitle>Add to publishing queue</DialogTitle>
           <DialogDescription>
             Packages not already queued, or a video you upload. Each lands on the next empty show. One without a final cut
             holds its show and is marked until the final cut is uploaded.
           </DialogDescription>
         </DialogHeader>
-        <div className="shrink-0 px-4 pt-4 sm:px-6">
+        <div className="shrink-0 px-5 pt-4 sm:px-6">
           <SegmentedControl
             ariaLabel="Add from"
             value={tab}
             onChange={setTab}
             fullWidth
             options={[
-            {
-              value: "final-cuts",
-              label: "Packages",
-              count: candidatesStatus === "ready" ? candidates.length : undefined,
+              {
+                value: "final-cuts",
+                label: "Packages",
+                count: candidatesStatus === "ready" ? candidates.length : undefined,
                 disabled: uploading
               },
               { value: "upload", label: "Upload a video", disabled: uploading }
@@ -251,7 +252,7 @@ export function AddPackageDialog({
           />
         </div>
         {tab === "final-cuts" ? (
-          <div className="flex min-h-0 flex-auto flex-col gap-3 px-4 py-4 sm:px-6">
+          <div className="flex min-h-0 flex-auto flex-col gap-3 px-5 py-4 sm:px-6">
             <FinalCutList
               candidates={candidates}
               status={candidatesStatus}
@@ -263,7 +264,7 @@ export function AddPackageDialog({
             />
           </div>
         ) : (
-          <div className="min-h-0 flex-auto space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+          <div className="min-h-0 flex-auto space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
             <Field label="Title" htmlFor="custom-package-title">
               <Input
                 id="custom-package-title"
@@ -290,13 +291,13 @@ export function AddPackageDialog({
             ) : null}
           </div>
         )}
-        <DialogFooter className="shrink-0 border-t border-border px-4 py-3 sm:px-6">
+        <DialogFooter className="shrink-0 border-t border-border px-5 py-4 sm:px-6">
           <Button type="button" variant="outline" disabled={uploading} onClick={() => handleOpenChange(false)}>
             Close
           </Button>
           {tab === "upload" ? (
             <Button type="button" disabled={!title.trim() || !file || uploading} onClick={() => void addCustom()}>
-              {uploading ? <Loader2 className="motion-safe:animate-spin" aria-hidden /> : <Upload aria-hidden />}
+              {uploading ? <LensSpinner aria-hidden /> : <Upload aria-hidden />}
               {uploading ? "Uploading…" : "Add custom package"}
             </Button>
           ) : null}

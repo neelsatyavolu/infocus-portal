@@ -2,7 +2,7 @@
 
 import { pointerSafeAutoFocus } from "@/components/meetings/focus-modality";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { MeetingSummary } from "@/src/lib/meetings/types";
 import { errorMessage, meetingsApi } from "@/src/lib/meetings/client/api";
+import { useLast } from "../fold-list";
 import { isoToPacificWallTime, pacificWallTimeToIso } from "@/src/lib/meetings/client/time";
 
 export function MoveDialog({
@@ -24,6 +25,7 @@ export function MoveDialog({
   const [when, setWhen] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const shown = useLast(meeting);
   const [prevMeeting, setPrevMeeting] = useState<MeetingSummary | null>(null);
   if (meeting !== prevMeeting) {
     setPrevMeeting(meeting);
@@ -55,18 +57,18 @@ export function MoveDialog({
       <DialogContent onOpenAutoFocus={pointerSafeAutoFocus} className="outline-none max-w-sm [&>*]:min-w-0">
         <DialogHeader>
           <DialogTitle>Move meeting</DialogTitle>
-          <DialogDescription>{meeting?.title}. Times are Pacific.</DialogDescription>
+          <DialogDescription>{shown?.title}. Times are Pacific.</DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
           <Label htmlFor="move-when">New date and time</Label>
-          <Input id="move-when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="max-md:h-10" />
+          <Input id="move-when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} className="max-md:h-10">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={() => void save()} disabled={saving} className="max-md:h-10">
-            {saving ? <Loader2 className="animate-spin" aria-hidden /> : null}
+          <Button onClick={() => void save()} disabled={saving}>
+            {saving ? <LensSpinner className="" aria-hidden /> : null}
             Move
           </Button>
         </DialogFooter>

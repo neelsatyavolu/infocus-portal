@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { DataTable } from "@/components/kit/data-table";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import type { ReviewRow } from "@/src/server/thanksgiving-review";
@@ -52,60 +53,62 @@ export function ReviewPanel({ initialRows, endpoint = "/api/thanksgiving/review"
     }
   }
 
+  const status = (row: ReviewRow) =>
+    row.flaggedAt ? (
+      <StatusTag tone="danger" wrap title={row.flagReason ?? undefined}>
+        Flagged{row.flagReason ? `: ${row.flagReason}` : ""}
+      </StatusTag>
+    ) : row.botLike > 0 ? (
+      <StatusTag tone="warning">Watch</StatusTag>
+    ) : (
+      <StatusTag tone="success">Clear</StatusTag>
+    );
+  const action = (row: ReviewRow) => (
+    <Button
+      size="sm"
+      variant={row.flaggedAt ? "outline" : "destructive-quiet"}
+      disabled={busy !== null}
+      onClick={() => void setFlag(row, !row.flaggedAt)}
+    >
+      {row.flaggedAt ? "Clear" : "Flag"}
+    </Button>
+  );
+
   return (
-    <section aria-labelledby="harvest-review" className="space-y-3">
+    <section aria-labelledby="harvest-review" className="space-y-4 pt-6">
       <div>
-        <h2 id="harvest-review" className="text-[18px] font-medium leading-snug tracking-[-0.015em] text-foreground">
+        <h2 id="harvest-review" className="text-lg font-semibold leading-snug text-foreground">
           Cheat review
         </h2>
-        <p className="mt-1 max-w-[65ch] text-sm leading-relaxed text-[var(--ink-text)]">
+        <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-subtle">
           Execs only. Catches no person could make never count. Accounts with too many of them, or with
           clicks spaced like a script, are flagged automatically: off the board and out of the contest
           until you clear them.
         </p>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full min-w-[40rem] text-sm">
-          <thead>
-            <tr className="border-b border-border text-left text-xs text-muted-foreground">
-              <th scope="col" className="px-3 py-2 font-medium">Name</th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">Total</th>
-              <th scope="col" className="px-3 py-2 font-medium">Rejected catches</th>
-              <th scope="col" className="px-3 py-2 font-medium">Status</th>
-              <th scope="col" className="px-3 py-2"><span className="sr-only">Action</span></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {rows.map((row) => (
-              <tr key={row.userId}>
-                <td className="max-w-[14rem] truncate px-3 py-2 font-medium text-foreground">{row.name}</td>
-                <td className="px-3 py-2 text-right font-mono-broadcast tabular-nums text-foreground">{row.total}</td>
-                <td className="px-3 py-2 text-[var(--ink-text)]">{rejectedSummary(row.rejected)}</td>
-                <td className="px-3 py-2">
-                  {row.flaggedAt ? (
-                    <StatusTag tone="danger" size="sm" wrap title={row.flagReason ?? undefined}>
-                      Flagged{row.flagReason ? `: ${row.flagReason}` : ""}
-                    </StatusTag>
-                  ) : row.botLike > 0 ? (
-                    <StatusTag tone="warning" size="sm">Watch</StatusTag>
-                  ) : (
-                    <StatusTag tone="neutral" size="sm">OK</StatusTag>
-                  )}
-                </td>
-                <td className="px-3 py-2 text-right">
-                  <Button
-                    size="sm"
-                    variant={row.flaggedAt ? "outline" : "destructive-quiet"}
-                    disabled={busy !== null}
-                    onClick={() => void setFlag(row, !row.flaggedAt)}
-                  >
-                    {row.flaggedAt ? "Clear" : "Flag"}
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="overflow-hidden rounded-xl bg-card md:[&_td:first-child]:pl-6 md:[&_td:last-child]:pr-6 md:[&_th:first-child]:pl-6 md:[&_th:last-child]:pr-6">
+        <DataTable
+          caption="Cheat review"
+          rows={rows}
+          rowKey={(row) => row.userId}
+          columns={[
+            { key: "name", header: "Name", render: (row) => <span className="font-medium">{row.name}</span> },
+            { key: "total", header: "Total", align: "end", mono: true, width: "6rem", render: (row) => row.total },
+            { key: "rejected", header: "Rejected catches", render: (row) => <span className="text-subtle">{rejectedSummary(row.rejected)}</span> },
+            { key: "status", header: "Status", render: status }
+          ]}
+          rowActions={action}
+          renderMobileRow={(row) => (
+            <div className="flex items-start gap-3 px-4 py-3">
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="break-words text-sm font-medium text-foreground">{row.name}</p>
+                <p className="text-[13px] text-subtle">{`${row.total} points · Rejected: ${rejectedSummary(row.rejected)}`}</p>
+                {status(row)}
+              </div>
+              {action(row)}
+            </div>
+          )}
+        />
       </div>
     </section>
   );

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
+import { Reveal } from "@/components/kit/motion";
 import { ProgressBar } from "@/components/kit/progress";
 import { Skeleton } from "@/components/kit/skeleton";
 import { Button } from "@/components/ui/button";
@@ -46,8 +47,8 @@ export function WhatIfRail({
   legend: ReactNode;
 }) {
   return (
-    <aside aria-label="Grade summary" className="flex min-w-0 flex-col rounded-md border border-border bg-card text-card-foreground">
-      <div className="space-y-2 p-5">
+    <aside aria-label="Grade summary" className="flex min-w-0 flex-col rounded-xl bg-card text-card-foreground">
+      <div className="space-y-2 p-6">
         {loading ? (
           <div aria-hidden className="space-y-2.5">
             <Skeleton className="h-3 w-28" />
@@ -57,12 +58,14 @@ export function WhatIfRail({
         ) : (
           <GradeBadge letter={letter} percentage={percentage} label={hasWhatIf ? "What-if grade" : "Estimated grade"} />
         )}
-        {hasWhatIf ? <p className="text-xs text-muted-foreground">{official}</p> : null}
+        <Reveal open={hasWhatIf}>
+          <p className="text-[13px] text-muted-foreground">{official}</p>
+        </Reveal>
       </div>
 
-      <div className="border-t border-border p-5">
+      <div className="px-6">
         <p className={LABEL_CLASS}>How it&apos;s weighted</p>
-        <ul className="mt-3 space-y-3">
+        <ul className="mt-3 space-y-4">
           {categories.map((category) => {
             const pct = category.score ? pctOf(category.score.earned, category.score.possible) : null;
             return (
@@ -70,7 +73,7 @@ export function WhatIfRail({
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 truncate text-sm text-foreground">
                     {category.label}{" "}
-                    <span className="font-mono-broadcast text-xs tabular-nums text-muted-foreground">
+                    <span className="text-[13px] text-muted-foreground">
                       <span className="sr-only">weight </span>
                       {category.weight}
                     </span>
@@ -80,20 +83,20 @@ export function WhatIfRail({
                   </span>
                 </div>
                 <ProgressBar value={pct} size="xs" label={`${category.label} percent`} className="mt-1.5" />
-                {category.hint ? <p className="mt-1 text-xs leading-snug text-muted-foreground">{category.hint}</p> : null}
+                {category.hint ? <p className="mt-1 text-[13px] leading-snug text-muted-foreground">{category.hint}</p> : null}
               </li>
             );
           })}
         </ul>
       </div>
 
-      <div className="space-y-3 border-t border-border p-5">
+      <div className="space-y-3 p-6">
         {/* Always rendered (disabled until something changes), so nothing shifts. */}
         <Button type="button" variant="outline" className="w-full" disabled={!hasWhatIf} onClick={onReset}>
           <RotateCcw aria-hidden />
           Reset what-if
         </Button>
-        <p className="text-xs leading-relaxed text-muted-foreground">{legend}</p>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">{legend}</p>
       </div>
     </aside>
   );

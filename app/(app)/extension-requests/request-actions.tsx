@@ -1,7 +1,6 @@
 "use client";
 
 import { Check, Mail, Plus, X, type LucideIcon } from "lucide-react";
-import { CONTROL_HEIGHT } from "@/components/kit/action-bar";
 import { Spinner } from "@/components/kit/spinner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
@@ -33,7 +32,7 @@ type ButtonSpec = {
 type Cluster = { key: string; label: string; helper: string | null; buttons: ButtonSpec[] };
 
 /**
- * Matched buttons, 40px on phones and h-9 from md. Phones: two per row, the primary full width and last, and an odd last
+ * Matched buttons. Phones: two per row, the primary full width and last, and an odd last
  * secondary also full width (no ragged rows). From sm: one right-aligned row.
  */
 function ButtonRow({ buttons }: { buttons: ButtonSpec[] }) {
@@ -49,7 +48,7 @@ function ButtonRow({ buttons }: { buttons: ButtonSpec[] }) {
           title={title}
           disabled={disabled || busy}
           onClick={onClick}
-          className={cn(CONTROL_HEIGHT.touch, "w-full sm:w-auto", (variant === "default" || key === lastOdd) && "col-span-2")}
+          className={cn("w-full sm:w-auto", (variant === "default" || key === lastOdd) && "col-span-2")}
         >
           {busy ? <Spinner /> : <Icon aria-hidden />}
           {label}
@@ -167,7 +166,7 @@ export function RequestActionArea({ view, actions }: { view: RequestView; action
           {labelled || cluster.helper ? (
             <div className="min-w-0 text-[13px] leading-snug text-muted-foreground">
               {labelled ? (
-                <p className="text-[11px] font-medium uppercase tracking-[0.11em] text-foreground">{cluster.label}</p>
+                <p className="text-[13px] font-medium text-foreground">{cluster.label}</p>
               ) : null}
               {cluster.helper ? <p className={cn(labelled && "mt-0.5")}>{cluster.helper}</p> : null}
             </div>

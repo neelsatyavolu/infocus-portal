@@ -97,10 +97,10 @@ export function LocalTranscriptPanel({
                   <button
                     type="button"
                     onClick={() => onSeek(segment.start)}
-                    className="grid w-full grid-cols-[4.25rem_minmax(0,1fr)] gap-2 rounded-md px-1 py-1.5 text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="grid w-full grid-cols-[4.25rem_minmax(0,1fr)] gap-2 rounded-md px-1 py-1.5 text-left transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     title="Jump to this moment"
                   >
-                    <span className="pt-px font-mono-broadcast text-xs tabular-nums text-[var(--brand-green)]">
+                    <span className="pt-px font-mono-broadcast text-xs tabular-nums text-muted-foreground">
                       {formatTimecode(segment.start)}
                     </span>
                     <span className="text-sm text-foreground">{segment.text}</span>

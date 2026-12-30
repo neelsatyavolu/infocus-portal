@@ -103,7 +103,7 @@ type AppShellProps = {
 
 /**
  * Main navigation stays above the workspace. A section adds its own narrow column to the
- * standard 96rem content width. Only the project folder tree needs a wider sidebar.
+ * standard 80rem content width. Only the project folder tree needs a wider sidebar.
  */
 export function AppShell({
   children,
@@ -204,7 +204,7 @@ export function AppShell({
       !sectionTabs && "max-xl:hidden"
     )}>
       {sectionTabs}
-      <nav aria-label="Related pages" className="hidden rounded-md border border-border bg-card p-1 xl:block">
+      <nav aria-label="Related pages" className="hidden border-t border-border pt-4 xl:block">
         {nav.shortcuts.map((item) => (
           <SidebarNavLink key={item.id} item={item} active={false} signal={nav.signals[item.id]} />
         ))}
@@ -224,7 +224,7 @@ export function AppShell({
           // tab bar; sticky panes sit below the top bar.
           phoneTabs.length > 0 ? "[--phone-tabbar-h:3.75rem] lg:[--phone-tabbar-h:0px]" : "",
           chrome
-            ? "[--app-header-h:calc(3.5rem+env(safe-area-inset-top,0px))] lg:[--app-header-h:calc(4.5rem+env(safe-area-inset-top,0px))]"
+            ? "[--app-header-h:calc(3.5rem+env(safe-area-inset-top,0px))] lg:[--app-header-h:calc(4rem+env(safe-area-inset-top,0px))]"
             : "[--app-header-h:0px]"
         )}
       >
@@ -282,7 +282,7 @@ export function AppShell({
               id="main"
               tabIndex={-1}
               className={cn(
-                "min-w-0 flex-1 outline-none",
+                "min-w-0 flex-1 scroll-mt-(--app-header-h) outline-none",
                 route.isClassBoard
                   ? "flex min-h-0 flex-col overflow-hidden"
                   : cn(
@@ -297,17 +297,17 @@ export function AppShell({
               {route.isClassBoard ? (
                 children
               ) : (
-                <div className={cn("mx-auto w-full min-w-0", !wide && "max-w-[96rem]")}>
+                <div className={cn("mx-auto w-full min-w-0", !wide && "max-w-[80rem]")}>
                   {chrome && viewingAs ? (
                     <ViewAsNotice name={viewedName} canSwitch={canViewAs} onSwitch={openViewAs} className="mb-5" />
                   ) : null}
                   {sectionNav ? (
                     <div
                       className={cn(
-                        "grid min-w-0 grid-cols-1 items-start gap-4",
+                        "grid min-w-0 grid-cols-1 items-start gap-5",
                         route.isProjectAssetsRoute
-                          ? "lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-6"
-                          : "xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6"
+                          ? "lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8"
+                          : "xl:grid-cols-[13.5rem_minmax(0,1fr)] xl:gap-6"
                       )}
                     >
                       {sectionNav}

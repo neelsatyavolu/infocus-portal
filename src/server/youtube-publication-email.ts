@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/src/lib/prisma";
 import { sendPreparedEmail } from "@/src/lib/email";
-import { escapeHtml, renderBrandedEmail } from "@/src/lib/email-layout";
+import { EMAIL_BRAND, escapeHtml, renderBrandedEmail } from "@/src/lib/email-layout";
 import { mainAppOrigin } from "@/src/lib/hosts";
 import { sendNativePushToUserIds } from "@/src/lib/native-push";
 import { youtubeEmbedCode, youtubeWatchUrl } from "@/src/lib/youtube-publication";
@@ -40,7 +40,7 @@ export function publicationEmailPayload(
     heading: "Package ready for the website",
     paragraphs: [publication.title, `Air date: ${publication.showDate}`, `Watch: ${watch}`, ...failed],
     ctaLabel: "View package & copy embed code", ctaUrl: page,
-    extraHtml: `<p>Embed code:</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">${escapeHtml(embed)}</pre>`
+    extraHtml: `<p style="margin:0 0 8px;font-size:14px;color:${EMAIL_BRAND.muted}">Embed code</p><pre style="margin:0;padding:14px 16px;background:${EMAIL_BRAND.well};border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Menlo,Consolas,monospace;font-size:12px;line-height:1.5;color:${EMAIL_BRAND.ink}">${escapeHtml(embed)}</pre>`
   });
   return { from, to: recipient, subject: `Published: ${publication.title}`,
     html: content.html, text: `${content.text}\n\nEmbed code:\n${embed}`,

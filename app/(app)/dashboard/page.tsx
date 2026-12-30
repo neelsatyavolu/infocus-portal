@@ -238,20 +238,20 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const home = executive ? (
     <ExecutiveHome firstName={firstName} dashboard={executive} now={now} projects={producerPackages} />
   ) : access.canManageWorkspaces ? (
-    <div className="space-y-8">
+    <div className="space-y-4 [&>header]:mb-8">
       <HomeHero now={now} firstName={firstName} actions={<ShowLinks />}>
-        {upNext ? `Your package this cycle is ${upNext.groupTopic?.trim() || "untitled"}.` : description}
+        <p>{upNext ? `Your package this cycle is ${upNext.groupTopic?.trim() || "untitled"}.` : description}</p>
       </HomeHero>
       {isAssociate ? (
         <>
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.86fr)_minmax(20rem,1fr)]">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.86fr)_minmax(21rem,1fr)]">
             <ExecutiveReviewPanel rows={associateGroups?.reviewQueue ?? null} now={now} />
             <GradePanel snapshot={snapshot} />
           </div>
           <ExecutiveOverviewPanel title="Your groups" overview={associateGroups?.overview ?? null} />
         </>
       ) : null}
-      {producerPackages}
+      <div className="pt-8 first-of-type:pt-0">{producerPackages}</div>
     </div>
   ) : (
     producerPackages

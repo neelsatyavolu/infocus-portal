@@ -6,8 +6,8 @@ import type { Anchor } from "@/components/master-calendar/calendar-model";
 import { dismissListeners, fixedPopoverStyle } from "@/components/master-calendar/popover-position";
 
 const SIZE = { width: 288, height: 168 };
-/** 32px buttons with a mouse, 40px on touch screens. */
-const TOUCH = "pointer-coarse:h-10";
+/** 32px buttons with a mouse, 44px on touch screens. */
+const TOUCH = "pointer-coarse:h-11";
 
 /** Rename a package pill's label (the file name stays the same) or remove the pill. */
 export function PillRenamePopover({
@@ -40,14 +40,15 @@ export function PillRenamePopover({
       ref={containerRef}
       role="dialog"
       aria-labelledby={`${inputId}-label`}
-      className="fixed z-50 w-72 space-y-3 rounded-md border border-border bg-popover p-3 text-popover-foreground"
+      data-state="open"
+      className="pop-motion fixed z-50 w-72 space-y-3 rounded-lg bg-popover shadow-float p-3 text-popover-foreground"
       style={fixedPopoverStyle(anchor, SIZE)}
     >
       <div className="space-y-1">
         <label
           id={`${inputId}-label`}
           htmlFor={inputId}
-          className="block text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground"
+          className="block text-[13px] font-medium text-muted-foreground"
         >
           Rename pill
         </label>
@@ -64,9 +65,9 @@ export function PillRenamePopover({
               commit();
             }
           }}
-          className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="h-field w-full rounded-md border border-input bg-card px-3 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
         />
-        <p id={`${inputId}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${inputId}-hint`} className="text-[13px] text-muted-foreground">
           The file name stays the same.
         </p>
       </div>

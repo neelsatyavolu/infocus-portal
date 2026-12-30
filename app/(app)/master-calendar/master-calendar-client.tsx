@@ -11,7 +11,7 @@ import {
   type MouseEvent,
   type RefObject
 } from "react";
-import { ArrowRight, CalendarDays, PanelRightOpen, Radio, Users } from "lucide-react";
+import { ArrowRight, PanelRightOpen, Radio, Users } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { isTypingTarget, useListHotkeys } from "@/components/kit/hotkeys";
 import { IconButton } from "@/components/kit/icon-button";
@@ -307,19 +307,12 @@ export default function MasterCalendarClient({
     <div ref={workspaceRef} className="route-enter @container mx-auto w-full max-w-[1280px] space-y-6">
       <div hidden={dayOnly}>
         <PageHeader
-          className="items-center py-6 md:px-8"
-          eyebrow={
-            <>
-              <CalendarDays className="size-4" aria-hidden />
-              Master Calendar
-            </>
-          }
           status={cal.canEdit ? <MonthStatusTags summary={summary} syncState={cal.syncState} /> : null}
           title={
-            <span className="text-[clamp(1.75rem,3vw,2.25rem)] tracking-tight">
+            <>
               <span className="sr-only">Master Calendar, </span>
               {cal.monthTitle}
-            </span>
+            </>
           }
           description={<span title={WEEK_LEGEND}>{monthCountsLine(summary)}</span>}
           actions={
@@ -355,16 +348,16 @@ export default function MasterCalendarClient({
             type="button"
             disabled={cal.loading}
             onClick={() => selectDay(shortcut.dateKey, true)}
-            className="flex min-h-14 w-full items-center gap-3 border-x border-b border-border bg-card px-4 py-3 text-left text-sm hover:bg-[var(--ink-3)] focus-visible:outline-2 focus-visible:outline-ring md:px-8"
+            className="mt-6 flex min-h-14 w-full items-center gap-3 rounded-xl bg-card px-4 py-3 text-left text-sm transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-5"
           >
-            {shortcut.needsCast ? <Users className="size-5 shrink-0 text-brand-green" aria-hidden /> : <Radio className="size-5 shrink-0 text-brand-green" aria-hidden />}
+            {shortcut.needsCast ? <Users className="size-5 shrink-0 text-muted-foreground" aria-hidden /> : <Radio className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
             <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 gap-y-1">
               <span className="font-medium">{shortcut.title}</span>
               <span className="text-muted-foreground">{formatShortDate(shortcut.dateKey)}</span>
               {shortcut.cast ? <span>{shortcut.cast}</span> : null}
             </span>
-            <span className="hidden font-medium text-brand-green sm:inline">{shortcut.needsCast ? "Assign cast" : "View day"}</span>
-            <ArrowRight aria-hidden className="size-4 shrink-0 text-brand-green" />
+            <span className="hidden font-medium text-accent sm:inline">{shortcut.needsCast ? "Assign cast" : "View day"}</span>
+            <ArrowRight aria-hidden className="size-4 shrink-0 text-accent" />
           </button>
         ) : null}
       </div>
@@ -397,12 +390,12 @@ export default function MasterCalendarClient({
 
       <div
         className={cn(
-          "grid items-start gap-5",
+          "grid items-start gap-4",
           dockedOpen && "grid-cols-[minmax(0,1fr)_20rem]",
           placeholderPanel && "@min-[58rem]:grid-cols-[minmax(0,1fr)_20rem]"
         )}
       >
-        <div hidden={dayOnly} className="min-w-0">
+        <div hidden={dayOnly} className="route-enter min-w-0">
           <MonthBoard
             rows={rows}
             loading={cal.loading}

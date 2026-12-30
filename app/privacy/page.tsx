@@ -120,7 +120,6 @@ export default function PrivacyPage() {
       <InfoPage
         header={
           <PageHeader
-            eyebrow="Privacy"
             title="Privacy policy"
             description={`InFocus Portal and the InFocus apps, made by InFocus at Palo Alto High School. Updated ${UPDATED}.`}
           />

@@ -43,9 +43,9 @@ export function weekTotal(userId: string, days: DayColumn[], drafts: GridCells) 
   return days.reduce((total, day) => total + (drafts.points[entryKey(userId, day.dateKey)] ?? 0), 0);
 }
 
-const TODAY_TINT = "bg-[var(--brand-green)]/5";
+const TODAY_TINT = "bg-fill";
 /** The header cell stays opaque (it sticks over the rows), so the tint is layered on bg-card. */
-const TODAY_HEAD_TINT = "bg-linear-to-b from-[var(--brand-green)]/5 to-[var(--brand-green)]/5";
+const TODAY_HEAD_TINT = "bg-linear-to-b from-fill to-fill";
 /**
  * The table scrolls in its own box, so the day headers stay in view. Its height is measured to end
  * just above the Save bar (TABLE_RESERVE_PX: the bar, its gap and a little room), so the page
@@ -54,15 +54,15 @@ const TODAY_HEAD_TINT = "bg-linear-to-b from-[var(--brand-green)]/5 to-[var(--br
 const TABLE_MAX_HEIGHT = "max(20rem, calc(100dvh - var(--app-header-h, 0px) - 10rem))";
 const TABLE_RESERVE_PX = 104;
 
-/** Every day column is the same fixed width, w-36 (score field, comment button and the header's Full). */
+/** The narrowest a day column gets (score field, comment button and the header's Full). */
 const DAY_COLUMN_REM = 9;
 
 /**
  * The week as a table (lg and up): the legend on top, then one column per graded day (off days
  * drop out unless they hold something or "Show off days" is on), a total and a "Full week" action
- * per row. Day, Total and action columns are fixed widths and the student column takes the spare
- * width, so a row's scores, total and "Full week" sit together on the right. The header row
- * sticks while the rows scroll; the student column stays put when the table scrolls sideways.
+ * per row. The day columns share the spare width, so a row's scores start right after its name.
+ * The header row sticks while the rows scroll; the student column stays put when the table
+ * scrolls sideways.
  * Every control in the table is h-8 (h-10 on touch screens).
  */
 export function ParticipationGrid({
@@ -86,22 +86,21 @@ export function ParticipationGrid({
   const fitHeight = useAvailableHeight(tableTop, TABLE_RESERVE_PX);
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-md border border-border bg-card">
-      <ParticipationLegend offDays={offDayLabels} className="border-b border-border px-3 py-2.5" />
+    <div className="min-w-0 overflow-hidden rounded-xl bg-card">
+      <ParticipationLegend offDays={offDayLabels} className="px-4 pb-1 pt-4" />
       <div ref={tableTop} aria-hidden />
       <TableShell
         stickyFirstColumn
         minWidth={minWidth}
         maxHeight={fitHeight ? `${fitHeight}px` : TABLE_MAX_HEIGHT}
         caption="Participation scores for the week"
-        className="rounded-none border-0 bg-transparent"
-        tableClassName="table-fixed [&_tbody_tr:hover_td:first-child]:bg-[var(--ink-3)] [&_td]:py-2!"
+        className="rounded-t-none bg-transparent"
+        tableClassName="table-fixed [&_tbody_tr:hover_td:first-child]:bg-well [&_td]:py-2!"
       >
         <colgroup>
-          {/* No width: the student column takes whatever the fixed columns leave. */}
-          <col />
+          <col className="w-60" />
           {columns.map((column) => (
-            <col key={column.dateKey} className="w-36" />
+            <col key={column.dateKey} />
           ))}
           <col className="w-24" />
           <col className="w-30" />
@@ -123,16 +122,14 @@ export function ParticipationGrid({
                     <span className="flex h-5 items-center gap-1.5">
                       {weekday}
                       {column.isToday ? (
-                        <StatusTag tone="success" size="sm">
-                          Today
-                        </StatusTag>
+                        <span className="text-foreground">Today</span>
                       ) : (
-                        <span className="font-mono-broadcast tracking-normal tabular-nums">{column.date.getDate()}</span>
+                        <span>{column.date.getDate()}</span>
                       )}
                     </span>
                     {column.graded ? (
-                      <span className="flex items-center gap-1 normal-case tracking-normal">
-                        <span className="font-mono-broadcast tabular-nums">max {column.max}</span>
+                      <span className="flex items-center gap-1.5 font-normal">
+                        <span>max {column.max}</span>
                         <Button
                           type="button"
                           variant="outline"
@@ -206,12 +203,7 @@ export function ParticipationGrid({
                     </td>
                   );
                 })}
-                <td
-                  className={cn(
-                    "text-right font-mono-broadcast tabular-nums",
-                    weekPossible > 0 && total === weekPossible ? "text-[var(--brand-green)]" : "text-foreground"
-                  )}
-                >
+                <td className="whitespace-nowrap text-right font-mono-broadcast tabular-nums text-foreground">
                   {total} / {weekPossible}
                 </td>
                 <td className="text-right">

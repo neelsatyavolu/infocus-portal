@@ -27,7 +27,7 @@ function DecisionButtons({
   stacked: boolean;
 }) {
   // Neither is filled: several requests can be on screen, and a view has at most one primary.
-  const size = stacked ? "h-10 flex-1" : "h-8";
+  const size = stacked ? "h-control flex-1" : "h-8";
   return (
     <>
       <Button
@@ -82,7 +82,7 @@ function RequestPanel({
           </StatusTag>
         )
       }
-      description={`${count} score${count === 1 ? "" : "s"} · ${new Date(request.createdAt).toLocaleString()}`}
+      description={`${count} score${count === 1 ? "" : "s"} · ${new Date(request.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`}
       actions={
         request.canReview && wide ? <DecisionButtons request={request} deciding={deciding} onDecide={onDecide} stacked={false} /> : null
       }
@@ -97,19 +97,19 @@ function RequestPanel({
       {wide ? (
         <TableShell
           dense
-          className="rounded-none border-0 bg-transparent"
-          // First and last columns line up with the card header (20px), not the table's 12px.
-          tableClassName="[&_td:first-child]:pl-5 [&_td:last-child]:pr-5 [&_th:first-child]:pl-5 [&_th:last-child]:pr-5"
+          className="rounded-t-none bg-transparent"
+          // First and last columns line up with the card header (24px), not the table's 12px.
+          tableClassName="table-fixed [&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6"
           caption={`Scores from ${personLabel(request.requestedBy)}`}
         >
           <thead>
             <tr>
               <th scope="col">Student</th>
-              <th scope="col">Day</th>
-              <th scope="col" className="text-right!">
+              <th scope="col" className="w-36">Day</th>
+              <th scope="col" className="w-28 text-right!">
                 Score
               </th>
-              <th scope="col" className="w-[45%]">
+              <th scope="col" className="w-[45%] pl-8!">
                 Comment
               </th>
             </tr>
@@ -117,12 +117,12 @@ function RequestPanel({
           <tbody>
             {request.items.map((item) => (
               <tr key={`${item.userId}:${item.date}`}>
-                <td className="text-foreground">{item.studentName ?? item.studentEmail ?? "Student"}</td>
+                <td className="truncate text-foreground">{item.studentName ?? item.studentEmail ?? "Student"}</td>
                 <td className="whitespace-nowrap text-muted-foreground">{formatDayKey(item.date)}</td>
                 <td className="whitespace-nowrap text-right font-mono-broadcast tabular-nums text-foreground">
                   {scoreChange(item.currentPoints, item.points)}
                 </td>
-                <td className="text-[var(--ink-text)]">{item.notes.trim() || "—"}</td>
+                <td className="pl-8! text-subtle">{item.notes.trim() || "—"}</td>
               </tr>
             ))}
           </tbody>
@@ -140,7 +140,7 @@ function RequestPanel({
                   {scoreChange(item.currentPoints, item.points)}
                 </span>
               </div>
-              {item.notes.trim() ? <p className="mt-1 text-[13px] text-[var(--ink-text)]">{item.notes.trim()}</p> : null}
+              {item.notes.trim() ? <p className="mt-1 text-[13px] text-subtle">{item.notes.trim()}</p> : null}
             </li>
           ))}
         </ul>
@@ -176,24 +176,24 @@ export function ParticipationPending({
   const waiting = (queue ?? []).filter((request) => !request.canReview);
 
   return (
-    <div className="min-w-0 space-y-5">
+    <div className="min-w-0 space-y-8">
       {queue === null && loading ? (
         <div aria-busy="true" aria-label="Loading requests" className="space-y-4">
           <PanelSkeleton rows={3} />
           <PanelSkeleton rows={2} />
         </div>
       ) : queue === null && error ? (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <ErrorState title="Couldn't load pending requests" message={error} onRetry={onRetry} busy={loading} />
         </div>
       ) : !queue || queue.length === 0 ? (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <EmptyState icon={Inbox} title="No pending participation grades." description="Full marks already posted." />
         </div>
       ) : (
         <>
           {needsYou.length > 0 ? (
-            <section aria-labelledby="pending-needs-you" className="space-y-3">
+            <section aria-labelledby="pending-needs-you" className="space-y-4">
               <SectionHeader id="pending-needs-you" as="h2" title="Needs your approval" count={needsYou.length} />
               {needsYou.map((request) => (
                 <RequestPanel
@@ -207,7 +207,7 @@ export function ParticipationPending({
             </section>
           ) : null}
           {waiting.length > 0 ? (
-            <section aria-labelledby="pending-yours" className="space-y-3">
+            <section aria-labelledby="pending-yours" className="space-y-4">
               <SectionHeader
                 id="pending-yours"
                 as="h2"

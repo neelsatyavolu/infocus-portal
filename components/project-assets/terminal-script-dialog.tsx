@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Terminal } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -93,10 +93,7 @@ export default function TerminalScriptDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Terminal className="h-4 w-4 text-muted-foreground" aria-hidden />
-            Terminal download script
-          </DialogTitle>
+          <DialogTitle>Terminal download script</DialogTitle>
           <DialogDescription>
             Paste this whole block into a Terminal window. It will create the project folder under
             ~/Downloads, fetch each file directly from Bunny CDN, then zip the folder.
@@ -115,12 +112,12 @@ export default function TerminalScriptDialog({
               size="sm"
               variant="outline"
               onClick={() => void copyScript()}
-              className="absolute right-2 top-2 bg-card"
+              className="absolute right-2 top-2"
             >
-              {scriptCopied ? <Check className="text-[var(--brand-green)]" aria-hidden /> : <Copy aria-hidden />}
+              {scriptCopied ? <Check className="text-accent" aria-hidden /> : <Copy aria-hidden />}
               {scriptCopied ? "Copied" : "Copy"}
             </Button>
-            <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-all rounded-md border border-border bg-[var(--ink-3)] px-3 py-3 pr-24 font-mono-broadcast text-xs leading-relaxed text-foreground">
+            <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-all rounded-lg bg-well px-4 py-3 pr-24 font-mono-broadcast text-xs leading-relaxed text-foreground">
               <code>{scriptText}</code>
             </pre>
           </div>

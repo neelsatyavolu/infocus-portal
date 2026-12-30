@@ -2,10 +2,11 @@
 
 import { useClassPolicy } from "@/components/class-policy-provider";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { CalendarPlus, Hourglass, Plus } from "lucide-react";
+import { CalendarPlus, Plus } from "lucide-react";
 import { ExportCsvButton } from "@/components/kit/export-csv-button";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { Reveal, useLingering } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import { ApproveExtensionDialog } from "./approve-extension-dialog";
 import { DenyExtensionDialog } from "./deny-extension-dialog";
@@ -55,6 +56,10 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
   const [approving, setApproving] = useState<{ view: RequestView; grant: boolean } | null>(null);
   const [denying, setDenying] = useState<RequestView | null>(null);
   const [granting, setGranting] = useState(false);
+  // The decision dialogs start fresh each time, and stay mounted until they have closed.
+  const shownApproving = useLingering(approving);
+  const shownDenying = useLingering(denying);
+  const shownGranting = useLingering(granting || null);
   const [announcement, setAnnouncement] = useState("");
   const announceTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(announceTimer.current), []);
@@ -136,14 +141,9 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
   return (
     <div className="route-enter min-w-0 space-y-6">
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow={
-          <>
-            <Hourglass aria-hidden className="size-4" />
-            Package deadlines
-          </>
-        }
-        title="Extension Requests"
+        // Three actions squeeze the line at tablet widths: under the title until the wide layout.
+        className={viewer.isProducer ? "max-xl:[&>div:first-child]:basis-full" : undefined}
+        title="Extension requests"
         description={
           viewer.isProducer
             ? `Every member agrees first, then ${approvals} producer approval${approvals === "one" ? "" : "s"}. The first approver sets the days and who gets them.`
@@ -184,7 +184,9 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
           />
         ) : null}
         <div className="min-w-0 space-y-4">
-          {queue.howOpen ? <HowItWorks id={howId} /> : null}
+          <Reveal id={howId} open={queue.howOpen}>
+            <HowItWorks />
+          </Reveal>
 
           {payload === null ? (
             data.loadError ? (
@@ -201,6 +203,7 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
               deniedOpen={queue.deniedOpen}
               onToggleDenied={queue.toggleDenied}
               filter={queue.filter}
+              pickCount={queue.pickCount}
               emptyDescription={
                 viewer.isProducer
                   ? "Requests from package groups show up here."
@@ -240,8 +243,9 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
         onSubmit={() => void submitRequest()}
       />
 
-      {granting ? (
+      {shownGranting ? (
         <GrantExtensionDialog
+          open={granting}
           initialCycleNumber={payload?.activeCycleNumber ?? 1}
           cycleNumbers={payload?.cycleNumbers ?? []}
           onOpenChange={(open) => {
@@ -254,47 +258,50 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
         />
       ) : null}
 
-      {denying ? (
+      {shownDenying ? (
         <DenyExtensionDialog
-          context={contextOf(denying)}
+          key={shownDenying.entry.id}
+          open={denying !== null}
+          context={contextOf(shownDenying)}
           onOpenChange={(open) => {
             if (!open) setDenying(null);
           }}
           onConfirm={async (denyReason) => {
             const result = await data.decideProducer(
-              { requestId: denying.entry.id, approved: false, reason: denyReason },
+              { requestId: shownDenying.entry.id, approved: false, reason: denyReason },
               closeDecisionDialogs
             );
-            if (result.ok) advance(denying.entry.id, "Denied", result.data);
+            if (result.ok) advance(shownDenying.entry.id, "Denied", result.data);
           }}
         />
       ) : null}
 
-      {approving ? (
+      {shownApproving ? (
         <ApproveExtensionDialog
-          open
+          key={shownApproving.view.entry.id}
+          open={approving !== null}
           onOpenChange={(open) => {
             if (!open) setApproving(null);
           }}
-          context={contextOf(approving.view)}
-          requestedDays={approving.view.entry.requestedDays}
-          members={approving.view.members.map((member) => ({ userId: member.userId, label: member.label }))}
+          context={contextOf(shownApproving.view)}
+          requestedDays={shownApproving.view.entry.requestedDays}
+          members={shownApproving.view.members.map((member) => ({ userId: member.userId, label: member.label }))}
           lockedTerms={
-            approving.view.entry.approvals.some((approval) => approval.approved && approval.userId !== me)
-              ? grantedTerms(approving.view.entry)
+            shownApproving.view.entry.approvals.some((approval) => approval.approved && approval.userId !== me)
+              ? grantedTerms(shownApproving.view.entry)
               : null
           }
           initialTerms={
-            approving.view.termsSet
-              ? grantedTerms(approving.view.entry)
+            shownApproving.view.termsSet
+              ? grantedTerms(shownApproving.view.entry)
               : {
-                  grantedDays: approving.view.entry.requestedDays,
-                  grantedUserIds: approving.view.entry.groupMembers.map((member) => member.userId)
+                  grantedDays: shownApproving.view.entry.requestedDays,
+                  grantedUserIds: shownApproving.view.entry.groupMembers.map((member) => member.userId)
                 }
           }
-          grantWithoutAgreement={approving.grant}
+          grantWithoutAgreement={shownApproving.grant}
           onConfirm={async (terms) => {
-            const { view, grant } = approving;
+            const { view, grant } = shownApproving;
             const result = await data.decideProducer(
               { requestId: view.entry.id, approved: true, terms, grantWithoutAgreement: grant || undefined },
               closeDecisionDialogs

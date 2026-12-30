@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ProgramConfig, SchoolYear } from "@/src/lib/program-config";
 import { addDaysToDateKey } from "@/src/lib/show-assignment";
-import { cn } from "@/src/lib/utils";
 import { COLUMN_LABEL_CLASS, RemoveButton } from "./admin-ui";
 
 const FIELDS = [
@@ -45,15 +44,11 @@ const AUTO_FIELDS = [
 
 type DateKeyField = (typeof FIELDS)[number]["key"] | (typeof AUTO_FIELDS)[number]["key"];
 
-/**
- * Year | six dates | remove, spread across the panel so it lines up with the footer buttons.
- * From @6xl only: the tracks need about 1100px; narrower rows stack.
- */
 const WORK_DAY_KEYS = new Set<string>(["firstSemesterLastWorkDay", "secondSemesterLastWorkDay"]);
 const AUTO_KEYS = new Set<string>(AUTO_FIELDS.map((field) => field.key));
 
-const YEAR_GRID =
-  "grid grid-cols-[minmax(0,1fr)_2.5rem] gap-x-3 gap-y-3 @6xl:grid-cols-[7rem_repeat(6,minmax(9rem,1fr))_2.5rem] @6xl:items-center";
+/** One year's dates: three across, two on narrow panels, stacked on phones. */
+const FIELD_GRID = "grid gap-x-4 gap-y-4 @lg:grid-cols-2 @3xl:grid-cols-3";
 
 function yearTitle(year: SchoolYear) {
   const start = Number(year.firstDay.slice(0, 4));
@@ -81,9 +76,9 @@ function yearsKey(years: readonly SchoolYear[]) {
 }
 
 /**
- * Admin → School calendar: the dates each school year runs, as one aligned table. Edits stay
+ * Admin → School calendar: the dates each school year runs. Edits stay
  * local until "Save school years". When the saved years change (Sync now, or the quiet sync after
- * a hand-set day is removed), the table resets to them, as it always has: otherwise saving an
+ * a hand-set day is removed), the form resets to them, as it always has: otherwise saving an
  * older draft would delete a year the sync just added. If that throws away unsaved edits, a toast
  * says so.
  */
@@ -186,47 +181,46 @@ export function SchoolYearsPanel({
         description="Shows run Wednesday and Friday from the first show to the last day of school, except in second semester before its first show (S2 first show). PA runs on Mondays. Nothing is scheduled over the summer. After a last turn-in day (11:59 PM Pacific), students can't upload stage work or brainstorm material until the next semester starts; leave it blank to keep turn-in open. The grading dates under each year are worked out from the calendar; set one only if the automatic date is wrong."
       />
 
-      <div aria-hidden="true" className={cn(YEAR_GRID, "hidden border-t border-border px-4 py-2 @6xl:grid md:px-5")}>
-        <span className={COLUMN_LABEL_CLASS}>Year</span>
-        {FIELDS.map((field) => (
-          <span key={field.key} className={COLUMN_LABEL_CLASS}>
-            {field.label}
-          </span>
-        ))}
-        <span />
-      </div>
-
       <ul aria-label="School years" className="divide-y divide-border border-t border-border">
         {years.map((year, index) => {
           const title = yearTitle(year);
           return (
-            <li key={index} className={cn(YEAR_GRID, "px-4 py-3 md:px-5")}>
-              <div className="col-start-1 row-start-1 min-w-0">
-                <p className="text-sm font-medium text-foreground">{title}</p>
-                {year.source === "feed" ? (
-                  <>
-                    <StatusTag size="sm" tone="neutral" className="mt-1">
-                      From Paly&apos;s calendar
-                    </StatusTag>
-                    <p className="mt-1 text-xs leading-snug text-muted-foreground">Check the dates, then save.</p>
-                  </>
+            <li key={index} className="space-y-4 px-4 py-4 md:px-6 md:py-5">
+              <div className="flex min-h-8 items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="text-sm font-medium text-foreground">{title}</p>
+                    {year.source === "feed" ? (
+                      <StatusTag size="sm" tone="neutral">
+                        From Paly&apos;s calendar
+                      </StatusTag>
+                    ) : null}
+                  </div>
+                  {year.source === "feed" ? (
+                    <p className="text-[13px] leading-snug text-muted-foreground">Check the dates, then save.</p>
+                  ) : null}
+                </div>
+                {years.length > 1 ? (
+                  <RemoveButton
+                    label={`Remove ${title}`}
+                    onClick={() => setYears((current) => current.filter((_, at) => at !== index))}
+                  />
                 ) : null}
               </div>
-              {FIELDS.map((field) => (
-                <label key={field.key} className="col-span-2 flex min-w-0 flex-col gap-1.5 @6xl:col-span-1 @6xl:row-start-1">
-                  <span className={cn(COLUMN_LABEL_CLASS, "@6xl:sr-only")}>
-                    {field.label}
-                    <span className="sr-only"> {title}</span>
-                  </span>
-                  <Input
-                    type="date"
-                    value={year[field.key] ?? ""}
-                    onChange={(event) => change(index, field.key, event.target.value)}
-                    className="w-full font-mono tabular-nums"
-                  />
-                </label>
-              ))}
-              <div className="col-span-2 grid gap-3 @2xl:grid-cols-3 @6xl:col-span-6 @6xl:col-start-2 @6xl:row-start-2">
+              <div className={FIELD_GRID}>
+                {FIELDS.map((field) => (
+                  <label key={field.key} className="flex min-w-0 flex-col gap-1.5">
+                    <span className={COLUMN_LABEL_CLASS}>
+                      {field.label}
+                      <span className="sr-only"> {title}</span>
+                    </span>
+                    <Input
+                      type="date"
+                      value={year[field.key] ?? ""}
+                      onChange={(event) => change(index, field.key, event.target.value)}
+                    />
+                  </label>
+                ))}
                 {AUTO_FIELDS.map((field) => {
                   const id = `year-${index}-${field.key}`;
                   return (
@@ -241,30 +235,20 @@ export function SchoolYearsPanel({
                         value={year[field.key] ?? ""}
                         onChange={(event) => change(index, field.key, event.target.value)}
                         aria-describedby={`${id}-hint`}
-                        className="w-full font-mono tabular-nums"
                       />
-                      <p id={`${id}-hint`} className="text-xs leading-snug text-muted-foreground">
+                      <p id={`${id}-hint`} className="text-[13px] leading-snug text-muted-foreground">
                         {field.hint}
                       </p>
                     </div>
                   );
                 })}
               </div>
-              <div className="col-start-2 row-start-1 flex justify-end @6xl:col-start-8">
-                {years.length > 1 ? (
-                  <RemoveButton
-                    label={`Remove ${title}`}
-                    size="md"
-                    onClick={() => setYears((current) => current.filter((_, at) => at !== index))}
-                  />
-                ) : null}
-              </div>
             </li>
           );
         })}
       </ul>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 md:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 md:px-6">
         <Button type="button" variant="outline" onClick={addYear} className="max-sm:w-full">
           <Plus aria-hidden="true" />
           Add a school year

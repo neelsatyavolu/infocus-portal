@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/kit/empty-state";
 import { ListRow } from "@/components/kit/list-row";
 import { Panel } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
+import { HOME_LIST_CLASS, RowTitle } from "@/components/home/executive-list";
 import { needDetail, needUrgency, type NeedItem, type NeedKind } from "@/components/home/executive-needs";
 import type { ExecutivePart } from "@/src/server/executive-dashboard";
 
@@ -63,9 +64,9 @@ export function ExecutiveNeedsPanel({
 
   return (
     <Panel id="home-needs" title="Needs you" titleAs="h2" count={needs.length} padding="none" className={className}>
-      {missing ? <InlineError className="px-4 pt-3 md:px-5">{`Couldn't load ${missing}. Reload the page to try again.`}</InlineError> : null}
+      {missing ? <InlineError className="px-4 pb-2 md:px-6">{`Couldn't load ${missing}. Reload the page to try again.`}</InlineError> : null}
       {needs.length > 0 ? (
-        <ul aria-label="Needs you" className="divide-y divide-border">
+        <ul aria-label="Needs you" className={HOME_LIST_CLASS}>
           {needs.map((item) => {
             const urgency = needUrgency(item, now);
             return (
@@ -73,7 +74,7 @@ export function ExecutiveNeedsPanel({
                 key={item.key}
                 href={item.href}
                 leading={KIND_ICON[item.kind]}
-                title={item.title}
+                title={<RowTitle>{item.title}</RowTitle>}
                 subtitle={needDetail(item, now)}
                 meta={urgency ? <StatusTag tone={urgency.tone}>{urgency.label}</StatusTag> : null}
               />
@@ -81,7 +82,7 @@ export function ExecutiveNeedsPanel({
           })}
         </ul>
       ) : missing ? null : (
-        <EmptyState icon={CircleCheck} title="Nothing needs you right now." className="py-10" />
+        <EmptyState icon={CircleCheck} title="Nothing needs you right now." className="pb-10 pt-6" />
       )}
     </Panel>
   );

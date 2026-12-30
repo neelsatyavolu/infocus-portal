@@ -5,7 +5,7 @@ import { cn } from "@/src/lib/utils";
 
 /**
  * Page layouts. The app shell already gives every page ONE content column
- * (`mx-auto w-full max-w-[96rem]`, or the full main width on wide routes, see isWideRoute in
+ * (`mx-auto w-full max-w-[80rem]`, or the full main width on wide routes, see isWideRoute in
  * src/lib/sidebar-nav.ts). These split that column; none of them adds its own max-width.
  */
 
@@ -57,7 +57,7 @@ export function ListDetail({
       className={cn(
         "grid min-w-0 items-start",
         lg ? "lg:grid-cols-[var(--list-w)_minmax(0,1fr)]" : "md:grid-cols-[var(--list-w)_minmax(0,1fr)]",
-        card ? "overflow-hidden rounded-md border border-border bg-card" : "gap-5",
+        card ? "overflow-hidden rounded-xl bg-card" : "gap-5",
         className
       )}
     >
@@ -217,7 +217,7 @@ export function JumpLinks({
           <li key={link.href} className="shrink-0">
             <a
               href={link.href}
-              className="inline-flex h-8 items-center rounded-md border border-input px-3 text-[13px] text-[var(--ink-text)] transition-colors hover:bg-[var(--ink-3)] hover:text-foreground"
+              className="inline-flex h-control-sm items-center rounded-full bg-fill px-3.5 text-[13px] text-subtle transition-colors hover:bg-fill-hover hover:text-foreground"
             >
               {link.label}
             </a>

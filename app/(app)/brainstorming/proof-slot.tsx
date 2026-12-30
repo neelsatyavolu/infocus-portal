@@ -58,13 +58,13 @@ export function ProofSlot({
   // Another slot is uploading: this one waits, dimmed.
   const blocked = busy && !uploading;
   const zoneTone = drop.dragging
-    ? "border-[var(--brand-green)] bg-[var(--brand-green)]/10 text-foreground"
-    : "border-input text-muted-foreground";
+    ? "bg-selected text-foreground"
+    : "text-muted-foreground";
 
   return (
     <div
       {...drop.bind}
-      className="flex min-w-0 items-center gap-3 overflow-hidden rounded-md border border-border p-2 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0"
+      className="flex min-w-0 items-center gap-3 overflow-hidden rounded-lg bg-well p-2 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0"
     >
       <div className="h-16 w-16 shrink-0 sm:h-36 sm:w-full">
         {proof ? (
@@ -72,7 +72,7 @@ export function ProofSlot({
             href={proof.imageUrl}
             target="_blank"
             rel="noreferrer"
-            className="block h-full w-full overflow-hidden rounded-md bg-[var(--ink-3)] focus-visible:outline-offset-[-2px] sm:rounded-none"
+            className="block h-full w-full overflow-hidden rounded-md bg-black focus-visible:outline-offset-[-2px] sm:rounded-none"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={proof.imageUrl} alt={proof.fileName} loading="lazy" decoding="async" className="h-full w-full object-cover" />
@@ -84,8 +84,8 @@ export function ProofSlot({
             <span
               aria-hidden
               className={cn(
-                "grid h-full w-full place-items-center rounded-md border border-dashed sm:hidden",
-                canEdit ? zoneTone : "border-border text-muted-foreground",
+                "grid h-full w-full place-items-center rounded-md bg-fill sm:hidden",
+                canEdit ? zoneTone : "text-muted-foreground",
                 blocked && "opacity-50"
               )}
             >
@@ -98,7 +98,7 @@ export function ProofSlot({
                   disabled={busy}
                   onClick={pick}
                   className={cn(
-                    "flex h-full w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed text-xs transition-colors hover:border-[var(--brand-green)]/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    "flex h-full w-full flex-col items-center justify-center gap-2 rounded-md bg-fill text-[13px] transition-colors hover:bg-fill-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
                     zoneTone,
                     blocked && "opacity-50"
                   )}
@@ -110,7 +110,7 @@ export function ProofSlot({
                   </span>
                 </button>
               ) : (
-                <div className="grid h-full w-full place-items-center rounded-md border border-dashed border-border text-xs text-muted-foreground">
+                <div className="grid h-full w-full place-items-center rounded-md text-[13px] text-muted-foreground">
                   No proof yet
                 </div>
               )}
@@ -119,14 +119,14 @@ export function ProofSlot({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 items-center gap-2 sm:h-11 sm:flex-none sm:border-t sm:border-border sm:pl-3 sm:pr-1">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:h-11 sm:flex-none sm:pl-3 sm:pr-1">
         <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-2">
-          <p className="shrink-0 text-[11px] font-medium uppercase leading-5 tracking-[0.11em] text-muted-foreground">Proof {slot}</p>
+          <p className="shrink-0 text-[13px] font-medium leading-5 text-muted-foreground">Proof {slot}</p>
           <p
             title={proof?.fileName}
             className={cn(
               "min-w-0 truncate text-xs leading-5",
-              proof ? "font-mono-broadcast text-[var(--ink-text)]" : "text-muted-foreground"
+              proof ? "text-subtle" : "text-muted-foreground"
             )}
           >
             {proof ? (
@@ -140,7 +140,7 @@ export function ProofSlot({
           </p>
         </div>
         {droppable ? (
-          <Button type="button" variant="outline" disabled={busy} onClick={pick} className="h-10 shrink-0 sm:hidden">
+          <Button type="button" variant="outline" disabled={busy} onClick={pick} className="shrink-0 sm:hidden">
             {uploading ? <Spinner /> : <Upload aria-hidden />}
             {uploading ? "Uploading…" : "Upload"}
             <span className="sr-only">{` proof ${slot}`}</span>

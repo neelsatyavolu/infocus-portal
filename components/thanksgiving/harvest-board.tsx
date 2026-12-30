@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { Medal } from "lucide-react";
+import { TABLE_CHROME } from "@/components/kit/data-table";
 import { StatusTag } from "@/components/kit/status-tag";
 import {
   HARVEST_KINDS,
@@ -18,7 +19,7 @@ function LeafIcon({ className }: { className?: string }) {
 
 /** A pardoned turkey gets a medal. */
 function PardonIcon({ className }: { className?: string }) {
-  return <Medal aria-hidden className={cn(className, "text-[var(--brand-green)]")} />;
+  return <Medal aria-hidden className={cn(className, "text-accent")} />;
 }
 
 const KIND_ICONS: Record<HarvestKind, ComponentType<{ className?: string }>> = {
@@ -45,7 +46,7 @@ export function MoveTag({ move }: { move: RankMove | undefined }) {
   const up = move > 0;
   return (
     <span
-      className={cn(NUMBER, "ml-2 text-xs", up ? "text-[var(--brand-green)]" : "text-muted-foreground")}
+      className={cn(NUMBER, "ml-2 text-xs", up ? "text-accent" : "text-muted-foreground")}
       title={`${up ? "Up" : "Down"} ${Math.abs(move)} since 24 hours ago`}
     >
       <span aria-hidden>{up ? "▲" : "▼"}</span>
@@ -76,17 +77,17 @@ export function HarvestBoard({
   moves?: Readonly<Record<string, RankMove>>;
 }) {
   return (
-    <div className="overflow-x-auto border border-border bg-card">
-      <table className="w-full min-w-0 text-sm">
+    <div className={cn("overflow-x-auto", compact ? "rounded-lg bg-well" : "rounded-xl bg-card")}>
+      <table className={cn(TABLE_CHROME, "[&_tbody_tr:hover]:bg-transparent", !compact && "md:[&_td:first-child]:pl-6 md:[&_td:last-child]:pr-6 md:[&_th:first-child]:pl-6 md:[&_th:last-child]:pr-6")}>
         <thead>
-          <tr className="border-b border-border bg-[var(--ink-3)] text-left text-[11px] uppercase tracking-[0.11em] text-muted-foreground">
-            <th scope="col" className="w-12 px-3 py-2 font-medium">
+          <tr>
+            <th scope="col" className="w-14">
               #
             </th>
-            <th scope="col" className="px-3 py-2 font-medium">
+            <th scope="col">
               Name
             </th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">
+            <th scope="col" className="text-right!">
               Total
             </th>
             {compact
@@ -94,8 +95,8 @@ export function HarvestBoard({
               : HARVEST_KINDS.map((kind) => {
                   const Icon = KIND_ICONS[kind];
                   return (
-                    <th key={kind} scope="col" className="px-3 py-2 text-right font-medium">
-                      <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                    <th key={kind} scope="col" className="text-right!">
+                      <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap max-xl:my-2 max-xl:flex-col max-xl:items-end max-xl:gap-1 max-xl:whitespace-normal">
                         <Icon className="h-4 w-4 shrink-0" />
                         {HARVEST_LABELS[kind]}
                       </span>
@@ -103,44 +104,44 @@ export function HarvestBoard({
                   );
                 })}
             {compact ? null : (
-              <th scope="col" className="px-3 py-2 text-right font-medium" title="Harvest hour's extra points">
+              <th scope="col" className="text-right!" title="Harvest hour's extra points">
                 Bonus
               </th>
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody>
           {rows.map((row) => {
             const mine = row.userId === viewerId;
             return (
-              <tr key={row.userId} className={cn(mine && "bg-[var(--brand-green)]/10")} aria-current={mine ? "true" : undefined}>
-                <td className={cn(NUMBER, "px-3 py-2 text-muted-foreground")}>{row.rank}</td>
-                <td className="min-w-32 max-w-[16rem] break-words px-3 py-3 font-medium text-foreground">
+              <tr key={row.userId} className={cn(mine && "bg-selected hover:bg-selected!")} aria-current={mine ? "true" : undefined}>
+                <td className={cn(NUMBER, "text-muted-foreground")}>{row.rank}</td>
+                <td className="min-w-32 max-w-[16rem] break-words font-medium text-foreground md:min-w-60">
                   {row.name}
                   {mine ? <span className="ml-2 text-xs font-normal text-muted-foreground">You</span> : null}
                   <MoveTag move={moves?.[row.userId]} />
                 </td>
-                <td className={cn(NUMBER, "px-3 py-2 text-right text-foreground")}>{row.total}</td>
+                <td className={cn(NUMBER, "text-right text-foreground")}>{row.total}</td>
                 {compact
                   ? null
                   : HARVEST_KINDS.map((kind) => (
-                      <td key={kind} className={cn(NUMBER, "px-3 py-2 text-right text-[var(--ink-text)]")}>
+                      <td key={kind} className={cn(NUMBER, "text-right text-subtle")}>
                         {row[kind]}
                       </td>
                     ))}
                 {compact ? null : (
-                  <td className={cn(NUMBER, "px-3 py-2 text-right text-[var(--ink-text)]")}>{row.bonus > 0 ? `+${row.bonus}` : 0}</td>
+                  <td className={cn(NUMBER, "text-right text-subtle")}>{row.bonus > 0 ? `+${row.bonus}` : 0}</td>
                 )}
               </tr>
             );
           })}
           {disqualified.map((row) => (
             <tr key={row.userId} className="text-muted-foreground">
-              <td className={cn(NUMBER, "px-3 py-2")}>
+              <td className={NUMBER}>
                 <span aria-hidden>–</span>
                 <span className="sr-only">Not ranked</span>
               </td>
-              <td className="max-w-[16rem] px-3 py-2">
+              <td className="max-w-[16rem]">
                 <span className="flex min-w-0 items-center gap-2">
                   <span className="truncate">{row.name}</span>
                   {row.userId === viewerId ? <span className="text-xs">You</span> : null}
@@ -149,15 +150,15 @@ export function HarvestBoard({
                   </StatusTag>
                 </span>
               </td>
-              <td className={cn(NUMBER, "px-3 py-2 text-right line-through")}>{row.total}</td>
+              <td className={cn(NUMBER, "text-right line-through")}>{row.total}</td>
               {compact
                 ? null
                 : HARVEST_KINDS.map((kind) => (
-                    <td key={kind} className={cn(NUMBER, "px-3 py-2 text-right line-through")}>
+                    <td key={kind} className={cn(NUMBER, "text-right line-through")}>
                       {row[kind]}
                     </td>
                   ))}
-              {compact ? null : <td className={cn(NUMBER, "px-3 py-2 text-right line-through")}>{row.bonus}</td>}
+              {compact ? null : <td className={cn(NUMBER, "text-right line-through")}>{row.bonus}</td>}
             </tr>
           ))}
         </tbody>

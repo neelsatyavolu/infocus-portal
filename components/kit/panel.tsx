@@ -7,17 +7,17 @@ import { cn } from "@/src/lib/utils";
 
 export type PanelPadding = "none" | "md" | "lg";
 
-/** md: 16px everywhere. lg: 16px on phones, 20px from md (the default card padding). */
+/** md: 16px everywhere. lg: 16px on phones, 24px from md (the default card padding). */
 const PAD: Record<Exclude<PanelPadding, "none">, string> = {
   md: "p-4",
-  lg: "p-4 md:p-5"
+  lg: "p-4 md:p-6"
 };
-const PAD_X: Record<PanelPadding, string> = { none: "px-4 md:px-5", md: "px-4", lg: "px-4 md:px-5" };
+const PAD_X: Record<PanelPadding, string> = { none: "px-4 md:px-6", md: "px-4", lg: "px-4 md:px-6" };
 
 type HeadingLevel = "h2" | "h3" | "h4";
 
 /**
- * A panel's header row: caps eyebrow, title (16px SemiBold) with a mono count and status tags
+ * A panel's header row: caps eyebrow, title (17px SemiBold) with a count and status tags
  * beside it, one muted line, and h-8 actions on the right. Title and actions share a 32px line so
  * they stay vertically centred whether or not there are actions.
  */
@@ -46,30 +46,33 @@ export function PanelHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-2", className)}>
-      <div className="min-w-0 flex-1">
+    <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3", className)}>
+      <div className="min-w-0">
         {eyebrow ? (
-          <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">{eyebrow}</p>
+          <p className="text-[13px] font-medium leading-tight text-muted-foreground">{eyebrow}</p>
         ) : null}
         {title || status || count != null ? (
           <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             {title ? (
-              <Title id={titleId} className="min-w-0 text-base font-semibold leading-snug tracking-[-0.01em] text-foreground">
+              <Title id={titleId} className="min-w-0 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
                 {title}
               </Title>
             ) : null}
             {count != null ? (
-              <span className="font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">{count}</span>
+              <span className="text-sm text-muted-foreground">{count}</span>
             ) : null}
             {status}
           </div>
         ) : null}
-        {description ? <div className="text-[13px] leading-snug text-muted-foreground">{description}</div> : null}
       </div>
       {actions ? (
-        <ActionBar size="sm" className="shrink-0">
+        <ActionBar size="sm" className="shrink-0 sm:row-span-2">
           {actions}
         </ActionBar>
+      ) : null}
+      {/* On phones it runs the full width, under the actions. */}
+      {description ? (
+        <div className={cn("col-start-1 text-[13px] leading-snug text-muted-foreground max-sm:col-span-2", actions && "max-sm:mt-1")}>{description}</div>
       ) : null}
     </div>
   );
@@ -88,7 +91,7 @@ export function PanelFooter({
   return (
     <div
       className={cn(
-        "mt-auto flex min-h-12 flex-wrap items-center gap-2 border-t border-border px-4 py-2.5 text-[13px] text-muted-foreground md:px-5",
+        "mt-auto flex min-h-12 flex-wrap items-center gap-2 px-4 pb-4 pt-0 text-[13px] text-muted-foreground md:px-6 md:pb-5",
         justify === "between" && "justify-between",
         justify === "end" && "justify-end",
         className
@@ -100,7 +103,7 @@ export function PanelFooter({
 }
 
 /**
- * THE card section. Bordered Ink 2 card, 6px radius, consistent padding, a header row (title,
+ * THE card section. A borderless card, 14px radius, consistent padding, a header row (title,
  * status tags, h-8 actions), a body, and an optional footer pinned to the bottom. It fills its
  * grid cell (`h-full`), so cards in a row are equal height with aligned footers.
  *
@@ -118,7 +121,7 @@ export function Panel({
   footer,
   padding = "lg",
   divided = false,
-  tone = "default",
+  tone: _tone = "default",
   as: Tag = "section",
   id,
   className,
@@ -161,7 +164,7 @@ export function Panel({
       status={status}
       description={description}
       actions={actions}
-      className={flush ? cn("border-b border-border py-3", PAD_X[padding]) : undefined}
+      className={flush ? cn("pb-2 pt-4 md:pt-6", PAD_X[padding]) : undefined}
     />
   ) : null;
 
@@ -171,8 +174,7 @@ export function Panel({
       aria-labelledby={labelable ? titleId : undefined}
       aria-label={labelable && !titleId ? ariaLabel : undefined}
       className={cn(
-        "flex h-full min-w-0 flex-col rounded-md border bg-card text-card-foreground",
-        tone === "danger" ? "border-danger/40" : tone === "brand" ? "border-[var(--brand-green)]/50" : "border-border",
+        "flex h-full min-w-0 flex-col rounded-xl bg-card text-card-foreground",
         className
       )}
     >
@@ -216,14 +218,14 @@ export function PanelSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={id && title ? `${id}-title` : undefined} className={cn("min-w-0 px-4 py-4 md:px-5", grow && "flex-1", className)}>
+    <section id={id} aria-labelledby={id && title ? `${id}-title` : undefined} className={cn("min-w-0 px-4 py-4 md:px-6 md:py-5", grow && "flex-1", className)}>
       {title || status || actions ? (
         <div className="mb-3 flex min-h-8 flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             {title ? (
               <h3
                 id={id && title ? `${id}-title` : undefined}
-                className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground"
+                className="text-[13px] font-medium leading-tight text-muted-foreground"
               >
                 {title}
               </h3>
@@ -238,18 +240,17 @@ export function PanelSection({
   );
 }
 
-/** The one "See all →" link style for panel headers. */
+/** The one "See all" link style for panel headers. */
 export function PanelLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (
     <Link
       href={href as never}
       className={cn(
-        "inline-flex h-8 items-center gap-1 rounded-sm text-sm text-[var(--brand-green)] transition-colors hover:text-foreground",
+        "inline-flex h-8 items-center gap-1 rounded-sm text-sm font-medium text-accent underline-offset-4 hover:underline",
         className
       )}
     >
       {children}
-      <span aria-hidden>→</span>
     </Link>
   );
 }
@@ -286,21 +287,21 @@ export function EntityCard({
   return (
     <article
       className={cn(
-        "relative flex h-full min-w-0 flex-col rounded-md border border-border bg-card text-card-foreground transition-colors hover:bg-[var(--ink-3)]",
+        "relative flex h-full min-w-0 flex-col rounded-xl bg-card text-card-foreground transition-colors hover:bg-well",
         className
       )}
     >
-      <div className="flex min-w-0 flex-1 gap-3 p-4">
+      <div className="flex min-w-0 flex-1 gap-3.5 p-5">
         {icon ? <IconTile icon={icon} tone="brand" /> : null}
         <div className="min-w-0 flex-1">
           {eyebrow ? (
-            <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">{eyebrow}</p>
+            <p className="text-[13px] font-medium leading-tight text-muted-foreground">{eyebrow}</p>
           ) : null}
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h3 className="min-w-0 text-base font-semibold leading-snug tracking-[-0.01em]">
+            <h3 className="min-w-0 text-[17px] font-semibold leading-snug tracking-[-0.01em]">
               <Link
                 href={href as never}
-                className="rounded-sm outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                className="rounded-sm outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
               >
                 {title}
               </Link>

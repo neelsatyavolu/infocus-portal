@@ -131,10 +131,10 @@ export function MediaTile({
   className?: string;
 }) {
   const classes = cn(
-    "group flex h-full min-w-0 flex-col overflow-hidden rounded-md border bg-card text-left text-card-foreground transition-colors",
-    highlight ? "border-[var(--brand-green)]/60" : "border-border",
-    highlight === "active" && "bg-[rgb(43_179_110/0.08)]",
-    (href || onClick) && "hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "group flex h-full min-w-0 flex-col overflow-hidden rounded-xl bg-card text-left text-card-foreground transition-colors",
+    highlight ? "border-accent/60" : "border-border",
+    highlight === "active" && "bg-accent/8",
+    (href || onClick) && "hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     className
   );
   const body = (

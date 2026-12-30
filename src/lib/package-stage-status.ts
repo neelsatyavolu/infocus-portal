@@ -16,15 +16,15 @@ export const CYCLE_STAGE_STATUSES = [
 export type CycleStageStatus = (typeof CYCLE_STAGE_STATUSES)[number];
 
 export const CYCLE_STAGE_STATUS_LABELS: Record<CycleStageStatus, string> = {
-  approved: "APPROVED",
-  "stage-1-approved": "APPROVED IN STAGE 1",
-  submitted: "SUBMITTED",
-  queued: "QUEUED",
-  "needs-revisions": "REVISIONS",
-  "stage-2": "STAGE 2",
-  "stage-3": "STAGE 3",
-  pending: "PENDING",
-  locked: "LOCKED"
+  approved: "Approved",
+  "stage-1-approved": "Approved in Stage 1",
+  submitted: "Submitted",
+  queued: "Queued",
+  "needs-revisions": "Needs revisions",
+  "stage-2": "Stage 2",
+  "stage-3": "Stage 3",
+  pending: "Pending",
+  locked: "Locked"
 };
 
 export const CYCLE_STAGE_STATUS_CLASS: Record<CycleStageStatus, string> = {

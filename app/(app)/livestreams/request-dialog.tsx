@@ -59,7 +59,7 @@ export function RequestDialog({
       }}
     >
       <DialogContent className="max-w-md">
-        <form onSubmit={(e) => void submit(e)} className="grid min-w-0 gap-4">
+        <form onSubmit={(e) => void submit(e)} className="grid min-w-0 gap-5">
           <DialogHeader>
             <DialogTitle>Request a slot</DialogTitle>
             <DialogDescription>Managers approve requests and the schedule updates.</DialogDescription>
@@ -67,7 +67,7 @@ export function RequestDialog({
           <KeyValueList
             dense
             labelWidth="6.5rem"
-            className="rounded-md border border-border px-3"
+            className="rounded-lg bg-well px-3.5 py-1"
             items={[
               { label: "Livestream", value: event.title },
               {
@@ -77,8 +77,7 @@ export function RequestDialog({
               { label: "Location", value: event.location || "TBD" },
               {
                 label: "Crew",
-                value: `${event.attendeeCount}/${event.capacity} · ${event.openSlots} open`,
-                mono: true
+                value: `${event.attendeeCount}/${event.capacity} · ${event.openSlots} open`
               }
             ]}
           />

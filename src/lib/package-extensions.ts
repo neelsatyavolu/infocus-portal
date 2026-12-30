@@ -280,17 +280,17 @@ export function groupWideExtension(row: { extension: boolean; extensionRequests:
 
 /** Badge text for a group's extension; falls back when no approved days are on record. */
 export function extensionBadgeLabel(days: number | undefined, dueIn?: string | null) {
-  const label = days && days > 0 ? `${days} Day Extension` : "Extension";
-  return dueIn ? `${label} - Due in ${dueIn}` : label;
+  const label = days && days > 0 ? `${days}-day extension` : "Extension";
+  return dueIn ? `${label} · due in ${dueIn}` : label;
 }
 
-/** Time left before the extended Final Cut closes: whole days ("3D"), or hours under a day ("5H"). Null once closed. */
+/** Time left before the extended Final Cut closes: whole days ("3d"), or hours under a day ("5h"). Null once closed. */
 export function extensionDueIn(finalCutDate: Date | null, extensionDays: number, now: Date) {
   const deadline = effectiveDeadline(finalCutDate, extensionDays);
   if (!deadline) return null;
   const leftMs = finalCutClosesAt(deadline).getTime() - now.getTime();
   if (leftMs <= 0) return null;
-  return leftMs >= DAY_MS ? `${Math.floor(leftMs / DAY_MS)}D` : `${Math.ceil(leftMs / HOUR_MS)}H`;
+  return leftMs >= DAY_MS ? `${Math.floor(leftMs / DAY_MS)}d` : `${Math.ceil(leftMs / HOUR_MS)}h`;
 }
 
 /**

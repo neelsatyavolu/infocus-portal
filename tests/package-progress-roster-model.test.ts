@@ -147,7 +147,7 @@ describe("rowStatus", () => {
   it("points an unsaved row at nothing and a saved row at its pending stage", () => {
     const fresh = rowStatus(row(), undefined, now);
     expect(fresh.href).toBeNull();
-    expect(fresh.tile).toEqual({ label: "Pitch Pending", tone: "neutral" });
+    expect(fresh.tile).toEqual({ label: "Pitch pending", tone: "neutral" });
     expect(fresh.extension).toBeNull();
 
     const saved = rowStatus(row({ id: "g1", pitching: true, proofOfContact: true }), undefined, now);
@@ -157,7 +157,7 @@ describe("rowStatus", () => {
   it("names an extension, with the time left before the extended Final Cut closes", () => {
     const dates = { pitching: null, proofOfContact: null, aRollBRoll: null, initialCut: null, finalCut: day("2026-09-21") };
     const extended = rowStatus({ ...row({ id: "g3", extension: true }), extensionDays: 3 }, dates, now);
-    expect(extended.extension).toMatch(/^3 Day Extension - Due in \d+D$/);
+    expect(extended.extension).toMatch(/^3-day extension · due in \d+d$/);
     expect(rowStatus(row({ id: "g4" }), dates, now).extension).toBeNull();
   });
 });

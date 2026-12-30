@@ -14,6 +14,7 @@ import { formatPinLabel, type CommentThread, type ReviewComment } from "@/compon
 import type { ReviewCommentsState } from "@/components/review/use-review-comments";
 import { isCoarsePointer, shouldEnterSend } from "@/src/lib/enter-to-send";
 import { DEFAULT_REVIEW_FPS, formatFrameAccurateTimecode } from "@/src/lib/timecode";
+import { Reveal, Unfold } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 
 /**
@@ -62,7 +63,7 @@ function InlineEditor({
 }) {
   const saving = state.savingEditCommentId === commentId;
   return (
-    <div className="mt-1 space-y-2" onClick={stop}>
+    <div className="space-y-2 pt-1" onClick={stop}>
       <Textarea
         value={state.editDraft}
         onChange={(event) => state.setEditDraft(event.target.value)}
@@ -111,7 +112,7 @@ function Replies({
     return null;
   }
   return (
-    <ul className="mt-2 ml-8 space-y-2 border-l border-border pl-3">
+    <ul className="mt-3 ml-8 space-y-2">
       {replies.map((reply) => {
         const own = Boolean(permissions.currentUserId && reply.authorId === permissions.currentUserId);
         const editing = state.editingCommentId === reply.id;
@@ -139,11 +140,12 @@ function Replies({
                 />
               ) : null}
             </div>
-            {editing ? (
+            <Reveal open={!editing}>
+              <p className="whitespace-pre-wrap break-words text-sm text-subtle">{reply.body}</p>
+            </Reveal>
+            <Unfold open={editing}>
               <InlineEditor state={state} commentId={reply.id} compact />
-            ) : (
-              <p className="whitespace-pre-wrap break-words text-sm text-[var(--ink-text)]">{reply.body}</p>
-            )}
+            </Unfold>
           </li>
         );
       })}
@@ -161,7 +163,7 @@ function ReplyComposer({ thread, state }: { thread: CommentThread; state: Review
     }
   };
   return (
-    <div className="mt-2 ml-8 flex items-end gap-2" onClick={stop}>
+    <div className="ml-8 flex items-end gap-2 pt-2" onClick={stop}>
       <AutoGrowTextarea
         value={draft}
         onChange={(event) => state.setReplyDraft(id, event.target.value)}
@@ -183,7 +185,7 @@ function ReplyComposer({ thread, state }: { thread: CommentThread; state: Review
         className="min-h-9 resize-none py-1.5"
         autoFocus
       />
-      <Button type="button" variant="secondary" className="h-9 shrink-0" onClick={send} disabled={sending || !draft.trim()}>
+      <Button type="button" variant="secondary" className="h-control shrink-0" onClick={send} disabled={sending || !draft.trim()}>
         {sending ? <Spinner /> : null}
         Send
       </Button>
@@ -243,13 +245,10 @@ export function CommentThreadCard({
       onClick={timeline && onFocus ? () => onFocus(thread) : undefined}
       aria-current={isSelected ? "true" : undefined}
       className={cn(
-        "group/thread relative min-w-0 rounded-md border p-3 transition-colors",
+        "group/thread relative min-w-0 rounded-lg p-3 transition-colors",
         timeline && cn("cursor-pointer", CARD_SCROLL_MARGIN_CLASS),
-        isSelected
-          ? "border-[var(--brand-green)]/50 bg-[var(--ink-3)] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:rounded-l-md before:bg-[var(--brand-green)]"
-          : isHighlighted
-            ? "border-[var(--brand-green)] bg-[var(--ink-2)]"
-            : cn("border-border bg-[var(--ink-2)]", timeline && "hover:bg-[var(--ink-3)]")
+        isSelected ? "bg-selected" : cn("bg-well", timeline && "hover:bg-fill-hover"),
+        isHighlighted && !isSelected && "ring-2 ring-accent"
       )}
     >
       <div className="flex h-6 min-w-0 items-center gap-2">
@@ -271,20 +270,23 @@ export function CommentThreadCard({
             Resolved
           </StatusTag>
         ) : null}
-        <span className="shrink-0 font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">#{number}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">#{number}</span>
       </div>
 
       <div className="pl-8">
-        {editing ? (
+        <Reveal open={!editing}>
+          <p className="whitespace-pre-wrap break-words pt-1 text-sm leading-relaxed text-foreground">{root.body}</p>
+        </Reveal>
+        <Unfold open={editing}>
           <InlineEditor state={state} commentId={root.id} />
-        ) : (
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">{root.body}</p>
-        )}
+        </Unfold>
       </div>
 
       <Replies replies={thread.replies} state={state} permissions={permissions} editable={timeline} />
 
-      {timeline && state.replyingTo === root.id && canReply ? <ReplyComposer thread={thread} state={state} /> : null}
+      <Unfold open={timeline && state.replyingTo === root.id && canReply}>
+        <ReplyComposer thread={thread} state={state} />
+      </Unfold>
 
       {timeline ? (
         <div className="mt-2 flex min-h-8 items-center gap-1 pl-6 pointer-coarse:min-h-10">
@@ -297,7 +299,10 @@ export function CommentThreadCard({
               onFocus?.(thread);
             }}
             title={isImageReview ? "Show this pin" : "Jump to this moment"}
-            className="h-8 shrink-0 px-2 font-mono-broadcast text-xs font-medium tabular-nums text-[var(--brand-green)] hover:text-[var(--brand-green)] pointer-coarse:h-10"
+            className={cn(
+              "h-8 shrink-0 px-2 text-xs font-medium text-accent hover:text-accent pointer-coarse:h-10",
+              !isImageReview && "font-mono-broadcast tabular-nums"
+            )}
           >
             {timeLabel}
           </Button>

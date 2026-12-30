@@ -40,6 +40,9 @@ const KEYPAD_COLUMNS: Record<Sport, string> = {
   other: "grid-cols-4"
 };
 
+/** Football's "2PT / safety" hint takes two lines. */
+const KEY_HEIGHT: Record<Sport, string> = { basketball: "h-14", football: "h-17", volleyball: "h-14", other: "h-14" };
+
 /** The team's toggle row shares the card's width in equal columns; long labels wrap to two lines instead of spilling. */
 const ROW_BUTTON = "whitespace-normal px-2 text-center leading-tight";
 
@@ -52,12 +55,12 @@ function parseScore(text: string) {
 function TimeoutPips({ left }: { left: number }) {
   return (
     <span className="inline-flex h-5 items-center gap-1.5" role="img" aria-label={`${left} timeouts left`}>
-      <span aria-hidden className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+      <span aria-hidden className="text-[13px] font-medium text-muted-foreground">
         TO
       </span>
       <span aria-hidden className="flex gap-0.5">
         {Array.from({ length: FOOTBALL_TIMEOUTS_PER_HALF }, (_, index) => (
-          <span key={index} className={cn("h-1.5 w-4 rounded-sm", index < left ? "bg-foreground" : "bg-[var(--ink-4)]")} />
+          <span key={index} className={cn("h-1.5 w-4 rounded-sm", index < left ? "bg-foreground" : "bg-selected")} />
         ))}
       </span>
     </span>
@@ -109,7 +112,7 @@ export function TeamCard({ scoreboard, dispatch, now, team }: CardProps & { team
             maxLength={MAX_TEAM_NAME}
             placeholder={side.toUpperCase()}
             onChange={(event) => dispatch({ type: "team", team, name: event.target.value })}
-            className="h-11 min-w-0 flex-1 text-base font-semibold uppercase tracking-wide md:text-base"
+            className="h-11 min-w-0 flex-1 text-base font-semibold md:text-base"
           />
           <TapToEdit
             label={`${side} score`}
@@ -128,11 +131,11 @@ export function TeamCard({ scoreboard, dispatch, now, team }: CardProps & { team
               key={points}
               type="button"
               onClick={() => dispatch({ type: "score", team, delta: points })}
-              className={cn("h-14 min-w-0 flex-col gap-0.5 px-0.5 py-0 text-xl font-semibold leading-none", KEY_CLASS)}
+              className={cn("min-w-0 flex-col gap-0.5 px-0.5 py-0 text-xl font-semibold leading-none", KEY_HEIGHT[sport], KEY_CLASS)}
             >
               +{points}
               {hint ? (
-                <span className="whitespace-normal text-center text-[11px] font-medium uppercase leading-tight text-muted-foreground">
+                <span className="whitespace-normal text-center text-[13px] font-medium leading-tight text-muted-foreground">
                   {hint}
                 </span>
               ) : null}
@@ -142,7 +145,7 @@ export function TeamCard({ scoreboard, dispatch, now, team }: CardProps & { team
             type="button"
             variant="outline"
             onClick={() => dispatch({ type: "score", team, delta: -1 })}
-            className="h-14 min-w-0 px-1 text-xl font-semibold"
+            className={cn("min-w-0 px-1 text-xl font-semibold", KEY_HEIGHT[sport])}
           >
             −1
           </Button>
@@ -227,7 +230,7 @@ export function FootballCard({ scoreboard, dispatch, now }: CardProps) {
           </div>
           <div className="grid grid-cols-4 gap-2">
             <label className="relative block min-w-0">
-              <span className="pointer-events-none absolute left-2 top-1 text-[11px] font-medium uppercase leading-none tracking-[0.11em] text-muted-foreground">
+              <span className="pointer-events-none absolute left-2 top-1 text-[13px] font-medium leading-none text-muted-foreground">
                 To go
               </span>
               <Input
@@ -249,12 +252,12 @@ export function FootballCard({ scoreboard, dispatch, now }: CardProps) {
           <Button type="button" variant="outline" className="h-11" onClick={() => dispatch({ type: "down", down: 0 })} disabled={!scoreboard.down}>
             Hide down
           </Button>
-          <ToggleChip pressed={flag} tone="amber" onClick={() => dispatch({ type: "flag" })}>
+          <ToggleChip pressed={flag} onClick={() => dispatch({ type: "flag" })}>
             Flag
           </ToggleChip>
         </div>
         <p className="text-[13px] leading-snug text-muted-foreground">{FOOTBALL_HINT}</p>
-        <label className="flex min-h-11 items-center justify-between gap-3 border-t border-border pt-3 text-sm">
+        <label className="flex min-h-11 items-center justify-between gap-3 text-sm">
           <span className="min-w-0">
             <span className="font-medium text-foreground">Touchdown animation</span>
             <span className="block text-[13px] leading-snug text-muted-foreground">Plays on +6. Tap −1 right after to cancel it.</span>
@@ -286,8 +289,8 @@ export function VolleyballCard({ scoreboard, dispatch, now, notice }: CardProps 
     >
       <div className="grid gap-3">
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 md:grid-cols-[auto_minmax(0,1fr)_auto]">
-          <span className="text-4xl font-semibold tracking-tight">Set {scoreboard.set}</span>
-          <span className="flex min-w-0 items-baseline justify-end gap-2 text-2xl font-semibold md:justify-center">
+          <span className="text-3xl font-semibold md:text-4xl">Set {scoreboard.set}</span>
+          <span className="flex min-w-0 items-baseline gap-2 text-2xl font-semibold max-md:order-first max-md:col-span-2 md:justify-center">
             <span className="sr-only">Sets won:</span>
             <span className="min-w-0 truncate">{home.name || "HOME"}</span>
             <span className="font-mono-broadcast font-medium tabular-nums">{home.sets}</span>
@@ -295,12 +298,12 @@ export function VolleyballCard({ scoreboard, dispatch, now, notice }: CardProps 
             <span className="font-mono-broadcast font-medium tabular-nums">{away.sets}</span>
             <span className="min-w-0 truncate">{away.name || "AWAY"}</span>
           </span>
-          <Button type="button" onClick={() => dispatch({ type: "endSet" })} className="col-span-2 h-14 text-base font-semibold md:col-span-1 md:w-40">
+          <Button type="button" onClick={() => dispatch({ type: "endSet" })} className="h-14 text-base font-semibold md:w-40">
             End set {scoreboard.set}
           </Button>
         </div>
         {scoreboard.setHistory.length ? (
-          <p className="font-mono-broadcast text-sm tabular-nums text-[var(--ink-text)]">
+          <p className="font-mono-broadcast text-sm tabular-nums text-subtle">
             {scoreboard.setHistory.map(([homePoints, awayPoints], index) => `Set ${index + 1}: ${homePoints}–${awayPoints}`).join("   ")}
           </p>
         ) : null}

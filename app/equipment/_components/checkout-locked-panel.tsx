@@ -16,25 +16,24 @@ const STEPS = [
 export function CheckoutLockedPanel() {
   return (
     <Panel
-      padding="none"
       aria-label="Checkout is locked"
-      bodyClassName="grid divide-y divide-border lg:grid-cols-[3fr_2fr] lg:divide-x lg:divide-y-0"
+      bodyClassName="grid gap-8 md:grid-cols-2 lg:gap-12"
     >
-      <div className="flex min-w-0 flex-col items-start gap-4 p-4 md:p-5">
-        <LockKeyhole aria-hidden className="h-10 w-10 text-muted-foreground" />
+      <div className="flex min-w-0 flex-col items-start gap-5">
+        <LockKeyhole aria-hidden className="size-7 text-muted-foreground" strokeWidth={1.6} />
         <div className="space-y-1.5">
           <h2 className="text-lg font-semibold tracking-[-0.01em] text-foreground">Checkout is locked</h2>
-          <p className="max-w-prose text-sm text-[var(--ink-text)]">
+          <p className="max-w-[60ch] text-[15px] leading-relaxed text-subtle">
             An equipment manager or producer must sign in with their Portal Google account. Checkout locks automatically one hour
             after sign-in. This session is separate from the main Portal.
           </p>
         </div>
         {/* A full navigation: the Google sign-in starts on the server. */}
-        <a href="/api/auth/google/start?equipment=1" className={cn(buttonVariants(), "h-10 max-sm:w-full md:h-9")}>
+        <a href="/api/auth/google/start?equipment=1" className={cn(buttonVariants(), "max-sm:w-full")}>
           Sign in with Google to unlock checkout
         </a>
       </div>
-      <div className="min-w-0 space-y-3 p-4 md:p-5">
+      <div className="min-w-0 space-y-3">
         <SectionLabel as="h3">How checkout works</SectionLabel>
         <StepList steps={STEPS} />
       </div>

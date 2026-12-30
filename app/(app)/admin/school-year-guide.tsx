@@ -64,14 +64,18 @@ export function SchoolYearGuide({ scrollTarget, ...props }: SchoolYearStepProps 
       className="@container min-w-0 scroll-mt-24 space-y-6"
     >
       <header className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[11px] font-medium uppercase tracking-[0.11em] text-brand-green">
-            Step {active + 1} of {SCHOOL_YEAR_STEP_COUNT} · {step.chapter}
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <p className="text-[13px] font-medium text-muted-foreground">
+              Step {active + 1} of {SCHOOL_YEAR_STEP_COUNT} · {step.chapter}
+            </p>
+            <h2 id={TITLE_ID} ref={titleRef} tabIndex={-1} className="mt-1 text-xl font-semibold leading-snug tracking-[-0.01em] focus:outline-none">
+              {step.title}
+            </h2>
+          </div>
           <NativeSelect
             aria-label="School year setup steps"
             wrapperClassName="w-full sm:w-72"
-            className="h-10 bg-card"
             value={active}
             onChange={(event) => open(Number(event.target.value))}
           >
@@ -84,19 +88,16 @@ export function SchoolYearGuide({ scrollTarget, ...props }: SchoolYearStepProps 
             ))}
           </NativeSelect>
         </div>
-        <h2 id={TITLE_ID} ref={titleRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight focus:outline-none">
-          {step.title}
-        </h2>
         <p className="max-w-2xl text-sm text-muted-foreground">{step.intro}</p>
       </header>
 
-      <div className="space-y-4">
+      <div key={step.key} className="route-enter space-y-4">
         <SchoolYearStepBody step={step.key} {...props} />
       </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+      <footer className="flex flex-wrap items-center justify-between gap-2">
         {previous ? (
-          <Button type="button" variant="ghost" className="max-sm:h-10" onClick={() => open(active - 1)}>
+          <Button type="button" variant="ghost" className="-ml-4" onClick={() => open(active - 1)}>
             <ArrowLeft aria-hidden="true" />
             Back
           </Button>
@@ -104,7 +105,7 @@ export function SchoolYearGuide({ scrollTarget, ...props }: SchoolYearStepProps 
           <span />
         )}
         {next ? (
-          <Button type="button" variant="outline" className="h-auto min-h-10 max-w-full whitespace-normal" onClick={() => open(active + 1)}>
+          <Button type="button" variant="outline" className="h-auto min-h-control max-w-full whitespace-normal py-1.5" onClick={() => open(active + 1)}>
             Next · {next.title}
             <ArrowRight aria-hidden="true" />
           </Button>

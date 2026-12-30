@@ -84,22 +84,22 @@ function DeleteRow({
   const info = FULL_RESET_CATEGORY_INFO[category];
   const id = `reset-all-${category}`;
   return (
-    <li className="flex gap-3 py-2.5">
+    <li className="flex gap-3 py-3">
       <Checkbox
         id={id}
         checked={checked}
         disabled={disabled || Boolean(lockedBy)}
         onCheckedChange={onChange}
-        className="mt-0.5"
+        className="mt-px self-start"
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <label htmlFor={id} className="text-sm font-medium text-foreground">
             {info.label}
           </label>
-          <span className="font-mono text-xs text-muted-foreground">{count === null ? "…" : countLabel(category, count)}</span>
+          <span className="text-[13px] text-muted-foreground">{count === null ? "…" : countLabel(category, count)}</span>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] leading-snug text-muted-foreground">
           {info.detail}
           {lockedBy ? ` Goes with ${FULL_RESET_CATEGORY_INFO[lockedBy].label.toLowerCase()}.` : null}
         </p>
@@ -127,7 +127,7 @@ export function ResetAllDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="md:max-w-2xl">
         {/* Mounted per opening, so the picks, the typed confirmation and the counts start fresh. */}
         {open ? (
           <ResetAllBody resetting={resetting} setResetting={setResetting} onClose={() => onOpenChange(false)} onReset={onReset} />
@@ -215,7 +215,7 @@ function ResetAllBody({
         {previewError ? <InlineError>{previewError}</InlineError> : null}
 
         <section aria-labelledby="reset-all-lost">
-          <h3 id="reset-all-lost" className="text-sm font-semibold text-destructive">
+          <h3 id="reset-all-lost" className="text-sm font-semibold text-danger">
             Deleted
           </h3>
           <ul className="divide-y divide-border">
@@ -235,7 +235,7 @@ function ResetAllBody({
             })}
           </ul>
           {preview && effective.has("packages") ? (
-            <p className="mt-1 font-mono text-xs text-muted-foreground">
+            <p className="mt-1 text-[13px] leading-snug text-muted-foreground">
               {preview.videos} {preview.videos === 1 ? "video" : "videos"} to Recently deleted
             </p>
           ) : null}
@@ -246,7 +246,7 @@ function ResetAllBody({
             Stays
           </h3>
           {preview ? (
-            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+            <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
               {preview.staffKept} staff {preview.staffKept === 1 ? "account" : "accounts"} · {preview.queueKept} unaired queue{" "}
               {preview.queueKept === 1 ? "package" : "packages"} · {preview.applicantsKept} open-round{" "}
               {preview.applicantsKept === 1 ? "applicant" : "applicants"}
@@ -254,8 +254,8 @@ function ResetAllBody({
           ) : null}
           <ul className="mt-2 space-y-1.5">
             {FULL_RESET_KEPT.map((item) => (
-              <li key={item} className="flex gap-2 text-xs text-muted-foreground">
-                <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-primary" />
+              <li key={item} className="flex gap-2 text-[13px] leading-snug text-muted-foreground">
+                <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-accent" />
                 {item}
               </li>
             ))}
@@ -278,7 +278,7 @@ function ResetAllBody({
         {error ? <InlineError>{error}</InlineError> : null}
       </div>
 
-      <DialogFooter>
+      <DialogFooter sticky>
         <Button variant="outline" onClick={onClose} disabled={resetting}>
           Cancel
         </Button>

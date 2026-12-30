@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Loader2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { Alert } from "@/components/kit/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,7 +14,6 @@ import {
   type ShowEditBackend, type ShowEditorDeviceView, type ShowEditorSettingsView
 } from "@/src/lib/show-editor";
 import { DEFAULT_SHOW_EDITOR_HOUSE_RULES } from "@/src/lib/show-editor-house-rules";
-import { LABEL_CLASS } from "./show-edit-parts";
 
 export type SettingsPatch = Partial<Pick<ShowEditorSettingsView, "autoStart" | "autoPublish" | "targetVersion" | "agentOrder" | "houseRules" | "intros">>;
 
@@ -40,22 +40,22 @@ function AgentOrder({ order, disabled, onChange }: { order: ShowEditBackend[]; d
   };
   return (
     <div className="space-y-1.5">
-      <div className={LABEL_CLASS}>AI account order</div>
+      <div className="text-sm font-medium">AI account order</div>
       <p className="text-[13px] text-muted-foreground">The editor uses the first one that&rsquo;s signed in, then the next if it runs out.</p>
       <ol className="space-y-1" aria-label="AI account order">
         {order.map((backend, index) => (
           <li key={backend} className="flex items-center gap-1.5 text-sm">
-            <span className="w-5 font-mono text-[12px] text-muted-foreground">{index + 1}</span>
+            <span className="w-5 text-[13px] text-muted-foreground">{index + 1}</span>
             <span className="w-16">{SHOW_EDIT_BACKEND_LABELS[backend]}</span>
-            <Button type="button" size="icon" variant="ghost" className="h-8 w-8" disabled={disabled || index === 0}
+            <Button type="button" size="icon-sm" variant="ghost" disabled={disabled || index === 0}
               aria-label={`Move ${SHOW_EDIT_BACKEND_LABELS[backend]} up`} onClick={() => move(index, -1)}>
               <ArrowUp aria-hidden />
             </Button>
-            <Button type="button" size="icon" variant="ghost" className="h-8 w-8" disabled={disabled || index === order.length - 1}
+            <Button type="button" size="icon-sm" variant="ghost" disabled={disabled || index === order.length - 1}
               aria-label={`Move ${SHOW_EDIT_BACKEND_LABELS[backend]} down`} onClick={() => move(index, 1)}>
               <ArrowDown aria-hidden />
             </Button>
-            <Button type="button" size="icon" variant="ghost" className="h-8 w-8" disabled={disabled || order.length === 1}
+            <Button type="button" size="icon-sm" variant="ghost" disabled={disabled || order.length === 1}
               aria-label={`Don't use ${SHOW_EDIT_BACKEND_LABELS[backend]}`} onClick={() => onChange(order.filter((item) => item !== backend))}>
               <X aria-hidden />
             </Button>
@@ -87,7 +87,7 @@ export function EditorSettingsForm({ settings, busy, onSave }: {
   const [version, setVersion] = useState(settings.targetVersion ?? "");
   const versionValid = version.trim() === "" || SHOW_EDITOR_VERSION_PATTERN.test(version.trim());
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <SwitchRow
         id="show-editor-auto-start" label="Start editing by itself" disabled={busy} checked={settings.autoStart}
         hint="When a new recording reaches the Shows folder on Drive, the edit of the next show starts without anyone pressing Start. Even when this is off, a show nobody has edited by 3 AM on show day starts by itself, unless it's already on YouTube."
@@ -105,11 +105,11 @@ export function EditorSettingsForm({ settings, busy, onSave }: {
           if (versionValid) void onSave({ targetVersion: version.trim() || null });
         }}
       >
-        <label htmlFor="show-editor-version" className={LABEL_CLASS}>Editor version</label>
+        <label htmlFor="show-editor-version" className="block text-sm font-medium">Editor version</label>
         <div className="flex flex-wrap items-center gap-2">
           <Input id="show-editor-version" value={version} placeholder="Newest release" className="w-40"
             aria-invalid={!versionValid} onChange={(event) => setVersion(event.target.value)} />
-          <Button type="submit" size="sm" variant="outline" disabled={busy || !versionValid}>Save</Button>
+          <Button type="submit" variant="outline" className="h-field" disabled={busy || !versionValid}>Save</Button>
         </div>
         <p className="text-[13px] text-muted-foreground">
           {versionValid ? "Leave empty to follow the newest release, or pin one like v0.3.1 (also how to roll back)." : "A version looks like v0.3.1."}
@@ -129,7 +129,7 @@ export function HouseRulesForm({ settings, busy, onSave }: {
   const [rules, setRules] = useState(settings.houseRules ?? DEFAULT_SHOW_EDITOR_HOUSE_RULES);
   return (
     <form
-      className="space-y-1.5"
+      className="space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
         void onSave({ houseRules: rules.trim() ? rules : null });
@@ -141,7 +141,7 @@ export function HouseRulesForm({ settings, busy, onSave }: {
         {settings.houseRules === null ? " The editor is using its built-in rules (shown below)." : ""}
       </p>
       <Textarea id="show-editor-house-rules" rows={14} value={rules} maxLength={SHOW_EDITOR_HOUSE_RULES_MAX}
-        className="font-mono text-[12px]" onChange={(event) => setRules(event.target.value)} />
+        className="font-mono text-[13px] leading-relaxed" onChange={(event) => setRules(event.target.value)} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" variant="outline" disabled={busy}>Save rules</Button>
         {settings.houseRules !== null ? (
@@ -204,7 +204,7 @@ export function LinkConfirm({ code, devices, onDone }: { code: string; devices: 
         ) : null}
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" disabled={busy} onClick={() => void decide(true)}>
-            {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
+            {busy ? <LensSpinner /> : null}
             Approve
           </Button>
           <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void decide(false)}>Cancel</Button>

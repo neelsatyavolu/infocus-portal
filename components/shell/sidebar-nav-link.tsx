@@ -16,17 +16,17 @@ export function SidebarNavLink({ item, active, signal }: {
   const props = {
     "aria-current": active ? "page" as const : undefined,
     className: cn(
-      "flex min-h-10 w-full items-center gap-2 rounded-md px-2 py-2 text-[13px] font-medium leading-snug transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-      active ? "bg-primary text-primary-foreground" : "text-[var(--ink-text)] hover:bg-[var(--ink-3)] hover:text-foreground"
+      "flex min-h-9 w-full max-md:min-h-11 items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+      active ? "bg-selected text-foreground" : "text-subtle hover:bg-well hover:text-foreground"
     )
   };
   const content = (
     <>
       <Icon className="size-4 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 break-words">{item.label}</span>
-      {item.external && <ExternalLink className="size-3 shrink-0" aria-hidden />}
+      {item.external && <ExternalLink className="size-3 shrink-0 text-muted-foreground max-md:hidden" aria-hidden />}
       {item.newTab && <span className="sr-only"> (opens in a new tab)</span>}
-      {signal && <NavStatusSlot signal={signal} active={active} />}
+      {signal && <NavStatusSlot signal={signal} />}
     </>
   );
 

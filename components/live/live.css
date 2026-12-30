@@ -1,5 +1,6 @@
 /* Broadcast graphics for the livestream dashboard and OBS overlays.
-   Drawn on a 1920 × 1080 stage (DESIGN.md §4–6): Ink plates, one green strip, the icon tile, square corners, flat color, Soft White text. */
+   Drawn on a 1920 × 1080 stage (DESIGN.md §4–6): Ink plates, one green strip, the icon tile, flat color, Soft White text.
+   Square corners, except the lower thirds, which follow DESIGN.md §6. */
 
 .lv-stage {
   position: absolute;
@@ -93,14 +94,29 @@
 }
 
 /* Lower thirds */
-.lv-l3 { position: absolute; bottom: 108px; display: flex; align-items: stretch; }
+.lv-l3 { position: absolute; bottom: 108px; display: flex; clip-path: inset(0 round 20px); }
 .lv-l3 .lv-tile { width: 126px; height: 126px; }
-.lv-l3-body { display: flex; flex-direction: column; min-width: 520px; }
-.lv-l3-plate { height: 81px; background: #0f110f; display: flex; align-items: center; padding: 0 40px 0 30px; font-weight: 600; font-size: 45px; letter-spacing: -0.01em; white-space: nowrap; }
-.lv-l3-strip { height: 45px; background: #0b6e3e; display: flex; align-items: center; padding: 0 30px; font-weight: 500; font-size: 20.8px; letter-spacing: 0.11em; text-transform: uppercase; white-space: nowrap; }
+.lv-l3-body { display: flex; flex-direction: column; }
+/* Half of a dual third: this wide at most, so the two never meet (24px between them at their widest). */
+.lv-l3-body.half { max-width: 532px; }
+.lv-l3-plate { height: 76px; background: #0f110f; display: flex; align-items: center; padding: 0 40px 0 30px; font-weight: 600; font-size: 45px; letter-spacing: -0.01em; white-space: nowrap; }
+.lv-l3-strip { height: 50px; background: #0b6e3e; display: flex; align-items: center; padding: 0 40px 0 30px; font-weight: 500; font-size: 26px; white-space: nowrap; }
+/* The other half of a dual third, unseen: it gives both the wider one's width. */
+.lv-l3-match { height: 0; overflow: hidden; visibility: hidden; }
 .lv-l3.mir { flex-direction: row-reverse; }
 .lv-l3.mir .lv-l3-plate { padding: 0 30px 0 40px; justify-content: flex-end; }
-.lv-l3.mir .lv-l3-strip { justify-content: flex-end; }
+.lv-l3.mir .lv-l3-strip { padding: 0 30px 0 40px; justify-content: flex-end; }
+/* One wipe from the tile side for the whole plate, text fading in place (DESIGN.md §6). */
+.lv-play .lv-l3 { animation: lv-l3-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.lv-play .lv-l3.mir { animation-name: lv-l3-in-r; }
+.lv-play .lv-l3-text { animation: lv-fade 0.35s linear 0.15s both; }
+.lv-exit .lv-l3 { animation: lv-l3-out 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.lv-exit .lv-l3.mir { animation-name: lv-l3-out-r; }
+.lv-exit .lv-l3-text { animation: lv-fade-out 0.15s linear both; }
+@keyframes lv-l3-in { from { clip-path: inset(0 100% 0 0 round 20px); } to { clip-path: inset(0 0 0 0 round 20px); } }
+@keyframes lv-l3-in-r { from { clip-path: inset(0 0 0 100% round 20px); } to { clip-path: inset(0 0 0 0 round 20px); } }
+@keyframes lv-l3-out { from { clip-path: inset(0 0 0 0 round 20px); } to { clip-path: inset(0 100% 0 0 round 20px); } }
+@keyframes lv-l3-out-r { from { clip-path: inset(0 0 0 0 round 20px); } to { clip-path: inset(0 0 0 100% round 20px); } }
 
 /* Full-frame cards */
 .lv-card { position: absolute; inset: 0; background: #0f110f; }

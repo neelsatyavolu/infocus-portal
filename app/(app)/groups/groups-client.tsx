@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Clapperboard, ListChecks, Users } from "lucide-react";
+import { ListChecks, Users } from "lucide-react";
 import type { PlatformRole } from "@prisma/client";
 import { Alert } from "@/components/kit/alert";
 import { cycleLabel } from "@/components/kit/format";
@@ -18,6 +18,7 @@ import { isPrimaryGroupForViewer } from "@/src/lib/groups-visibility";
 import { writeGroupOrder } from "@/src/lib/keyboard-nav";
 import { PACKAGE_CATEGORY_LABELS, PACKAGE_STAGES, type PackageStage } from "@/src/lib/package-stages";
 import { requestNavStatusRefresh } from "@/src/lib/sidebar-nav";
+import { RevealValue } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import { AllCyclesSkeleton, AllCyclesView } from "./all-cycles-view";
 import AssociatesView from "./associates-view";
@@ -570,7 +571,7 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
       ) : null}
       <div hidden={associatesOpen} className="space-y-6">
         <PageHeader
-          eyebrow={<><Clapperboard className="size-4" aria-hidden />{allCycles ? "All cycles" : cycleLabel(activeCycleNumber)}</>}
+          eyebrow={allCycles ? "All cycles" : cycleLabel(activeCycleNumber)}
           status={
             <>
               {isExecutiveRole && !allCycles && !awaitingRows && stats.needsYou > 0 ? (
@@ -581,8 +582,7 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
           }
           title="Groups"
           description={description || undefined}
-          size="display"
-          className="items-center py-6 max-sm:gap-y-0 md:px-8 md:py-8"
+          className="max-sm:gap-y-0"
           actions={headerActions}
         />
 
@@ -603,20 +603,22 @@ export default function GroupsClient({ initialData }: { initialData: GroupsPaylo
           phoneMenu={phoneMenu}
         />
 
-        {message ? (
-          <Alert
-            tone="danger"
-            action={
-              message.retry ? (
-                <Button type="button" variant="outline" size="sm" disabled={allCycles ? allFetching : fetching} onClick={refresh}>
-                  Try again
-                </Button>
-              ) : undefined
-            }
-          >
-            {message.text}
-          </Alert>
-        ) : null}
+        <RevealValue value={message}>
+          {({ text, retry }) => (
+            <Alert
+              tone="danger"
+              action={
+                retry ? (
+                  <Button type="button" variant="outline" size="sm" disabled={allCycles ? allFetching : fetching} onClick={refresh}>
+                    Try again
+                  </Button>
+                ) : undefined
+              }
+            >
+              {text}
+            </Alert>
+          )}
+        </RevealValue>
 
         {content}
       </div>

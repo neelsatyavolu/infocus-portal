@@ -27,7 +27,7 @@ export function ThisWeekPanel({ snapshot, className }: { snapshot: StudentDashbo
       ) : scored ? (
         <>
           <p className="flex min-w-0 items-baseline gap-3">
-            <span className="shrink-0 font-mono-broadcast text-[22px] font-medium leading-none tabular-nums text-foreground">
+            <span className="shrink-0 text-[26px] font-semibold leading-none tracking-[-0.02em] text-foreground">
               {week.earned} / {week.possible}
             </span>
             <span className="min-w-0 truncate text-sm text-muted-foreground">points · {week.label}</span>
@@ -40,7 +40,7 @@ export function ThisWeekPanel({ snapshot, className }: { snapshot: StudentDashbo
               value: day.points === null ? "—" : `${day.points} / ${day.maxPoints}`
             }))}
           />
-          <p className="mt-auto text-xs text-muted-foreground">Mon 10 · Tue/Thu 20 points</p>
+          <p className="mt-auto text-[13px] text-muted-foreground">Mon 10 · Tue/Thu 20 points</p>
         </>
       ) : (
         <p className="text-sm text-muted-foreground">No class days scored yet this week.</p>

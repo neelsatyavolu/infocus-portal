@@ -83,9 +83,9 @@ export function ManageOut({
   );
 
   function action(row: Row, phone = false) {
-    const size = phone ? "h-10 w-32" : "w-28";
+    const size = phone ? "h-control w-32" : "w-28";
     return row.state === "out" ? (
-      <Button type="button" size="sm" variant="destructive-quiet" className={size} disabled={busy} onClick={() => onForceReturn(row.item.id)}>
+      <Button type="button" size="sm" variant="outline" className={size} disabled={busy} onClick={() => onForceReturn(row.item.id)}>
         Force-return
       </Button>
     ) : (
@@ -116,7 +116,7 @@ export function ManageOut({
           <div className="min-w-0">
             <p className="break-words text-sm text-foreground">{studentLabel(borrower)}</p>
             {borrower?.studentId ? (
-              <p className="font-mono text-[11px] tabular-nums text-muted-foreground">{borrower.studentId}</p>
+              <p className="font-mono text-xs tabular-nums text-muted-foreground">{borrower.studentId}</p>
             ) : null}
           </div>
         );
@@ -187,17 +187,19 @@ export function ManageOut({
           return (
             <div className="space-y-1.5 px-4 py-3">
               <div className="flex items-start justify-between gap-3">
-                <p className="min-w-0 break-words text-sm font-semibold text-foreground">{row.item.name}</p>
+                <p className="min-w-0 break-words text-[15px] font-medium text-foreground">{row.item.name}</p>
                 {stateTag(row)}
               </div>
-              <p className="text-[13px] text-[var(--ink-text)]">
+              <p className="text-[13px] text-subtle">
                 <span className="break-all font-mono text-xs tabular-nums">{row.item.barcode}</span>
                 {" · "}
                 {studentLabel(borrower)}
                 {borrower?.studentId ? <span className="font-mono text-xs tabular-nums"> ({borrower.studentId})</span> : null}
               </p>
-              {facts.length > 0 ? <p className="text-xs text-muted-foreground">{facts.join(" · ")}</p> : null}
-              <div className="flex justify-end pt-1">{action(row, true)}</div>
+              <div className="flex items-end justify-between gap-3">
+                <p className="min-w-0 text-[13px] leading-relaxed text-muted-foreground">{facts.map((fact) => <span key={fact} className="block">{fact}</span>)}</p>
+                <span className="shrink-0">{action(row, true)}</span>
+              </div>
             </div>
           );
         }}

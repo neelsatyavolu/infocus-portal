@@ -14,7 +14,7 @@ import { AiDetectionTag } from "@/components/applications/ai-detection-tag";
 import { countWords, formatTimestamp } from "@/src/lib/applications/answers";
 import type { ApplicationDetail } from "@/src/server/applications/review";
 
-const label = "text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+const label = "text-[13px] font-medium leading-tight text-muted-foreground";
 
 /**
  * The applicant's package review for reviewers: open their notes full screen beside the cut, each
@@ -41,14 +41,14 @@ export function FeedbackReviewPanel({ detail }: { detail: ApplicationDetail }) {
         <section className="space-y-2">
           <div className="flex items-baseline justify-between gap-2">
             <p className={label}>Feedback quality</p>
-            <span className="font-mono text-[13px] tabular-nums">{feedbackGrades.average ?? "–"}<span className="text-muted-foreground"> / 100 avg</span></span>
+            <span className="text-[13px]">{feedbackGrades.average ?? "–"}<span className="text-muted-foreground"> / 100 avg</span></span>
           </div>
           {feedbackGrades.grades.length ? (
             <ul className="space-y-1 text-sm">
               {feedbackGrades.grades.map((grade) => (
                 <li key={grade.userId} className="flex items-baseline justify-between gap-2">
                   <span className="text-muted-foreground">{grade.name}</span>
-                  <span className="font-mono tabular-nums">{grade.score}</span>
+                  <span>{grade.score}</span>
                 </li>
               ))}
             </ul>
@@ -63,7 +63,7 @@ export function FeedbackReviewPanel({ detail }: { detail: ApplicationDetail }) {
             <p className={label}>{cut.summaryPrompt}</p>
             <span className="flex shrink-0 items-center gap-2">
               <AiDetectionTag entry={detail.aiDetection.cutSummary} />
-              <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
+              <span className="text-[13px] text-muted-foreground">
                 {countWords(answers.cutSummary)}/{cut.summaryMaxWords}
               </span>
             </span>
@@ -116,7 +116,7 @@ function GradeInput({ detail }: { detail: ApplicationDetail }) {
       <Input
         id={id}
         inputMode="numeric"
-        className="h-8 w-20 font-mono tabular-nums"
+        className="h-control-sm w-20"
         value={value}
         placeholder="0–100"
         aria-invalid={!valid}
@@ -148,36 +148,39 @@ function ReviewViewer({ detail, open, onClose }: { detail: ApplicationDetail; op
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Content className="fixed inset-0 z-50 flex flex-col bg-background outline-none" aria-describedby={undefined}>
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-5">
-            <DialogPrimitive.Title className="text-base font-semibold">{application.name}’s package review</DialogPrimitive.Title>
-            <div className="flex flex-wrap items-center gap-3">
-              {detail.viewer.canManage ? <GradeInput key={detail.feedbackGrades.mine ?? "none"} detail={detail} /> : null}
+        <DialogPrimitive.Content className="sheet-bottom-motion fixed inset-0 z-50 flex flex-col bg-background outline-none" aria-describedby={undefined}>
+          <header className="flex flex-wrap items-center justify-between gap-3 px-4 pb-1 pt-[max(1rem,env(safe-area-inset-top))] md:px-6">
+            <DialogPrimitive.Title className="min-w-0 flex-1 text-xl font-semibold">{application.name}’s package review</DialogPrimitive.Title>
+            {/* Phones: Close stays beside the title and the grade gets its own line. */}
+              {detail.viewer.canManage ? (
+                <div className="max-sm:order-last max-sm:basis-full">
+                  <GradeInput key={detail.feedbackGrades.mine ?? "none"} detail={detail} />
+                </div>
+              ) : null}
               <DialogPrimitive.Close asChild>
-                <Button size="sm" variant="ghost">
+                <Button size="sm" variant="ghost" className="shrink-0">
                   <X aria-hidden />
                   Close
                 </Button>
               </DialogPrimitive.Close>
-            </div>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
-            <div className="p-4 md:p-5 lg:flex lg:flex-col lg:justify-center lg:overflow-y-auto">
+            <div className="p-4 md:p-6 lg:overflow-y-auto lg:pt-4">
               <div className="mx-auto w-full lg:max-w-[calc((100dvh-7rem)*16/9)]">
-                <RoughCutPlayer roundId={round.id} src={round.roughCutUrl} videoRef={videoRef} className="rounded-md" />
+                <RoughCutPlayer roundId={round.id} src={round.roughCutUrl} videoRef={videoRef} className="rounded-lg" />
               </div>
             </div>
-            <div className="border-t border-border p-4 md:p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
+            <div className="p-4 pt-0 md:p-6 md:pt-0 lg:overflow-y-auto lg:pl-0 lg:pt-4">
               <p className={`${label} mb-3`}>Notes ({application.answers.cutNotes.length})</p>
               {application.answers.cutNotes.length ? (
-                <ol className="divide-y divide-border rounded-md border border-border">
+                <ol className="divide-y divide-border rounded-xl bg-card">
                   {application.answers.cutNotes.map((note) => (
-                    <li key={note.id} className="flex gap-3 px-3 py-2.5 text-sm">
+                    <li key={note.id} className="flex gap-3 px-4 py-3 text-sm">
                       <Button type="button" size="sm" variant="outline" className="shrink-0 font-mono tabular-nums" onClick={() => seek(note.t)}>
                         {formatTimestamp(note.t)}
                       </Button>
                       <div className="min-w-0 space-y-0.5">
-                        <p className="text-[12px] font-medium text-muted-foreground">{note.category || "No category"}</p>
+                        <p className="text-[13px] font-medium text-muted-foreground">{note.category || "No category"}</p>
                         <p className="whitespace-pre-line break-words">{note.text}</p>
                       </div>
                     </li>

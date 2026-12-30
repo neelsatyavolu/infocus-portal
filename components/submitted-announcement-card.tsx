@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { CalendarRange } from "lucide-react";
 import { ExternalLink } from "@/components/announcements/external-link";
 import { COARSE_HIT_AREA, ROW_CONTROL } from "@/components/announcements/sizes";
@@ -84,18 +84,20 @@ export function windowFor(entry: SubmittedAnnouncement) {
   return airWindowFor(entry);
 }
 
-/** Items of one meta line with a dot between them. */
+/** Items of one meta line with a dot between them. A dot that would start a line is clipped away. */
 function MetaLine({ items, className }: { items: Array<{ key: string; node: ReactNode }>; className?: string }) {
   if (items.length === 0) return null;
   return (
-    <p className={className}>
-      {items.map((item, index) => (
-        <Fragment key={item.key}>
-          {index > 0 ? <span aria-hidden className="px-1.5 text-muted-foreground/60">·</span> : null}
-          {item.node}
-        </Fragment>
-      ))}
-    </p>
+    <div className="overflow-hidden">
+      <p className={cn("-ml-4", className)}>
+        {items.map((item) => (
+          <span key={item.key} className="relative min-w-0 pl-4">
+            <span aria-hidden className="absolute left-1.5 text-muted-foreground/60">·</span>
+            {item.node}
+          </span>
+        ))}
+      </p>
+    </div>
   );
 }
 
@@ -155,7 +157,7 @@ export function SubmittedAnnouncementCard({
   ].filter((item) => item !== null);
 
   return (
-    <article aria-label={name} className="flex h-full min-w-0 flex-col rounded-md border border-border bg-card text-card-foreground">
+    <article aria-label={name} className="flex h-full min-w-0 flex-col rounded-xl bg-card text-card-foreground">
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-5">
         <div className="flex min-h-5 min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
           {/* The sheet's free-text category can be long: it wraps instead of truncating. */}
@@ -181,14 +183,14 @@ export function SubmittedAnnouncementCard({
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 text-[13px]">
             {mediaNote ? (
               <>
-                <dt className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">Media</dt>
-                <dd className="break-words text-pretty text-[var(--ink-text)]">{mediaNote}</dd>
+                <dt className="text-[13px] font-medium text-muted-foreground">Media</dt>
+                <dd className="break-words text-pretty text-subtle">{mediaNote}</dd>
               </>
             ) : null}
             {moreInfoNote ? (
               <>
-                <dt className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">Notes</dt>
-                <dd className="break-words text-pretty text-[var(--ink-text)]">{moreInfoNote}</dd>
+                <dt className="text-[13px] font-medium text-muted-foreground">Notes</dt>
+                <dd className="break-words text-pretty text-subtle">{moreInfoNote}</dd>
               </>
             ) : null}
           </dl>
@@ -196,8 +198,8 @@ export function SubmittedAnnouncementCard({
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3 border-t border-border px-4 py-3 md:px-5">
-        <div className="min-w-0 flex-[1_1_14rem] text-[13px] leading-5">
-          <p className="truncate">
+        <div className="min-w-0 flex-[1_1_12rem] text-[13px] leading-5">
+          <p className="break-words">
             <span className="font-medium text-foreground">{submitter}</span>
             {role ? <span className="text-muted-foreground"> · {role}</span> : null}
           </p>

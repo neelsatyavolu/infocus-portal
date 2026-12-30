@@ -4,6 +4,7 @@ import { CalendarDays } from "lucide-react";
 import { EmptyState } from "@/components/kit/empty-state";
 import { Panel } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
+import { RevealValue } from "@/components/kit/motion";
 import { NewTag } from "@/components/grades/grade-parts";
 import { classDaysOf, dayKindLabel, shortDateFromKey } from "@/components/grades/grade-math";
 import { weekSeenKey } from "@/components/grades/grades-seen";
@@ -15,7 +16,7 @@ import { cn } from "@/src/lib/utils";
  * Participation, one week at a time: the week switcher, the week's tag and points, then one
  * aligned row per class day (date, kind tag, points; schedule label and note underneath).
  * Weeks changed since the last visit are marked in the switcher, and when the open week isn't one
- * of them, a line under the switcher points to the latest one (the plate may name it).
+ * of them, a line under the switcher points to the latest one (the header may name it).
  */
 export function GradesParticipation({
   weeks,
@@ -39,7 +40,6 @@ export function GradesParticipation({
   );
   // Weeks run oldest first, so the highest index is the latest changed week.
   const pointerIndex = !isNew && newIndexes.size > 0 ? Math.max(...newIndexes) : null;
-  const pointerWeek = pointerIndex === null ? null : weeks[pointerIndex];
 
   return (
     <Panel
@@ -48,27 +48,29 @@ export function GradesParticipation({
       titleAs="h2"
       status={isNew ? <NewTag /> : null}
       className={cn("scroll-mt-20", className)}
-      bodyClassName="flex flex-col gap-4"
+      bodyClassName="space-y-4"
       footer={<span>Mon 10 · Tue/Thu 20 · holidays off</span>}
     >
       <WeekSwitcher weeks={weeks} weekIndex={weekIndex} onWeekIndex={onWeekIndex} newIndexes={newIndexes} />
 
-      {pointerIndex !== null && pointerWeek ? (
-        <div className="-mt-2 flex min-h-8 min-w-0 items-center gap-2">
-          <NewTag />
-          <span className="min-w-0 truncate text-xs text-muted-foreground">
-            Week of {shortDateFromKey(pointerWeek.weekStart)}
-          </span>
-          <button
-            type="button"
-            onClick={() => onWeekIndex(pointerIndex)}
-            aria-label={`View the week of ${shortDateFromKey(pointerWeek.weekStart)}`}
-            className="ml-auto inline-flex h-10 shrink-0 items-center rounded-sm text-xs font-medium text-[var(--brand-green)] transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8"
-          >
-            View
-          </button>
-        </div>
-      ) : null}
+      <RevealValue value={pointerIndex}>
+        {(index) => (
+          <div className="flex min-h-8 min-w-0 items-center gap-2">
+            <NewTag />
+            <span className="min-w-0 truncate text-[13px] text-muted-foreground">
+              Week of {shortDateFromKey(weeks[index]?.weekStart ?? "")}
+            </span>
+            <button
+              type="button"
+              onClick={() => onWeekIndex(index)}
+              aria-label={`View the week of ${shortDateFromKey(weeks[index]?.weekStart ?? "")}`}
+              className="ml-auto inline-flex h-11 shrink-0 items-center rounded-sm text-[13px] font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8"
+            >
+              View
+            </button>
+          </div>
+        )}
+      </RevealValue>
 
       {!week ? (
         <EmptyState size="inline" icon={CalendarDays} title="No participation weeks in this semester yet." className="px-0 py-1" />
@@ -77,15 +79,15 @@ export function GradesParticipation({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1.5">
               <StatusTag tone={week.graded ? "success" : "neutral"}>{week.graded ? "Graded" : "Not graded yet"}</StatusTag>
-              <p className="text-xs text-muted-foreground">
-                {week.fullPossible > 0 ? `${week.fullPossible} pts possible` : "No class days"}
-              </p>
+              {week.fullPossible > 0 ? (
+                <p className="text-[13px] text-muted-foreground">{week.fullPossible} pts possible</p>
+              ) : null}
             </div>
-            <p className="shrink-0 text-right font-mono-broadcast text-2xl font-medium leading-tight tabular-nums text-foreground">
+            <p className="shrink-0 text-right text-2xl font-semibold leading-tight tracking-[-0.01em] text-foreground">
               {week.graded ? (
                 <>
                   {week.earned}
-                  <span className="text-base text-muted-foreground"> / {week.possible}</span>
+                  <span className="text-base font-normal tracking-normal text-muted-foreground"> / {week.possible}</span>
                 </>
               ) : (
                 <span className="text-muted-foreground">—</span>
@@ -96,7 +98,7 @@ export function GradesParticipation({
           {days.length === 0 ? (
             <p className="text-sm text-muted-foreground">No class days this week.</p>
           ) : (
-            <ul aria-label={`Class days, ${week.label}`} className="divide-y divide-border border-t border-border">
+            <ul aria-label={`Class days, ${week.label}`} className="-my-2.5 divide-y divide-border">
               {days.map((day) => (
                 <DayRow key={day.date} day={day} />
               ))}
@@ -125,9 +127,9 @@ function DayRow({ day }: { day: GradebookDay }) {
           <span className="text-muted-foreground"> / {day.maxPoints}</span>
         </span>
       </div>
-      {day.label ? <p className="mt-0.5 text-xs text-muted-foreground">{day.label}</p> : null}
+      {day.label ? <p className="mt-0.5 text-[13px] text-muted-foreground">{day.label}</p> : null}
       {day.notes ? (
-        <p className="mt-0.5 text-xs text-foreground">
+        <p className="mt-0.5 text-[13px] text-foreground">
           <span className="text-muted-foreground">Note · </span>
           {day.notes}
         </p>

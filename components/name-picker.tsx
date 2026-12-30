@@ -6,9 +6,9 @@ import { Check, ChevronDown, Search } from "lucide-react";
 import { filterNames } from "@/src/lib/name-search";
 import { cn } from "@/src/lib/utils";
 
-/** Same box as Input and SelectTrigger (h-9, 3:1 control border, transparent fill, 2px focus ring). */
+/** Same box as Input and SelectTrigger (3:1 control border, card fill, 2px focus ring). */
 const TRIGGER_CLASS =
-  "flex h-9 w-full items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-transparent px-3 text-left text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-control w-full items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-card px-3 text-left text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 type Choice = { name: string; label: string; disabled: boolean };
 
@@ -124,9 +124,9 @@ export function NamePicker({
           align="start"
           sideOffset={4}
           collisionPadding={8}
-          className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[12rem] max-w-[calc(100vw-1rem)] rounded-md border border-border bg-popover p-1 text-popover-foreground"
+          className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[12rem] max-w-[calc(100vw-1rem)] pop-motion rounded-lg bg-popover p-1.5 text-popover-foreground shadow-float [--pop-origin:var(--radix-popover-content-transform-origin)]"
         >
-          <div className="flex items-center gap-2 border-b border-border px-2 pb-1 focus-within:border-ring">
+          <div className="flex items-center gap-2 border-b border-border px-2.5 pb-1">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <input
               autoFocus
@@ -140,12 +140,12 @@ export function NamePicker({
               value={query}
               onChange={(event) => handleQueryChange(event.target.value)}
               onKeyDown={handleKeyDown}
-              className="h-8 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              className="h-control-sm min-w-0 flex-1 bg-transparent text-base md:text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
           </div>
           <div id={listId} role="listbox" className="relative mt-1 max-h-64 overflow-y-auto">
             {choices.length === 0 ? (
-              <p className="px-2 py-1.5 text-sm text-muted-foreground">No matches</p>
+              <p className="px-2.5 py-1.5 text-sm text-muted-foreground">No matches</p>
             ) : (
               choices.map((choice, index) => (
                 <div
@@ -160,13 +160,13 @@ export function NamePicker({
                   }}
                   onClick={() => pick(choice)}
                   className={cn(
-                    "relative flex min-h-9 w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm",
-                    index === activeIndex && "bg-[var(--ink-3)] text-foreground",
+                    "relative flex min-h-9 w-full cursor-default select-none items-center rounded-md py-1.5 pl-2.5 pr-8 text-sm",
+                    index === activeIndex && "bg-well text-foreground",
                     choice.disabled && "pointer-events-none opacity-50"
                   )}
                 >
                   <span className="truncate">{choice.label}</span>
-                  {choice.name === value ? <Check className="absolute right-2 h-4 w-4 text-[var(--brand-green)]" aria-hidden /> : null}
+                  {choice.name === value ? <Check className="absolute right-2 h-4 w-4" aria-hidden /> : null}
                 </div>
               ))
             )}

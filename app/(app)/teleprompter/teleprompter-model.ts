@@ -139,7 +139,7 @@ export function formatShowDateLong(showDate: string | null | undefined) {
   });
 }
 
-/** The rail's date column: weekday caps over MM/DD. */
+/** The rail's date column: weekday over MM/DD. */
 export function railDateParts(showDate: string | null) {
   const key = showDateKey(showDate);
   const date = key ? utcDateFromKey(key) : null;
@@ -148,7 +148,7 @@ export function railDateParts(showDate: string | null) {
   }
 
   return {
-    weekday: date.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }).toUpperCase(),
+    weekday: date.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }),
     date: `${key.slice(5, 7)}/${key.slice(8, 10)}`
   };
 }
@@ -331,7 +331,7 @@ const SPLIT_MIN_PX = 896; // 56rem
 const RUNDOWN_MIN_PX = 1280; // 80rem
 const RAIL_PX = 288; // 18rem
 const RUNDOWN_PX = 240; // 15rem
-const COMPACT_DETAIL_PX = 640;
+const COMPACT_DETAIL_PX = 700;
 const PHONE_MAX_PX = 600;
 
 /**

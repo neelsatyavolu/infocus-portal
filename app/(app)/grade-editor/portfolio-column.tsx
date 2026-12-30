@@ -90,11 +90,13 @@ export function parsePortfolioInput(raw: string, maxPoints: number = MAX_PORTFOL
 export function PortfolioCell({
   name,
   entry,
-  onSave
+  onSave,
+  size = "sm"
 }: {
   name: string;
   entry: PortfolioEntry | undefined;
   onSave: (points: number | null) => Promise<void>;
+  size?: "sm" | "touch";
 }) {
   const maxPoints = useClassPolicy().grading.portfolioPoints;
   const saved = entry?.points ?? null;
@@ -144,6 +146,7 @@ export function PortfolioCell({
           title={`Saved score out of ${maxPoints}. Empty or - for ungraded.`}
           value={draft ?? (saved === null ? "" : String(saved))}
           max={null}
+          size={size}
           inputMode="numeric"
           navKey="total-portfolio"
           disabled={saving}

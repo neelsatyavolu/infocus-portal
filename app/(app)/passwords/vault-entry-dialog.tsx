@@ -220,7 +220,7 @@ export function VaultEntryDialog({
                         onChange={(event) => setPassword(event.target.value)}
                         maxLength={VAULT_PASSWORD_MAX}
                         placeholder={entry?.hasPassword ? "New password" : ""}
-                        className={`h-10 pr-11 md:h-9 ${MONO}`}
+                        className={`pr-11 ${MONO}`}
                         autoComplete="new-password"
                         aria-describedby="vault-password-strength"
                       />
@@ -229,7 +229,7 @@ export function VaultEntryDialog({
                         onClick={() => setShowPassword((value) => !value)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
                         title={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-0.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center md:h-8 md:w-8 rounded-sm text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="absolute right-0.5 top-1/2 grid h-control-sm w-control-sm -translate-y-1/2 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-well hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
                       </button>
@@ -239,7 +239,7 @@ export function VaultEntryDialog({
                       variant="outline"
                       onClick={suggestPassword}
                       aria-label="Suggest strong password"
-                      className="h-10 md:h-9"
+                      className="h-control"
                     >
                       <Sparkles aria-hidden />
                       <span className="sm:hidden">Suggest</span>

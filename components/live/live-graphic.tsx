@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- broadcast graphics use plain img so OBS renders them without the image optimizer. */
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { LiveEventSummary } from "@/src/server/live-graphics";
 import { startOffsetMs, type GraphicId } from "@/src/lib/live/graphics";
 import type { ScoreboardState } from "@/src/lib/live/scoreboard";
@@ -28,19 +28,58 @@ function HeaderBand({ kicker, dot }: { kicker: string; dot: boolean }) {
   );
 }
 
-function LowerThird({ name, role, side, offset }: { name: string; role: string; side: "left" | "right"; offset: number }) {
+type Person = { name: string; role: string };
+
+/** Text room in half of a dual third: its 532px body less the padding (live.css). */
+const HALF_TEXT_WIDTH = 462;
+
+/** One line of a lower third. In a dual third, a line too long for its half shrinks to fit. */
+function LowerThirdText({ text, fit }: { text: string; fit: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const span = ref.current;
+    if (!span) return;
+    const size = () => {
+      span.style.fontSize = "";
+      if (!fit || span.offsetWidth <= HALF_TEXT_WIDTH) return;
+      span.style.fontSize = `${Math.floor((HALF_TEXT_WIDTH / span.offsetWidth) * 1000) / 1000}em`;
+    };
+    size();
+    // Measured again in Lexend if the font arrives late.
+    let live = true;
+    void document.fonts.ready.then(() => live && size());
+    return () => {
+      live = false;
+    };
+  }, [text, fit]);
+  return (
+    <span ref={ref} className="lv-l3-text">
+      {text}
+    </span>
+  );
+}
+
+/** `match` is the other half of a dual third: both take the wider one's width. */
+function LowerThird({ name, role, side, offset, match }: Person & { side: "left" | "right"; offset: number; match?: Person }) {
   const mirror = side === "right";
-  const wipe = mirror ? "a-wipe-r" : "a-wipe";
   return (
     <div className={`lv-l3 ${mirror ? "mir" : ""}`} style={mirror ? { right: offset } : { left: offset }}>
-      <div className="lv-tile a-open">
-        <img className="a-turn" src={LIVE_ICON_SRC} alt="" />
+      <div className="lv-tile">
+        <img src={LIVE_ICON_SRC} alt="" />
       </div>
-      <div className="lv-l3-body">
-        <div className={`lv-l3-plate ${wipe}`}>{name}</div>
-        <div className={`lv-l3-strip ${wipe}`} style={delay(0.1)}>
-          {role}
+      <div className={`lv-l3-body ${match ? "half" : ""}`}>
+        <div className="lv-l3-plate">
+          <LowerThirdText text={name} fit={Boolean(match)} />
         </div>
+        <div className="lv-l3-strip">
+          <LowerThirdText text={role} fit={Boolean(match)} />
+        </div>
+        {match ? (
+          <div className="lv-l3-match" aria-hidden>
+            <div className="lv-l3-plate">{match.name}</div>
+            <div className="lv-l3-strip">{match.role}</div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -197,13 +236,16 @@ export function LiveGraphic({ graphic, fields, scoreboard, event, now }: Graphic
         </div>
       );
     }
-    case "commentators":
+    case "commentators": {
+      const left = field("leftName") ? { name: field("leftName"), role: field("leftRole") } : undefined;
+      const right = field("rightName") ? { name: field("rightName"), role: field("rightRole") } : undefined;
       return (
         <>
-          {field("leftName") ? <LowerThird name={field("leftName")} role={field("leftRole")} side="left" offset={290} /> : null}
-          {field("rightName") ? <LowerThird name={field("rightName")} role={field("rightRole")} side="right" offset={290} /> : null}
+          {left ? <LowerThird {...left} side="left" offset={290} match={right} /> : null}
+          {right ? <LowerThird {...right} side="right" offset={290} match={left} /> : null}
         </>
       );
+    }
     case "spotlight":
       return <LowerThird name={field("player")} role={field("stats")} side="left" offset={150} />;
     case "halftime":

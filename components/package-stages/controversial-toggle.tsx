@@ -25,7 +25,7 @@ export function ControversialToggle({
   const id = useId();
   const hint = controversialHint(useClassPolicy().grading.packages.controversialSignoffs);
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 max-sm:-order-1 max-sm:basis-full!">
       <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onChange} aria-describedby={`${id}-hint`} />
       <label htmlFor={id} className="text-sm">
         <span className="font-medium text-foreground">Controversial</span>

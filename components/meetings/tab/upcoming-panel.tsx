@@ -6,10 +6,11 @@ import { EmptyState } from "@/components/kit/empty-state";
 import { Panel } from "@/components/kit/panel";
 import type { MeetingSummary } from "@/src/lib/meetings/types";
 import { formatDuration, joinOpensAtMs, pacificTimeLabel } from "@/src/lib/meetings/client/time";
+import { FoldList } from "../fold-list";
 import { HEADER_HIDDEN_WHEN_STACKED } from "./board-columns";
 import { upcomingDayLabel } from "./day-label";
 import { MeetingRowActions } from "./meeting-row-actions";
-import { MEETING_ROW_GRID, ROW_INSET, RowLead, RowTitle, durationAndCreator } from "./meeting-row-parts";
+import { LIST_BODY, MEETING_ROW_GRID, ROW_INSET, ROW_LIST, RowLead, RowTitle, durationAndCreator } from "./meeting-row-parts";
 
 /**
  * The next three weeks in one card, oldest first. Each row leads with its day ("Today",
@@ -50,6 +51,7 @@ export const UpcomingPanel = memo(function UpcomingPanel({
       description="Next 3 weeks"
       padding="none"
       className={HEADER_HIDDEN_WHEN_STACKED}
+      bodyClassName={LIST_BODY}
     >
       {meetings.length === 0 ? (
         <EmptyState
@@ -63,19 +65,15 @@ export const UpcomingPanel = memo(function UpcomingPanel({
           className={ROW_INSET}
         />
       ) : (
-        <ul className="divide-y divide-border">
-          {meetings.map((meeting) => {
+        <FoldList items={meetings} keyOf={(meeting) => meeting.id} cascade className={ROW_LIST} rowClassName={MEETING_ROW_GRID}>
+          {(meeting) => {
             const opensAt = pacificTimeLabel(new Date(joinOpensAtMs(meeting)));
             return (
-              <li key={meeting.id} className={MEETING_ROW_GRID}>
+              <>
                 <RowLead
                   label={upcomingDayLabel(meeting.startsAt, todayKey)}
                   time={pacificTimeLabel(meeting.startsAt)}
-                  phoneAside={
-                    <>
-                      Opens <span className="font-mono tabular-nums">{opensAt}</span>
-                    </>
-                  }
+                  phoneAside={`Opens ${opensAt}`}
                 />
                 <RowTitle meeting={meeting} meta={durationAndCreator(meeting, formatDuration(meeting.durationMinutes))} />
                 <MeetingRowActions
@@ -88,10 +86,10 @@ export const UpcomingPanel = memo(function UpcomingPanel({
                   onMove={onMove}
                   onCancel={onCancel}
                 />
-              </li>
+              </>
             );
-          })}
-        </ul>
+          }}
+        </FoldList>
       )}
     </Panel>
   );

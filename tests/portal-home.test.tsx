@@ -9,6 +9,10 @@ import { PhoneTabBar } from "@/components/shell/phone-tab-bar";
 import { AppTopBar } from "@/components/shell/app-top-bar";
 import type { DashboardUpNext } from "@/src/server/dashboard-data";
 
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ prefetch: () => undefined })
+}));
 vi.mock("@/src/lib/prisma", () => ({ prisma: {} }));
 
 const now = new Date("2026-12-11T17:00:00Z");
@@ -90,7 +94,7 @@ describe("Portal Home", () => {
 
   it("sends students to their open stage through review, never to producer tools", () => {
     const html = home(work);
-    expect(html).toContain("Good morning, Abby.");
+    expect(html).toContain("Good morning, Abby");
     expect(html).toContain("Adviser review");
     expect(html).toContain('href="/initial-cut"');
     expect(html).not.toContain('href="/final-cut"');

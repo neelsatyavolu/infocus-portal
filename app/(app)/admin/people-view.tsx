@@ -30,7 +30,7 @@ export function PeopleView({
   onUserRemoved: (userId: string) => void;
 }) {
   return (
-    <div className="grid gap-5 @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:items-start">
+    <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:items-start">
       <PeopleSection
         users={users}
         roles={roles}

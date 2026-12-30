@@ -25,18 +25,26 @@
 .hw-music {
   position: absolute;
   right: calc(max(1.25rem, env(safe-area-inset-right)) + 3.5rem);
-  bottom: calc(var(--phone-tabbar-h, 0px) + max(1.25rem, env(safe-area-inset-bottom)) + 6px);
+  bottom: calc(var(--phone-tabbar-h, 0px) + max(1.25rem, env(safe-area-inset-bottom)));
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
-  background: hsl(var(--card));
-  color: hsl(var(--muted-foreground));
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--popover);
+  box-shadow: var(--shadow-float);
+  color: var(--muted-foreground);
+  transition: transform 420ms var(--spring), opacity 420ms var(--spring);
 }
 .hw-music[data-playing="true"] { color: var(--brand-green); }
-.hw-music:hover { background: var(--ink-3); }
+.hw-music:hover { background: var(--well); }
+@media (min-width: 1024px) {
+  .hw-music { width: 48px; height: 48px; right: calc(max(1.25rem, env(safe-area-inset-right)) + 3.75rem); }
+}
+/* Scrolling down slides it away with the ✱ (use-scroll-away.ts). */
+@media (max-width: 1279px) {
+  .hw-music[data-away="true"]:not(:focus-visible) { opacity: 0; transform: translateY(1.5rem); pointer-events: none; }
+}
 .hw-music > svg { width: 16px; height: 16px; }
 .hw-music[data-playing="true"] > svg { animation: hw-bob 1.6s ease-in-out infinite; }
 @keyframes hw-bob {
@@ -833,6 +841,9 @@
 
 /* The first-visit welcome (halloween-welcome.tsx). */
 .hw-welcome-art {
+  padding: 20px 16px;
+  border-radius: 12px;
+  background: var(--fill);
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -840,17 +851,6 @@
 }
 .hw-welcome-art > svg { width: 52px; height: 52px; }
 .hw-welcome-art > svg:nth-child(2) { width: 60px; height: 68px; animation: hw-sway 2.6s ease-in-out infinite; }
-.hw-welcome-secret {
-  border-left: 2px solid var(--brand-green);
-  padding-left: 10px;
-  color: hsl(var(--foreground));
-}
-.hw-welcome-secret kbd {
-  font: 600 12px/1 var(--font-mono-broadcast);
-  padding: 2px 5px;
-  border: 1px solid hsl(var(--border));
-  border-radius: 3px;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .hw-layer *,

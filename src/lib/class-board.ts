@@ -178,7 +178,7 @@ export function formatGateDate(value: Date | string | null | undefined) {
 export function formatBoardDay(dateKey: string) {
   const date = parseDateKeyUtc(dateKey);
   return {
-    weekday: new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" }).format(date).toUpperCase(),
+    weekday: new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" }).format(date),
     dayNum: new Intl.DateTimeFormat("en-US", { timeZone: "UTC", day: "numeric" }).format(date),
     month: new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short" }).format(date)
   };
@@ -456,7 +456,7 @@ export function buildBoardLivestreams(
       return {
         id: event.id,
         dateKey,
-        dayLabel: `${day.weekday.charAt(0)}${day.weekday.slice(1).toLowerCase()}, ${day.month} ${day.dayNum}`,
+        dayLabel: `${day.weekday}, ${day.month} ${day.dayNum}`,
         timeLabel: new Intl.DateTimeFormat("en-US", {
           timeZone: CLASS_BOARD_TIME_ZONE,
           hour: "numeric",

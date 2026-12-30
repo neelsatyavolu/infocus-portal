@@ -3,7 +3,7 @@ import { splitMarkdownSections } from "@/src/lib/meetings/notes-markdown";
 
 /**
  * Renders the Scribe's summary/transcript markdown as plain React (no HTML injection):
- * "#" headings, then paragraphs, bullets and **bold** via the assistant formatter.
+ * "#" headings (a leading "Summary" is the card's own title), then paragraphs, bullets and **bold** via the assistant formatter.
  */
 
 function Inline({ text }: { text: string }) {
@@ -24,10 +24,12 @@ function Inline({ text }: { text: string }) {
 
 export function MeetingMarkdown({ markdown }: { markdown: string }) {
   return (
-    <div className="space-y-4 text-sm leading-relaxed text-[var(--ink-text)]">
+    <div className="space-y-6 text-[15px] leading-relaxed text-subtle">
       {splitMarkdownSections(markdown).map((section, si) => (
         <section key={si} className="space-y-2">
-          {section.heading ? <h3 className="text-base font-semibold text-foreground">{section.heading}</h3> : null}
+          {section.heading && !(si === 0 && /^summary$/i.test(section.heading.trim())) ? (
+            <h3 className="text-[15px] font-semibold text-foreground">{section.heading}</h3>
+          ) : null}
           {parseAssistantReply(section.body).map((block, bi) =>
             block.type === "ul" ? (
               <ul key={bi} className="list-disc space-y-1 pl-5">

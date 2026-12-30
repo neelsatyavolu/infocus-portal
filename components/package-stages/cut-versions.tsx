@@ -10,6 +10,7 @@ import { CommentCount, StageVideo, stageReviewHref } from "@/components/package-
 import { CutDownloadButton } from "@/components/package-stages/cut-download-button";
 import type { StageMediaCard } from "@/components/package-stages/types";
 import { cutTileReviewStatus } from "@/src/lib/group-tile-status";
+import { Reveal, RevealValue } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 
 function isBoolean(value: unknown): value is boolean {
@@ -63,9 +64,9 @@ export function CutVersions({
     const href = stageReviewHref(latest, true);
     return (
       <div className="space-y-3">
-        <div className="flex min-h-14 min-w-0 items-center gap-3 rounded-md border border-border px-3 py-2">
+        <div className="flex min-h-14 min-w-0 items-center gap-x-3 gap-y-1 rounded-lg bg-well px-3 py-2 max-sm:flex-wrap">
           <MediaThumb src={latest.thumbnailUrl} size="sm" />
-          <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+          <span className="flex min-w-0 flex-1 flex-col gap-1 max-sm:basis-[calc(100%-6rem)] sm:flex-row sm:items-center sm:gap-3">
             <span className="min-w-0 truncate text-sm font-medium text-foreground sm:flex-1" title={latest.title}>
               {latest.title}
             </span>
@@ -79,20 +80,19 @@ export function CutVersions({
             type="button"
             variant="ghost"
             size="sm"
-            className="shrink-0 max-sm:h-10"
+            className="shrink-0 max-sm:h-11"
             aria-expanded={watchHere}
             onClick={() => setWatchHere((open) => !open)}
           >
-            <ChevronDown aria-hidden className={cn("transition-transform", watchHere && "rotate-180")} />
+            <ChevronDown aria-hidden className={cn("transition-transform duration-[420ms] ease-spring", watchHere && "rotate-180")} />
             {watchHere ? "Hide player" : "Watch here"}
           </Button>
         </div>
-        {watchHere ? <StageVideo item={latest} title={latest.title} reviewHref={href} /> : null}
+        <RevealValue value={watchHere}>{() => <StageVideo item={latest} title={latest.title} reviewHref={href} />}</RevealValue>
         {earlier.length > 0 ? (
           <EarlierVersions
             rowId={rowId}
-            items={showOlder ? earlier : earlier.slice(0, 1)}
-            olderCount={Math.max(0, earlier.length - 1)}
+            items={earlier}
             showOlder={showOlder}
             onToggleOlder={() => setShowOlder((open) => !open)}
           />
@@ -106,8 +106,7 @@ export function CutVersions({
       {earlier.length > 0 ? (
         <EarlierVersions
           rowId={rowId}
-          items={showOlder ? earlier : earlier.slice(0, 1)}
-          olderCount={Math.max(0, earlier.length - 1)}
+          items={earlier}
           showOlder={showOlder}
           onToggleOlder={() => setShowOlder((open) => !open)}
         />
@@ -120,61 +119,71 @@ export function CutVersions({
 function EarlierVersions({
   rowId,
   items,
-  olderCount,
   showOlder,
   onToggleOlder
 }: {
   rowId?: string | null;
   items: StageMediaCard[];
-  olderCount: number;
   showOlder: boolean;
   onToggleOlder: () => void;
 }) {
+  const [newest, ...older] = items;
   return (
     <div className="space-y-2">
-      <h3 className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">Earlier versions</h3>
-      <ul className="divide-y divide-border rounded-md border border-border">
-        {items.map((item) => {
-          const href = stageReviewHref(item, true);
-          return (
-            <li key={item.versionId ?? item.id} className="flex min-h-14 min-w-0 items-center gap-3 px-3 py-2">
-              <MediaThumb src={item.thumbnailUrl} size="sm" />
-              <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-                <span className="min-w-0 truncate text-sm font-medium text-foreground sm:flex-1" title={item.title}>
-                  {item.title}
-                </span>
-                <span className="flex min-w-0 items-center gap-3">
-                  {/* An older cut's own result only: the package's wait belongs to the current cut. */}
-                  <CutStatus item={item} reviewStage={null} />
-                  <CommentCount count={item.commentCount} />
-                </span>
-              </span>
-              {rowId ? <CutDownloadButton rowId={rowId} item={item} compact /> : null}
-              {href ? (
-                <Link
-                  href={href as never}
-                  className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "shrink-0 max-sm:h-10")}
-                >
-                  Review
-                </Link>
-              ) : null}
-            </li>
-          );
-        })}
+      <h3 className="text-[13px] font-medium text-muted-foreground">Earlier versions</h3>
+      <ul>
+        <EarlierVersionRow rowId={rowId} item={newest} />
       </ul>
-      {olderCount > 0 ? (
+      {older.length > 0 ? (
+        <Reveal open={showOlder}>
+          <ul className="space-y-2">
+            {older.map((item) => (
+              <EarlierVersionRow key={item.versionId ?? item.id} rowId={rowId} item={item} />
+            ))}
+          </ul>
+        </Reveal>
+      ) : null}
+      {older.length > 0 ? (
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="max-sm:h-10"
+          className="max-sm:h-11"
           aria-expanded={showOlder}
           onClick={onToggleOlder}
         >
-          <ChevronDown aria-hidden className={cn("transition-transform", showOlder && "rotate-180")} />
-          {showOlder ? "Hide older versions" : `Show older versions (${olderCount})`}
+          <ChevronDown aria-hidden className={cn("transition-transform duration-[420ms] ease-spring", showOlder && "rotate-180")} />
+          {showOlder ? "Hide older versions" : `Show older versions (${older.length})`}
         </Button>
       ) : null}
     </div>
+  );
+}
+
+function EarlierVersionRow({ rowId, item }: { rowId?: string | null; item: StageMediaCard }) {
+  const href = stageReviewHref(item, true);
+  return (
+    <li className="flex min-h-14 min-w-0 items-center gap-x-3 gap-y-1 rounded-lg bg-well px-3 py-2 max-sm:flex-wrap">
+      <MediaThumb src={item.thumbnailUrl} size="sm" />
+      <span className="flex min-w-0 flex-1 flex-col gap-1 max-sm:basis-[calc(100%-6rem)] sm:flex-row sm:items-center sm:gap-3">
+        <span className="min-w-0 truncate text-sm font-medium text-foreground sm:flex-1" title={item.title}>
+          {item.title}
+        </span>
+        <span className="flex min-w-0 items-center gap-3">
+          {/* An older cut's own result only: the package's wait belongs to the current cut. */}
+          <CutStatus item={item} reviewStage={null} />
+          <CommentCount count={item.commentCount} />
+        </span>
+      </span>
+      {rowId ? <CutDownloadButton rowId={rowId} item={item} compact /> : null}
+      {href ? (
+        <Link
+          href={href as never}
+          className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "shrink-0 max-sm:h-11")}
+        >
+          Review
+        </Link>
+      ) : null}
+    </li>
   );
 }

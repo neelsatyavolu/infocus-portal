@@ -4,12 +4,12 @@ import { Skeleton, TableSkeleton } from "@/components/kit/skeleton";
 export function ParticipationToolbarSkeleton() {
   return (
     <div aria-hidden className="flex flex-wrap items-center gap-2">
-      <Skeleton className="h-10 flex-1 rounded-md md:h-9 lg:w-44 lg:flex-none" />
-      <Skeleton className="h-10 w-10 rounded-md md:h-9 md:w-9 lg:hidden" />
-      <Skeleton className="h-10 w-full rounded-md max-lg:order-last md:h-9 lg:w-80" />
+      <Skeleton className="h-control flex-1 rounded-md lg:w-44 lg:flex-none" />
+      <Skeleton className="h-control w-control rounded-md lg:hidden" />
+      <Skeleton className="h-control w-full rounded-md max-lg:order-last lg:w-80" />
       <span className="hidden flex-1 lg:block" />
-      <Skeleton className="h-10 w-10 rounded-md md:h-9 md:w-9" />
-      <Skeleton className="h-9 w-40 rounded-md max-lg:hidden" />
+      <Skeleton className="h-control w-control rounded-md" />
+      <Skeleton className="h-control w-40 rounded-md max-lg:hidden" />
     </div>
   );
 }
@@ -19,11 +19,11 @@ export function ParticipationWeekSkeleton() {
   return (
     <div aria-hidden className="min-w-0">
       <TableSkeleton rows={8} columns={["w-2/3", "w-12", "w-12", "w-12", "w-1/2", "w-16"]} className="max-lg:hidden" />
-      <div className="overflow-hidden rounded-md border border-border bg-card lg:hidden">
+      <div className="overflow-hidden rounded-xl bg-card lg:hidden">
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-          <Skeleton className="h-10 w-40 rounded-md md:h-9 sm:w-56" />
+          <Skeleton className="h-control w-40 rounded-md sm:w-56" />
           <Skeleton className="ml-auto h-3 w-10" />
-          <Skeleton className="h-10 w-16 rounded-md md:h-9" />
+          <Skeleton className="h-control w-16 rounded-md" />
         </div>
         <div className="divide-y divide-border">
           {Array.from({ length: 8 }, (_, index) => (

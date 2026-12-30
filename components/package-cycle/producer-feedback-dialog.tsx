@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { MessageSquareText, RotateCw } from "lucide-react";
 import { Spinner } from "@/components/kit/spinner";
+import { RevealValue } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PRODUCER_FEEDBACK_ENABLED, type ProducerFeedbackGroup } from "@/src/lib/producer-feedback";
@@ -20,7 +21,7 @@ export default function ProducerFeedbackDialog({
   triggerClassName
 }: {
   initialCycle?: number;
-  /** e.g. `max-sm:h-10` to match a 40px phone action row. */
+  /** e.g. `max-sm:h-11` to match a 40px phone action row. */
   triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -66,26 +67,38 @@ export default function ProducerFeedbackDialog({
           <DialogTitle>Producer feedback</DialogTitle>
           <DialogDescription className="pt-2 leading-relaxed">{PRODUCER_FEEDBACK_INVITATION}</DialogDescription>
         </DialogHeader>
-        {error ? (
-          <div role="alert" className="space-y-3">
-            <p className="text-sm text-danger">{error}</p>
-            <Button type="button" variant="outline" onClick={() => {
-                setGroups(null);
-                setError(null);
-                setRetry((n) => n + 1);
-              }}>
-              <RotateCw aria-hidden />
-              Try again
-            </Button>
-          </div>
-        ) : groups ? (
-          <ProducerFeedbackForm groups={groups} initialCycle={initialCycle} />
-        ) : (
-          <p role="status" className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-            <Spinner />
-            Loading your groups…
-          </p>
-        )}
+        <div>
+          <RevealValue value={error}>
+            {(message) => (
+              <div role="alert" className="space-y-3">
+                <p className="text-sm text-danger">{message}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setGroups(null);
+                    setError(null);
+                    setRetry((n) => n + 1);
+                  }}
+                >
+                  <RotateCw aria-hidden />
+                  Try again
+                </Button>
+              </div>
+            )}
+          </RevealValue>
+          <RevealValue value={!error && !groups}>
+            {() => (
+              <p role="status" className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+                <Spinner />
+                Loading your groups…
+              </p>
+            )}
+          </RevealValue>
+          <RevealValue value={groups}>
+            {(loaded) => <ProducerFeedbackForm groups={loaded} initialCycle={initialCycle} />}
+          </RevealValue>
+        </div>
       </DialogContent>
     </Dialog>
   );

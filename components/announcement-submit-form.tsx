@@ -24,6 +24,7 @@ import {
 } from "@/src/lib/announcement-submission";
 import { formatShowDateShort } from "@/src/lib/show-assignment";
 import { cn } from "@/src/lib/utils";
+import { Appear } from "@/components/public-entry/motion";
 
 /** Mirrors `announcement: z.string().trim().max(4000)` in announcementSubmitSchema (src/lib/announcement-submission.ts). */
 const MAX_ANNOUNCEMENT_CHARS = 4000;
@@ -32,11 +33,11 @@ const SECTION_CLASS = cn(ENTRY_PAD_X, "py-4 md:py-5");
 const RUN_ON_CARDS = RUN_ON_OPTIONS.map((option) => ({ value: option.value, label: option.label }));
 
 /**
- * The numbered step headings read as headings (14px semibold, sentence case), so they don't
- * match the 11px caps field labels underneath them.
+ * The numbered step headings read as headings (17px semibold), so they stand
+ * above the field labels underneath them.
  */
 function SectionTitle({ children }: { children: ReactNode }) {
-  return <span className="text-sm font-semibold normal-case tracking-normal text-foreground">{children}</span>;
+  return <span className="text-[17px] font-semibold text-foreground">{children}</span>;
 }
 
 type SubmitSuccess = {
@@ -150,13 +151,13 @@ export function AnnouncementSubmitForm({ compact = false }: { compact?: boolean 
       footer={
         <>
           <span>Submit another keeps your details and dates.</span>
-          <button type="button" className={cn(ENTRY_FOOTER_CONTROL, "ml-auto")} onClick={submitAnother}>
+          <button type="button" className={ENTRY_FOOTER_CONTROL} onClick={submitAnother}>
             Submit another
           </button>
         </>
       }
     >
-      <p className="text-sm text-[var(--ink-text)]">
+      <p className="text-sm text-subtle">
         InFocus will review it for grammar, clarity, and unprotected speech. It will only run if accepted, and for at most{" "}
         {MAX_SHOW_DAYS} consecutive show days.
       </p>
@@ -165,7 +166,7 @@ export function AnnouncementSubmitForm({ compact = false }: { compact?: boolean 
     <form
       onSubmit={(event) => void onSubmit(event)}
       aria-label="Announcement request"
-      className="min-w-0 divide-y divide-border rounded-md border border-border bg-card"
+      className="min-w-0 divide-y divide-border rounded-xl bg-card"
     >
       <FormSection title={<SectionTitle>1 · About you</SectionTitle>} cols={2} className={SECTION_CLASS}>
         <Field label="Email" htmlFor="announcement-email" required>
@@ -233,10 +234,7 @@ export function AnnouncementSubmitForm({ compact = false }: { compact?: boolean 
           hint={
             <span className="flex items-center justify-between gap-3">
               <span
-                className={cn(
-                  "font-mono-broadcast tabular-nums",
-                  announcementLength > MAX_ANNOUNCEMENT_CHARS && "text-danger"
-                )}
+                className={cn(announcementLength > MAX_ANNOUNCEMENT_CHARS && "text-danger")}
               >
                 {announcementLength} / {MAX_ANNOUNCEMENT_CHARS}
               </span>
@@ -318,15 +316,16 @@ export function AnnouncementSubmitForm({ compact = false }: { compact?: boolean 
           I agree to the InFocus announcement policy. Announcements run for a maximum of four consecutive show days.
           InFocus students may accept, reject, or edit announcements for grammar, clarity, and unprotected speech.
         </Checkbox>
-        {message ? (
-          <Alert tone="danger" compact>
-            {message}
-          </Alert>
-        ) : null}
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-end md:gap-4">
-          {!policyAgreed ? (
-            <p className="text-[13px] text-muted-foreground md:mr-auto">Agree to the policy to submit.</p>
+        <div>
+        <Appear className="[&_[role=alert]]:mb-4">
+          {message ? (
+            <Alert tone="danger" compact>
+              {message}
+            </Alert>
           ) : null}
+        </Appear>
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-end md:gap-4">
+          <p className={cn("text-[13px] text-muted-foreground md:mr-auto", policyAgreed && "invisible")}>Agree to the policy to submit.</p>
           <Button
             type="submit"
             disabled={submitting || !policyAgreed}
@@ -335,6 +334,7 @@ export function AnnouncementSubmitForm({ compact = false }: { compact?: boolean 
             <Megaphone aria-hidden />
             {submitting ? "Submitting…" : "Submit announcement"}
           </Button>
+        </div>
         </div>
       </FormSection>
     </form>
@@ -347,7 +347,7 @@ export function AnnouncementSubmitForm({ compact = false }: { compact?: boolean 
   // The rules come first in the page order (read before the form on phones), and sit in the
   // sticky rail beside the form from lg.
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
+    <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-4">
       <aside className="min-w-0 lg:sticky lg:top-6">
         <AnnouncementRulesPanel />
       </aside>

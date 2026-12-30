@@ -90,13 +90,13 @@ function emptyMediaTitle(slug: CycleStageSlug, reviewStage: 1 | 2 | 3 | undefine
 }
 
 /** One 40px row on phones: each header action carries it (PageHeader holds children to h-9). */
-const TOUCH = "max-sm:h-10";
+const TOUCH = "max-sm:h-11";
 
 /**
  * One package stage (A-roll/B-roll, Initial Cut or Final Cut), shared by the student pages
  * (/a-roll, /initial-cut, /final-cut) and Groups → group → stage (`rowId`, `producerChrome`,
  * `embedded`, and `reviewStage` for the Initial 1/2/3 tabs).
- * - Students: header plate ("Cycle 03 · <stage>" with the status tag, the topic as title, the
+ * - Students: header plate ("Cycle 3 · <stage>" with the status tag, the topic as title, the
  *   group and producer, Refresh, one primary: Upload, or Go to Final Cut once the Initial Cut is
  *   approved), callouts, then the media panel (also the drop target) beside the rail from xl:
  *   Where it stands (next step, Initial Cut approval path, upload rule), what airs, feedback.
@@ -169,7 +169,7 @@ export function StageWorkspace({
 
   const title = STAGE_TITLES[slug];
   if (loading) {
-    return <StageWorkspaceSkeleton slug={slug} embedded={embedded} className={embedded ? undefined : "route-enter"} />;
+    return <StageWorkspaceSkeleton slug={slug} embedded={embedded} />;
   }
   if (!view || view.empty || !row || (!view.unlocked && !view.isProducer)) {
     return (
@@ -420,7 +420,7 @@ export function StageWorkspace({
       : [];
     const actions: DecisionAction[] = [
       ...openReview,
-      ...decisions.actions,
+      ...decisions.actions.filter((action) => action.key !== "reject"),
       ...(uploadButton ? [{ key: "upload", node: uploadButton }] : []),
       ...(view.canReopenFinalCut
         ? [
@@ -433,7 +433,8 @@ export function StageWorkspace({
               )
             }
           ]
-        : [])
+        : []),
+      ...decisions.actions.filter((action) => action.key === "reject")
     ];
     // GroupStageShell's open stage cell names the status, except Locked (that cell only dims) and
     // A/B-roll (that cell only knows Approved or Locked), so the bar tags those and the new-clips count.
@@ -455,7 +456,7 @@ export function StageWorkspace({
     return (
       // A flex column so the decision bar's phone-dock spacer (its aria-hidden child) moves to the
       // end: the docked buttons then never cover the feedback composer, and no gap opens under the bar.
-      <div className="flex min-w-0 flex-col gap-5 [&>[aria-hidden]]:order-last">
+      <div className="flex min-w-0 flex-col gap-4 [&>[aria-hidden]]:order-last">
         {showDecisionBar ? (
           <DecisionBar
             heading={`${title}${reviewStage ? ` · Stage ${reviewStage}` : ""}`}
@@ -490,9 +491,9 @@ export function StageWorkspace({
             primaryAction={primaryAction}
           />
         ) : (
-          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
             <div className="min-w-0">{mediaPanel}</div>
-            <div className="min-w-0 space-y-5">{feedbackPanel}</div>
+            <div className="min-w-0 space-y-4">{feedbackPanel}</div>
           </div>
         )}
         {dialogs}
@@ -524,7 +525,7 @@ export function StageWorkspace({
 
   return (
     // lg:pb-18 keeps the last card clear of the ✱ launcher and the upload progress card.
-    <div className="route-enter space-y-5 lg:pb-18">
+    <div className="route-enter space-y-6 lg:pb-18">
       <StudentStageHeader
         eyebrow={`${cycleLabel(row.cycleNumber)} · ${title}`}
         status={statusTag}
@@ -542,13 +543,13 @@ export function StageWorkspace({
         }
       />
       {callouts}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 max-lg:order-3">{mediaPanel}</div>
         {/*
           Below xl `contents` lets the rail's cards take their own order (see the doc above).
           From xl the rail sticks and scrolls as one area.
         */}
-        <div className="min-w-0 max-lg:contents lg:sticky lg:top-[calc(var(--app-header-h,0px)+1rem)] lg:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] lg:space-y-6 lg:overflow-y-auto">
+        <div className="min-w-0 max-lg:contents lg:sticky lg:top-[calc(var(--app-header-h,0px)+1rem)] lg:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] lg:space-y-4 lg:overflow-y-auto">
           <WhereItStands
             className="max-lg:order-1"
             nextStep={studentNextStep(slug, stageStatus, { hasFinalCut: Boolean(row.finalCut) })}

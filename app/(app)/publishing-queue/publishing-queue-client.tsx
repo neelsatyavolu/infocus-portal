@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, CalendarX, History, Plus, Radio, RotateCw } from "lucide-react";
+import { ArrowLeft, CalendarX, History, Plus, RotateCw } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
 import { Panel } from "@/components/kit/panel";
@@ -31,7 +31,8 @@ import { ShowRundown, showAnchorId } from "./show-rundown";
 import { TitleDialog, type TitleTarget } from "./title-dialog";
 import { TossDialog, type TossTarget } from "./toss-dialog";
 import { usePublishingQueue } from "./use-publishing-queue";
-import { useQueueDrag } from "./use-queue-drag";
+import { useQueueDrag, type DropPoint } from "./use-queue-drag";
+import { useQueueSettle } from "./use-queue-settle";
 
 const UNASSIGNED_ID = "queue-unassigned";
 
@@ -102,14 +103,22 @@ export default function PublishingQueueClient({
 
   const view = useMemo(() => buildQueueView(rows, upcoming, today), [rows, upcoming, today]);
   const occupiedOn = useCallback<OccupiedOn>((date, exclude) => countOnShow(rows, date, exclude), [rows]);
-  const move = (rowId: string, showDate: string) => void queue.updateQueue(rowId, true, showDate);
+  const listRef = useRef<HTMLOListElement>(null);
+  const capture = useQueueSettle(listRef, rows.map((row) => `${row.id}@${row.queuedForShowDate}`).join());
+  const move = (rowId: string, showDate: string, droppedAt?: DropPoint) => {
+    capture(droppedAt && { id: liveRowAnchorId(rowId), ...droppedAt });
+    void queue.updateQueue(rowId, true, showDate);
+  };
   const upcomingDates = useMemo(() => new Set(upcoming.map((show) => show.date)), [upcoming]);
   const drag = useQueueDrag({
     rows,
     occupiedOn,
     upcomingDates,
     onMove: move,
-    onDropOnPackage: (rowId, targetRowId) => void queue.dropOnPackage(rowId, targetRowId)
+    onDropOnPackage: (rowId, targetRowId) => {
+      capture();
+      void queue.dropOnPackage(rowId, targetRowId);
+    }
   });
   const canPublish = canEdit && publishingConfigured === true;
   const { summary } = view;
@@ -184,20 +193,14 @@ export default function PublishingQueueClient({
   return (
     <div className="@container route-enter space-y-6">
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow={
-          // The place, like the sibling hub tabs: The Show (producers) or Managers → Website.
-          <>
-            <Radio className="size-4" aria-hidden />
-            {canEdit ? "The Show" : "Website"}
-          </>
-        }
         status={canEdit ? undefined : <StatusTag>Read only</StatusTag>}
         title={pastOpen ? "Past shows" : "Publishing Queue"}
         description={
-          pastOpen ? "Earlier broadcasts and their packages, newest first." : canEdit
-            ? `New packages fill the next empty show. Drag up to ${MAX_PACKAGES_PER_SHOW} onto a show, or onto a package to take its place.`
-            : "Packages lined up for each show. Open one for its video and embed code."
+          pastOpen
+            ? `Earlier shows and their packages, newest first.${canEdit ? " You can still move, publish, download or remove them." : ""}`
+            : canEdit
+              ? `New packages fill the next empty show. Drag up to ${MAX_PACKAGES_PER_SHOW} onto a show, or onto a package to take its place.`
+              : "Packages lined up for each show. Open one for its video and embed code."
         }
         actions={
           pastOpen ? (
@@ -211,7 +214,7 @@ export default function PublishingQueueClient({
                 <History aria-hidden />
                 Past shows
                 {hasPast ? (
-                  <span className="font-mono-broadcast text-xs tabular-nums text-muted-foreground">{view.past.length}</span>
+                  <span className="text-muted-foreground">{view.past.length}</span>
                 ) : null}
               </Link>
               <ExportCsvButton href="/api/package-cycle/queue/export" title="Every queued package, past shows included" />
@@ -226,7 +229,7 @@ export default function PublishingQueueClient({
         }
       />
 
-      {queue.phase === "loading" ? <QueueSkeleton tiles={canEdit ? 3 : 2} /> : null}
+      {queue.phase === "loading" ? <QueueSkeleton tiles={canEdit ? 4 : 2} /> : null}
 
       {queue.phase === "error" ? (
         <Alert
@@ -243,7 +246,7 @@ export default function PublishingQueueClient({
       ) : null}
 
       {queue.phase === "ready" && pastOpen ? (
-        <PastShows canEdit={canEdit} past={view.past} focusRowId={params.get("package")} renderRow={(row) => renderRow(row, "past")} />
+        <PastShows past={view.past} focusRowId={params.get("package")} renderRow={(row) => renderRow(row, "past")} />
       ) : null}
 
       {queue.phase === "ready" && !pastOpen ? (
@@ -273,7 +276,6 @@ export default function PublishingQueueClient({
               id={UNASSIGNED_ID}
               title="No show assigned"
               titleAs="h2"
-              padding="md"
               status={
                 <CountBadge
                   count={view.unassigned.length}
@@ -284,20 +286,18 @@ export default function PublishingQueueClient({
               description={canEdit ? "Drag each one onto a show, or use Move in its menu." : undefined}
               className={PANEL_JUMP_TARGET}
             >
-              <div className="grid gap-3 sm:grid-cols-2">{view.unassigned.map((row) => renderRow(row, "live"))}</div>
+              <div className="grid gap-2 sm:grid-cols-2">{view.unassigned.map((row) => renderRow(row, "live"))}</div>
             </Panel>
           ) : null}
 
+          <section className="space-y-3 pt-2">
           <SectionHeader
             title="Upcoming shows"
             description={
               !lastShow ? undefined : summary.liveCount === 0 ? (
                 emptyQueueSentence(canEdit, hasPast)
               ) : (
-                <>
-                  <span className="font-mono-broadcast tabular-nums">{view.shows.length}</span>
-                  {` show ${view.shows.length === 1 ? "day" : "days"} · through ${lastShow.shortLabel}`}
-                </>
+                `${view.shows.length} show ${view.shows.length === 1 ? "day" : "days"} · through ${lastShow.shortLabel}`
               )
             }
           />
@@ -322,6 +322,7 @@ export default function PublishingQueueClient({
               highlightDate={flash}
               canDropOn={drag.canDropOn}
               showDropProps={drag.showDropProps}
+              listRef={listRef}
               renderRow={(row) => renderRow(row, "live")}
             />
           ) : (
@@ -334,9 +335,10 @@ export default function PublishingQueueClient({
                   ? "Packages without a show are listed above."
                   : emptyQueueSentence(canEdit, hasPast)
               }
-              className="rounded-md border border-border bg-card"
+              className="rounded-xl bg-card"
             />
           )}
+          </section>
         </>
       ) : null}
 

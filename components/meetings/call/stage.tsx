@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import type { PartyTracks } from "partytracks/client";
 import type { MeetingE2ee } from "@/src/lib/meetings/client/e2ee";
 import {
@@ -18,7 +18,10 @@ import type { ReceiveQuality } from "@/src/lib/meetings/client/meet-settings";
 import { cn } from "@/src/lib/utils";
 import { OverflowTile, ParticipantTile, type TileModel } from "./participant-tile";
 import { useElementSize } from "./use-element-size";
+import { useTileFlip } from "./use-tile-flip";
 
+/** Reduce Motion gives everything a 0.01ms transition, which would hold a tile's old size for a frame. */
+const TILE_BOX = "transition-none";
 const STRIP_MAX = 6;
 /** Watch tile on a portrait phone: 16:9 picture plus room for its 44px top and 80px bottom plates. */
 const WATCH_PORTRAIT_ASPECT = 1;
@@ -29,8 +32,22 @@ const GAP = 8;
  * Equal tiles at one aspect ratio, as large as fit, centered as a block; flex-wrap +
  * justify-center centers the last (shorter) row.
  */
-function FittedGrid({ count, aspect, maxCols, children }: { count: number; aspect: number; maxCols?: number; children: (size: { width: number; height: number }) => ReactNode }) {
+function FittedGrid({
+  count,
+  aspect,
+  maxCols,
+  onLaidOut,
+  children
+}: {
+  count: number;
+  aspect: number;
+  maxCols?: number;
+  /** The tiles have new places (this grid re-fits on its own when its box changes size). */
+  onLaidOut: () => void;
+  children: (size: { width: number; height: number }) => ReactNode;
+}) {
   const [ref, box] = useElementSize<HTMLDivElement>();
+  useLayoutEffect(onLaidOut, [onLaidOut, box]);
   const fit = fitGrid({ count, width: box.width, height: box.height, gap: GAP, aspect, maxCols });
   return (
     <div className="relative h-full w-full">
@@ -85,6 +102,9 @@ export function Stage({
   /** Participants in a row under the main tile (the grading panel takes the right-hand side). */
   stripBelow?: boolean;
 }) {
+  const [root, glideTiles] = useTileFlip<HTMLDivElement>();
+  useLayoutEffect(glideTiles);
+
   const peopleTiles: StageTile[] = tiles.map((t) => ({
     id: t.id,
     uid: t.participant.uid,
@@ -105,7 +125,7 @@ export function Stage({
   const renderTile = (id: string, placement: "main" | "grid" | "strip", style?: { width: number; height: number }) => {
     if (id === WATCH_TILE_ID && watch) {
       return (
-        <div key={id} style={style} className={cn(!style && "h-full w-full")}>
+        <div key={id} data-flip={id} style={style} className={cn(TILE_BOX, !style && "h-full w-full")}>
           {watch(placement)}
         </div>
       );
@@ -113,7 +133,7 @@ export function Stage({
     const tile = byId.get(id);
     if (!tile) return null;
     return (
-      <div key={id} style={style} className={cn(!style && "h-full w-full")}>
+      <div key={id} data-flip={id} style={style} className={cn(TILE_BOX, !style && "h-full w-full")}>
         <ParticipantTile
           tile={tile}
           partyTracks={partyTracks}
@@ -138,13 +158,13 @@ export function Stage({
     const { visible, overflow } = selectVisibleTiles(stageTiles, max, activeSpeakerUid);
     const count = visible.length + (overflow > 0 ? 1 : 0);
     return (
-      <>
-        <FittedGrid count={count} aspect={portraitPhone ? 3 / 4 : 16 / 9} maxCols={portraitPhone ? 2 : undefined}>
+      <div ref={root} className="h-full w-full">
+        <FittedGrid onLaidOut={glideTiles} count={count} aspect={portraitPhone ? 3 / 4 : 16 / 9} maxCols={portraitPhone ? 2 : undefined}>
           {(size) => (
             <>
               {visible.map((t) => renderTile(t.id, "grid", size))}
               {overflow > 0 ? (
-                <div style={size}>
+                <div data-flip="overflow" style={size} className={TILE_BOX}>
                   <OverflowTile count={overflow} onClick={onOpenPeople} />
                 </div>
               ) : null}
@@ -152,7 +172,7 @@ export function Stage({
           )}
         </FittedGrid>
         {selfPip?.(false)}
-      </>
+      </div>
     );
   }
 
@@ -167,10 +187,10 @@ export function Stage({
   const mainAspect = portraitPhone && mainId === WATCH_TILE_ID ? WATCH_PORTRAIT_ASPECT : 16 / 9;
 
   return (
-    <>
+    <div ref={root} className="h-full w-full">
       <div className={cn("flex h-full w-full", stacked ? "flex-col" : "flex-row")}>
         <div className="min-h-0 min-w-0 flex-1">
-          <FittedGrid count={1} aspect={mainAspect}>
+          <FittedGrid onLaidOut={glideTiles} count={1} aspect={mainAspect}>
             {(size) => renderTile(mainId, "main", size)}
           </FittedGrid>
         </div>
@@ -192,7 +212,7 @@ export function Stage({
               </div>
             ))}
             {overflow > 0 ? (
-              <div className={cn("aspect-video shrink-0", stacked ? "h-full" : "w-full")}>
+              <div data-flip="overflow" className={cn("aspect-video shrink-0", stacked ? "h-full" : "w-full")}>
                 <OverflowTile count={overflow} onClick={onOpenPeople} />
               </div>
             ) : null}
@@ -200,6 +220,6 @@ export function Stage({
         ) : null}
       </div>
       {selfPip?.(showStrip)}
-    </>
+    </div>
   );
 }

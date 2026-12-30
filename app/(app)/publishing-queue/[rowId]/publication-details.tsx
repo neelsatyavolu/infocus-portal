@@ -23,15 +23,8 @@ export function PublicationStatusPanel({ status, sentence }: { status: YoutubeSt
   const Icon = STATUS_ICON[status];
   return (
     <Panel aria-label="YouTube status">
-      <div className="flex min-w-0 items-center gap-4">
-        <span
-          className={cn(
-            "grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[var(--ink-3)]",
-            status === "failed" ? "text-danger" : "text-muted-foreground"
-          )}
-        >
-          <Icon className="h-4 w-4" aria-hidden />
-        </span>
+      <div className="flex min-w-0 items-start gap-3">
+        <Icon className={cn("mt-0.5 size-4 shrink-0", status === "failed" ? "text-danger" : "text-muted-foreground")} aria-hidden />
         <p role="status" className="min-w-0 text-sm text-foreground">
           {sentence}
         </p>
@@ -52,7 +45,7 @@ export function PublishedDetails({
 }) {
   return (
     <Panel aria-label="Publication details" bodyClassName="space-y-4">
-      {/* The eyebrow tag shows the status; this is the one announcement of it. */}
+      {/* The tag beside the title shows the status; this is the one announcement of it. */}
       <p role="status" className="sr-only">
         {sentence}
       </p>
@@ -67,9 +60,7 @@ export function PublishedDetails({
         Watch on YouTube
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
-      <div className="border-t border-border pt-4">
-        <PublicationEmbed code={youtubeEmbedCode(videoId)} />
-      </div>
+      <PublicationEmbed code={youtubeEmbedCode(videoId)} />
     </Panel>
   );
 }

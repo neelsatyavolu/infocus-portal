@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Loader2, Mail, Trash2 } from "lucide-react";
+import { Check, Mail, Trash2 } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { toast } from "sonner";
 import { Alert } from "@/components/kit/alert";
 import { KeyValueList } from "@/components/kit/key-value";
@@ -9,6 +10,7 @@ import { ListSkeleton } from "@/components/kit/skeleton";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import type { MeetingInviteEmailView, MeetingInviteListResponse, MeetingPerson } from "@/src/lib/meetings/types";
+import { FoldList, useLast } from "../fold-list";
 import { useMeetingPeople } from "../people-picker";
 import { LinkedPersonSelect } from "./linked-person-select";
 import { AddInviteForm, INVITES_SECTION_HEADING, type NewInvite } from "./invite-add-form";
@@ -65,23 +67,25 @@ function InviteList({
   onRemove: (invite: InviteRow) => void;
 }) {
   if (invites.length === 0) {
-    return <p className="rounded-md border border-border px-4 py-3 text-sm text-muted-foreground">No addresses yet.</p>;
+    return <p className="rounded-lg bg-well px-4 py-3 text-sm text-muted-foreground">No addresses yet.</p>;
   }
   return (
-    <ul className="divide-y divide-border rounded-md border border-border">
-      {invites.map((invite) => (
-        <li
-          key={invite.id}
-          className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-[minmax(0,1fr)_12rem_2.25rem]"
-        >
+    <FoldList
+      items={invites}
+      keyOf={(invite) => invite.id}
+      className="divide-y divide-border"
+      rowClassName="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 py-3 md:grid-cols-[minmax(0,1fr)_12rem_auto]"
+    >
+      {(invite) => (
+        <>
           <div className="col-span-2 min-w-0 md:col-span-1">
-            <p className="truncate text-sm text-foreground">{invite.name ?? invite.email}</p>
-            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-              {invite.name ? <span className="min-w-0 truncate">{invite.email} ·</span> : null}
+            <p className="truncate text-sm font-medium text-foreground">{invite.name ?? invite.email}</p>
+            <div className="text-[13px] leading-5 text-muted-foreground">
+              {invite.name ? <p className="truncate">{invite.email}</p> : null}
               {invite.lastInvitedAt ? (
-                <span>Invited {pacificDayLabel(invite.lastInvitedAt)}</span>
+                <p>Invited {pacificDayLabel(invite.lastInvitedAt)}</p>
               ) : (
-                <StatusTag tone="warning" size="sm">
+                <StatusTag tone="warning">
                   Not sent yet
                 </StatusTag>
               )}
@@ -93,20 +97,19 @@ function InviteList({
             onChange={(userId) => onLink(invite, userId)}
             disabled={linking === invite.id}
             label={`Producer linked to ${invite.email}`}
-            className="h-10 md:h-9"
+            className="h-control"
           />
           <Button
             size="icon"
             variant="destructive-quiet"
             onClick={() => onRemove(invite)}
             aria-label={`Remove ${invite.email}`}
-            className="h-10 w-10 md:h-9 md:w-9"
           >
             <Trash2 aria-hidden />
           </Button>
-        </li>
-      ))}
-    </ul>
+        </>
+      )}
+    </FoldList>
   );
 }
 
@@ -124,6 +127,7 @@ export function InvitesPanel() {
   const [busy, setBusy] = useState<"add" | "resend" | null>(null);
   const [linking, setLinking] = useState<string | null>(null);
   const [removing, setRemoving] = useState<InviteRow | null>(null);
+  const removingShown = useLast(removing);
   const { people } = useMeetingPeople(canManage);
 
   const load = useCallback(
@@ -205,7 +209,7 @@ export function InvitesPanel() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {calendar ? <CalendarStatus calendar={calendar} canManage={canManage} /> : null}
 
       {loadError ? (
@@ -216,15 +220,15 @@ export function InvitesPanel() {
       {!invites && !loadError ? <ListSkeleton rows={3} leading={false} /> : null}
 
       {invites && canManage ? (
-        <section aria-labelledby="invites-list-title" className="space-y-3">
+        <section aria-labelledby="invites-list-title" className="space-y-1">
           <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
             <h3 id="invites-list-title" className={INVITES_SECTION_HEADING}>
               Invited addresses
-              <span className="font-mono text-[13px] font-normal tabular-nums text-muted-foreground">{invites.length}</span>
+              <span className="text-[13px] font-normal text-muted-foreground">{invites.length}</span>
             </h3>
             {invites.length > 0 ? (
-              <Button size="sm" variant="outline" onClick={() => void resendAll()} disabled={busy !== null} className="h-10 md:h-8">
-                {busy === "resend" ? <Loader2 className="animate-spin" aria-hidden /> : <Mail aria-hidden />}
+              <Button size="sm" variant="outline" onClick={() => void resendAll()} disabled={busy !== null}>
+                {busy === "resend" ? <LensSpinner className="" aria-hidden /> : <Mail aria-hidden />}
                 Sync now
               </Button>
             ) : null}
@@ -234,7 +238,7 @@ export function InvitesPanel() {
       ) : null}
       {/* Everyone else sees how many addresses get invites, as one fact line. */}
       {invites && !canManage ? (
-        <KeyValueList dense labelWidth="9rem" items={[{ label: "Invited addresses", value: invites.length, mono: true }]} />
+        <KeyValueList dense labelWidth="9rem" items={[{ label: "Invited addresses", value: invites.length }]} />
       ) : null}
 
       {canManage && invites ? <AddInviteForm people={people} busy={busy} onAdd={add} /> : null}
@@ -242,7 +246,7 @@ export function InvitesPanel() {
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
-        title={`Remove ${removing?.email ?? ""}?`}
+        title={`Remove ${removingShown?.email ?? ""}?`}
         description="They get a cancellation for the InFocus Producer Meeting."
         confirmLabel="Remove"
         onConfirm={() => (removing ? remove(removing) : undefined)}

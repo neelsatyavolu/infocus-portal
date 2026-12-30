@@ -1,3 +1,5 @@
+import { LAST_CYCLE_NUMBER } from "@/src/lib/cycle-counts";
+import { isFinalCutFolderName } from "@/src/lib/project-folders";
 import type { MediaReviewDto } from "@/src/lib/types";
 
 /**
@@ -37,23 +39,18 @@ type QuickGradesApiPayload = {
 
 type RowUpdate = Partial<QuickGradeApiRow>;
 
+/** The stored cycle number in "Cycle 3" (the Portal's own projects) or "Package Cycle 3". */
 export function parseCycleFromProjectName(projectName: string) {
-  const match = projectName.match(/package\s+cycle\s+(\d+)/i);
+  const match = projectName.match(/^(?:package\s+)?cycle\s+(\d+)\b/i) ?? projectName.match(/package\s+cycle\s+(\d+)/i);
   if (!match) {
     return null;
   }
   const parsed = Number(match[1]);
-  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 4) {
-    return null;
-  }
-  return parsed;
+  return parsed >= 1 && parsed <= LAST_CYCLE_NUMBER ? parsed : null;
 }
 
 export function canShowQuickGradesForFolder(folderName: string | null) {
-  if (folderName === null) {
-    return true;
-  }
-  return folderName.trim().toLowerCase() === "final cut";
+  return folderName === null || isFinalCutFolderName(folderName);
 }
 
 /** Rounded and clamped; blank or not a number is null. */
@@ -159,6 +156,10 @@ export async function fetchQuickGradeRows(cycleNumber: number) {
   const payload = (await response.json()) as { data?: QuickGradesApiPayload; error?: { message?: string } };
   if (!response.ok || !payload.data) {
     throw new Error(payload.error?.message ?? "Failed to load grades.");
+  }
+  // The API answers with this semester's first cycle when the one asked for is in another semester.
+  if (payload.data.activeCycleNumber !== cycleNumber) {
+    throw new Error(`Cycle ${cycleNumber} isn't open for grading this semester.`);
   }
   return payload.data.rows;
 }

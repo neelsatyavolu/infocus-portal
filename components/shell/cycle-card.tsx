@@ -18,7 +18,7 @@ export function switchCycle(cycleNumber: number) {
 /** "Cycle 1 | Cycle 2 | Cycle 3": the cycles this semester a student was on, or still owes a Final Cut for. */
 export function CycleSwitch({ choices, current }: { choices: number[]; current: number | null }) {
   return (
-    <div role="group" aria-label="Cycle to work on" className="flex flex-wrap gap-0.5">
+    <div role="group" aria-label="Cycle to work on" className="flex w-fit max-w-full rounded-md bg-fill p-[3px] xl:w-full">
       {choices.map((cycleNumber) => {
         const selected = cycleNumber === current;
         return (
@@ -29,14 +29,16 @@ export function CycleSwitch({ choices, current }: { choices: number[]; current: 
             disabled={selected}
             onClick={() => switchCycle(cycleNumber)}
             className={cn(
-              "min-h-10 rounded-sm px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.11em] transition-colors",
+              "min-h-8 whitespace-nowrap rounded-[6px] px-2.5 text-[13px] font-medium transition-colors max-md:min-h-10 xl:flex-1 xl:px-1",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               selected
-                ? "bg-[var(--ink-3)] text-foreground"
-                : "text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+                ? "bg-raised text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {`Cycle ${cycleNumber}`}
+            {/* The narrow rail has room for the numbers only; "Cycle" stays for screen readers. */}
+            <span className="xl:sr-only">Cycle </span>
+            {cycleNumber}
           </button>
         );
       })}

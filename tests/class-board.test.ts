@@ -64,7 +64,7 @@ describe("class board race", () => {
     expect(lane.dots).toEqual(["done", "done", "current", "upcoming", "upcoming", "upcoming", "upcoming"]);
     expect(lane.segments).toEqual(["done", "current", "upcoming", "upcoming", "upcoming", "upcoming"]);
     expect(lane.detail).toBe("Maya · AP Sam");
-    expect(lane.statusLabel).toBe("A-roll/B-roll Pending");
+    expect(lane.statusLabel).toBe("A-roll/B-roll pending");
     expect(lane.place).toBe(1);
   });
 
@@ -154,8 +154,8 @@ describe("class board race", () => {
       ["revisions", 1],
       ["pending", 2]
     ]);
-    expect(lanes[0].statusLabel).toContain("Needs Revisions");
-    expect(lanes[1].statusLabel).toContain("Pending Review");
+    expect(lanes[0].statusLabel).toContain("needs revisions");
+    expect(lanes[1].statusLabel).toContain("pending review");
   });
 
   it("ranks newer revision requests ahead and ties matching versions", () => {
@@ -240,7 +240,7 @@ describe("class board race", () => {
     expect(lanes.map((lane) => [lane.id, lane.place, lane.statusLabel])).toEqual([
       ["early-winner", 1, "Package of the Cycle"],
       ["late-winner", 2, "Package of the Cycle"],
-      ["graded", 3, "Final Cut Graded"],
+      ["graded", 3, "Final Cut graded"],
       ["behind", 4, expect.any(String)]
     ]);
     expect(lanes[0].packageOfCycle).toBe(true);
@@ -371,7 +371,7 @@ describe("class board race", () => {
     })]);
     expect(lane.dots).toEqual(["done", "done", "done", "done", "current", "upcoming", "upcoming"]);
     expect(lane.doneCount).toBe(4);
-    expect(lane.statusLabel).toContain("Needs Revisions");
+    expect(lane.statusLabel).toContain("needs revisions");
   });
 
   it("does not restore an old review stage without a current revision request", () => {
@@ -513,7 +513,7 @@ describe("class board deadlines", () => {
 describe("class board live focus", () => {
   const board = {
     classSessions: [{ date: "2026-09-22", startsAt: "2026-09-22T16:00:00Z", endsAt: "2026-09-22T17:30:00Z" }],
-    days: [{ date: "2026-09-22", weekday: "TUE", dayNum: "22", kind: "NONE" as const, kindLabel: "Class", lines: [] }],
+    days: [{ date: "2026-09-22", weekday: "Tue", dayNum: "22", kind: "NONE" as const, kindLabel: "Class", lines: [] }],
     deadlines: buildBoardDeadlines([{
       cycleNumber: 1, pitching: null, proofOfContact: null, aRollBRoll: null,
       initialCut: "2026-09-15", finalCut: "2026-09-29"

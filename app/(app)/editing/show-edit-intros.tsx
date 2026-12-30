@@ -2,7 +2,6 @@
 
 import { NativeSelect } from "@/components/ui/native-select";
 import { introLooks, type ShowEditorDeviceView, type ShowEditorSettingsView } from "@/src/lib/show-editor";
-import { LABEL_CLASS } from "./show-edit-parts";
 import type { SettingsPatch } from "./show-edit-settings";
 
 const USUAL = "";
@@ -28,7 +27,7 @@ export function IntroPicker({ settings, devices, busy, onSave }: {
     );
   }
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p className="text-[13px] text-muted-foreground">
         The intro each look opens with. The show&rsquo;s date picks the look. The choices are the intro files in that look&rsquo;s package on {active?.name ?? "the editing Mac"}.
         To add or change an intro, commit it to that look&rsquo;s 03 Intro &amp; Outro folder in the infocus-graphics repo. It shows up here within about 15 minutes.
@@ -36,7 +35,7 @@ export function IntroPicker({ settings, devices, busy, onSave }: {
       <div className="grid gap-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center">
         {looks.map(({ look, label, files, pick, missing }) => (
           <div key={look || "regular"} className="contents">
-            <label htmlFor={`intro-${look || "regular"}`} className={LABEL_CLASS}>{label}</label>
+            <label htmlFor={`intro-${look || "regular"}`} className="text-sm">{label}</label>
             <div className="min-w-0 space-y-1">
               <NativeSelect id={`intro-${look || "regular"}`} value={pick ?? USUAL} disabled={busy}
                 onChange={(event) => choose(look, event.target.value)}>
@@ -45,7 +44,7 @@ export function IntroPicker({ settings, devices, busy, onSave }: {
                 {missing && pick ? <option value={pick}>{pick} (not on the Mac)</option> : null}
               </NativeSelect>
               {missing ? (
-                <p className="text-[13px] text-amber-700 dark:text-amber-400">
+                <p className="text-[13px] text-warning">
                   {active?.name ?? "The editing Mac"} doesn&rsquo;t have this file, so it uses the usual intro.
                 </p>
               ) : null}

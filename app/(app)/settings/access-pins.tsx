@@ -103,7 +103,7 @@ function PinCell({ title, description, state }: { title: string; description: st
   const replaceDetail = questionEnd > 0 ? state.replaceConfirm.slice(questionEnd).trim() : "";
 
   return (
-    <div className="@container flex h-full min-w-0 flex-col gap-3 px-4 py-4 md:px-5">
+    <div className="@container flex h-full min-w-0 flex-col gap-3 px-4 py-4 md:px-6">
       <div className="flex flex-1 flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between @lg:gap-6">
         <div className="min-w-0">
           <h3 className="text-sm font-medium text-foreground">{title}</h3>
@@ -116,7 +116,7 @@ function PinCell({ title, description, state }: { title: string; description: st
             <span
               className={
                 state.pin
-                  ? "font-mono-broadcast text-2xl tabular-nums tracking-[0.24em] text-foreground"
+                  ? "font-mono-broadcast text-2xl tabular-nums text-foreground"
                   : "text-sm text-muted-foreground"
               }
             >
@@ -124,7 +124,7 @@ function PinCell({ title, description, state }: { title: string; description: st
             </span>
           )}
           {!state.loaded ? (
-            <Skeleton className="h-9 w-28 rounded-md" />
+            <Skeleton className="h-control w-28 rounded-md" />
           ) : (
             <Button
               type="button"

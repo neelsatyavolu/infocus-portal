@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Users } from "lucide-react";
 import { toast } from "sonner";
 import { Alert } from "@/components/kit/alert";
+import { Reveal, SPRING_MS } from "@/components/kit/motion";
 import { ListSkeleton } from "@/components/kit/skeleton";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,7 +19,7 @@ type ManagerRosterProps = {
   noun: string;
   title: string;
   description: string;
-  /** Match the buttons beside it: "sm" (h-8, default) or "default" (h-9). Inside PageHeader actions it is held to h-9 either way. */
+  /** Match the buttons beside it: "sm" (default) or "default". */
   size?: "default" | "sm";
 };
 
@@ -27,6 +28,8 @@ export function ManagerRosterButton({ endpoint, noun, title, description, size =
   const [open, setOpen] = useState(false);
   const [roster, setRoster] = useState<Roster | null>(null);
   const [selected, setSelected] = useState("");
+  /** Just removed: the row folds away before the list drops it. */
+  const [leavingId, setLeavingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,10 +60,14 @@ export function ManagerRosterButton({ endpoint, noun, title, description, size =
       });
       if (!response.ok) throw new Error(`Could not update ${noun}.`);
       setSelected("");
+      if (remove) {
+        setLeavingId(userId);
+        await new Promise((resolve) => setTimeout(resolve, SPRING_MS));
+      }
       await load();
       toast.success(remove ? "Manager removed." : "Manager added.");
     } catch { toast.error(`Could not update ${noun}. Please try again.`); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setLeavingId(null); }
   }
 
   return (
@@ -78,24 +85,24 @@ export function ManagerRosterButton({ endpoint, noun, title, description, size =
             // min-w-0: DialogContent is a grid, and a native <select> is as wide as its longest option.
             <div className="min-w-0 space-y-4">
               {roster.managers.length ? (
-                <ul className="max-h-64 divide-y divide-border overflow-y-auto rounded-md border border-border">
+                <ul className="max-h-64 overflow-y-auto rounded-lg bg-well py-1">
                   {roster.managers.map((manager) => (
-                    <li key={manager.userId} className="flex min-h-14 items-center justify-between gap-3 px-3 py-2">
-                      <div className="min-w-0"><p className="truncate text-sm font-medium">{manager.name || manager.email}</p><p className="truncate text-xs text-muted-foreground">{manager.email}</p></div>
+                    <li key={manager.userId}><Reveal open={manager.userId !== leavingId} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+                      <div className="min-w-0"><p className="truncate text-sm font-medium">{manager.name || manager.email}</p><p className="truncate text-[13px] text-muted-foreground">{manager.email}</p></div>
                       <Button type="button" size="sm" variant="destructive-quiet" className="shrink-0" disabled={busy} aria-label={`Remove ${manager.name || manager.email}`} onClick={() => void changeManager(manager.userId, true)}>Remove</Button>
-                    </li>
+                    </Reveal></li>
                   ))}
                 </ul>
               ) : (
-                <p className="rounded-md border border-border px-3 py-4 text-center text-sm text-muted-foreground">No managers yet.</p>
+                <p className="rounded-lg bg-well px-4 py-5 text-center text-sm text-muted-foreground">No managers yet.</p>
               )}
-              <div className="flex gap-2">
+              <div className="flex gap-2 max-sm:flex-col">
                 <NativeSelect aria-label="Registered user" value={selected} disabled={busy} onChange={(event) => setSelected(event.target.value)} wrapperClassName="flex-1" placeholderOption="Choose a registered user">
                   {roster.candidates.filter((person) => !roster.managers.some((manager) => manager.userId === person.id)).map((person) => (
                     <option key={person.id} value={person.id}>{person.name || person.email} ({person.email})</option>
                   ))}
                 </NativeSelect>
-                <Button type="button" className="shrink-0" disabled={busy || !selected} onClick={() => void changeManager(selected, false)}>Add manager</Button>
+                <Button type="button" className="h-field shrink-0" disabled={busy || !selected} onClick={() => void changeManager(selected, false)}>Add manager</Button>
               </div>
             </div>
           ) : null}

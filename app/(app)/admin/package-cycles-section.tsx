@@ -62,7 +62,7 @@ export function PackageCyclesPanel({ cycleCounts, onCycleCountsChange }: CycleCo
         >
           <form onSubmit={save} className="flex flex-wrap items-end gap-3">
             {(["semester1", "semester2"] as const).map((key, index) => (
-              <label key={key} className="grid gap-1 text-xs text-muted-foreground">
+              <label key={key} className="grid gap-1.5 text-[13px] text-muted-foreground">
                 Semester {index + 1}
                 <Input
                   type="number"
@@ -70,11 +70,11 @@ export function PackageCyclesPanel({ cycleCounts, onCycleCountsChange }: CycleCo
                   max={MAX_CYCLES_IN_SEMESTER}
                   value={cycleCounts[key]}
                   onChange={(event) => onCycleCountsChange({ ...cycleCounts, [key]: clampCount(event.target.value) })}
-                  className="w-20 font-mono tabular-nums"
+                  className="w-20"
                 />
               </label>
             ))}
-            <Button type="submit" variant="outline" disabled={saving}>
+            <Button type="submit" variant="outline" className="h-field" disabled={saving}>
               {saving ? "Saving…" : "Save"}
             </Button>
           </form>

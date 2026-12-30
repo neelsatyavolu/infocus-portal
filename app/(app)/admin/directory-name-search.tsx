@@ -112,7 +112,7 @@ export function DirectoryNameSearch({
         <ul
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-md"
+          className="absolute inset-x-0 top-full z-50 mt-1.5 max-h-64 overflow-y-auto rounded-lg bg-popover p-1.5 shadow-float"
         >
           {matches.map((person, index) => (
             <li
@@ -127,16 +127,16 @@ export function DirectoryNameSearch({
               onMouseEnter={() => setActive(index)}
               className={cn(
                 "flex cursor-pointer items-center gap-3 rounded-sm px-2 py-1.5 text-[13px]",
-                index === active && "bg-accent text-accent-foreground"
+                index === active && "bg-well"
               )}
             >
               <span className="min-w-0 flex-1 truncate">{person.name ?? person.email}</span>
-              <span className="shrink-0 truncate font-mono text-[12px] text-muted-foreground">{person.email}</span>
+              <span className="shrink-0 truncate text-[13px] text-muted-foreground">{person.email}</span>
             </li>
           ))}
         </ul>
       ) : null}
-      {searchError ? <p className="mt-1.5 text-[12px] text-[var(--danger-text)]">{searchError}</p> : null}
+      {searchError ? <p className="mt-1.5 text-[13px] text-danger">{searchError}</p> : null}
     </div>
   );
 }

@@ -24,11 +24,11 @@ export function SectionBar({
           aria-expanded={open}
           aria-controls={open ? id : undefined}
           onClick={onToggle}
-          className="-ml-1 inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-xl font-semibold tracking-tight transition-colors hover:text-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="-ml-1 inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ChevronDown aria-hidden className={cn("h-4 w-4 shrink-0 transition-transform", !open && "-rotate-90")} />
+          <ChevronDown aria-hidden className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-[420ms] ease-spring", !open && "-rotate-90")} />
           {label}
-          <span className="rounded-sm bg-brand-green/10 px-2 py-0.5 font-mono-broadcast text-[13px] font-medium tracking-normal tabular-nums text-brand-green">{count}</span>
+          <span className="text-sm font-normal text-muted-foreground">{count}</span>
         </button>
       </h2>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { RotateCcw, ScrollText } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { IconButton } from "@/components/kit/icon-button";
 import { Skeleton } from "@/components/kit/skeleton";
 import { Spinner } from "@/components/kit/spinner";
@@ -58,7 +58,7 @@ export function WorkspaceSelect({
 }) {
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger className="h-9 w-56 max-sm:w-auto max-sm:min-w-0" aria-label="Select workspace">
+      <SelectTrigger className="h-control w-56 max-sm:w-auto max-sm:min-w-0" aria-label="Select workspace">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -78,7 +78,7 @@ function syncedLabel(age: string) {
 }
 
 /**
- * The nameplate: eyebrow, title, and one line saying which show it is and when the scripts last
+ * The title and one line saying which show it is and when the scripts last
  * synced ("Today's show · Wed, Oct 21 · Synced 2m ago", or "Next show Fri, Oct 23 · …"; see
  * headerShowLine). Actions are outline only; the one
  * filled button on the page is Run. `compact` on phones, so the script starts higher.
@@ -103,7 +103,7 @@ export function TeleprompterHeader({
     <p>
       {showLine ? (
         <>
-          {showLine.lead} <span className="font-mono-broadcast tabular-nums">{showLine.date}</span>
+          {showLine.lead} {showLine.date}
         </>
       ) : (
         "Edit the rundown, then run it fullscreen."
@@ -111,7 +111,7 @@ export function TeleprompterHeader({
       {syncedAge ? (
         <>
           {" · Synced "}
-          <span className="font-mono-broadcast tabular-nums">{syncedLabel(syncedAge)}</span>
+          {syncedLabel(syncedAge)}
         </>
       ) : null}
     </p>
@@ -119,16 +119,9 @@ export function TeleprompterHeader({
 
   return (
     <PageHeader
-      eyebrow={
-        <>
-          <ScrollText className="h-3 w-3" aria-hidden />
-          Show script
-        </>
-      }
       title="Teleprompter"
       description={description}
       actions={actions}
-      className="items-center"
       size={compact ? "compact" : "default"}
     />
   );

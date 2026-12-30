@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Reveal } from "@/components/kit/motion";
 import { buttonVariants } from "@/components/ui/button";
 import { PUBLIC_CONTAINER } from "@/components/public-marketing/shared";
 import { cn } from "@/src/lib/utils";
@@ -33,10 +34,10 @@ function groupItems(items: MarketingNavItem[]) {
 
 function MenuLink({ item, active, onNavigate }: { item: MarketingNavItem; active: boolean; onNavigate: () => void }) {
   const className = cn(
-    "relative -mx-3 flex h-11 items-center gap-2 rounded-md px-3 text-[15px] transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    "relative -mx-3 flex h-11 items-center gap-2 rounded-md px-3 text-[15px] transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     active
-      ? "font-medium text-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:bg-[var(--brand-green)]"
-      : "text-[var(--ink-text)] hover:text-foreground"
+      ? "bg-selected font-medium text-foreground"
+      : "text-subtle hover:text-foreground"
   );
 
   if (item.external) {
@@ -111,8 +112,7 @@ export function MarketingMobileNav({
       <button
         ref={toggleRef}
         type="button"
-        // 40px touch target on phones, matching the header's outline button there; 36px from sm.
-        className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "max-sm:size-10")}
+        className={buttonVariants({ variant: "ghost", size: "icon" })}
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls={MENU_ID}
@@ -121,16 +121,17 @@ export function MarketingMobileNav({
         {open ? <X className="h-4 w-4" aria-hidden /> : <Menu className="h-4 w-4" aria-hidden />}
       </button>
       <div
-        id={MENU_ID}
-        hidden={!open}
-        className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] overflow-y-auto border-b border-border bg-background"
+        className={cn(
+          "absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] overflow-y-auto bg-background transition-shadow",
+          open && "shadow-float"
+        )}
       >
-        <div className={cn(PUBLIC_CONTAINER, "pb-4 pt-2")}>
+        <Reveal id={MENU_ID} open={open} className={cn(PUBLIC_CONTAINER, "pb-4 pt-2")}>
           <nav aria-label="Site">
             {sections.map((section) => (
               <div key={section.key} className="py-1">
                 {section.label ? (
-                  <p className="flex h-8 items-center text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+                  <p className="flex h-8 items-center text-[13px] font-medium text-muted-foreground">
                     {section.label}
                   </p>
                 ) : null}
@@ -145,7 +146,7 @@ export function MarketingMobileNav({
             ))}
           </nav>
           {footer}
-        </div>
+        </Reveal>
       </div>
     </div>
   );

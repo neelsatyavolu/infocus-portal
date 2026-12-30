@@ -25,7 +25,7 @@ import {
   rowLabel,
   rowStatus
 } from "./grade-editor-utils";
-import { checkInTone, FIELD_BOX, MONO_FIELD, percentTone, ScoreInput } from "./grade-editor-table";
+import { checkInTone, FIELD_BOX, percentTone, ScoreInput } from "./grade-editor-table";
 
 /**
  * Row controls shared by the desktop table and the phone row sheet, so the input grammar,
@@ -34,13 +34,13 @@ import { checkInTone, FIELD_BOX, MONO_FIELD, percentTone, ScoreInput } from "./g
 
 type FieldSize = "sm" | "touch";
 
-const HEIGHT: Record<FieldSize, string> = { sm: "h-8", touch: "h-10" };
+const HEIGHT: Record<FieldSize, string> = { sm: "h-8", touch: "h-field" };
 
 /**
  * One check-in: N/A before it's due, otherwise Auto / 5…0 / Ungraded / Exempt. Saves on change.
  * The automatic score reads value first ("5 · auto"), so a narrow box clips the word, never the
- * number, and auto vs override is told apart by the word as well as the green border. The table
- * box has no chevron (its room goes to the value, as before the redesign); the phone sheet's has one.
+ * number, and auto vs override is told apart by the word. The table box
+ * has no chevron (its room goes to the value, as before the redesign); the phone sheet's has one.
  */
 export function CheckInField({
   row,
@@ -78,8 +78,7 @@ export function CheckInField({
         className={cn(
           FIELD_BOX,
           "w-full appearance-none truncate text-xs [&>option]:bg-popover [&>option]:text-popover-foreground",
-          size === "touch" ? "h-10 pl-2 pr-7 text-base md:text-xs" : "h-8 px-1",
-          override !== null && "border-[var(--brand-green)]",
+          size === "touch" ? "h-field pl-3 pr-8 text-base md:text-sm" : "h-8 px-1.5",
           checkInTone(score)
         )}
       >
@@ -93,7 +92,7 @@ export function CheckInField({
         <option value="EXEMPT">Exempt</option>
       </select>
       {size === "touch" ? (
-        <ChevronDown aria-hidden className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       ) : null}
     </span>
   );
@@ -170,13 +169,13 @@ export function ScorePercent({ row }: { row: GradeRow }) {
     <span title={title} className="inline-flex items-baseline gap-1">
       <span
         className={cn(
-          "inline-block w-10 text-right font-mono-broadcast text-[11px] tabular-nums",
+          "inline-block w-11 text-right font-mono-broadcast text-xs tabular-nums",
           missed ? "text-danger" : exempt ? "text-muted-foreground" : percentTone(percent)
         )}
       >
         {exempt ? "Exempt" : formatPercent(percent)}
       </span>
-      {late !== null && <span className="text-[10px] font-medium text-[var(--brand-amber)]">Late</span>}
+      {late !== null && <span className="text-xs text-warning">Late</span>}
     </span>
   );
 }
@@ -202,9 +201,9 @@ export function TurnedInField({
       aria-label={`Turned In date for ${rowLabel(row)}`}
       onChange={(event) => onChange(event.target.value || null)}
       className={cn(
-        MONO_FIELD,
-        "w-full text-xs [color-scheme:dark] light:[color-scheme:light]",
-        size === "touch" ? "h-10 px-2 text-base md:text-xs" : "h-8 px-1",
+        FIELD_BOX,
+        "w-full font-normal text-xs [color-scheme:dark] light:[color-scheme:light]",
+        size === "touch" ? "h-field px-3 text-base md:text-sm" : "h-8 px-1.5",
         locked && "border-dashed text-muted-foreground"
       )}
     />
@@ -294,8 +293,7 @@ export function PublishButton({
       disabled={disabled || publishing || (!row.published && !canPublishRow)}
       aria-describedby={blocked ? reasonId : undefined}
       className={cn(
-        size === "touch" ? "w-full px-4" : "min-w-[84px] px-2.5",
-        !row.published && canPublishRow && "text-[var(--brand-green)]",
+        size === "touch" ? "w-full px-4" : "min-w-20 px-2",
         className
       )}
     >
@@ -317,7 +315,7 @@ export function PublishButton({
   );
 }
 
-/** Feedback icon button: green when feedback exists. */
+/** Feedback icon button: on the selected plane when feedback exists. */
 export function FeedbackButton({ row, onClick }: { row: GradeRow; onClick: () => void }) {
   const hasFeedback = Boolean(row.feedback.trim());
   return (

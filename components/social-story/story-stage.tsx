@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState, type DragEventHandler, type Reac
 import { Eye, SlidersHorizontal } from "lucide-react";
 import type { KitIcon } from "@/components/kit/icon";
 import { IconButton } from "@/components/kit/icon-button";
+import { Reveal } from "@/components/kit/motion";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Switch } from "@/components/ui/switch";
 import { StoryFrame } from "@/components/story-maker/story-canvas";
@@ -144,7 +145,7 @@ function useBarFit(barRef: RefObject<HTMLElement | null>): BarFit {
 }
 
 /**
- * The status slot above the preview: one 24px line of tags, most severe first (never empty: the
+ * The status slot under the preview: one 24px line of tags, most severe first (never empty: the
  * story's size shows when nothing else applies). The most severe keeps its full width; the others
  * shrink and end in "…" (full text on hover), so the line never wraps and the sticky preview never
  * changes height.
@@ -216,7 +217,7 @@ function StageActions({
       <div
         role="group"
         aria-label="Story actions"
-        className="@container pointer-events-auto flex min-w-0 items-center gap-2 max-md:h-12 max-md:gap-1 max-md:rounded-md max-md:border max-md:border-border max-md:bg-card max-md:px-[3px]"
+        className="@container pointer-events-auto flex min-w-0 items-center gap-2 max-md:h-12 max-md:gap-1 max-md:rounded-xl max-md:bg-popover max-md:px-0.5 max-md:shadow-float"
       >
         <IconButton
           label={previewOnScreen ? "Go to the fields" : "Back to the preview"}
@@ -233,9 +234,10 @@ function StageActions({
 }
 
 /**
- * The preview column: download actions, the status line, the 4:5 or 9:16 frame (rendered once and
- * never hidden, because fitting, Custom measuring and the PNG export all need it laid out), the
- * format and background switches, the UI-zones switch (stories only), and the hint under it. Photos can be dropped anywhere on it (`drop` handlers).
+ * The preview column: download actions, the format and background switches (above the frame, so
+ * they stay put when its height changes), the 4:5 or 9:16 frame (rendered once and never hidden,
+ * because fitting, Custom measuring and the PNG export all need it laid out), the status line, the
+ * UI-zones switch (stories only), and the hint. Photos can be dropped anywhere on it (`drop` handlers).
  * `onBarRoomChange`: bottom padding (px) the page needs on phones to clear the fixed action bar.
  */
 export function StoryStage({
@@ -279,38 +281,38 @@ export function StoryStage({
         {actions}
       </StageActions>
       <div className={cn(FRAME_COLUMN, "flex flex-col gap-3")}>
-        <StageStatus items={status} />
-        <div ref={frameRef} className={cn("rounded-md", dragging && "outline-dashed outline-2 outline-offset-2 outline-[var(--brand-green)]")}>
+        <fieldset disabled={formatLocked} className="flex min-w-0 flex-wrap items-center gap-2">
+          <Segmented
+            label="Format"
+            hideLabel
+            size="sm"
+            value={format}
+            options={[{ value: "post", label: "Post 4:5" }, { value: "story", label: "Story 9:16" }]}
+            onChange={(next) => onFormatChange(next as StoryFormat)}
+          />
+          <Segmented
+            label="Background"
+            hideLabel
+            size="sm"
+            value={theme}
+            options={[{ value: "light", label: "White" }, { value: "dark", label: "Dark" }]}
+            onChange={(next) => onThemeChange(next as StoryTheme)}
+          />
+        </fieldset>
+        <div ref={frameRef} className={cn("rounded-lg", dragging && "outline-dashed outline-2 outline-offset-2 outline-accent")}>
           <StoryFrame format={format} theme={theme} showSafeZones={showSafeZones}>{children}</StoryFrame>
         </div>
-        <div className="grid gap-1">
-          <fieldset disabled={formatLocked} className="flex min-w-0 flex-wrap items-center gap-2">
-            <Segmented
-              label="Format"
-              hideLabel
-              size="sm"
-              value={format}
-              options={[{ value: "post", label: "Post 4:5" }, { value: "story", label: "Story 9:16" }]}
-              onChange={(next) => onFormatChange(next as StoryFormat)}
-            />
-            <Segmented
-              label="Background"
-              hideLabel
-              size="sm"
-              value={theme}
-              options={[{ value: "light", label: "White" }, { value: "dark", label: "Dark" }]}
-              onChange={(next) => onThemeChange(next as StoryTheme)}
-            />
-          </fieldset>
-          {format === "story" ? (
-            <div className="flex h-10 min-w-0 items-center gap-2 md:h-8">
+        <div>
+          <StageStatus items={status} />
+          <Reveal open={format === "story"}>
+            <div className="flex h-11 min-w-0 items-center gap-2 md:h-9">
               <Switch id="safe-zones" checked={showSafeZones} onCheckedChange={onShowSafeZonesChange} />
-              <label htmlFor="safe-zones" className="min-w-0 flex-1 cursor-pointer truncate text-sm leading-10 text-[var(--ink-text)] md:leading-8">
+              <label htmlFor="safe-zones" className="min-w-0 flex-1 cursor-pointer truncate text-sm leading-11 text-subtle md:leading-9">
                 Show Instagram’s UI zones
               </label>
             </div>
-          ) : null}
-          {hint ? <p className="text-xs leading-4 text-muted-foreground">{hint}</p> : null}
+          </Reveal>
+          {hint ? <p className="mt-1 text-[13px] leading-snug text-muted-foreground">{hint}</p> : null}
         </div>
       </div>
     </section>

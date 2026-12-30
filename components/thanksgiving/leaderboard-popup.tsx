@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { whenPageReady } from "@/components/season-notice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useHolidayContests } from "@/components/use-holiday-contests";
@@ -61,16 +62,18 @@ export function LeaderboardPopup({ ready }: { ready: boolean }) {
   useEffect(() => {
     if (!ready || alreadySeen(contest.year) || !isLeaderboardOpen(new Date(), contest)) return;
     let cancelled = false;
+    let cancelOpen = () => {};
     void (async () => {
       await carryOverHarvestOnce();
       await flushHarvestTally();
       const loaded = await fetchBoard().catch(() => null);
       if (cancelled || !loaded || loaded.year !== contest.year) return;
       setBoard(loaded);
-      setOpen(true);
+      cancelOpen = whenPageReady(() => setOpen(true));
     })();
     return () => {
       cancelled = true;
+      cancelOpen();
     };
   }, [ready, contest]);
 
@@ -96,8 +99,8 @@ export function LeaderboardPopup({ ready }: { ready: boolean }) {
           <TurkeySprite />
           <PieSprite />
         </div>
-        <DialogHeader>
-          <DialogTitle className="text-[22px] font-medium tracking-[-0.015em]">The Thanksgiving leaderboard</DialogTitle>
+        <DialogHeader className="pr-0">
+          <DialogTitle className="text-xl">The Thanksgiving leaderboard</DialogTitle>
           <DialogDescription>{standing}</DialogDescription>
         </DialogHeader>
         {board.hidden ? null : top.length > 0 ? (
@@ -105,7 +108,7 @@ export function LeaderboardPopup({ ready }: { ready: boolean }) {
         ) : (
           <p className="text-sm text-muted-foreground">Nobody&apos;s on the board yet. Be the first.</p>
         )}
-        <DialogFooter className="gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={close} className="w-full sm:w-auto">
             Back to work
           </Button>

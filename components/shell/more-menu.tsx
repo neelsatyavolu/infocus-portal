@@ -63,11 +63,11 @@ export function MoreMenu({ navigation, phone = false, className }: {
               setOpen(true);
             }
           }}
-          className={cn(className, (open || current) && "bg-[var(--ink-3)] text-foreground")}
+          className={cn(className, (open || current) && (phone ? "text-foreground" : "bg-selected text-foreground"))}
         >
           {phone && <span className="relative"><LayoutGrid className="size-5" aria-hidden /><TabSignal signal={signal} /></span>}
           More
-          {phone ? <span aria-hidden className="h-0.5" /> : (
+          {phone ? null : (
             <>
               <NavCornerDot signal={signal} />
               <ChevronDown className="size-4" aria-hidden />
@@ -82,7 +82,7 @@ export function MoreMenu({ navigation, phone = false, className }: {
         side={phone ? "top" : "bottom"}
         sideOffset={8}
         collisionPadding={12}
-        className="z-[60] w-[min(28rem,calc(100vw-1.5rem))] max-h-[min(70dvh,var(--radix-popover-content-available-height))] overscroll-contain p-2"
+        className="z-[60] w-[min(28rem,calc(100vw-1.5rem))] max-h-[min(76dvh,var(--radix-popover-content-available-height))] overscroll-contain p-2.5"
         onKeyDown={moveFocus}
         onClick={(event) => {
           if ((event.target as Element).closest("a")) setOpen(false);
@@ -92,7 +92,7 @@ export function MoreMenu({ navigation, phone = false, className }: {
           {groups.map(({ label, items }) => (
             <div key={label ?? "other"} className={cn(label === "footer" && "border-t border-border pt-2")}>
               {label && label !== "footer" && (
-                <p className="px-2 pb-1 pt-0.5 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">{label}</p>
+                <p className="px-2.5 pb-1 pt-0.5 text-[13px] font-medium text-muted-foreground">{label}</p>
               )}
               <ul className="grid grid-cols-2 gap-x-2 max-[380px]:grid-cols-1">
                 {items.map((item) => (

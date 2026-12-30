@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/kit/empty-state";
 import { useListHotkeys } from "@/components/kit/hotkeys";
 import { IconButton } from "@/components/kit/icon-button";
 import { ListDetail } from "@/components/kit/layout";
+import { useGlide } from "@/components/kit/motion";
 import { SearchField } from "@/components/kit/search-field";
 import { Skeleton } from "@/components/kit/skeleton";
 import { Button } from "@/components/ui/button";
@@ -74,6 +75,7 @@ export function StudentGradebookPanel({
   const [payload, setPayload] = useState<StudentGradebookPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const listRef = useGlide<HTMLUListElement>();
 
   const filteredPeople = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -153,27 +155,25 @@ export function StudentGradebookPanel({
   }, [selectedUserId, refreshToken]);
 
   const list = (
-    <div className="flex min-h-0 flex-col overflow-hidden rounded-md border border-border bg-card lg:max-h-[calc(100dvh-var(--app-header-h,4rem)-2rem)]">
-      <div className="shrink-0 space-y-2 border-b border-border p-3">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-xl bg-card lg:max-h-[min(var(--fill-viewport-h,100dvh),calc(100dvh-var(--app-header-h,4rem)-2rem))]">
+      <div className="shrink-0 space-y-2 p-4 pb-2">
         <SearchField value={query} onChange={setQuery} placeholder="Find a reporter" size="touch" />
         <div className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+          <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
             {listLoading ? (
               "Loading reporters…"
             ) : (
-              <>
-                <span className="font-mono-broadcast tabular-nums">{filteredPeople.length}</span> reporters
-              </>
+              `${filteredPeople.length} reporters`
             )}
           </span>
-          <SortSelect value={sortBy} onChange={onSortChange} size="touch" className="w-32 shrink-0" />
+          <SortSelect value={sortBy} onChange={onSortChange} size="touch" className="w-40 shrink-0 lg:w-36" />
           <IconButton label="Refresh" icon={RotateCw} variant="outline" size="touch" busy={refreshing} onClick={onRefresh} />
         </div>
       </div>
-      <ul aria-label="Reporters" aria-busy={listLoading || undefined} className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+      <ul ref={listRef} aria-label="Reporters" aria-busy={listLoading || undefined} className="glide min-h-0 flex-1 overflow-y-auto p-2 pt-0">
         {listLoading ? (
           Array.from({ length: 8 }, (_, index) => (
-            <li key={index} aria-hidden className="flex min-h-12 flex-col justify-center gap-1.5 px-4 py-2">
+            <li key={index} aria-hidden className="flex min-h-12 flex-col justify-center gap-1.5 px-2 py-2">
               <Skeleton className={cn("h-3.5", index % 3 === 1 ? "w-1/2" : "w-2/3")} />
               <Skeleton className="h-2.5 w-1/3" />
             </li>
@@ -199,22 +199,20 @@ export function StudentGradebookPanel({
           filteredPeople.map((person) => {
             const active = person.userId === selectedUserId;
             return (
-              <li key={person.userId}>
+              <li key={person.userId} data-on={active ? "" : undefined} className="rounded-md">
                 <button
                   type="button"
                   aria-current={active ? "true" : undefined}
                   onClick={() => onSelectUserId(person.userId)}
                   className={cn(
-                    "relative flex min-h-12 w-full flex-col items-start justify-center gap-0.5 px-4 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                    active
-                      ? "bg-[var(--brand-green)]/[0.12] before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-[var(--brand-green)]"
-                      : "hover:bg-[var(--ink-3)]"
+                    "relative flex min-h-12 w-full flex-col items-start justify-center gap-0.5 rounded-md px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                    !active && "hover:bg-well"
                   )}
                 >
-                  <span className="max-w-full truncate text-sm font-semibold text-foreground">
+                  <span className="max-w-full truncate text-sm font-medium text-foreground">
                     {person.name?.trim() || "Unnamed user"}
                   </span>
-                  <span className="max-w-full truncate font-mono-broadcast text-[11px] text-muted-foreground" title={person.email ?? undefined}>
+                  <span className="max-w-full truncate text-xs text-muted-foreground" title={person.email ?? undefined}>
                     {emailLocalPart(person.email)}
                   </span>
                 </button>
@@ -230,7 +228,7 @@ export function StudentGradebookPanel({
     <div className="min-w-0 space-y-4">
       {message ? <Alert tone="danger">{message}</Alert> : null}
       {!selectedUserId ? (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <EmptyState icon={UserRound} title="Choose a reporter" description="Their gradebook appears here, the same one they see." />
         </div>
       ) : (
@@ -257,7 +255,7 @@ export function StudentGradebookPanel({
       showDetailOnPhone={selectedUserId !== null}
       onBack={() => onSelectUserId(null)}
       backLabel="All reporters"
-      listWidth="17rem"
+      listWidth="20rem"
     />
   );
 }

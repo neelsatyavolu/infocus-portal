@@ -31,8 +31,8 @@ export type HeaderGroup = {
 
 const ALIGN = { left: "text-left", center: "text-center", right: "text-right" } as const;
 
-/** Left hairline on the first cell of every group after the first, in header and body rows. */
-export const GROUP_START = "border-l border-border";
+/** Extra room before the first cell of every group after the first: groups are told apart by space. */
+export const GROUP_START = "pl-4";
 
 /**
  * The reporter column's width at the table's narrowest. Every <col> has a width, so on wide
@@ -43,7 +43,7 @@ export const GROUP_START = "border-l border-border";
 export const REPORTER_WIDTH = 176;
 /**
  * The reporter column's inset, header and body alike: 16px, the work panel's toolbar edge, so the
- * search field, the REPORTER label and the names start on one line. Every other cell uses px-2.
+ * search field, the Reporter label and the names start on one line. Every other cell uses px-2.
  */
 export const REPORTER_INSET = "pl-4 pr-2";
 /** Pins a body cell beside the reporter column from lg (Total grade on the Total view). */
@@ -54,15 +54,12 @@ export const SECOND_PINNED_HEAD = "lg:left-[176px] lg:z-30";
 /**
  * Fixed layout, separate borders (so sticky header rows keep their lines), every cell on the
  * card surface so pinned cells stay opaque while the table scrolls under them. The first column
- * is pinned; the header rows are pinned by GradeTableHead. Hover is Ink 3 across the row; a row
- * with `data-dirty` keeps a faint amber tint.
+ * is pinned; the header rows are pinned by GradeTableHead. Hover is a well across the row.
  */
 export const TABLE_CLASS = cn(
   "w-full table-fixed border-separate border-spacing-0 text-sm text-foreground",
   "[&_td]:border-b [&_td]:border-border [&_td]:bg-card [&_tbody_tr:last-child>td]:border-b-0",
-  "[&_tbody_tr:hover>td]:bg-[var(--ink-3)]",
-  "[&_tbody_tr[data-dirty]>td]:bg-[color-mix(in_srgb,var(--brand-amber)_7%,hsl(var(--card)))]",
-  "[&_tbody_tr[data-dirty]:hover>td]:bg-[color-mix(in_srgb,var(--brand-amber)_7%,var(--ink-3))]",
+  "[&_tbody_tr:hover>td]:bg-well",
   "[&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-10"
 );
 
@@ -112,7 +109,7 @@ export function GradeTableHead({ groups }: { groups: HeaderGroup[] }) {
               colSpan={group.columns.length}
               scope="colgroup"
               className={cn(
-                "sticky top-0 z-20 h-8 truncate bg-card px-2 text-left align-bottom text-[11px] font-medium uppercase tracking-[0.11em] text-[var(--ink-text)]",
+                "sticky top-0 z-20 h-8 truncate bg-card px-2 text-left align-bottom text-[13px] font-medium text-subtle",
                 index === 0 && cn("left-0 z-30", REPORTER_INSET),
                 index > 0 && GROUP_START,
                 group.className
@@ -120,7 +117,7 @@ export function GradeTableHead({ groups }: { groups: HeaderGroup[] }) {
             >
               {group.label}
               {group.hint ? (
-                <span className="ml-2 font-normal normal-case tracking-normal text-muted-foreground">{group.hint}</span>
+                <span className="ml-2 font-normal text-muted-foreground">{group.hint}</span>
               ) : null}
             </th>
           ))}
@@ -133,16 +130,16 @@ export function GradeTableHead({ groups }: { groups: HeaderGroup[] }) {
                 scope="col"
                 title={col.title}
                 className={cn(
-                  "sticky top-8 z-20 h-9 truncate whitespace-nowrap border-b border-border bg-card px-2 align-middle text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground",
+                  "sticky top-8 z-20 h-control truncate whitespace-nowrap border-b border-border bg-card px-2 align-middle text-[13px] font-medium text-muted-foreground",
                   ALIGN[col.align ?? "left"],
                   groupIndex === 0 && colIndex === 0 && cn("left-0 z-30", REPORTER_INSET),
-                  groupIndex > 0 && colIndex === 0 && GROUP_START,
-                  col.className
+                  col.className,
+                  groupIndex > 0 && colIndex === 0 && GROUP_START
                 )}
               >
                 <span className="inline-flex max-w-full items-center gap-1 align-middle">
                   <span className="truncate">{col.label}</span>
-                  {col.sub ? <span className="font-normal normal-case tracking-normal text-muted-foreground/80">{col.sub}</span> : null}
+                  {col.sub ? <span className="font-normal text-muted-foreground">{col.sub}</span> : null}
                   {col.icon}
                 </span>
               </th>
@@ -177,51 +174,48 @@ export function ReporterCell({
           type="button"
           onClick={onOpen}
           title={`${name}: open gradebook`}
-          className="block min-w-0 max-w-full truncate rounded-sm text-left text-sm font-semibold leading-tight text-foreground hover:text-[var(--brand-green)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block min-w-0 max-w-full truncate rounded-sm text-left text-sm font-medium leading-tight text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {name}
         </button>
         {nameAside}
       </div>
-      <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] leading-tight text-muted-foreground">
-        <span className="truncate font-mono-broadcast tabular-nums">{email?.split("@")[0] ?? "—"}</span>
+      <div className="mt-0.5 flex min-w-0 items-center gap-2 text-xs leading-tight text-muted-foreground">
+        <span className="truncate">{email?.split("@")[0] ?? "—"}</span>
         {children}
       </div>
     </td>
   );
 }
 
-/** Tone by percentage of the possible points. */
+/** Tone by percentage of the possible points: only a low one is marked. */
 export function percentTone(percent: number | null) {
   if (percent === null) return "text-muted-foreground";
-  if (percent >= 80) return "text-[var(--brand-green)]";
-  if (percent >= 60) return "text-[var(--brand-amber)]";
+  if (percent >= 80) return "text-subtle";
+  if (percent >= 60) return "text-warning";
   return "text-danger";
 }
 
-/** Letter-grade tag tint, in the same tone as the percentage (theme tokens). */
-export function gradeBadgeTone(percent: number | null) {
-  if (percent === null) return "bg-[var(--ink-3)] text-muted-foreground";
-  if (percent >= 80) return "bg-[var(--brand-green)]/[0.14] text-[var(--brand-green)]";
-  if (percent >= 60) return "bg-[var(--brand-amber)]/[0.14] text-[var(--brand-amber)]";
-  return "bg-danger-tint text-danger";
+/** The same for a total grade, where a good one is primary text. */
+function totalTone(percent: number | null) {
+  return percent !== null && percent >= 80 ? "text-foreground" : percentTone(percent);
 }
 
 /** Text tone for one check-in dropdown: full credit plain, partial amber, zero red. */
 export function checkInTone(score: number | GradeScoreState) {
   if (typeof score !== "number") return "text-muted-foreground";
   if (score >= 5) return "text-foreground";
-  if (score > 0) return "text-[var(--brand-amber)]";
+  if (score > 0) return "text-warning";
   return "text-danger";
 }
 
-/** A 24px letter tag (A–F) in the percentage's tone. A tag, not a button. */
+/** A 24px letter tag (A–F), marked like the percentage beside it. A tag, not a button. */
 export function LetterGradeTag({ percent, letter }: { percent: number | null; letter: string | null }) {
   return (
     <span
       role="img"
       aria-label={letter === null ? "No letter grade yet" : `Letter grade ${letter}`}
-      className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-sm text-xs font-semibold leading-none", gradeBadgeTone(percent))}
+      className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-sm bg-fill text-[13px] font-semibold leading-none", totalTone(percent))}
     >
       {letter ?? "—"}
     </span>
@@ -256,7 +250,7 @@ export function PointsReadout({
       title={title}
       className={cn(
         "inline-flex min-w-0 whitespace-nowrap font-mono-broadcast text-[13px] tabular-nums leading-none",
-        stacked ? "flex-col gap-1" : "items-baseline gap-1.5",
+        stacked ? "flex-col gap-1.5" : "items-baseline gap-1.5",
         stacked ? (align === "right" ? "items-end" : "items-start") : align === "right" && "justify-end",
         className
       )}
@@ -268,7 +262,7 @@ export function PointsReadout({
         {possible !== null ? <span className="text-muted-foreground">/{possible}</span> : null}
       </span>
       {possible !== null ? (
-        <span className={cn("text-[11px]", !stacked && "w-11 text-right", percentTone(percent))}>{formatPercent(percent)}</span>
+        <span className={cn("text-xs", !stacked && "w-12 text-right", percentTone(percent))}>{formatPercent(percent)}</span>
       ) : null}
     </span>
   );
@@ -281,7 +275,7 @@ export function PercentReadout({ percent, className }: { percent: number | null;
       title="Weighted 55 / 35 / 10 over work due so far"
       className={cn(
         "whitespace-nowrap font-mono-broadcast text-[13px] font-medium tabular-nums leading-none",
-        percent === null ? "text-muted-foreground" : percentTone(percent),
+        totalTone(percent),
         className
       )}
     >
@@ -305,7 +299,7 @@ function moveInColumn(input: HTMLInputElement, direction: 1 | -1) {
 /** A table field: 3:1 field border, transparent fill, focus ring (DESIGN.md §10). */
 export const FIELD_BOX =
   "rounded-md border border-input bg-transparent font-medium tabular-nums text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
-/** The same in Geist Mono, for numbers and dates. */
+/** The same in Geist Mono, for numbers. */
 export const MONO_FIELD = cn(FIELD_BOX, "font-mono-broadcast text-[13px]");
 
 /** Typed score box: digits, `-` for ungraded, `\` for exempt. Fixed width so boxes line up. */
@@ -335,7 +329,7 @@ export function ScoreInput({
   /** Dashed border: a temporary, unsaved override. */
   dashed?: boolean;
   width?: string;
-  /** sm: 32px (tables). touch: 40px (phone sheets). */
+  /** sm: 32px (tables). touch: field height (phone sheets). */
   size?: "sm" | "touch";
   /** Enter / Shift+Enter move between boxes that share this key (one column). */
   navKey?: string;
@@ -369,7 +363,7 @@ export function ScoreInput({
         className={cn(
           MONO_FIELD,
           "shrink-0 px-1 text-center",
-          size === "touch" ? "h-10 text-base md:text-[13px]" : "h-8",
+          size === "touch" ? "h-field text-base md:text-[13px]" : "h-8",
           dashed && "border-dashed",
           width,
           className

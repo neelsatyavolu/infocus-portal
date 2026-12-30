@@ -41,15 +41,15 @@ export function RolesStep({
       {positions.map((position, rank) => (
         <section key={position.key} className="space-y-5 border-t border-border pt-5 first:border-t-0 first:pt-0">
           <div className="space-y-0.5">
-            <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">{rank === 0 ? "First choice" : "Second choice"}</p>
-            <h3 className="text-base font-semibold">{position.title}</h3>
+            <p className="text-[13px] font-medium leading-tight text-muted-foreground">{rank === 0 ? "First choice" : "Second choice"}</p>
+            <h3 className="text-[17px] font-semibold">{position.title}</h3>
           </div>
           {position.questions.map((question, index) => {
             const id = `app-${position.key}-${index}`;
             const value = positionAnswer(answers, position.key, index);
             return (
               <Field key={id} label={`Question ${index + 1}`} htmlFor={id} required>
-                <p className="max-w-[70ch] text-[15px] font-medium leading-snug text-foreground">{question.prompt}</p>
+                <p className="max-w-[95ch] text-[15px] font-medium leading-snug text-foreground">{question.prompt}</p>
                 <Textarea id={id} rows={6} value={value} aria-describedby={`${id}-count`} onChange={(event) => write(position.key, index, event.target.value)} className="min-h-36" />
                 <WordCount id={`${id}-count`} value={value} max={question.maxWords} />
               </Field>

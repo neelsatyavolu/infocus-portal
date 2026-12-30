@@ -5,7 +5,7 @@ import { cn } from "@/src/lib/utils";
 
 /** Table chrome as descendant styles, for hand-written <table>s (grids with inputs, grouped headers). */
 export const TABLE_CHROME =
-  "w-full border-collapse text-sm [&_th]:h-10 [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-border [&_th]:px-3 [&_th]:text-left [&_th]:align-middle [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.11em] [&_th]:text-muted-foreground [&_td]:border-b [&_td]:border-border [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-middle [&_tbody:last-of-type_tr:last-child_td]:border-b-0 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-[var(--ink-3)]";
+  "w-full border-collapse text-sm [&_th]:h-10 [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-border [&_th]:px-4 [&_th]:text-left [&_th]:align-middle [&_th]:text-[13px] [&_th]:font-medium [&_th]:text-muted-foreground [&_td]:h-[52px] [&_td]:border-b [&_td]:border-border [&_td]:px-4 [&_td]:py-2 [&_td]:align-middle [&_tbody:last-of-type_tr:last-child_td]:border-b-0 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-well";
 
 const HIDE: Record<"sm" | "md" | "lg", string> = {
   sm: "max-sm:hidden",
@@ -44,7 +44,7 @@ export function TableShell({
 }) {
   return (
     <div
-      className={cn("min-w-0 overflow-auto rounded-md border border-border bg-card", className)}
+      className={cn("min-w-0 overflow-auto rounded-xl bg-card", className)}
       style={maxHeight ? { maxHeight } : undefined}
     >
       <table
@@ -52,7 +52,7 @@ export function TableShell({
         style={minWidth ? { minWidth } : undefined}
         className={cn(
           TABLE_CHROME,
-          dense && "[&_td]:py-1.5 [&_th]:h-9",
+          dense && "[&_td]:h-10 [&_td]:px-3 [&_td]:py-1 [&_th]:h-9 [&_th]:px-3",
           maxHeight && "[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-card",
           stickyFirstColumn &&
             "[&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-[1] [&_td:first-child]:bg-card [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:z-20 [&_th:first-child]:bg-card",
@@ -139,8 +139,9 @@ export function DataTable<T>({
   const allGroups: Array<DataGroup<T>> = groups ?? [{ key: "_", header: null, rows: rows ?? [] }];
   const total = allGroups.reduce((sum, group) => sum + group.rows.length, 0);
   const span = columns.length + (rowActions ? 1 : 0);
+  // `!` because TABLE_CHROME's `[&_th]:text-left` would win over the header's own class.
   const alignClass = (align?: DataColumn<T>["align"]) =>
-    align === "end" ? "text-right" : align === "center" ? "text-center" : "text-left";
+    align === "end" ? "text-right!" : align === "center" ? "text-center!" : "text-left";
 
   const table = (
     <TableShell
@@ -176,7 +177,7 @@ export function DataTable<T>({
             </th>
           ))}
           {rowActions ? (
-            <th scope="col" className="text-right">
+            <th scope="col" className="text-right!">
               {actionsHeader || <span className="sr-only">Actions</span>}
             </th>
           ) : null}
@@ -188,7 +189,7 @@ export function DataTable<T>({
             <tr key={`skeleton-${index}`} aria-hidden>
               {Array.from({ length: span }, (_, cell) => (
                 <td key={cell}>
-                  <span className="block h-4 w-3/4 rounded-sm bg-[var(--ink-3)] motion-safe:animate-pulse" />
+                  <span className="block h-4 w-3/4 rounded-sm bg-well motion-safe:animate-pulse" />
                 </td>
               ))}
             </tr>
@@ -210,7 +211,7 @@ export function DataTable<T>({
                 <th
                   colSpan={span}
                   scope="rowgroup"
-                  className="h-9! bg-[var(--ink-2)] text-[11px]! text-muted-foreground"
+                  className="h-control! bg-card text-[13px]! text-foreground!"
                 >
                   {group.header}
                 </th>
@@ -229,13 +230,13 @@ export function DataTable<T>({
                     return (
                       <td
                         key={column.key}
-                        className={cn(
+                        // The alignment stays outside cn(): it would drop it for a text color in className.
+                        className={`${alignClass(column.align)} ${cn(
                           dense ? "h-10" : "h-12",
-                          alignClass(column.align),
                           column.mono && "font-mono-broadcast text-[13px] tabular-nums",
                           column.hideBelow && HIDE[column.hideBelow],
                           column.className
-                        )}
+                        )}`}
                       >
                         {href && columnIndex === 0 ? (
                           <Link
@@ -273,16 +274,16 @@ export function DataTable<T>({
         {loading && total === 0 ? (
           <ListSkeleton rows={skeletonRows} leading={false} />
         ) : total === 0 ? (
-          <div className="rounded-md border border-border bg-card">
+          <div className="rounded-xl bg-card">
             {empty ?? <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nothing here yet.</p>}
           </div>
         ) : (
           allGroups.map((group) => (
             <section key={group.key} className="mb-4 last:mb-0">
               {group.header ? (
-                <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">{group.header}</h3>
+                <h3 className="mb-2 text-[13px] font-medium text-muted-foreground">{group.header}</h3>
               ) : null}
-              <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+              <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">
                 {group.rows.map((row, index) => (
                   <li key={rowKey(row, index)} className="min-w-0">
                     {renderMobileRow(row, index)}
@@ -320,12 +321,12 @@ export function GridList({
   return (
     <div
       style={{ "--grid-cols": columns } as CSSProperties}
-      className={cn("min-w-0 overflow-hidden rounded-md border border-border bg-card", className)}
+      className={cn("min-w-0 overflow-hidden rounded-xl bg-card", className)}
     >
       {header ? (
         <div
           aria-hidden
-          className="hidden h-10 items-center gap-x-4 border-b border-border px-4 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground md:grid md:grid-cols-[var(--grid-cols)]"
+          className="hidden h-10 items-center gap-x-4 border-b border-border px-4 text-[13px] font-medium text-muted-foreground md:grid md:grid-cols-[var(--grid-cols)]"
         >
           {header.map((cell, index) => (
             <span key={index} className={cn("min-w-0 truncate", cell.align === "end" && "text-right")}>
@@ -360,8 +361,8 @@ export function GridListRow({
 }) {
   const rowClass = cn(
     "relative flex min-w-0 flex-col gap-1.5 px-4 py-3 md:grid md:min-h-12 md:grid-cols-[var(--grid-cols)] md:items-center md:gap-x-4 md:gap-y-0 md:py-2",
-    (href || onClick) && "transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-    active && "bg-[var(--ink-3)] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[var(--brand-green)]",
+    (href || onClick) && "transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    active && "bg-well before:absolute before:inset-y-0 before:left-0 before:w-0",
     className
   );
   // Same side padding as the cells above, so the second line starts on their left edge.
@@ -411,7 +412,7 @@ export function GridListCell({
   return (
     <div className={cn("flex min-w-0 items-baseline gap-2 md:block", align === "end" && "md:text-right", className)}>
       {label ? (
-        <span className="w-24 shrink-0 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground md:sr-only">
+        <span className="w-24 shrink-0 text-[13px] font-medium text-muted-foreground md:sr-only">
           {label}
         </span>
       ) : null}

@@ -12,6 +12,7 @@ import {
   type InboxChat,
   type InboxPayload
 } from "@/components/assistant/hub-chat-client";
+import { HeldReveal } from "@/components/equipment/held-reveal";
 import { Alert } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
 import { SearchField } from "@/components/kit/search-field";
@@ -63,25 +64,25 @@ export function InboxList({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="shrink-0 border-b border-border px-4 py-3">
+      <div className="shrink-0 px-4 pb-2 pt-1">
         <SearchField
           value={search}
           onChange={onSearch}
           inputRef={searchRef}
           placeholder={inbox?.canStartDirect ? "Search chats or people…" : "Search chats…"}
           ariaLabel={inbox?.canStartDirect ? "Search chats or people" : "Search chats"}
-          className={cn("w-full", touch && "h-11 [&_input]:text-base")}
+          className={cn("w-full", touch && "[&_input]:text-base")}
         />
       </div>
 
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={loading || undefined}>
-        {error ? (
+        <HeldReveal open={Boolean(error)}>
           <div className="px-4 pt-3">
             <Alert tone="danger" compact>
               {error}
             </Alert>
           </div>
-        ) : null}
+        </HeldReveal>
 
         {loading ? (
           <InboxSkeleton touch={touch} />
@@ -100,7 +101,7 @@ export function InboxList({
           <>
             {bothGroups ? <ListLabel id={chatsLabelId}>Chats</ListLabel> : null}
             {chats.length > 0 ? (
-              <ul className="py-1" aria-labelledby={bothGroups ? chatsLabelId : undefined}>
+              <ul className="px-2 py-1" aria-labelledby={bothGroups ? chatsLabelId : undefined}>
                 {chats.map((chat) => {
                   const key = chatKey(chat);
                   const lines = inboxRowLines(chat);
@@ -126,7 +127,7 @@ export function InboxList({
             {people.length > 0 ? (
               <>
                 <ListLabel id={peopleLabelId}>Start a chat</ListLabel>
-                <ul className="pb-1" aria-labelledby={peopleLabelId}>
+                <ul className="px-2 pb-1" aria-labelledby={peopleLabelId}>
                   {people.map((person) => (
                     <InboxRow
                       key={person.id}
@@ -193,7 +194,7 @@ function InboxRow({
         data-chat-id={chatId ?? undefined}
         aria-busy={busy || undefined}
         className={cn(
-          "flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-left transition-colors hover:bg-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           touch ? "min-h-16" : "min-h-14"
         )}
       >
@@ -212,7 +213,7 @@ function InboxRow({
             {busy ? (
               <Spinner className="self-center text-muted-foreground" label="Opening" />
             ) : meta ? (
-              <span className="shrink-0 font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">{meta}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{meta}</span>
             ) : secondary === undefined ? (
               trailing
             ) : null}
@@ -222,7 +223,7 @@ function InboxRow({
               <span
                 className={cn(
                   "min-w-0 flex-1 truncate text-[13px]",
-                  emphasized ? "text-[var(--ink-text)]" : "text-muted-foreground"
+                  emphasized ? "text-subtle" : "text-muted-foreground"
                 )}
               >
                 {secondary}
@@ -238,10 +239,10 @@ function InboxRow({
 
 function InboxSkeleton({ touch }: { touch: boolean }) {
   return (
-    <div role="status" aria-label="Loading chats" className="py-1">
+    <div role="status" aria-label="Loading chats" className="px-2 py-1">
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-        <div key={index} className={cn("flex items-center gap-3 px-4 py-2.5", touch ? "min-h-16" : "min-h-14")}>
-          <Skeleton className="h-8 w-8 shrink-0 rounded-md" />
+        <div key={index} className={cn("flex items-center gap-3 px-2 py-2.5", touch ? "min-h-16" : "min-h-14")}>
+          <Skeleton className="size-9 shrink-0 rounded-full" />
           <div className="min-w-0 flex-1 space-y-2">
             <Skeleton className={cn("h-3.5", index % 3 === 1 ? "w-1/2" : "w-2/3")} />
             <Skeleton className="h-3 w-1/3" />

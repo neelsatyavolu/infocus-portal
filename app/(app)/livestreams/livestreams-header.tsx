@@ -12,8 +12,6 @@ import { livestreamMaxPoints, REQUIRED_MANAGED_LIVESTREAMS } from "@/src/lib/liv
 import { cn } from "@/src/lib/utils";
 import { VIEW_TITLES, type Payload, type View } from "./livestreams-model";
 
-/** Phones get 40px controls in the header row. */
-const PHONE_HEIGHT = "max-sm:h-10!";
 const TITLE = "Livestreams";
 
 /**
@@ -38,8 +36,7 @@ function description(data: Payload, view: View, maxPoints: number) {
 }
 
 /**
- * Square nameplate, named for the page (the tabs below name the view), with the place and the
- * semester in the eyebrow like the sibling Show pages. Actions, all one height: Refresh (icon),
+ * The page title names the view, with the semester above it. Actions, all one height: Refresh (icon),
  * Managers, Live dashboard, and the page's one primary, Add event (on the Schedule, where events
  * live; the N key works on every tab). On phones managers get ⋯ + Add event; students ↻ + Live
  * dashboard. Before the first payload (a load error) no role is known: no description, and only
@@ -66,7 +63,7 @@ export function LivestreamsHeader({
       <PageHeader
         title={TITLE}
         actions={
-          <Link href="/live" className={cn(buttonVariants({ variant: "outline" }), PHONE_HEIGHT)}>
+          <Link href="/live" className={buttonVariants({ variant: "outline" })}>
             <Radio aria-hidden />
             Live dashboard
           </Link>
@@ -77,12 +74,7 @@ export function LivestreamsHeader({
   const manage = data.canManage;
   return (
     <PageHeader
-      eyebrow={
-        <>
-          <Radio className="h-3 w-3" aria-hidden />
-          {TITLE} · {data.semester.label}
-        </>
-      }
+      eyebrow={data.semester.label}
       title={view === "schedule" ? "Livestream schedule" : VIEW_TITLES[view]}
       description={description(data, view, maxPoints)}
       actions={
@@ -93,7 +85,7 @@ export function LivestreamsHeader({
             variant="outline"
             busy={refreshing}
             onClick={onRefresh}
-            className={cn(PHONE_HEIGHT, manage && "max-sm:hidden")}
+            className={cn("max-sm:h-control", manage && "max-sm:hidden")}
           />
           {data.canAppointManagers ? (
             <Button type="button" variant="outline" className="max-sm:hidden" onClick={onManagers}>
@@ -101,7 +93,7 @@ export function LivestreamsHeader({
               Managers
             </Button>
           ) : null}
-          <Link href="/live" className={cn(buttonVariants({ variant: "outline" }), PHONE_HEIGHT, manage && "max-sm:hidden")}>
+          <Link href="/live" className={cn(buttonVariants({ variant: "outline" }), manage && "max-sm:hidden")}>
             <Radio aria-hidden />
             Live dashboard
           </Link>
@@ -109,14 +101,14 @@ export function LivestreamsHeader({
             <ExportCsvButton
               href="/api/livestreams/export"
               title="Livestream hours per student this semester"
-              className={cn(PHONE_HEIGHT, "max-sm:hidden")}
+              className="max-sm:hidden"
             />
           ) : null}
           {manage ? (
             <ActionMenu
               label="More actions"
               variant="outline"
-              className={cn("sm:hidden", PHONE_HEIGHT)}
+              className="sm:hidden max-sm:h-control"
               items={[
                 { key: "refresh", label: "Refresh", icon: RotateCw, onSelect: onRefresh, disabled: refreshing },
                 { key: "managers", label: "Managers", icon: Users, onSelect: onManagers, hidden: !data.canAppointManagers },
@@ -132,7 +124,7 @@ export function LivestreamsHeader({
             />
           ) : null}
           {manage && view === "schedule" ? (
-            <Button type="button" className={PHONE_HEIGHT} title="Add event (N)" aria-keyshortcuts="n" onClick={onAddEvent}>
+            <Button type="button" title="Add event (N)" aria-keyshortcuts="n" onClick={onAddEvent}>
               <Plus aria-hidden />
               Add event
             </Button>

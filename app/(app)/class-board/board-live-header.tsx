@@ -30,8 +30,8 @@ const STALE_AFTER_MS = 2 * 60 * 1000;
 /** The countdown turns amber for the last ten minutes of class. */
 const COUNTDOWN_WARN_SECONDS = 600;
 
-/** Phone: its own block under a rule. lg: its children join the plate grid. */
-const FOCUS_BLOCK = "grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-t border-border pt-3 lg:contents";
+/** Phone: its own block. lg: its children join the plate grid. */
+const FOCUS_BLOCK = "grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 max-md:pt-3 lg:contents";
 
 type LiveFocus = NonNullable<ReturnType<typeof classBoardLiveFocus>>;
 
@@ -104,7 +104,7 @@ export function BoardLiveHeader({
   return (
     <header
       className={cn(
-        "brand-hero-panel -mx-4 flex shrink-0 flex-col gap-3 px-[var(--b-inset)] py-3 lg:mx-0",
+        "-mx-4 flex shrink-0 flex-col gap-3 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:*:first:col-span-2 px-[var(--b-inset)] py-3 lg:mx-0",
         "lg:grid lg:items-baseline lg:gap-x-4 lg:gap-y-[calc(var(--b)*0.2)] lg:px-0 lg:py-[calc(var(--b)*0.7)]",
         PLATE_GRID
       )}
@@ -138,7 +138,7 @@ export function BoardLiveHeader({
       </div>
 
       <div className="min-w-0 lg:contents">
-        <p className={cn(BOARD_TEXT.label, "truncate text-[var(--brand-green)] lg:row-start-1", identityColumn)}>
+        <p className={cn(BOARD_TEXT.label, "truncate text-foreground lg:row-start-1", identityColumn)}>
           Class Board
           <span className="text-muted-foreground">
             {" · "}
@@ -147,13 +147,13 @@ export function BoardLiveHeader({
         </p>
         <h1 className={cn(BOARD_TEXT.h1, "mt-1 truncate lg:row-start-2 lg:mt-0", identityColumn)}>Cycle {cycleNumberInSemester(cycleNumber)}</h1>
         {/*
-          The cycle's focus on its own Mist line under the title (plate row 3, beside "Updated"), so
+          The cycle's focus on its own quiet line under the title (plate row 3, beside "Updated"), so
           it gets the column's full width rather than what's left after "Cycle 3 · ". Phones show
           it whole over two lines.
         */}
         {cycleFocus ? (
           <p
-            className={cn(BOARD_TEXT.meta, "mt-1 line-clamp-2 break-words text-[var(--ink-text)] lg:row-start-3 lg:mt-0 lg:line-clamp-1", identityColumn)}
+            className={cn(BOARD_TEXT.meta, "mt-1 line-clamp-2 break-words text-subtle lg:row-start-3 lg:mt-0 lg:line-clamp-1", identityColumn)}
             title={cycleFocus}
           >
             {cycleFocus}
@@ -168,11 +168,11 @@ export function BoardLiveHeader({
 
 /** Period 1: what to work on, and how much class is left. */
 function ClassFocus({ focus }: { focus: LiveFocus }) {
-  const tone = focus.remainingSeconds <= COUNTDOWN_WARN_SECONDS ? "text-[var(--brand-amber)]" : "text-[var(--brand-green)]";
+  const tone = focus.remainingSeconds <= COUNTDOWN_WARN_SECONDS ? "text-warning" : "text-foreground";
   const fraction = Math.min(1, Math.max(0, focus.remainingFraction));
   return (
     <div className={FOCUS_BLOCK}>
-      <p className={cn(BOARD_TEXT.label, "col-start-1 row-start-1 min-w-0 truncate text-[var(--brand-green)] lg:col-[3/4]")}>
+      <p className={cn(BOARD_TEXT.label, "col-start-1 row-start-1 min-w-0 truncate text-foreground lg:col-[3/4]")}>
         Class focus<span className="text-muted-foreground"> · {focus.detail}</span>
       </p>
       <p
@@ -193,7 +193,7 @@ function ClassFocus({ focus }: { focus: LiveFocus }) {
       </p>
       <div
         aria-hidden="true"
-        className={cn("col-span-2 row-start-3 h-[3px] overflow-hidden rounded-full bg-[var(--ink-3)] lg:col-[4/5] lg:mr-[var(--b-inset)] lg:self-center", tone)}
+        className={cn("col-span-2 row-start-3 h-1 overflow-hidden rounded-full bg-fill lg:col-[4/5] lg:mr-[var(--b-inset)] lg:self-center", tone)}
       >
         <div className="h-full bg-current" style={{ width: `${fraction * 100}%` }} />
       </div>
@@ -208,7 +208,7 @@ function ClassFocus({ focus }: { focus: LiveFocus }) {
 function UpNext({ deadline }: { deadline: ClassBoardDeadline }) {
   return (
     <div className={FOCUS_BLOCK}>
-      <p className={cn(BOARD_TEXT.label, "col-span-2 row-start-1 flex min-w-0 items-baseline gap-[0.6em] text-[var(--brand-green)] lg:col-[3/5] lg:pr-[var(--b-inset)]")}>
+      <p className={cn(BOARD_TEXT.label, "col-span-2 row-start-1 flex min-w-0 items-baseline gap-[0.8em] text-foreground lg:col-[3/5] lg:pr-[var(--b-inset)]")}>
         <span className="shrink-0">Up next</span>
         <BoardTag tone={dueTone(deadline.daysUntil)}>{relativeDaysLabel(deadline.daysUntil)}</BoardTag>
       </p>

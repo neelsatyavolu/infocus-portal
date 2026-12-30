@@ -8,8 +8,7 @@ const STEP_CLASS = cn(buttonVariants({ variant: "outline", size: "icon" }), "asp
 
 /**
  * [‹ Today ›] as one joined control. While a month loads, Today shows a spinner in place (so
- * nothing shifts) and every segment waits. Below md it is 40px tall like the toolbar under it
- * (`!` beats the header ActionBar's `*:h-9`).
+ * nothing shifts) and every segment waits.
  */
 export function MonthStepper({
   loading,
@@ -25,7 +24,7 @@ export function MonthStepper({
   onToday: () => void;
 }) {
   return (
-    <ButtonGroup aria-label="Change month" className="max-sm:w-full max-md:h-10!">
+    <ButtonGroup aria-label="Change month" className="max-sm:w-full">
       <button
         type="button"
         aria-label="Previous month"

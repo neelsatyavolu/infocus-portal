@@ -19,6 +19,7 @@ import { layoutFor } from "./vault-logic";
 import { VaultShareDialog } from "./vault-share-dialog";
 import { VaultSharedCards } from "./vault-shared-cards";
 import { VaultCardsSkeleton, VaultPanelSkeleton } from "./vault-skeleton";
+import { Appear } from "@/components/public-entry/motion";
 
 /** One polite live region for "Password copied" and friends (the check icon is visual only). */
 function useAnnouncer() {
@@ -121,13 +122,13 @@ export default function PasswordsClient({ access }: { access: VaultAccess }) {
     );
   } else if (firstLoadFailed) {
     panel = (
-      <div className="rounded-md border border-border bg-card">
+      <div className="rounded-xl bg-card">
         <ErrorState size="page" title="Couldn't load passwords" message={message} onRetry={() => void retry()} busy={retrying} />
       </div>
     );
   } else if (!entries.length) {
     panel = (
-      <div className="rounded-md border border-border bg-card">
+      <div className="rounded-xl bg-card">
         <EmptyState
           size="page"
           icon={KeyRound}
@@ -162,7 +163,6 @@ export default function PasswordsClient({ access }: { access: VaultAccess }) {
   return (
     <div className="route-enter space-y-6">
       <PageHeader
-        eyebrow={<><KeyRound className="size-4" aria-hidden />{full ? "Producer vault" : "Shared with you"}</>}
         title="Passwords"
         description={
           full
@@ -186,12 +186,14 @@ export default function PasswordsClient({ access }: { access: VaultAccess }) {
         }
       />
 
-      {message && !firstLoadFailed ? (
-        <Alert tone="danger" onDismiss={() => setMessage(null)}>
-          {message}
-        </Alert>
-      ) : null}
-      {notice ? <ImportNotice result={notice} onDismiss={() => setNotice(null)} /> : null}
+      <Appear gap={6}>
+        {message && !firstLoadFailed ? (
+          <Alert tone="danger" onDismiss={() => setMessage(null)}>
+            {message}
+          </Alert>
+        ) : null}
+      </Appear>
+      <Appear gap={6}>{notice ? <ImportNotice result={notice} onDismiss={() => setNotice(null)} /> : null}</Appear>
 
       <div ref={measureRef} className="min-w-0">
         {panel}

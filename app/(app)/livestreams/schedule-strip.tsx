@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert } from "@/components/kit/alert";
+import { Reveal } from "@/components/kit/motion";
 import { useMediaQuery } from "@/components/kit/remembered-state";
 import { MetricStrip } from "@/components/kit/stat-tile";
 import { StatusTag } from "@/components/kit/status-tag";
@@ -83,7 +84,6 @@ function studentItems(payload: Payload, now: Date): Cell[] {
     {
       key: "call",
       label: "Next call time",
-      mono: false,
       value: call ? dayLabel(call.startsAt, now) : "—",
       // The place is on the row; the caption keeps to the one thing a crew member needs.
       hint: call ? arrivalLabel(call) : "You're not on a crew yet",
@@ -111,7 +111,6 @@ function managerItems(payload: Payload, now: Date, toComplete: number): Cell[] {
     {
       key: "next",
       label: "Next livestream",
-      mono: false,
       value: next ? dayLabel(next.startsAt, now) : "—",
       // Crew and arrival are on the row; the caption names the livestream.
       hint: next ? <span className="block truncate">{next.title}</span> : "Nothing scheduled",
@@ -178,14 +177,16 @@ export function ScheduleStrip({
   const lines = changes?.lines ?? [];
   const items = payload.canManage ? managerItems(payload, now, toComplete) : studentItems(payload, now);
   return (
-    <div className="space-y-3">
-      {lines.length && !changesDismissed ? (
-        // Green only when every line is good news; a denial makes it a plain note.
-        <Alert tone={changes?.hasDenial ? "neutral" : "success"} compact onDismiss={onDismissChanges} dismissLabel="Dismiss">
-          <span className="font-medium">Since your last visit:</span> {lines.join(" · ")}
-        </Alert>
+    <div>
+      {lines.length ? (
+        <Reveal open={!changesDismissed} className="pb-4">
+          {/* Green only when every line is good news; a denial makes it a plain note. */}
+          <Alert tone={changes?.hasDenial ? "neutral" : "success"} compact onDismiss={onDismissChanges} dismissLabel="Dismiss">
+            <span className="font-medium">Since your last visit:</span> {lines.join(" · ")}
+          </Alert>
+        </Reveal>
       ) : null}
-      <MetricStrip items={full ? items : items.slice(0, 2)} />
+      <MetricStrip items={(full ? items : items.slice(0, 2)).map((item) => ({ ...item, mono: false }))} />
     </div>
   );
 }

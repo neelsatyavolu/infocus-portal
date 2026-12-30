@@ -3,27 +3,25 @@ import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
 
-/** The caps label for fields and sub-sections inside a card (11px, +11% tracking, muted). Card titles use the Panel title. */
-export const CARD_LABEL_CLASS = "text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+/** The label for fields and sub-sections inside a card. Card titles use the Panel title. */
+export const CARD_LABEL_CLASS = "text-[13px] font-medium leading-tight text-muted-foreground";
 
 export function CardLabel({ children, className }: { children: ReactNode; className?: string }) {
   return <span className={cn(CARD_LABEL_CLASS, className)}>{children}</span>;
 }
 
-/** Score keys, Stop clock: an Ink 3 key, so the one green fill per view stays the primary. */
+/** Score keys, Stop clock: a quiet key, so the one filled button per view stays the primary. */
 export const KEY_CLASS =
-  "border border-border bg-[var(--ink-3)] text-foreground hover:bg-[var(--ink-4)] hover:text-foreground";
+  "bg-fill text-foreground hover:bg-fill-hover hover:text-foreground";
 
 /**
- * A pressed / not-pressed chip with a constant label. Pressed is a tint (green, or amber for the
- * flag), never a fill, so it never competes with the primary button. The state also shows as a
- * tag in the card header.
+ * A pressed / not-pressed chip with a constant label. The state also shows as a tag in the card
+ * header.
  */
 export function ToggleChip({
   pressed,
   onClick,
   children,
-  tone = "green",
   title,
   disabled,
   className
@@ -31,15 +29,10 @@ export function ToggleChip({
   pressed: boolean;
   onClick: () => void;
   children: ReactNode;
-  tone?: "green" | "amber";
   title?: string;
   disabled?: boolean;
   className?: string;
 }) {
-  const on =
-    tone === "amber"
-      ? "border-[var(--brand-amber)] bg-[var(--brand-amber)]/15 text-[var(--brand-amber)] hover:bg-[var(--brand-amber)]/20"
-      : "border-[var(--brand-green)] bg-[var(--brand-green)]/15 text-[var(--brand-green)] hover:bg-[var(--brand-green)]/20";
   return (
     <button
       type="button"
@@ -48,8 +41,8 @@ export function ToggleChip({
       title={title}
       disabled={disabled}
       className={cn(
-        "inline-flex h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-        pressed ? on : "border-input text-foreground hover:bg-[var(--ink-3)]",
+        "inline-flex h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+        pressed ? "bg-primary text-primary-foreground hover:bg-primary/85" : "bg-fill text-foreground hover:bg-fill-hover",
         className
       )}
     >
@@ -86,7 +79,7 @@ export function ActionDock({
       aria-label={ariaLabel}
       className={cn(
         "flex min-w-0 items-center gap-2",
-        "max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] max-md:z-30 max-md:border-t max-md:border-border max-md:bg-card max-md:px-4 max-md:py-2",
+        "max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] max-md:z-30 max-md:bg-card max-md:shadow-float max-md:px-4 max-md:py-2",
         HIDE_WHILE_TYPING,
         className
       )}
@@ -127,10 +120,10 @@ export const ObsLink = memo(function ObsLink({
     <div className="grid w-full min-w-0 gap-2">
       <CardLabel>OBS Browser Source</CardLabel>
       <div className="flex min-w-0 items-center gap-2">
-        <code className="block h-11 min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-md border border-border bg-background px-3 font-mono-broadcast text-xs leading-[2.625rem] text-[var(--ink-text)] [scrollbar-width:none] md:h-9 md:leading-[2.125rem] [&::-webkit-scrollbar]:hidden">
+        <code className="block h-11 min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-md bg-well px-3 font-mono-broadcast text-xs leading-[2.75rem] text-subtle [scrollbar-width:none] md:h-control md:leading-[var(--control-h)] [&::-webkit-scrollbar]:hidden">
           {url}
         </code>
-        <Button type="button" variant="outline" className="h-11 shrink-0 md:h-9" onClick={() => void copy()}>
+        <Button type="button" variant="outline" className="h-11 shrink-0 md:h-control" onClick={() => void copy()}>
           {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
           {copied ? "Copied" : "Copy"}
         </Button>
@@ -141,7 +134,7 @@ export const ObsLink = memo(function ObsLink({
           {onRotate ? " Link shared somewhere it shouldn't be?" : ""}
         </p>
         {onRotate ? (
-          <Button type="button" variant="destructive-quiet" className="h-11 shrink-0 md:h-9" onClick={onRotate}>
+          <Button type="button" variant="destructive-quiet" className="-mx-4 h-11 shrink-0 md:h-control" onClick={onRotate}>
             Make new OBS links
           </Button>
         ) : null}
@@ -230,7 +223,7 @@ export function TapToEdit<T>({
       aria-label={`${label}: edit`}
       title={title}
       className={cn(
-        "inline-flex min-w-0 items-center justify-center rounded-md px-2 font-mono-broadcast font-medium tabular-nums leading-none transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex min-w-0 items-center justify-center rounded-md px-2 font-mono-broadcast font-medium tabular-nums leading-none transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
     >

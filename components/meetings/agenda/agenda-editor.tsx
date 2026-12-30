@@ -13,12 +13,14 @@ import {
   type DragEndEvent
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ListChecks, Loader2, Plus } from "lucide-react";
+import { ListChecks, Plus } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { toast } from "sonner";
 import { InlineError } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
 import { Button } from "@/components/ui/button";
 import { AGENDA_MAX_ITEMS, AGENDA_TEXT_MAX, cleanAgendaText, type MeetingAgendaItemView } from "@/src/lib/meetings/agenda";
+import { FoldList } from "../fold-list";
 import { AgendaRow } from "./agenda-row";
 import type { useAgenda } from "./use-agenda";
 
@@ -70,7 +72,7 @@ export function AgendaList({ agenda }: { agenda: Agenda }) {
   if (!agenda.items) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading agenda…
+        <LensSpinner className="h-4 w-4" aria-hidden /> Loading agenda…
       </p>
     );
   }
@@ -88,18 +90,17 @@ export function AgendaList({ agenda }: { agenda: Agenda }) {
       accessibility={{ announcements: announcements(items), screenReaderInstructions: { draggable: REORDER_INSTRUCTIONS } }}
     >
       <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-        <ol className="grid gap-1.5" aria-label="Agenda">
-          {items.map((item, index) => (
+        <FoldList as="ol" items={items} keyOf={(item) => item.id} rowClassName="pb-1.5" aria-label="Agenda">
+          {(item, index) => (
             <AgendaRow
-              key={item.id}
               item={item}
               index={index}
               readOnly={agenda.readOnly}
               onRename={(text) => void agenda.rename(item.id, text)}
               onDelete={() => remove(item)}
             />
-          ))}
-        </ol>
+          )}
+        </FoldList>
       </SortableContext>
     </DndContext>
   );
@@ -136,10 +137,10 @@ export function AgendaComposer({ agenda }: { agenda: Agenda }) {
         maxLength={AGENDA_TEXT_MAX}
         onChange={(e) => setDraft(e.target.value)}
         placeholder="Add item"
-        className="h-11 min-w-0 flex-1 rounded-md border border-input bg-transparent px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] md:h-9 md:text-sm"
+        className="h-field min-w-0 flex-1 rounded-md border border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
       />
-      <Button type="submit" className="h-11 md:h-9" disabled={adding || !cleanAgendaText(draft)}>
-        {adding ? <Loader2 className="animate-spin" aria-hidden /> : <Plus aria-hidden />}
+      <Button type="submit" className="h-field" disabled={adding || !cleanAgendaText(draft)}>
+        {adding ? <LensSpinner className="" aria-hidden /> : <Plus aria-hidden />}
         Add
       </Button>
     </form>
@@ -160,7 +161,7 @@ export function agendaShowsReorderHint(agenda: Agenda) {
 export function AgendaReorderHint({ agenda }: { agenda: Agenda }) {
   if (!agendaShowsReorderHint(agenda)) return null;
   return (
-    <p className="text-xs text-muted-foreground">
+    <p className="text-[13px] text-muted-foreground">
       Drag the handle to reorder. With a keyboard: focus a handle, press Space, use the arrow keys, then Space.
     </p>
   );

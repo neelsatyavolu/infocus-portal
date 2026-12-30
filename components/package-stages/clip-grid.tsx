@@ -32,9 +32,8 @@ const GROUPS = [
 ] as const;
 
 /**
- * A-roll/B-roll clips grouped under A-ROLL / B-ROLL (older unlabeled clips under OTHER), as
- * equal-height tiles: thumbnail with the roll tag, note count and (for producers) NEW with the
- * green "new" edge, then a one-line title with a tag only when the clip isn't ready. Columns
+ * A-roll/B-roll clips grouped under A-roll / B-roll (older unlabeled clips under Other), as
+ * equal-height tiles: thumbnail with the roll tag, note count and (for producers) New, then a one-line title with a tag only when the clip isn't ready. Columns
  * follow the panel's own width (container queries), not the window. A tile opens the watch dialog,
  * or while `selection` is on, ticks the clip for download (only ready clips can be ticked).
  */
@@ -60,9 +59,9 @@ export function ClipGrid({
         if (items.length === 0) return null;
         return (
           <section key={group.key} aria-label={group.label} className="space-y-2">
-            <h3 className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+            <h3 className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
               {group.label}
-              <span className="font-mono-broadcast tabular-nums">{items.length}</span>
+              <span className="font-normal">{items.length}</span>
             </h3>
             <ul className={cn("grid grid-cols-2 gap-3 @md:grid-cols-3 @3xl:grid-cols-4", wide && "@5xl:grid-cols-5")}>
               {items.map((item) => {
@@ -70,7 +69,7 @@ export function ClipGrid({
                 const selectable = item.status === "READY";
                 const ticked = Boolean(selection?.selected.has(item.id));
                 return (
-                  <li key={item.versionId ?? item.id} className={cn("min-w-0", selection && !selectable && "opacity-50")}>
+                  <li key={item.versionId ?? item.id} className={cn("min-w-0 [&>*]:w-full", selection && !selectable && "opacity-50")}>
                     <MediaTile
                       thumbnailUrl={item.thumbnailUrl}
                       title={item.title}
@@ -101,7 +100,7 @@ export function ClipGrid({
                         isNew ? (
                           <span title="Uploaded after the latest revision request" className="flex">
                             <MediaBadge mono={false}>
-                              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" />
+                              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
                               New
                             </MediaBadge>
                           </span>
@@ -128,7 +127,7 @@ function SelectTick({ ticked }: { ticked: boolean }) {
       className={cn(
         "grid h-5 w-5 place-items-center rounded-sm border",
         ticked
-          ? "border-[var(--brand-green)] bg-[var(--brand-green)] text-black"
+          ? "border-accent bg-accent text-accent-foreground"
           : "border-[var(--soft-white)]/70 bg-black/60"
       )}
     >
@@ -161,7 +160,7 @@ export function WatchClipDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-w-5xl max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:content-start max-sm:rounded-none max-sm:border-0">
+      <DialogContent className="max-w-5xl max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:content-start max-sm:rounded-none">
         <DialogHeader className="pr-8 text-left">
           <DialogTitle className="truncate">{clip?.title ?? "Clip"}</DialogTitle>
           <DialogDescription>{clip?.rollKind ? rollKindLabel(clip.rollKind) : "A-roll/B-roll"}</DialogDescription>

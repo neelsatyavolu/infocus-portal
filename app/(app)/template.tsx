@@ -1,3 +1,5 @@
+import { PageSlide } from "@/components/shell/page-slide";
+
 export default function AppTemplate({ children }: { children: React.ReactNode }) {
-  return <div className="route-fade">{children}</div>;
+  return <PageSlide>{children}</PageSlide>;
 }

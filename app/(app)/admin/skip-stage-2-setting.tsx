@@ -65,16 +65,18 @@ export function SkipStage2Setting() {
       htmlFor={setting ? "skip-stage-2" : undefined}
     >
       {setting ? (
-        <Switch
-          id="skip-stage-2"
-          checked={setting.on}
-          onCheckedChange={(on) => void save(on)}
-          disabled={!setting.canEdit || saving}
-        />
+        <span className="flex h-field items-center">
+          <Switch
+            id="skip-stage-2"
+            checked={setting.on}
+            onCheckedChange={(on) => void save(on)}
+            disabled={!setting.canEdit || saving}
+          />
+        </span>
       ) : failed ? (
         <p className="flex min-h-9 items-center text-[13px] text-danger">Couldn&apos;t load Skip Stage 2.</p>
       ) : (
-        <Skeleton className="h-5 w-9 rounded-full" />
+        <Skeleton className="my-2.5 h-5 w-9 rounded-full" />
       )}
     </SettingsCell>
   );

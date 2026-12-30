@@ -86,10 +86,10 @@ export function MeetingRuleGroup({ config, onSaved }: { config: ProgramConfig; o
                 aria-label={WEEKDAY_NAMES[day]}
                 onClick={() => toggleDay(day)}
                 className={cn(
-                  "h-10 w-11 rounded-md border text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9",
+                  "h-10 w-11 rounded-md text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-control",
                   on
-                    ? "border-transparent bg-primary text-primary-foreground hover:bg-[var(--brand-fill-hover)]"
-                    : "border-input text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+                    ? "bg-primary text-primary-foreground hover:bg-primary/85"
+                    : "bg-fill text-subtle hover:bg-fill-hover hover:text-foreground"
                 )}
               >
                 {label}
@@ -112,7 +112,7 @@ export function MeetingRuleGroup({ config, onSaved }: { config: ProgramConfig; o
           value={draft.time}
           onChange={(event) => update({ ...draft, time: event.target.value })}
           aria-invalid={Boolean(errorFor("time")) || undefined}
-          className="w-[8.5rem] font-mono tabular-nums aria-[invalid=true]:border-danger"
+          className="w-[8.5rem] aria-[invalid=true]:border-danger"
         />
         {/* Lines the box up with the number boxes, whose unit column follows them. */}
         <span className="hidden w-10 sm:block" aria-hidden="true" />

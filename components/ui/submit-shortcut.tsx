@@ -23,7 +23,7 @@ export function SubmitShortcutHint({ action = "send", className }: { action?: st
   const isMac = useSyncExternalStore(subscribeNever, detectMac, () => true);
 
   return (
-    <span className={cn("text-[11px] text-muted-foreground", className)}>
+    <span className={cn("text-xs text-muted-foreground", className)}>
       {isMac ? "⌘↵" : "Ctrl+Enter"} to {action}
     </span>
   );

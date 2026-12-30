@@ -16,12 +16,12 @@ const WIDTH: Record<"sm" | "md" | "lg" | "xl", string> = {
 
 const SIDE: Record<"right" | "bottom" | "auto", string> = {
   right:
-    "inset-y-0 right-0 h-dvh w-full border-l motion-safe:animate-[sheet-in-right_240ms_cubic-bezier(0.16,1,0.3,1)]",
+    "sheet-right-motion inset-y-0 right-0 h-dvh w-full md:rounded-l-2xl",
   bottom:
-    "inset-x-0 bottom-0 max-h-[92dvh] w-full border-t motion-safe:animate-[sheet-in-bottom_240ms_cubic-bezier(0.16,1,0.3,1)]",
+    "sheet-bottom-motion inset-x-0 bottom-0 max-h-[92dvh] w-full rounded-t-2xl",
   auto: cn(
-    "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[92dvh] max-md:w-full max-md:border-t max-md:motion-safe:animate-[sheet-in-bottom_240ms_cubic-bezier(0.16,1,0.3,1)]",
-    "md:inset-y-0 md:right-0 md:h-dvh md:w-full md:border-l md:motion-safe:animate-[sheet-in-right_240ms_cubic-bezier(0.16,1,0.3,1)]"
+    "sheet-auto-motion max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[92dvh] max-md:w-full max-md:rounded-t-2xl",
+    "md:inset-y-0 md:right-0 md:h-dvh md:w-full md:rounded-l-2xl"
   )
 };
 
@@ -74,7 +74,7 @@ export function Sheet({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={modal}>
       {trigger ? <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger> : null}
       <DialogPrimitive.Portal>
-        {modal ? <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60" /> : null}
+        {modal ? <DialogPrimitive.Overlay className="scrim-motion fixed inset-0 z-50 bg-black/50" /> : null}
         <DialogPrimitive.Content
           // Without a description, opt out of aria-describedby instead of repeating the title.
           {...(description ? {} : { "aria-describedby": undefined })}
@@ -85,13 +85,13 @@ export function Sheet({
             if (!dismissOnOutside) event.preventDefault();
           }}
           className={cn(
-            "fixed z-50 flex flex-col border-border bg-card text-card-foreground outline-none",
+            "fixed z-50 flex flex-col overflow-hidden bg-popover text-popover-foreground shadow-float outline-none",
             SIDE[side],
             side !== "bottom" && WIDTH[width],
             className
           )}
         >
-          <div className="flex shrink-0 items-start gap-3 border-b border-border px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-5">
+          <div className="flex shrink-0 items-start gap-3 px-5 pb-3 pt-[max(1.25rem,env(safe-area-inset-top))] md:px-6">
             <div className="min-w-0 flex-1">
               {eyebrow ? <p className="eyebrow mb-1">{eyebrow}</p> : null}
               <DialogPrimitive.Title className="text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground">
@@ -105,15 +105,15 @@ export function Sheet({
             {hideClose ? null : (
               <DialogPrimitive.Close
                 aria-label="Close"
-                className="-mr-2 grid h-9 w-9 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="-mr-2 grid h-control w-control shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-well hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="h-4 w-4" aria-hidden />
               </DialogPrimitive.Close>
             )}
           </div>
-          <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 md:px-5", bodyClassName)}>{children}</div>
+          <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 pt-1 md:px-6", bodyClassName)}>{children}</div>
           {footer ? (
-            <div className="shrink-0 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-5">
+            <div className="shrink-0 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6">
               <ActionBar align="end" fullWidthOnPhone>
                 {footer}
               </ActionBar>

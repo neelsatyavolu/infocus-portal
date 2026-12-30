@@ -1,22 +1,21 @@
 import { CountBadge, StatusDot, StatusTag } from "@/components/kit/status-tag";
 import type { NavSignal } from "@/src/lib/sidebar-nav";
-import { cn } from "@/src/lib/utils";
 
 /**
  * The right-hand status column of a sidebar item: at most one mark, right-aligned in a fixed
  * min-width, so counts, dots and tags line up down the sidebar. Counts use the same filled
- * CountBadge as the hub tabs and phone tabs (`onBrand` on the active green item); tags are the
+ * CountBadge as the hub tabs and phone tabs; tags are the
  * standard 11px StatusTag; LIVE is the one Record Red mark on screen.
  */
-export function NavStatusSlot({ signal, active }: { signal: NavSignal | undefined; active: boolean }) {
+export function NavStatusSlot({ signal }: { signal: NavSignal | undefined; active?: boolean }) {
   const mark = signal?.count ? (
-    <CountBadge count={signal.count} tone={active ? "onBrand" : "brand"} srLabel={signal.countLabel ?? signal.label} />
+    <CountBadge count={signal.count} tone="brand" srLabel={signal.countLabel ?? signal.label} />
   ) : signal?.tag ? (
     <StatusTag tone={signal.tag.tone} srLabel={`${signal.label}: `}>
       {signal.tag.label}
     </StatusTag>
   ) : signal?.dot ? (
-    <StatusDot tone="new" size={6} label={signal.label} className={cn(active && "bg-[var(--on-brand)]")} />
+    <StatusDot tone="new" size={6} label={signal.label} />
   ) : null;
   return <span className="ml-auto flex min-w-6 shrink-0 items-center justify-end">{mark}</span>;
 }
@@ -27,7 +26,7 @@ export function NavCornerDot({ signal, className }: { signal: NavSignal | undefi
   return <StatusDot tone={signal.dotTone === "live" ? "live" : "new"} size={8} className={className} />;
 }
 
-/** Phone tab mark: counts as a tiny mono tag, everything else as an 8px dot. Decorative; the tab says it in words. */
+/** Phone tab mark: counts as a small round badge, everything else as an 8px dot. Decorative; the tab says it in words. */
 export function TabSignal({ signal }: { signal: NavSignal | undefined }) {
   if (!signal) return null;
   if (signal.count) {

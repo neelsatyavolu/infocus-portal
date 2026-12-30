@@ -61,7 +61,7 @@ export function dayTags(day: DayModel, status: DayStatus, { panel = false } = {}
     tags.push({
       key: "kind",
       node: (
-        <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium", show ? "text-brand-green" : "text-muted-foreground")}>
+        <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium", show ? "text-foreground" : "text-muted-foreground")}>
           <Icon aria-hidden className="size-4" />{show ? "Show" : "PA"}
         </span>
       )
@@ -125,7 +125,7 @@ function CellLines({ items, past }: { items: Array<{ label: string; value: React
       >
         {items.map((item) => (
           <div key={item.label} className="min-w-0 @min-[10rem]/lines:contents">
-            <dt className="text-[11px] font-medium uppercase leading-5 tracking-[0.11em] text-muted-foreground">{item.label}</dt>
+            <dt className="text-[13px] font-medium leading-5 text-muted-foreground">{item.label}</dt>
             <dd className="min-w-0 break-words">{item.value}</dd>
           </div>
         ))}
@@ -173,7 +173,7 @@ function summaryLines(day: DayModel, canEdit: boolean) {
     items.push({ label: "PA", value: <NamesValue names={day.paNames} needed={day.paNeeded} /> });
   }
   if (day.spirit) {
-    items.push({ label: "Spirit", value: <span className="text-[var(--brand-green)]">{day.spirit.theme}</span> });
+    items.push({ label: "Spirit", value: <span className="font-medium">{day.spirit.theme}</span> });
     const crew = crewSummary(day.spirit);
     items.push({ label: "Crew", value: crew || <span className="text-muted-foreground">None yet</span> });
   }
@@ -205,17 +205,17 @@ function DateButton({
       // detail 0: Enter or Space (or a screen reader), not a pointer click.
       onClick={(event) => onSelect(day.dateKey, event.detail === 0)}
       className={cn(
-        "flex shrink-0 flex-col items-center justify-center rounded-sm font-semibold tabular-nums leading-none outline-none",
+        "flex shrink-0 flex-col items-center justify-center rounded-md font-semibold leading-none outline-none",
         "after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring",
         "h-14 w-12 gap-1",
-        "@min-[50rem]:h-8 @min-[50rem]:w-auto @min-[50rem]:min-w-8 @min-[50rem]:flex-row @min-[50rem]:gap-0 @min-[50rem]:px-1",
-        day.isToday ? "bg-[var(--brand-fill)] text-[var(--on-brand)]" : "text-foreground"
+        "@min-[50rem]:h-8 @min-[50rem]:w-auto @min-[50rem]:min-w-8 @min-[50rem]:flex-row @min-[50rem]:gap-0",
+        day.isToday ? "bg-primary text-primary-foreground" : "text-foreground @min-[50rem]:justify-start"
       )}
     >
-      <span className={cn("text-[11px] font-medium uppercase tracking-[0.11em]", "@min-[50rem]:hidden", !day.isToday && "text-muted-foreground")}>
+      <span className={cn("text-[13px] font-medium", "@min-[50rem]:hidden", !day.isToday && "text-muted-foreground")}>
         {WEEKDAYS[day.weekdayIndex].slice(0, 3)}
       </span>
-      <span className="font-mono text-lg font-medium">{Number(day.dateKey.slice(8))}</span>
+      <span className="text-lg font-medium">{Number(day.dateKey.slice(8))}</span>
     </button>
   );
 }
@@ -223,16 +223,12 @@ function DateButton({
 function cellSurface(day: DayModel, selected: boolean, showSelection: boolean) {
   const dayOff = day.kind === "HOLIDAY";
   return cn(
-    "relative grid min-w-0 items-start gap-x-4 px-3 py-4 transition-colors",
+    "relative grid min-w-0 items-start gap-x-4 px-3 py-3 transition-colors",
     "min-h-14 grid-cols-[3rem_minmax(0,1fr)_auto]",
     "@min-[50rem]:grid-cols-[auto_minmax(0,1fr)] @min-[50rem]:content-start @min-[50rem]:gap-x-2 @min-[50rem]:gap-y-2 @min-[50rem]:p-3",
     // A day off is one line, so a week of them stays a short row.
-    dayOff ? "bg-background @min-[50rem]:min-h-12" : "bg-card @min-[50rem]:min-h-24",
-    "hover:bg-[var(--ink-3)]",
-    showSelection && selected && [
-      "bg-[var(--ink-3)] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[var(--brand-green)] before:content-['']",
-      "@min-[50rem]:before:hidden @min-[50rem]:outline-2 @min-[50rem]:-outline-offset-2 @min-[50rem]:outline-[var(--brand-green)]"
-    ]
+    dayOff ? "@min-[50rem]:min-h-12" : "@min-[50rem]:min-h-24",
+    showSelection && selected ? "bg-selected" : "bg-card hover:bg-well"
   );
 }
 
@@ -290,7 +286,7 @@ export const DayCell = memo(function DayCell({
             src={scenicImageForDate(day.dateKey)}
             alt={SCENIC_IMAGE_ALT}
             loading="lazy"
-            className={cn("hidden h-20 w-full rounded-sm object-cover", "@min-[50rem]:col-span-2 @min-[50rem]:block")}
+            className={cn("hidden h-20 w-full rounded-md bg-well object-cover", "@min-[50rem]:col-span-2 @min-[50rem]:block")}
           />
         ) : null}
         {hasText ? (
@@ -303,7 +299,7 @@ export const DayCell = memo(function DayCell({
             <CellLines items={lines} past={day.isPast} />
             {showNotes ? (
               <div
-                className={cn(NOTES_TEXT_STYLES, "line-clamp-3", (day.kind === "HOLIDAY" || day.isPast) && "text-muted-foreground")}
+                className={cn(NOTES_TEXT_STYLES, "line-clamp-3", day.kind === "HOLIDAY" && "[&_strong]:font-normal", (day.kind === "HOLIDAY" || day.isPast) && "text-muted-foreground")}
                 dangerouslySetInnerHTML={{ __html: day.displayHtml }}
               />
             ) : null}
@@ -315,7 +311,7 @@ export const DayCell = memo(function DayCell({
       <div className={cn("col-start-3 row-start-1 flex items-center self-center", "@min-[50rem]:hidden")}>
         {showImage ? (
           // eslint-disable-next-line @next/next/no-img-element -- a remote royalty-free image (also used in the Google Doc)
-          <img src={scenicImageForDate(day.dateKey)} alt={SCENIC_IMAGE_ALT} loading="lazy" className="h-14 w-20 rounded-sm object-cover max-[380px]:w-12" />
+          <img src={scenicImageForDate(day.dateKey)} alt={SCENIC_IMAGE_ALT} loading="lazy" className="h-14 w-20 rounded-md bg-well object-cover max-[380px]:w-12" />
         ) : (
           <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
         )}

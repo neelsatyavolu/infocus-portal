@@ -2,6 +2,7 @@ import { useId } from "react";
 import { Alert, InlineNote } from "@/components/kit/alert";
 import { Field } from "@/components/kit/field";
 import { Spinner } from "@/components/kit/spinner";
+import { RevealValue } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -95,12 +96,16 @@ export function RequestExtensionDialog({
             />
           </Field>
 
-          <InlineNote>You must be on a package group for the selected cycle.</InlineNote>
-          {pendingWarning ? (
-            <Alert tone="warning" compact>
-              {pendingWarning}
-            </Alert>
-          ) : null}
+          <div className="min-w-0">
+            <InlineNote>You must be on a package group for the selected cycle.</InlineNote>
+            <RevealValue value={pendingWarning} className="pt-4">
+              {(warning) => (
+                <Alert tone="warning" compact>
+                  {warning}
+                </Alert>
+              )}
+            </RevealValue>
+          </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>

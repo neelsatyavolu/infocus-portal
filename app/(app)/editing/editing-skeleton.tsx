@@ -1,9 +1,10 @@
-import { LoadingRegion, PageHeaderSkeleton, PanelSkeleton, Skeleton } from "@/components/kit/skeleton";
+import { LoadingRegion, PageHeaderSkeleton, PanelSkeleton } from "@/components/kit/skeleton";
+import { StripSkeleton } from "../show-roles/show-skeleton";
 
 /** The view's cards while this date's editing state loads. */
 export function EditingViewSkeleton() {
   return (
-    <LoadingRegion label="Loading automatic editing" className="grid items-start gap-6 @min-[55rem]:grid-cols-[minmax(0,1fr)_23rem]">
+    <LoadingRegion label="Loading automatic editing" className="grid items-start gap-4 @min-[55rem]:grid-cols-[minmax(0,1fr)_23rem]">
       <PanelSkeleton rows={5} />
       <PanelSkeleton rows={3} />
     </LoadingRegion>
@@ -14,11 +15,9 @@ export function EditingViewSkeleton() {
 export function EditingSkeleton() {
   return (
     <div className="@container space-y-6">
-      <PageHeaderSkeleton actions={1} />
-      <div aria-hidden className="grid auto-cols-[minmax(8rem,1fr)] grid-flow-col overflow-hidden">
-        {Array.from({ length: 8 }, (_, index) => (
-          <Skeleton key={index} className="h-20" />
-        ))}
+      <div className="space-y-5">
+        <PageHeaderSkeleton actions={1} />
+        <StripSkeleton />
       </div>
       <EditingViewSkeleton />
     </div>

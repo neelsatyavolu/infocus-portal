@@ -36,9 +36,10 @@ export function finalCutPrimaryAction(input: {
 }
 
 /**
- * Producer Final Cut tab on Groups. Left: the video with what airs (headline and toss) under it.
- * Rail: the shared cycle grade note (with Publish grades), Package of the Cycle, then member
- * grades. The stage feedback thread is not shown here; the cycle note is the Final Cut feedback.
+ * Producer Final Cut tab on Groups. Left: the video, what airs (headline and toss), then the
+ * shared cycle grade note with Publish grades. Rail: member grades, so scores are typed beside the
+ * video, then Package of the Cycle. The stage feedback thread is not shown here; the cycle note is
+ * the Final Cut feedback.
  * Send to queue lives in the stage's decision bar.
  */
 export function FinalCutProducerView({
@@ -83,8 +84,8 @@ export function FinalCutProducerView({
   primaryAction?: FinalCutPrimaryAction;
 }) {
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <div className="min-w-0 space-y-5">
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="min-w-0 space-y-4">
         {media}
         {hasFinalCut ? (
           <FinalCutShowCard
@@ -95,8 +96,6 @@ export function FinalCutProducerView({
             thumbnail={thumbnail}
           />
         ) : null}
-      </div>
-      <div className="min-w-0 space-y-5">
         {grade ? (
           <CycleGradeReleaseCard
             feedback={grade.feedback}
@@ -109,9 +108,8 @@ export function FinalCutProducerView({
             onPublish={onPublishGrades}
           />
         ) : null}
-        {hasFinalCut && packageOfCycle ? (
-          <PackageOfCycleCard rowId={rowId} panel={packageOfCycle} members={members} onChanged={onReload} />
-        ) : null}
+      </div>
+      <div className="min-w-0 space-y-4">
         {grade ? (
           <FinalCutGradeCard
             rowId={rowId}
@@ -123,10 +121,13 @@ export function FinalCutProducerView({
             compact
           />
         ) : (
-          <section aria-label="Grading" className="rounded-md border border-border bg-card">
+          <section aria-label="Grading" className="rounded-xl bg-card">
             <EmptyState icon={Award} title="Final Cut scoring is not available yet." />
           </section>
         )}
+        {hasFinalCut && packageOfCycle ? (
+          <PackageOfCycleCard rowId={rowId} panel={packageOfCycle} members={members} onChanged={onReload} />
+        ) : null}
       </div>
     </div>
   );

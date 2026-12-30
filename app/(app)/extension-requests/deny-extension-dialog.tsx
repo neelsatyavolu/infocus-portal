@@ -12,13 +12,16 @@ import {
 } from "@/components/ui/dialog";
 import { isSubmitShortcut, SubmitShortcutHint } from "@/components/ui/submit-shortcut";
 import { Textarea } from "@/components/ui/textarea";
+import { keepMovedFocus } from "./use-request-queue";
 
 /** Deny step for a producer. A reason is required and shown on the request. */
 export function DenyExtensionDialog({
+  open,
   onOpenChange,
   context,
   onConfirm
 }: {
+  open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Which request this is ("Lunch line wait times · Cycle 3"). */
   context?: string;
@@ -39,8 +42,8 @@ export function DenyExtensionDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(next) => !saving && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-md">
+    <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
+      <DialogContent className="sm:max-w-md" onCloseAutoFocus={keepMovedFocus}>
         <DialogHeader>
           <DialogTitle>Deny extension</DialogTitle>
           {context ? <p className="min-w-0 truncate text-sm text-foreground">{context}</p> : null}

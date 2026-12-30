@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Circle } from "lucide-react";
 import { ProgressBar } from "@/components/kit/progress";
+import { SPRING, SPRING_MS, canAnimate } from "@/components/kit/motion";
 import { StatusTag } from "@/components/kit/status-tag";
 import { pctOf } from "@/components/grades/grade-math";
 import type { Totals } from "@/components/grades/grades-types";
@@ -11,8 +12,8 @@ import { CHECK_IN_STAGES, PACKAGE_STAGE_LABELS, type CheckInStage } from "@/src/
 import type { GradebookCheckIn } from "@/src/lib/student-gradebook";
 import { cn } from "@/src/lib/utils";
 
-/** The 11px caps label used for every small heading on this screen. */
-export const LABEL_CLASS = "text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+/** The 13px label used for every small heading on this screen. */
+export const LABEL_CLASS = "text-[13px] font-medium leading-tight text-muted-foreground";
 
 /** Student-facing stage names (the package stage bar's), shortened to fit a tag. */
 const STAGE_SHORT: Record<CheckInStage, string> = {
@@ -25,15 +26,14 @@ const STAGE_SHORT: Record<CheckInStage, string> = {
 /** "Changed since your last visit." */
 export function NewTag() {
   return (
-    <StatusTag tone="success" dot title="Changed since your last visit">
+    <StatusTag tone="review" title="Changed since your last visit">
       New
     </StatusTag>
   );
 }
 
 /**
- * One grade category in the Overview band: caps label with its mono weight beside it ("55%"; data,
- * not a tag; left out for a grouping that isn't a weighted category), mono total, percent, a
+ * One grade category in the Overview band: label with its weight beside it ("55%"; left out for a grouping that isn't a weighted category), total, percent, a
  * one-line hint, bar.
  */
 export function CategoryMeter({
@@ -65,23 +65,23 @@ export function CategoryMeter({
       <div className="flex min-w-0 items-center gap-2 sm:justify-between">
         <h3 className={cn(LABEL_CLASS, "truncate")}>{label}</h3>
         {weight ? (
-          <span className="shrink-0 font-mono-broadcast text-xs leading-tight tabular-nums text-muted-foreground">
+          <span className="shrink-0 text-[13px] leading-tight text-muted-foreground">
             <span className="sr-only">Weight </span>
             {weight}
           </span>
         ) : null}
       </div>
-      <p className="text-right font-mono-broadcast text-lg font-medium leading-tight tabular-nums text-foreground sm:text-left sm:text-2xl">
+      <p className="text-right text-lg font-semibold leading-tight tracking-[-0.01em] text-foreground sm:text-left sm:text-2xl">
         {gradeable ? (
           <>
             {formatPoints(totals.earned)}
-            <span className="text-sm text-muted-foreground sm:text-base"> / {formatPoints(totals.possible)}</span>
+            <span className="text-sm font-normal tracking-normal text-muted-foreground sm:text-base"> / {formatPoints(totals.possible)}</span>
           </>
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
       </p>
-      <p className="col-span-2 flex min-w-0 flex-wrap gap-x-1.5 text-xs leading-snug text-muted-foreground sm:col-span-1 sm:flex-col sm:flex-nowrap">
+      <p className="col-span-2 flex min-w-0 flex-wrap gap-x-1.5 text-[13px] leading-snug text-muted-foreground sm:col-span-1 sm:flex-col sm:flex-nowrap">
         <span>{pct === null ? "Not gradeable yet" : `${pct}% of category`}</span>
         <span aria-hidden className="sm:hidden">
           ·
@@ -95,7 +95,7 @@ export function CategoryMeter({
   );
 }
 
-/** Caps label over a mono "value / max" (Final cut, Check-ins). */
+/** Label over a mono "value / max" (Final cut, Check-ins). */
 export function ScoreStat({
   label,
   value,
@@ -125,7 +125,7 @@ export function ScoreStat({
  */
 export function StageTags({ stages, className }: { stages: GradebookCheckIn | undefined; className?: string }) {
   return (
-    <ul aria-label="Check-in stages" className={cn("grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap", className)}>
+    <ul aria-label="Check-in stages" className={cn("grid grid-cols-2 gap-x-4 gap-y-1.5 sm:flex sm:flex-wrap", className)}>
       {CHECK_IN_STAGES.map((stage) => {
         const done = Boolean(stages?.[stage]);
         const state = `${PACKAGE_STAGE_LABELS[stage]}: ${done ? "done" : "not done"}`;
@@ -149,6 +149,24 @@ export function ClampText({ text, lines = 3, className }: { text: string; lines?
   const ref = useRef<HTMLParagraphElement>(null);
   const [open, setOpen] = useState(false);
   const [overflows, setOverflows] = useState(false);
+  const heightBefore = useRef<number | null>(null);
+
+  // The clamp has to stay on the text itself, so the height moves here rather than in a Reveal.
+  useLayoutEffect(() => {
+    const element = ref.current;
+    const from = heightBefore.current;
+    heightBefore.current = null;
+    if (!element || from === null || !canAnimate()) return;
+    element.animate([{ height: `${from}px`, overflow: "hidden" }, { height: `${element.offsetHeight}px`, overflow: "hidden" }], {
+      duration: SPRING_MS,
+      easing: SPRING
+    });
+  }, [open]);
+
+  function toggle() {
+    heightBefore.current = ref.current?.offsetHeight ?? null;
+    setOpen((value) => !value);
+  }
 
   useEffect(() => {
     const element = ref.current;
@@ -170,8 +188,8 @@ export function ClampText({ text, lines = 3, className }: { text: string; lines?
         <button
           type="button"
           aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-          className="mt-0.5 inline-flex h-10 items-center rounded-sm sm:h-8 text-xs font-medium text-[var(--brand-green)] transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={toggle}
+          className="mt-0.5 inline-flex h-11 items-center rounded-sm text-[13px] font-medium text-accent underline-offset-4 hover:underline sm:h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {open ? "Show less" : "Show more"}
         </button>

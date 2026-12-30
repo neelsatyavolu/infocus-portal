@@ -13,6 +13,7 @@ import { WordCount } from "@/components/applications/word-count";
 import type { PickList } from "@/src/lib/applications/config";
 import { MAX_PICK_REASON_WORDS, ordinal, pickReasonProblems, picksProblems, type Picks } from "@/src/lib/applications/desk";
 import { cn } from "@/src/lib/utils";
+import { Appear } from "@/components/public-entry/motion";
 
 type Applicant = { id: string; name: string; isMock: boolean; ai: { place: number; of: number } | null };
 
@@ -89,13 +90,13 @@ export function MyPicks({
       description={`Who you think should get each role: pick ${lists.map((list) => `${list.count} for ${list.label}`).join(" and ")}, with a short reason for each (up to ${MAX_PICK_REASON_WORDS} words). Picks don't decide anything on their own; they show up on the vote below once you submit, and you see everyone else's picks then.`}
       footer={
         <>
-          <span className="flex flex-wrap gap-3 font-mono tabular-nums">
+          <span className="flex flex-wrap gap-3">
             {lists.map((list) => (
               <span key={list.key} className={cn((picks[list.key]?.length ?? 0) >= list.count && "text-foreground")}>
                 {list.label} {picks[list.key]?.length ?? 0}/{list.count}
               </span>
             ))}
-            {problems[0] ? <span className="font-sans text-muted-foreground">{problems[0]}</span> : null}
+            {problems[0] ? <span className="text-muted-foreground">{problems[0]}</span> : null}
           </span>
           <span className="flex gap-2">
             {!submittedAt ? (
@@ -113,17 +114,17 @@ export function MyPicks({
       {applicants.length === 0 ? (
         <p className="text-sm text-muted-foreground">No submitted applications yet.</p>
       ) : (
-        <ul className="divide-y divide-border rounded-md border border-border">
+        <ul className="-my-2 divide-y divide-border">
           {applicants.map((applicant) => {
             const current = listOf(applicant.id);
             return (
-              <li key={applicant.id} className="grid gap-2 px-3 py-2.5 lg:grid-cols-[minmax(10rem,14rem)_minmax(0,1fr)] lg:items-center">
+              <li key={applicant.id} className="grid gap-x-4 gap-y-2 py-3 lg:grid-cols-[minmax(10rem,14rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[14rem_auto_minmax(0,1fr)]">
                 <div className="min-w-0">
                   <span className="flex items-center gap-2 truncate text-sm font-medium">
                     {applicant.name}
                     {applicant.isMock ? <StatusTag size="sm" tone="review">Mock</StatusTag> : null}
                   </span>
-                  {applicant.ai ? <span className="font-mono text-[12px] text-muted-foreground">AI {ordinal(applicant.ai.place)} of {applicant.ai.of}</span> : null}
+                  {applicant.ai ? <span className="text-[13px] text-muted-foreground">AI {ordinal(applicant.ai.place)} of {applicant.ai.of}</span> : null}
                 </div>
                 <SegmentedControl
                   size="sm"
@@ -134,14 +135,20 @@ export function MyPicks({
                     { value: "", label: "None" },
                     ...lists.map((list) => ({
                       value: list.key,
-                      label: list.label,
+                      label: (
+                        <>
+                          <span className="sm:hidden">{shortLabel(list.label)}</span>
+                          <span className="hidden sm:inline">{list.label}</span>
+                        </>
+                      ),
                       disabled: current !== list.key && (picks[list.key]?.length ?? 0) >= list.count
                     }))
                   ]}
                   className="w-fit max-w-full"
                 />
+                <Appear className="lg:col-start-2 xl:col-start-3">
                 {current ? (
-                  <div className="space-y-1 lg:col-start-2">
+                  <div className="space-y-1">
                     <Input
                       aria-label={`Why ${applicant.name} for ${lists.find((list) => list.key === current)?.label ?? ""}`}
                       aria-describedby={`pick-reason-${applicant.id}`}
@@ -152,11 +159,12 @@ export function MyPicks({
                         setReasons((all) => ({ ...all, [applicant.id]: event.target.value }));
                         setState("dirty");
                       }}
-                      className="h-8"
+                      className="h-control-sm"
                     />
                     <WordCount id={`pick-reason-${applicant.id}`} value={reasons[applicant.id] ?? ""} max={MAX_PICK_REASON_WORDS} />
                   </div>
                 ) : null}
+                </Appear>
               </li>
             );
           })}

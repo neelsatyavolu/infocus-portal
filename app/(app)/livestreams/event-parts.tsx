@@ -43,20 +43,20 @@ export function stop(event: MouseEvent) {
   event.stopPropagation();
 }
 
-/** Month and day number as a small square; the full date is read out for screen readers. */
+/** Month and day number on a small plane, solid on the day itself; the full date is read out for screen readers. */
 export function DateChip({ iso, now }: { iso: string; now: Date }) {
   const today = dayWord(iso, now) === "Today";
   return (
     <span
       className={cn(
-        "flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-md border leading-none",
-        today ? "border-[var(--brand-green)]/50 bg-[var(--brand-green)]/10" : "border-border"
+        "flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg leading-none",
+        today ? "bg-primary text-primary-foreground" : "bg-well text-foreground"
       )}
     >
-      <span aria-hidden className="text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+      <span aria-hidden className={cn("text-xs font-medium", !today && "text-muted-foreground")}>
         {formatMonth(iso)}
       </span>
-      <span aria-hidden className="mt-1 font-mono-broadcast text-[17px] font-medium tabular-nums text-foreground">
+      <span aria-hidden className="mt-1 text-[17px] font-semibold">
         {new Date(iso).getDate()}
       </span>
       <span className="sr-only">{formatDay(iso)}</span>
@@ -75,8 +75,8 @@ export function WhenText({ event, now }: { event: EventRow; now: Date }) {
   const start = `${dayWord(event.startsAt, now) ?? formatWeekday(event.startsAt)} · Starts ${formatTime(event.startsAt)}`;
   return (
     <span className="min-w-0">
-      <span className="block truncate text-sm font-medium tabular-nums text-foreground">{arrivalLabel(event)}</span>
-      <span className="block truncate text-xs tabular-nums text-muted-foreground" title={start}>
+      <span className="block truncate text-sm font-medium text-foreground">{arrivalLabel(event)}</span>
+      <span className="block truncate text-[13px] text-muted-foreground" title={start}>
         <DayWord iso={event.startsAt} now={now} /> · Starts {formatTime(event.startsAt)}
       </span>
     </span>
@@ -91,12 +91,12 @@ export function crewNames(event: EventRow) {
   return event.attendees.map(firstName).join(", ");
 }
 
-/** "2/4" in mono with the capacity tag (Scheduled livestreams). */
+/** "2/4" with the capacity tag (Scheduled livestreams). */
 export function CrewCount({ event, ctx }: { event: EventRow; ctx: EventContext }) {
   const tag = capacityTag(event, ctx.now, ctx.payload.canManage);
   return (
     <>
-      <span className="font-mono-broadcast text-[13px] tabular-nums text-foreground">
+      <span className="text-[13px] tabular-nums text-foreground">
         {event.attendeeCount}
         <span className="text-muted-foreground">/{event.capacity}</span>
       </span>
@@ -117,7 +117,7 @@ export function RequestsLink({ event, ctx, className }: { event: EventRow; ctx: 
         ctx.onOpenRequests(event);
       }}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-sm text-[13px] font-medium text-[var(--brand-green)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-10",
+        "inline-flex shrink-0 items-center rounded-sm text-[13px] font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11",
         className
       )}
     >
@@ -132,13 +132,13 @@ export function HoursValue({ event, userId }: { event: EventRow; userId: string 
     const mine = attendeeHours(event, userId) ?? 0;
     return (
       <span title={`Event default ${formatHours(event.hours ?? 0)} h`}>
-        <span className="block font-mono-broadcast text-[13px] tabular-nums text-foreground">{formatHours(mine)}</span>
-        <span className="block text-[11px] text-muted-foreground">yours</span>
+        <span className="block text-[13px] tabular-nums text-foreground">{formatHours(mine)}</span>
+        <span className="block text-xs text-muted-foreground">yours</span>
       </span>
     );
   }
   return (
-    <span className="font-mono-broadcast text-[13px] tabular-nums text-foreground">
+    <span className="text-[13px] tabular-nums text-foreground">
       {event.hours == null ? <span className="text-muted-foreground">—</span> : formatHours(event.hours)}
     </span>
   );
@@ -227,7 +227,7 @@ export function EventActions({
   const complete = payload.canManage && needsCompletion(event, now);
   const showEdit = payload.canManage && edit === "icon";
   if (!request && !complete && !showEdit) return null;
-  const height = size === "touch" ? "h-10 md:h-9" : "h-8";
+  const height = size === "touch" ? "h-control" : "h-control-sm";
   const requestLabel = denied ? "Request again" : "Sign up";
   const fold = request && complete && showEdit;
   return (

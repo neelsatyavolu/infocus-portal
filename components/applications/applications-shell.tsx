@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { buttonVariants } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useGlide } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 
 /**
@@ -22,6 +23,7 @@ export function ApplicationsShell({
   portalUrl: string;
   isReviewer: boolean;
 }) {
+  const tabsRef = useGlide<HTMLElement>();
   const pathname = usePathname() ?? "/applications";
   const onReview =
     pathname.startsWith("/applications/manage") ||
@@ -36,12 +38,12 @@ export function ApplicationsShell({
   return (
     <TooltipProvider delayDuration={300}>
       <div className="flex min-h-dvh flex-col bg-background text-foreground [--app-header-h:calc(3.5rem+env(safe-area-inset-top,0px))] print:bg-white print:text-black">
-        <header className="sticky top-0 z-40 shrink-0 border-b border-border bg-[var(--ink)] pt-[env(safe-area-inset-top)] print:hidden">
+        <header className="sticky top-0 z-40 shrink-0 bg-background pt-[env(safe-area-inset-top)] print:hidden">
           <div className="px-4 md:px-6">
             <div
               className={cn(
                 "mx-auto flex h-14 w-full min-w-0 items-center gap-3",
-                onReview ? "max-w-[100rem]" : "max-w-[80rem]",
+                onReview ? "max-w-[100rem]" : "max-w-[60rem]",
               )}
             >
               <div className="flex min-w-0 shrink-0 items-center gap-3">
@@ -51,35 +53,30 @@ export function ApplicationsShell({
                   height={48}
                   priority
                 />
-                <span aria-hidden className="h-5 w-px bg-border" />
-                <span className="text-[13px] font-semibold text-foreground">
+                <span className="text-sm font-medium text-muted-foreground max-[359px]:sr-only">
                   Applications
                 </span>
               </div>
               {tabs.length > 1 ? (
                 <nav
                   aria-label="Applications"
-                  className="ml-2 flex h-14 items-stretch gap-5 sm:ml-6"
+                  ref={tabsRef}
+                  className="glide flex items-center gap-0.5 sm:ml-4"
                 >
                   {tabs.map((tab) => (
                     <Link
                       key={tab.href}
                       href={tab.href as never}
                       aria-current={tab.active ? "page" : undefined}
+                      data-on={tab.active ? "" : undefined}
                       className={cn(
-                        "relative inline-flex items-center px-0.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                        "inline-flex h-control items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                         tab.active
-                          ? "font-medium text-foreground"
+                          ? "text-foreground"
                           : "text-muted-foreground hover:text-foreground",
                       )}
                     >
                       {tab.label}
-                      {tab.active ? (
-                        <span
-                          aria-hidden
-                          className="absolute inset-x-0 -bottom-px h-0.5 bg-[var(--brand-green)]"
-                        />
-                      ) : null}
                     </Link>
                   ))}
                 </nav>
@@ -89,7 +86,7 @@ export function ApplicationsShell({
                 href={portalUrl}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "ml-auto shrink-0 text-[13px] max-sm:h-10 max-sm:w-10 max-sm:px-0",
+                  "ml-auto shrink-0 text-[13px] max-sm:h-control max-sm:w-control max-sm:px-0",
                 )}
               >
                 <ArrowLeft aria-hidden />
@@ -101,12 +98,12 @@ export function ApplicationsShell({
         <main
           id="main"
           tabIndex={-1}
-          className="min-w-0 flex-1 px-4 pb-10 pt-4 outline-none md:px-6 md:pt-6 print:p-0"
+          className="min-w-0 flex-1 px-4 pb-12 pt-4 outline-none md:px-6 md:pt-8 print:p-0"
         >
           <div
             className={cn(
               "mx-auto w-full min-w-0",
-              onReview ? "max-w-[100rem]" : "max-w-[80rem]",
+              onReview ? "max-w-[100rem]" : "max-w-[60rem]",
             )}
           >
             {children}

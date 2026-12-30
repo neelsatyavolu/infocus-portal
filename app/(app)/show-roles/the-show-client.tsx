@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CalendarX2, MonitorPlay, Radio, RotateCw, Upload } from "lucide-react";
+import { CalendarX2, MonitorPlay, RotateCw, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Alert } from "@/components/kit/alert";
 import { BackLink } from "@/components/kit/button-group";
@@ -45,13 +45,6 @@ const ShowRolesGenerator = dynamic(() => import("@/src/show-roles/App"), {
 });
 
 const LOAD_FALLBACK = "Could not load the show.";
-
-const EYEBROW = (
-  <>
-    <Radio className="size-4" aria-hidden />
-    The Show
-  </>
-);
 
 type View = { key: string; overview: Overview };
 /** A failed load and the address it was for, so it only shows while that show is the one asked for. */
@@ -208,10 +201,7 @@ function OverviewBody({ initial }: { initial: View | null }) {
     if (loading) return <ShowSkeleton />;
     return (
       <div className="route-enter space-y-5">
-        <PageHeader
-          eyebrow={EYEBROW}
-          title={fallbackTitle(requestedDate)}
-        />
+        <PageHeader title={fallbackTitle(requestedDate)} />
         {loadError ? (
           <ErrorState
             size="page"
@@ -247,35 +237,22 @@ function OverviewBody({ initial }: { initial: View | null }) {
 
   return (
     <div className="@container route-enter space-y-6">
-      <div>
+      <div className="space-y-5">
         <div className={dimmed} inert={switching} aria-busy={switching || undefined}>
           <PageHeader
-            eyebrow={EYEBROW}
             status={showDay ? undefined : <StatusTag tone="warning">No show this day</StatusTag>}
             title={overview.label}
-            className="items-center py-6 md:px-8"
-            size="display"
-            description={
-              <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span>{whenLabel(daysOut, showDay)}</span>
-                {showDay && anchors ? <span className="border-l border-border pl-4">Anchors · {anchors}</span> : null}
-              </span>
-            }
+            description={[whenLabel(daysOut, showDay), showDay && anchors ? `Anchors ${anchors}` : ""].filter(Boolean).join(" · ")}
             actions={
               <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-10! max-sm:px-3"
-                  onClick={() => setUploadOpen(true)}
-                >
+                <Button type="button" variant="outline" className="max-sm:px-3" onClick={() => setUploadOpen(true)}>
                   <Upload aria-hidden />
                   Upload show
                 </Button>
                 {/* The one filled button, unless the roles check below is due. */}
                 <Link
                   href={overview.teleprompterHref as never}
-                  className={buttonVariants({ variant: confirmDue ? "outline" : "default", className: "h-10! max-sm:px-3" })}
+                  className={buttonVariants({ variant: confirmDue ? "outline" : "default", className: "max-sm:px-3" })}
                 >
                   <MonitorPlay aria-hidden />
                   {overview.teleprompterDocId ? "Open script" : "Create script"}
@@ -304,7 +281,7 @@ function OverviewBody({ initial }: { initial: View | null }) {
         </Alert>
       ) : null}
 
-      <div className={cn("space-y-6", dimmed)} inert={switching} aria-busy={switching || undefined}>
+      <div className={cn("space-y-4", dimmed)} inert={switching} aria-busy={switching || undefined}>
         {confirmDue ? (
           <ShowConfirmBanner
             busy={saving !== null}
@@ -319,15 +296,15 @@ function OverviewBody({ initial }: { initial: View | null }) {
           />
         ) : null}
 
-        <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)] @5xl:gap-8">
-          <div className="min-w-0 space-y-6">
+        <div className="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)]">
+          <div className="min-w-0 space-y-4">
             <ShowRolesPanel overview={overview} daysOut={daysOut} generatorLink={generatorLink} />
             <PackagesPanel
               packages={overview.packages}
               showSlots={daysOut >= 0 && showDay}
             />
           </div>
-          <div className="min-w-0 space-y-6">
+          <div className="min-w-0 space-y-4">
             <CastPanel
               overview={overview}
               saving={saving}
@@ -352,15 +329,13 @@ function OverviewBody({ initial }: { initial: View | null }) {
         </div>
       </div>
 
-      {uploadOpen ? (
-        <ShowUploadDialog
-          open={uploadOpen}
-          onOpenChange={setUploadOpen}
-          onScheduled={() => setEditRefresh((count) => count + 1)}
-          showDate={overview.date}
-          showLabel={overview.label}
-        />
-      ) : null}
+      <ShowUploadDialog
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        onScheduled={() => setEditRefresh((count) => count + 1)}
+        showDate={overview.date}
+        showLabel={overview.label}
+      />
     </div>
   );
 }

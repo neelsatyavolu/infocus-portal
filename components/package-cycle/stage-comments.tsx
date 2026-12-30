@@ -21,7 +21,7 @@ type StageCommentsProps = {
   className?: string;
   onPosted?: () => void;
   /**
-   * button (default): an h-9 outline "View feedback" / "Add feedback" button with an unread
+   * button (default): an outline "View feedback" / "Add feedback" button with an unread
    * count that opens the thread in a dialog. panel: the thread shown on the page as a card that
    * marks the stage read once it is on screen.
    */
@@ -114,7 +114,7 @@ function ClipComments(props: StageCommentsProps & { mediaItemId: string }) {
       <div className="flex min-h-8 items-center gap-2">
         <h3 className="text-base font-semibold text-foreground">Feedback on this clip</h3>
         {state.comments.length > 0 ? (
-          <span className="font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {state.comments.length}
           </span>
         ) : null}
@@ -144,7 +144,7 @@ function FeedbackButton(props: StageCommentsProps) {
       <Button
         type="button"
         variant="outline"
-        className={cn("h-9 shrink-0", props.className)}
+        className={cn("h-control shrink-0", props.className)}
         onClick={() => {
           setOpen(true);
           void load(true);

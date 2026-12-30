@@ -28,7 +28,7 @@ export function CutDownloadButton({
       type="button"
       variant={compact ? "ghost" : "outline"}
       size={compact ? "sm" : "default"}
-      className={cn("shrink-0 max-sm:h-10", className)}
+      className={cn("shrink-0 max-sm:h-11", className)}
       disabled={starting}
       aria-label={compact ? `Download version ${item.versionNumber}` : undefined}
       onClick={async () => {

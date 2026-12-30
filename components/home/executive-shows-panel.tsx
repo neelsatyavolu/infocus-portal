@@ -34,7 +34,7 @@ export function ExecutiveShowsPanel({ rows, className }: { rows: ShowDayRow[] | 
         <GridList
           aria-label="Upcoming show and PA days"
           columns={COLUMNS}
-          className="rounded-none border-0"
+          className="pb-2 md:[&>div]:px-6 md:[&_li>div]:px-6"
           header={[{ label: "Day" }, { label: "Type" }, { label: "On air" }, { label: "Packages" }, { label: "Missing", align: "end" }]}
         >
           {rows.map((row) => (
@@ -42,7 +42,7 @@ export function ExecutiveShowsPanel({ rows, className }: { rows: ShowDayRow[] | 
               <GridListCell label="Day">
                 <Link
                   href="/master-calendar"
-                  className="font-medium text-foreground hover:text-[var(--brand-green)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="font-medium text-foreground hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {row.dateLabel}
                 </Link>
@@ -65,7 +65,7 @@ export function ExecutiveShowsPanel({ rows, className }: { rows: ShowDayRow[] | 
                   row.packages.map((pkg, index) => (
                     <span key={pkg.id}>
                       {index > 0 ? ", " : null}
-                      <Link href="/publishing-queue" className="text-foreground hover:text-[var(--brand-green)]">
+                      <Link href="/publishing-queue" className="text-foreground hover:text-accent">
                         {pkg.title}
                       </Link>
                     </span>

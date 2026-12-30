@@ -166,9 +166,9 @@ describe("small formatters", () => {
   });
 
   it("names cycles with two digits and an optional focus", () => {
-    expect(cycleLabel(3)).toBe("Cycle 03");
-    expect(cycleLabel(5, " Sports ")).toBe("Cycle 02 · Sports");
-    expect(cycleLabel(1, "")).toBe("Cycle 01");
+    expect(cycleLabel(3)).toBe("Cycle 3");
+    expect(cycleLabel(5, " Sports ")).toBe("Cycle 2 · Sports");
+    expect(cycleLabel(1, "")).toBe("Cycle 1");
   });
 
   it("spells shortcuts per platform", () => {

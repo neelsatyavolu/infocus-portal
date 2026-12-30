@@ -38,10 +38,10 @@ function viewCopy(weights: GradeWeights): Record<GradeView, { title: string; des
     overview: {
       title: "Grades",
       // The band shows the Packages and Participation weights but not the portfolio's (its Other
-      // cell is livestream + portfolio), so the plate names all three.
-      description: `Packages ${weightLabel(weights.packages)} · participation ${weightLabel(
+      // cell is livestream + portfolio), so the line names all three.
+      description: `Packages ${weightLabel(weights.packages)} ·\u00a0participation ${weightLabel(
         weights.participation
-      )} · portfolio ${weightLabel(weights.portfolio)}. Ungraded work doesn't count until a producer marks it.`
+      )} ·\u00a0portfolio ${weightLabel(weights.portfolio)}. Ungraded work doesn't count until a producer marks it.`
     },
     gradebook: {
       title: "Gradebook",
@@ -101,6 +101,12 @@ export default function GradesClient({
 }) {
   const [data, setData] = useState<GradesMePayload | null>(initialData);
   const [loading, setLoading] = useState(initialData === null);
+  // A refresh of the page brings newer grades: show them in place of the ones it opened with.
+  const [openedWith, setOpenedWith] = useState(initialData);
+  if (initialData !== openedWith) {
+    setOpenedWith(initialData);
+    if (initialData) setData(initialData);
+  }
   const [message, setMessage] = useState<string | null>(null);
   const [view, setView] = useState<GradeView>(initialTab === "all" ? "gradebook" : "overview");
   const [weekIndex, setWeekIndex] = useState(initialWeekIndex);
@@ -231,7 +237,7 @@ export default function GradesClient({
             label: "Overview",
             icon: ChartNoAxesColumn,
             title: "Overview (1)",
-            // Only from Gradebook: on Overview the plate already says what's new.
+            // Only from Gradebook: on Overview the header already says what's new.
             dot: view === "gradebook" && changes.length > 0 ? "new" : undefined,
             dotLabel: "New since your last visit"
           },
@@ -241,11 +247,10 @@ export default function GradesClient({
 
       <div className="min-w-0 space-y-6">
         <PageHeader
-          className="items-center py-6 md:px-8"
-          eyebrow={semesterLabel ? `Grades · ${semesterLabel}` : "Grades"}
+          eyebrow={semesterLabel}
           status={
             showNew ? (
-              <StatusTag tone="success" dot title="New since your last visit">
+              <StatusTag tone="review" title="New since your last visit">
                 {changes.length} new
               </StatusTag>
             ) : null

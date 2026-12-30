@@ -37,11 +37,11 @@ export function useRunModeModule() {
 }
 
 const PANEL_BUTTON_CLASS =
-  "inline-flex h-9 items-center rounded-md border border-[#2B302B] px-4 text-sm font-medium text-[#DCE2DE] transition-colors hover:bg-[#252925] hover:text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BB36E]";
+  "inline-flex h-control items-center rounded-md bg-[#232723] px-4 text-sm font-medium text-soft-white transition-colors hover:bg-[#2D322D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BB36E]";
 
 /**
  * What shows while run mode's code is still loading (or failed to load): the same dark stage and
- * light bar, with Exit and Esc always working.
+ * bar, with Exit and Esc always working.
  */
 export function RunModeLoading({ failed, onRetry, onClose }: { failed: boolean; onRetry: () => void; onClose: () => void }) {
   useEffect(() => {
@@ -67,7 +67,7 @@ export function RunModeLoading({ failed, onRetry, onClose }: { failed: boolean; 
           <div role="alert" className="max-w-sm space-y-4 text-center">
             <div className="space-y-1.5">
               <p className="text-base font-semibold">Couldn&apos;t open run mode</p>
-              <p className="text-sm text-[#DCE2DE]">Check the connection and try again. If it keeps failing, reload the page.</p>
+              <p className="text-sm text-[#C3CAC5]">Check the connection and try again. If it keeps failing, reload the page.</p>
             </div>
             <div className="flex justify-center gap-2">
               <button type="button" className={PANEL_BUTTON_CLASS} onClick={onRetry}>

@@ -7,12 +7,12 @@ import { cn } from "@/src/lib/utils";
 const STYLE = {
   /** Inside a line of text (card footers, header lines); a larger hit area on touch screens. */
   inline: cn(
-    "inline-flex items-center gap-0.5 rounded-sm font-medium text-[var(--brand-green)] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "inline-flex items-center gap-0.5 rounded-sm font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     COARSE_HIT_AREA
   ),
-  /** A standalone link (panel links): a row control's height, 40px on phones and touch screens. */
+  /** A standalone link (panel links): a row control's height. */
   link: cn(
-    "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-[var(--brand-green)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     ROW_CONTROL
   ),
   /** An outline button (toolbars). */

@@ -34,12 +34,12 @@ import { useBrainstormEdits } from "./use-brainstorm-edits";
 import { cachedPayload, useBrainstorming, type InitialBrainstorming } from "./use-brainstorming";
 
 /** One 40px row on phones: each header action carries it (PageHeader holds children to h-9). */
-const TOUCH = "max-sm:h-10";
+const TOUCH = "max-sm:h-11";
 
 /**
  * /brainstorming: a student package's turn-in (three proofs of contact and the brainstorm Google
  * Doc), under the shell's stage bar. It reads like the other stage pages: the header plate
- * ("Cycle 03 · Brainstorming" with the status tag, the topic, members and producer, Refresh),
+ * ("Cycle 3 · Brainstorming" with the status tag, the topic, members and producer, Refresh),
  * then the materials beside the rail (Where it stands, Feedback). Without a package the header
  * names the cycle and the page and keeps the instruction line. A viewer on several packages
  * picks one with tabs (remembered); the header follows the chosen one. Review stays on Groups.
@@ -107,7 +107,7 @@ export default function BrainstormingClient({ initial }: { initial?: InitialBrai
   );
 
   const loading = state === "loading";
-  // Like the sibling stage pages: "Cycle 03 · Brainstorming" over the topic, then the people.
+  // Like the sibling stage pages: "Cycle 3 · Brainstorming" over the topic, then the people.
   let eyebrow: ReactNode;
   let description: ReactNode;
   if (active) {
@@ -142,7 +142,7 @@ export default function BrainstormingClient({ initial }: { initial?: InitialBrai
     );
   } else if (packages.length === 0) {
     body = (
-      <div className="rounded-md border border-border bg-card">
+      <div className="rounded-xl bg-card">
         {canApprove ? (
           <EmptyState
             size="page"
@@ -201,9 +201,9 @@ export default function BrainstormingClient({ initial }: { initial?: InitialBrai
 
   return (
     // lg:pb-18 keeps the last card clear of the ✱ launcher, as on the other stage pages.
-    <div className="route-enter space-y-5 lg:pb-18">
+    <div className="route-enter space-y-6 lg:pb-18">
       {/*
-        The StudentStageHeader plate of the other stage pages, as one PageHeader in every state,
+        The StudentStageHeader of the other stage pages, as one PageHeader in every state,
         so the picker is never remounted (it keeps focus through a cycle switch). While this
         cycle loads it is all placeholder, so no stand-in title shows before the topic.
       */}

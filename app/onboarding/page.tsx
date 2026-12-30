@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/src/lib/utils";
 import { ChannelCard, ChannelGrid, type CategoryKey, type ChannelKey } from "./channel-cards";
 import { OnboardingSkeleton } from "./onboarding-skeleton";
+import { Appear } from "@/components/public-entry/motion";
 
 type NotificationChannelState = {
   emailEnabled: boolean;
@@ -200,8 +201,7 @@ export default function OnboardingPage() {
     <PublicFrame width="reading" aside={email ? <span className="max-sm:hidden">Signed in as {email}</span> : undefined}>
       <PageHeader
         size="display"
-        className="items-center py-6 md:px-8"
-        eyebrow="First sign-in"
+        className="pt-4"
         title="Welcome to InFocus Portal"
         description="Choose a nickname and how you want to be notified. You can change both later in Settings."
       />
@@ -210,6 +210,7 @@ export default function OnboardingPage() {
         <OnboardingSkeleton />
       ) : (
         <form className="space-y-8" onSubmit={handleSubmit}>
+          <Appear gap={8}>
           {loadError ? (
             <Alert
               tone="danger"
@@ -232,6 +233,7 @@ export default function OnboardingPage() {
                 : "You can still finish with the choices below."}
             </Alert>
           ) : null}
+          </Appear>
 
           <section aria-labelledby="onboarding-profile" className="space-y-3">
             <SectionHeader id="onboarding-profile" title="Profile" description="Choose the name your team will see." />
@@ -297,7 +299,7 @@ export default function OnboardingPage() {
                 onCategoryChange={(category, checked) => updateCategoryPreference("browser", category, checked)}
               >
                 <div className="space-y-1.5">
-                  <p className="text-sm leading-snug text-[var(--ink-text)]">Pop-up notifications on the devices you use.</p>
+                  <p className="text-sm leading-snug text-subtle">Pop-up notifications on the devices you use.</p>
                   <p className="text-[13px] leading-snug text-muted-foreground">
                     This saves your choice. Turn it on for each device in Settings after you finish.
                   </p>
@@ -306,10 +308,10 @@ export default function OnboardingPage() {
             </ChannelGrid>
           </section>
 
-          {submitError ? <Alert tone="danger" className="md:px-6">{submitError}</Alert> : null}
+          <Appear gap={8}>{submitError ? <Alert tone="danger" className="md:px-6">{submitError}</Alert> : null}</Appear>
 
           {/* Sticky (not fixed) on phones so the keyboard never covers a field; inline from md. */}
-          <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:static md:mx-0 md:border-t-0 md:bg-transparent md:p-0">
+          <div className="sticky bottom-0 z-10 -mx-5 bg-background px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:static md:mx-0 md:bg-transparent md:p-0">
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-end md:gap-4">
               {submitHint ? <p className="min-w-0 text-[13px] text-muted-foreground md:mr-auto">{submitHint}</p> : null}
               <Button type="submit" disabled={!canSubmit || saving} className={cn(ENTRY_CONTROL, "w-full md:w-auto")}>

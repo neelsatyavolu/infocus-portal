@@ -66,7 +66,7 @@ export function CycleTotalField({
       <span
         className={cn(
           "grid w-12 place-items-center font-mono-broadcast text-[13px] font-medium tabular-nums text-foreground",
-          size === "touch" ? "h-10" : "h-8"
+          size === "touch" ? "h-field" : "h-8"
         )}
       >
         {entry.totalPoints}
@@ -137,7 +137,7 @@ export function LivestreamField({
   return (
     <span className="inline-flex items-center gap-1.5">
       <span
-        className="whitespace-nowrap font-mono-broadcast text-[11px] tabular-nums text-muted-foreground"
+        className="whitespace-nowrap text-xs text-muted-foreground"
         title={`${row.livestreamHours}/${requiredHours} hours completed`}
       >
         {row.livestreamHours}/{requiredHours} hrs
@@ -193,7 +193,7 @@ export function ExtraField({
         value={adjustments.extraMax}
         inputMode="numeric"
         onChange={(event) => update({ extraMax: clampNonNegative(event.target.value) })}
-        className={cn(MONO_FIELD, "w-10 shrink-0 px-1 text-center", size === "touch" ? "h-10 text-base md:text-[13px]" : "h-8")}
+        className={cn(MONO_FIELD, "w-10 shrink-0 px-1 text-center", size === "touch" ? "h-field text-base md:text-[13px]" : "h-8")}
         placeholder="0"
       />
     </span>

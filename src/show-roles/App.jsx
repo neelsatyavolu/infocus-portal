@@ -1,37 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertCircle,
-  Calendar,
-  CalendarPlus,
-  CheckCircle2,
-  CheckCheck,
-  Download,
-  FileUp,
-  History,
-  LoaderCircle,
-  Plus,
-  RefreshCcw,
-  RotateCcw,
-  Settings2,
-  Shield,
-  Sparkles,
-  Star,
-  Trash2,
-  Users,
-  Wand2,
-} from "lucide-react";
+import { Wand2 } from "lucide-react";
+import { toast } from "sonner";
 
+import { GeneratorAppSkeleton } from "@/app/(app)/show-roles/show-skeleton";
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AnchorRequests } from "./components/anchor-requests";
 import { EditRolesDialog } from "./components/edit-roles-dialog";
-import { Alert, AlertDescription, AlertTitle } from "./components/ui/alert";
-import { Button } from "./components/ui/button";
-import { Button as ShadButton } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
-import { CustomDropdown } from "./components/ui/custom-dropdown";
-import { Input } from "./components/ui/input";
-import { Modal } from "./components/ui/simple-modal";
+import { AnchorHistoryDialog, ManualPickDialog, NewShowDialog } from "./components/generator-dialogs";
+import { MemberPool } from "./components/member-pool";
+import { RoleList } from "./components/role-list";
+import { ShowCard } from "./components/show-card";
 import { DEFAULT_SHOW_ROLES_CONFIG, backupRoleNames } from "./lib/constants";
 import {
   emptyShow,
@@ -61,8 +43,6 @@ import {
 /** How often a visible tab checks for other people's show-role edits. */
 const HISTORY_POLL_MS = 20_000;
 
-const PALETTE = ["av-green", "av-red", "av-blue", "av-purple", "av-gray"];
-
 function showSortDesc(a, b) {
   return b.date.localeCompare(a.date);
 }
@@ -84,22 +64,6 @@ function normalizeAnchors(anchorA, anchorB) {
   return unique;
 }
 
-function initials(name) {
-  if (!name) return "??";
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
-function statusBadge(status) {
-  if (status === "confirmed") return { label: "● Confirmed", cls: "status-approved" };
-  if (status === "pending") return { label: "◐ Pending", cls: "status-warn" };
-  return { label: "○ Unassigned", cls: "status-neutral" };
-}
-
 function diffInDays(targetStr) {
   if (!targetStr) return null;
   const target = parseDate(targetStr);
@@ -116,16 +80,8 @@ function showDayMeta(dateStr) {
   if (days === null) return null;
   if (days === 0) return { kind: "live", label: "Live today" };
   if (days > 0)
-    return { kind: "live", label: `Live in ${days} day${days === 1 ? "" : "s"}` };
+    return { kind: "upcoming", label: `Live in ${days} day${days === 1 ? "" : "s"}` };
   return { kind: "past", label: `Aired ${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"} ago` };
-}
-
-function shortMonth(date) {
-  return date?.toLocaleDateString("en-US", { month: "short" }) ?? "";
-}
-
-function dayOfWeek(date) {
-  return date?.toLocaleDateString("en-US", { weekday: "short" }) ?? "";
 }
 
 export default function App() {
@@ -139,14 +95,13 @@ export default function App() {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const [notice, setNotice] = useState(null);
-  const noticeTimeoutRef = useRef(null);
-
   const [manualRole, setManualRole] = useState("");
   const [manualOpen, setManualOpen] = useState(false);
 
   const [newShowOpen, setNewShowOpen] = useState(false);
   const [newShowDate, setNewShowDate] = useState("");
+  const [newShowProblem, setNewShowProblem] = useState(null);
+  const [clearOpen, setClearOpen] = useState(false);
 
   const [members, setMembers] = useState([]);
   const [randomExempt, setRandomExempt] = useState([]);
@@ -181,12 +136,8 @@ export default function App() {
   );
 
   const setFlash = useCallback((variant, title, description) => {
-    if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
-    setNotice({ variant, title, description });
-    noticeTimeoutRef.current = setTimeout(() => {
-      setNotice(null);
-      noticeTimeoutRef.current = null;
-    }, 5000);
+    if (variant === "error") toast.error(title, { description });
+    else toast.success(description);
   }, []);
 
   const persistHistory = useCallback(
@@ -314,7 +265,6 @@ export default function App() {
     hydrateSession();
     return () => {
       cancelled = true;
-      if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
     };
     // Both loaders are stable (useCallback over stable deps), so this still runs once.
   }, [loadAppData, loadNonAnchorList]);
@@ -442,7 +392,6 @@ export default function App() {
         draft.confirmed[manualRole] = false;
       }, existingRole ? `${person} swapped into ${manualRole}.` : `${person} assigned to ${manualRole}.`);
       setManualOpen(false);
-      setManualRole("");
     } catch {
       // persist layer surfaced error
     }
@@ -481,19 +430,19 @@ export default function App() {
   async function handleCreateNewShow() {
     const todayStr = formatDate(new Date());
     if (!newShowDate) {
-      setFlash("error", "Date required", "Select a date for the new show.");
+      setNewShowProblem("Select a date for the new show.");
       return;
     }
     if (newShowDate < todayStr) {
-      setFlash("error", "Invalid date", "Choose today or a future date.");
+      setNewShowProblem("Choose today or a future date.");
       return;
     }
     if (!isShowDay(newShowDate)) {
-      setFlash("error", "Invalid show day", "Shows can only be created for a Wednesday or Friday school day.");
+      setNewShowProblem("Shows can only be created for a Wednesday or Friday school day.");
       return;
     }
     if (getShowByDate(history, newShowDate)) {
-      setFlash("error", "Already exists", "A show already exists for that date.");
+      setNewShowProblem("A show already exists for that date.");
       return;
     }
     try {
@@ -506,6 +455,12 @@ export default function App() {
     } catch {
       // persist layer surfaced error
     }
+  }
+
+  function openNewShow() {
+    setNewShowDate(formatDate(nextShowDate(parseDate(currentShowDate || formatDate(new Date())))));
+    setNewShowProblem(null);
+    setNewShowOpen(true);
   }
 
   async function handleClearHistory() {
@@ -636,672 +591,143 @@ export default function App() {
     return map;
   }, [activeShow, anchor1, anchor2, visibleRoles]);
 
-  const activeDateObj = activeDate ? parseDate(activeDate) : null;
   const showStatus = showDayMeta(activeDate);
   const filledRoles = ROLES.filter((role) => Boolean(activeShow.assignments?.[role])).length;
   const confirmedCount = ROLES.filter((role) => Boolean(activeShow.confirmed?.[role])).length;
-  const confirmPct = ROLES.length ? (confirmedCount / ROLES.length) * 100 : 0;
+  const roleRows = [...ROLES, ...BACKUP_ROLES].map((role) => {
+    const assignee = activeShow.assignments?.[role] ?? "";
+    return {
+      role,
+      assignee,
+      confirmed: Boolean(activeShow.confirmed?.[role]),
+      recency: pool.assigned.find((entry) => entry.name === assignee)?.recency,
+    };
+  });
 
-  if (!sessionReady) {
-    return (
-      <div className="route-enter flex min-h-[60vh] items-center justify-center">
-        <Card className="w-full max-w-md">
-          <CardContent className="flex items-center justify-center gap-3 p-8 text-sm text-muted-foreground">
-            <LoaderCircle className="h-4 w-4 animate-spin" />
-            Checking session
-          </CardContent>
-        </Card>
-      </div>
-    );
+  // The first load has nothing to show yet; later refreshes keep the page as it is.
+  if (!sessionReady || (authenticated && loadingHistory && !history.shows.length)) {
+    return <GeneratorAppSkeleton />;
   }
 
   if (!authenticated) {
     return (
-      <div className="route-enter flex min-h-[60vh] items-center justify-center">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <div className="mb-2 flex items-center gap-2 text-primary">
-              <Shield className="h-5 w-5" />
-              <span className="text-xs uppercase tracking-[0.22em]">Secure Access</span>
-            </div>
-            <CardTitle>InFocus Show Roles Generator</CardTitle>
-            <CardDescription>Sign in to access assignments and scheduling data.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button
-              className="w-full rounded-xl font-semibold"
-              type="button"
-              onClick={() => window.location.assign("/sign-in?returnTo=%2Fshow-roles")}
-            >
-              Sign in with Google
-            </Button>
-            {notice ? (
-              <Alert variant={notice.variant === "error" ? "destructive" : "default"} className="mt-4 border-primary/20">
-                {notice.variant === "error" ? <AlertCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-                <AlertTitle>{notice.title}</AlertTitle>
-                <AlertDescription>{notice.description}</AlertDescription>
-              </Alert>
-            ) : null}
-          </CardContent>
-        </Card>
-      </div>
+      <section className="route-enter w-full max-w-md space-y-5 rounded-xl bg-card p-6">
+        <div className="space-y-1.5">
+          <h1 className="text-xl font-semibold leading-snug">Sign in to use the generator</h1>
+          <p className="text-sm text-muted-foreground">It reads this year&apos;s assignments and schedule.</p>
+        </div>
+        <Button
+          className="w-full"
+          type="button"
+          onClick={() => window.location.assign("/sign-in?returnTo=%2Fshow-roles")}
+        >
+          Sign in with Google
+        </Button>
+      </section>
     );
   }
 
   return (
-    <div className="route-enter mx-auto w-full max-w-[1320px] space-y-4">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 md:px-7 md:py-6">
-        <div
-          className="pointer-events-none absolute -right-12 -top-32 h-[380px] w-[380px] rounded-full opacity-90"
-          style={{ background: "radial-gradient(circle, rgba(43,179,110,0.18) 0%, transparent 60%)" }}
-        />
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="eyebrow flex items-center gap-1.5">
-              <Sparkles className="h-3 w-3" />
-              Spring &apos;26 · Show Day
-            </div>
-            <h1 className="display-md mt-2 text-foreground">Show Roles Generator</h1>
-            <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-              Auto-rotate crew roles per broadcast. Anchors come from the master calendar. Show days are{" "}
-              <strong className="text-foreground">Wednesday &amp; Friday</strong>.
-            </p>
-          </div>
-          <div className="relative flex items-center gap-2">
-            <ShadButton
-              type="button"
-              onClick={handleGenerateAssignments}
-              disabled={saving || loadingHistory || !activeDate || members.length === 0}
-            >
-              <Wand2 className="mr-2 h-4 w-4" />
-              Generate Roles
-            </ShadButton>
-          </div>
-        </div>
-      </section>
-
-      {notice ? (
-        <Alert variant={notice.variant === "error" ? "destructive" : "default"}>
-          {notice.variant === "error" ? <AlertCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-          <AlertTitle>{notice.title}</AlertTitle>
-          <AlertDescription>{notice.description}</AlertDescription>
-        </Alert>
-      ) : null}
+    <div className="route-enter space-y-6">
+      <PageHeader
+        title="Show Roles Generator"
+        description="Rotates crew roles for each show. Anchors come from the Master Calendar."
+        actions={
+          <Button
+            type="button"
+            onClick={handleGenerateAssignments}
+            disabled={saving || loadingHistory || !activeDate || members.length === 0}
+          >
+            <Wand2 />
+            Generate roles
+          </Button>
+        }
+      />
 
       {activeDate ? <AnchorRequests showDate={activeDate} /> : null}
 
-      {/* Layout: main + member pool sidebar */}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        {/* Main column */}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-4">
-          <section className="overflow-hidden rounded-2xl border border-border bg-card">
-            {/* Card head */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
-              <h2 className="font-display text-[22px] italic font-bold uppercase leading-none tracking-tight text-foreground">
-                {showStatus?.kind === "past" ? "Past Show" : "Active Show"}
-              </h2>
-              <div className="flex items-center gap-2 font-mono-broadcast text-[11px] text-muted-foreground">
-                <span className="rounded-full border border-border bg-[var(--ink)] px-2.5 py-0.5 text-foreground">
-                  Show #{history.shows.filter((show) => show.date <= activeDate).length}
-                </span>
-                <span>{filledRoles}/{ROLES.length} filled</span>
-              </div>
-            </div>
-
-            {/* Show strip: date tile + show tabs */}
-            <div className="grid grid-cols-1 items-center gap-4 border-b border-border bg-[var(--ink)] px-5 py-4 md:grid-cols-[auto_1fr_auto]">
-              <div className="flex items-center gap-3.5">
-                <div className="w-[64px] flex-shrink-0 rounded-xl border border-border bg-[var(--ink-2)] py-2 text-center">
-                  <div className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--brand-green)]">
-                    {activeDateObj ? dayOfWeek(activeDateObj) : "—"}
-                  </div>
-                  <div className="mt-0.5 font-display italic text-[28px] font-extrabold leading-none text-foreground">
-                    {activeDateObj ? String(activeDateObj.getDate()).padStart(2, "0") : "—"}
-                  </div>
-                  <div className="mt-0.5 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
-                    {activeDateObj ? shortMonth(activeDateObj) : ""}
-                  </div>
-                </div>
-                <div>
-                  <div className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                    Broadcast Date
-                  </div>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[15px] font-semibold text-foreground">
-                    {activeDateObj ? formatReadableDate(activeDateObj) : "—"}
-                    {showStatus ? (
-                      <span
-                        className={
-                          showStatus.kind === "live"
-                            ? "inline-flex items-center gap-1.5 rounded-full border border-[rgb(238,58,42,0.3)] bg-[rgb(238,58,42,0.12)] px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand-red)]"
-                            : "inline-flex items-center gap-1.5 rounded-full border border-[rgb(242,165,22,0.3)] bg-[rgb(242,165,22,0.12)] px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand-amber)]"
-                        }
-                      >
-                        {showStatus.kind === "live" ? <span className="rec-dot" /> : null}
-                        {showStatus.label}
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-              <div />
-              {/* Show tabs */}
-              <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-[var(--ink)] p-1">
-                <CustomDropdown
-                  ariaLabel="View show, including past shows"
-                  value={activeDate}
-                  options={sortedShows.map((show) => ({
-                    value: show.date,
-                    label: formatReadableDate(parseDate(show.date)),
-                    hint: show.date === currentShowDate ? "Current" : undefined,
-                  }))}
-                  onChange={setViewDate}
-                  disabled={loadingHistory || saving}
-                  className="w-full"
-                  buttonClassName="h-8 text-xs"
-                  placeholder="View past shows"
-                />
-                {sortedShows.slice(0, 4).reverse().map((show) => {
-                  const dateObj = parseDate(show.date);
-                  const isOn = show.date === activeDate;
-                  return (
-                    <button
-                      key={show.date}
-                      type="button"
-                      onClick={() => setViewDate(show.date)}
-                      className={
-                        isOn
-                          ? "rounded-md border border-border bg-[var(--ink-2)] px-3 py-1.5 text-xs font-semibold text-foreground"
-                          : "rounded-md border border-transparent px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
-                      }
-                    >
-                      {dateObj?.toLocaleDateString("en-US", { month: "short", day: "numeric" }) ?? show.date}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNewShowDate(formatDate(nextShowDate(parseDate(currentShowDate || formatDate(new Date())))));
-                    setNewShowOpen(true);
-                  }}
-                  className="rounded-md border border-transparent px-2.5 py-1.5 text-xs font-semibold text-[var(--brand-amber)] hover:bg-[rgb(242,165,22,0.10)]"
-                >
-                  + New
-                </button>
-              </div>
-            </div>
-
-            {/* Anchors row */}
-            <div className="grid grid-cols-1 gap-3 border-b border-border px-5 py-4 md:grid-cols-2">
-              {[0, 1].map((slot) => {
-                const value = slot === 0 ? anchor1 : anchor2;
-                const av = PALETTE[(slot + 2) % PALETTE.length];
-                return (
-                  <div key={slot} className="flex items-center gap-3 rounded-xl border border-border bg-[var(--ink)] p-3.5">
-                    <div className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg border border-border bg-[var(--ink-2)] font-display text-[14px] italic font-extrabold text-[var(--brand-green)]">
-                      A{slot + 1}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--ink-5)]">
-                        Anchor {slot + 1}
-                      </div>
-                      <div className="mt-1 flex items-center gap-2.5">
-                        {value ? (
-                          <div className={`grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold ${av}`}>
-                            {initials(value)}
-                          </div>
-                        ) : null}
-                        <div className="min-w-0 flex-1">
-                          <CustomDropdown
-                            ariaLabel={`Anchor ${slot + 1}`}
-                            value={value || "none"}
-                            options={anchorOptions}
-                            onChange={(next) => handleAnchorChange(slot, next === "none" ? "" : next)}
-                            buttonClassName="h-8 text-sm"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
-              <button
-                type="button"
-                onClick={handleConfirmAll}
-                disabled={saving || loadingHistory}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[rgb(43,179,110,0.30)] bg-[rgb(43,179,110,0.10)] px-3 text-xs font-semibold text-[var(--brand-green)] transition hover:bg-[rgb(43,179,110,0.18)] disabled:opacity-50"
-              >
-                <CheckCheck className="h-3.5 w-3.5" />
-                Confirm All
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewShowDate(formatDate(nextShowDate(parseDate(currentShowDate || formatDate(new Date())))));
-                  setNewShowOpen(true);
-                }}
-                disabled={saving || loadingHistory}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[rgb(242,165,22,0.30)] bg-[rgb(242,165,22,0.12)] px-3 text-xs font-semibold text-[var(--brand-amber)] transition hover:bg-[rgb(242,165,22,0.20)] disabled:opacity-50"
-              >
-                <CalendarPlus className="h-3.5 w-3.5" />
-                New Show
-              </button>
-              <button
-                type="button"
-                onClick={() => setAnchorHistoryOpen(true)}
-                disabled={loadingHistory}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-[var(--ink)] px-3 text-xs font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
-              >
-                <History className="h-3.5 w-3.5" />
-                Anchor History
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditRolesOpen(true)}
-                disabled={loadingHistory}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-[var(--ink)] px-3 text-xs font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
-              >
-                <Settings2 className="h-3.5 w-3.5" />
-                Edit Roles
-              </button>
-              <div className="flex-1" />
-              <button
-                type="button"
-                onClick={loadAppData}
-                disabled={loadingHistory || saving}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-[var(--ink)] px-3 text-xs font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
-              >
-                <RefreshCcw className={`h-3.5 w-3.5 ${loadingHistory ? "animate-spin" : ""}`} />
-                Refresh
-              </button>
-              <button
-                type="button"
-                onClick={handleImportClick}
-                disabled={saving || loadingHistory}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-[var(--ink)] px-3 text-xs font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
-              >
-                <FileUp className="h-3.5 w-3.5" />
-                Import JSON
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadBackup}
-                disabled={loadingHistory}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-[var(--ink)] px-3 text-xs font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Backup
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const ok = window.confirm(
-                    "Clear all saved shows and keep only the current show slot? This cannot be undone.",
-                  );
-                  if (ok) handleClearHistory();
-                }}
-                disabled={saving || loadingHistory}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-[var(--ink)] px-3 text-xs font-semibold text-muted-foreground transition hover:text-[var(--brand-red)] disabled:opacity-50"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                Clear History
-              </button>
-            </div>
-
-            {/* Roles section */}
-            <div className="px-5 py-5">
-              <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-                <h3 className="font-display text-[22px] italic font-bold uppercase leading-none tracking-tight text-foreground">
-                  Role Assignments
-                </h3>
-                <div className="flex items-center gap-3 font-mono-broadcast text-[11px] text-muted-foreground">
-                  <span>
-                    <strong className="text-[var(--brand-green)]">{confirmedCount}</strong> / {ROLES.length} confirmed
-                  </span>
-                  <div className="h-1.5 w-32 overflow-hidden rounded-full bg-[var(--ink-2)]">
-                    <div className="h-full bg-[var(--brand-green)] transition-all" style={{ width: `${confirmPct}%` }} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {[...ROLES, ...BACKUP_ROLES].map((role, index) => {
-                  const isBackup = BACKUP_ROLES.includes(role);
-                  const assignee = activeShow.assignments?.[role];
-                  const confirmed = Boolean(activeShow.confirmed?.[role]);
-                  const status = !assignee ? "empty" : confirmed ? "confirmed" : "pending";
-                  const badge = statusBadge(status);
-                  const av = PALETTE[index % PALETTE.length];
-                  const recency = pool.assigned.find((entry) => entry.name === assignee)?.recency;
-                  const lastLabel =
-                    typeof recency === "number" && recency > 0 && recency < 25
-                      ? `${recency} show${recency === 1 ? "" : "s"} ago`
-                      : assignee
-                        ? "First time"
-                        : "";
-
-                  const cardCls = [
-                    "relative flex flex-col gap-3 rounded-xl border bg-[var(--ink)] p-4 transition",
-                    status === "confirmed"
-                      ? "border-[rgb(43,179,110,0.40)] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-xl before:bg-[var(--brand-green)] before:content-['']"
-                      : status === "empty"
-                        ? "border-dashed border-[var(--ink-3)]"
-                        : "border-border hover:border-[var(--ink-4)]",
-                    isBackup ? "border-dashed" : "",
-                  ].join(" ");
-
-                  return (
-                    <article key={role} className={cardCls}>
-                      <div className="flex items-center justify-between">
-                        <span className="font-display text-[13px] italic font-extrabold tracking-wide text-[var(--ink-5)]">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className={`status-pill ${badge.cls}`}>{badge.label}</span>
-                      </div>
-                      <h4 className="font-display text-[20px] italic font-bold uppercase leading-none tracking-tight text-foreground">
-                        {role}
-                      </h4>
-                      {assignee ? (
-                        <div className="flex items-center gap-2.5 rounded-lg bg-[var(--ink-2)] p-2.5">
-                          <div className={`grid h-8 w-8 place-items-center rounded-full text-[12px] font-bold ${av}`}>
-                            {initials(assignee)}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-sm font-semibold text-foreground">{assignee}</div>
-                          </div>
-                          <div className="font-mono-broadcast text-[10px] text-[var(--ink-5)]">
-                            {lastLabel || "Assigned"}
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="rounded-lg border border-dashed border-[var(--ink-3)] bg-[var(--ink-2)] px-3 py-3 text-center text-xs text-[var(--ink-5)]">
-                          No member assigned yet
-                        </div>
-                      )}
-                      <div className="flex gap-1.5">
-                        {assignee ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={saving}
-                              onClick={() => handleRepick(role)}
-                              className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-[rgb(242,165,22,0.30)] bg-[rgb(242,165,22,0.10)] px-2 py-1.5 text-[11px] font-semibold text-[var(--brand-amber)] transition hover:bg-[rgb(242,165,22,0.20)] disabled:opacity-50"
-                            >
-                              <RotateCcw className="h-3 w-3" />
-                              Re-pick
-                            </button>
-                            <button
-                              type="button"
-                              disabled={saving}
-                              onClick={() => {
-                                setManualRole(role);
-                                setManualOpen(true);
-                              }}
-                              className="flex-1 rounded-md border border-border bg-[var(--ink-2)] px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:border-[var(--ink-4)] hover:text-foreground disabled:opacity-50"
-                            >
-                              Manual
-                            </button>
-                            <button
-                              type="button"
-                              disabled={saving}
-                              onClick={() => handleToggleConfirm(role)}
-                              className={
-                                confirmed
-                                  ? "flex-1 rounded-md border border-[rgb(242,165,22,0.25)] bg-[var(--ink-2)] px-2 py-1.5 text-[11px] font-semibold text-[var(--brand-amber)] hover:border-[rgb(242,165,22,0.4)] disabled:opacity-50"
-                                  : "flex-1 rounded-md border border-[rgb(43,179,110,0.30)] bg-[rgb(43,179,110,0.10)] px-2 py-1.5 text-[11px] font-semibold text-[var(--brand-green)] hover:bg-[rgb(43,179,110,0.20)] disabled:opacity-50"
-                              }
-                            >
-                              {confirmed ? "Unconfirm" : "✓ Confirm"}
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={saving}
-                            onClick={() => {
-                              setManualRole(role);
-                              setManualOpen(true);
-                            }}
-                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-border bg-[var(--ink-2)] px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:border-[var(--ink-4)] hover:text-foreground disabled:opacity-50"
-                          >
-                            <Plus className="h-3 w-3" />
-                            Pick member
-                          </button>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
+          <ShowCard
+            date={activeDate}
+            currentDate={currentShowDate}
+            shows={sortedShows}
+            status={showStatus}
+            filled={filledRoles}
+            roleCount={ROLES.length}
+            anchors={[anchor1, anchor2]}
+            anchorOptions={anchorOptions}
+            saving={saving}
+            loading={loadingHistory}
+            onView={setViewDate}
+            onAnchorChange={handleAnchorChange}
+            onNewShow={openNewShow}
+            onAnchorHistory={() => setAnchorHistoryOpen(true)}
+            onRefresh={loadAppData}
+            onImport={handleImportClick}
+            onBackup={handleDownloadBackup}
+            onClear={() => setClearOpen(true)}
+          />
+          <RoleList
+            roles={roleRows}
+            confirmedCount={confirmedCount}
+            roleCount={ROLES.length}
+            saving={saving}
+            loading={loadingHistory}
+            onConfirmAll={handleConfirmAll}
+            onEditRoles={() => setEditRolesOpen(true)}
+            onRepick={handleRepick}
+            onPick={(role) => {
+              setManualRole(role);
+              setManualOpen(true);
+            }}
+            onToggleConfirm={handleToggleConfirm}
+          />
         </div>
-
-        {/* Member pool sidebar */}
-        <aside className="lg:sticky lg:top-4 overflow-hidden rounded-2xl border border-border bg-card">
-          <div className="border-b border-border px-4 py-3.5">
-            <h3 className="font-display text-[18px] italic font-bold uppercase leading-none tracking-tight text-foreground">
-              Member Pool
-            </h3>
-            <p className="mt-1 font-mono-broadcast text-[11px] text-muted-foreground">
-              {members.length} members · {pool.exempt.length} exempt · {pool.cooldown.length} on cooldown
-            </p>
-            <p className="mt-1 text-[10px] text-muted-foreground">Last role before this show · 2-show cooldown</p>
-          </div>
-          <div className="max-h-[680px] overflow-y-auto">
-            {[
-              { key: "assigned", label: "On This Show", items: pool.assigned },
-              { key: "available", label: "Available", items: pool.available },
-              { key: "cooldown", label: "On Cooldown", items: pool.cooldown },
-              { key: "exempt", label: "Exempt", items: pool.exempt },
-            ].map((section, sIdx) => (
-              <div key={section.key} className="px-3 py-2">
-                <div className="flex items-center gap-2 px-1 py-1.5 font-display text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--ink-5)]">
-                  <Users className="h-3 w-3" />
-                  {section.label}
-                  <span className="rounded-full border border-border bg-[var(--ink)] px-1.5 py-0 font-mono-broadcast text-[10px] text-muted-foreground">
-                    {section.items.length}
-                  </span>
-                </div>
-                {section.items.length === 0 ? (
-                  <div className="px-2 pb-1 text-[11px] italic text-muted-foreground">No members</div>
-                ) : (
-                  section.items.map((entry, idx) => {
-                    const av = PALETTE[(sIdx * 7 + idx) % PALETTE.length];
-                    const rowCls = [
-                      "flex items-center gap-2 rounded-md px-2 py-1.5 text-foreground transition",
-                      section.key === "assigned"
-                        ? "bg-[rgb(43,179,110,0.06)]"
-                        : section.key === "exempt"
-                          ? "opacity-60"
-                          : "hover:bg-[var(--ink)] light:hover:bg-foreground/5",
-                    ].join(" ");
-                    return (
-                      <div key={entry.name} className={rowCls}>
-                        <div className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-bold ${av}`}>
-                          {initials(entry.name)}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-[13px] font-medium" title={entry.name}>{entry.name}</div>
-                          {section.key === "assigned" ? (
-                            <div className="truncate text-[9px] text-[var(--brand-green)]" title={roleOf[entry.name]}>
-                              {roleOf[entry.name] ?? "Crew"}
-                            </div>
-                          ) : null}
-                        </div>
-                        <span
-                          className={`shrink-0 whitespace-nowrap font-mono-broadcast text-[10px] ${section.key === "cooldown" ? "text-[var(--brand-amber)]" : "text-muted-foreground"}`}
-                          title={entry.recency == null ? "No earlier crew, anchor, or associate show-manager assignment in saved shows" : `Last role: ${entry.recency} show${entry.recency === 1 ? "" : "s"} before this show`}
-                        >
-                          {entry.recency == null ? "Never" : `${entry.recency} show${entry.recency === 1 ? "" : "s"} ago`}
-                        </span>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            ))}
-          </div>
-        </aside>
+        <MemberPool pool={pool} memberCount={members.length} roleOf={roleOf} />
       </div>
 
       <input ref={fileInputRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImportFile} />
 
-      <Modal
+      <ManualPickDialog
         open={manualOpen}
-        onClose={() => {
-          setManualOpen(false);
-          setManualRole("");
-        }}
-        title={`Manual assignment for ${manualRole}`}
-        description="Selecting someone already assigned to another role will swap the two assignments."
-      >
-        <div className="max-h-[360px] space-y-2 overflow-y-auto">
-          {manualCandidatesForRole.map((candidate) => {
-            const assignedRole = Object.keys(activeShow.assignments || {}).find(
-              (roleName) => activeShow.assignments?.[roleName] === candidate,
-            );
-            return (
-              <Button
-                key={`manual-${candidate}`}
-                type="button"
-                variant={assignedRole ? "secondary" : "outline"}
-                className="w-full justify-between"
-                onClick={() => handleManualSelect(candidate)}
-              >
-                <span>{candidate}</span>
-                {assignedRole ? <span className="text-xs">Currently {assignedRole}</span> : null}
-              </Button>
-            );
-          })}
-        </div>
-        <div className="mt-4 flex justify-end">
-          <Button variant="ghost" onClick={() => setManualOpen(false)}>
-            Cancel
-          </Button>
-        </div>
-      </Modal>
-
-      <Modal
+        role={manualRole}
+        candidates={manualCandidatesForRole}
+        assignments={activeShow.assignments || {}}
+        onClose={() => setManualOpen(false)}
+        onSelect={handleManualSelect}
+      />
+      <AnchorHistoryDialog
         open={anchorHistoryOpen}
+        rows={anchorHistoryRows}
+        suggested={suggestedAnchors}
+        nonAnchorCount={nonAnchors.length}
+        saving={savingNonAnchors}
+        onToggle={toggleNonAnchor}
         onClose={() => setAnchorHistoryOpen(false)}
-        title="Anchor History"
-        description="Sorted by least recently anchored. Top two eligible members are suggested."
-      >
-        <div className="max-h-[60vh] overflow-y-auto">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-card text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              <tr>
-                <th className="px-2 py-2 text-left font-display font-bold">Member</th>
-                <th className="px-2 py-2 text-right font-display font-bold">Times</th>
-                <th className="px-2 py-2 text-right font-display font-bold">Last Anchored</th>
-                <th className="px-2 py-2 text-center font-display font-bold">Non-anchor</th>
-              </tr>
-            </thead>
-            <tbody>
-              {anchorHistoryRows.map((row) => {
-                const isSuggested = suggestedAnchors.includes(row.name);
-                const lastDateObj = row.lastDate ? parseDate(row.lastDate) : null;
-                const lastLabel = lastDateObj ? formatReadableDate(lastDateObj) : "Never";
-                const rowCls = [
-                  "border-t border-border transition",
-                  isSuggested
-                    ? "bg-[rgb(43,179,110,0.08)]"
-                    : row.isNonAnchor
-                      ? "opacity-60"
-                      : row.isExempt
-                        ? "opacity-50"
-                        : "hover:bg-[var(--ink)] light:hover:bg-foreground/5",
-                ].join(" ");
-                return (
-                  <tr key={row.name} className={rowCls}>
-                    <td className="px-2 py-2">
-                      <div className="flex items-center gap-2">
-                        {isSuggested ? (
-                          <Star className="h-3.5 w-3.5 fill-[var(--brand-green)] text-[var(--brand-green)]" />
-                        ) : (
-                          <span className="inline-block h-3.5 w-3.5" />
-                        )}
-                        <span className="font-medium text-foreground">{row.name}</span>
-                        {isSuggested ? (
-                          <span className="rounded-md bg-[rgb(43,179,110,0.12)] px-1.5 py-0.5 font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--brand-green)]">
-                            Suggested
-                          </span>
-                        ) : null}
-                        {row.isExempt ? (
-                          <span className="rounded-md border border-border px-1.5 py-0.5 font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                            Exempt
-                          </span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td className="px-2 py-2 text-right font-mono-broadcast text-[12px] text-foreground">
-                      {row.count}
-                    </td>
-                    <td className="px-2 py-2 text-right font-mono-broadcast text-[11px] text-muted-foreground">
-                      {lastLabel}
-                    </td>
-                    <td className="px-2 py-2 text-center">
-                      <input
-                        type="checkbox"
-                        checked={row.isNonAnchor}
-                        disabled={savingNonAnchors}
-                        onChange={() => toggleNonAnchor(row.name)}
-                        aria-label={`Mark ${row.name} as non-anchor`}
-                        className="h-4 w-4 cursor-pointer accent-[var(--brand-amber)]"
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <div className="mt-4 flex items-center justify-between">
-          <div className="font-mono-broadcast text-[11px] text-muted-foreground">
-            {nonAnchors.length} marked as non-anchor
-          </div>
-          <Button variant="ghost" onClick={() => setAnchorHistoryOpen(false)}>
-            Close
-          </Button>
-        </div>
-      </Modal>
-
-      <Modal
+      />
+      <NewShowDialog
         open={newShowOpen}
+        date={newShowDate}
+        problem={newShowProblem}
+        saving={saving}
+        onDateChange={(next) => {
+          setNewShowDate(next);
+          setNewShowProblem(null);
+        }}
+        onCreate={handleCreateNewShow}
         onClose={() => setNewShowOpen(false)}
-        title="Create a new show"
-        description="Select a Tuesday or Thursday date."
-      >
-        <div className="space-y-2">
-          <label htmlFor="new-show-date" className="text-sm font-medium leading-none">
-            Show date
-          </label>
-          <Input
-            id="new-show-date"
-            type="date"
-            min={formatDate(new Date())}
-            value={newShowDate}
-            onChange={(event) => setNewShowDate(event.target.value)}
-            className="interactive-surface"
-          />
-        </div>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setNewShowOpen(false)}>
-            Cancel
-          </Button>
-          <Button variant="warning" onClick={handleCreateNewShow}>
-            <Calendar className="mr-2 h-4 w-4" />
-            Create show
-          </Button>
-        </div>
-      </Modal>
-
+      />
+      <ConfirmDialog
+        open={clearOpen}
+        onOpenChange={setClearOpen}
+        title="Clear all saved shows?"
+        description="Only the current show is kept, empty. This cannot be undone."
+        confirmLabel="Clear history"
+        cancelLabel="Keep them"
+        busyLabel="Clearing…"
+        onConfirm={handleClearHistory}
+      />
       <EditRolesDialog
         open={editRolesOpen}
         config={roleConfig}
@@ -1312,13 +738,6 @@ export default function App() {
           setFlash("success", "Roles saved", `The Show now lists ${saved.roles.length} role${saved.roles.length === 1 ? "" : "s"}.`);
         }}
       />
-
-      {(saving || loadingHistory) && (
-        <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
-          <LoaderCircle className="h-4 w-4 animate-spin" />
-          {saving ? "Saving changes" : "Refreshing data"}
-        </div>
-      )}
     </div>
   );
 }

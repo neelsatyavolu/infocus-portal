@@ -22,10 +22,10 @@ export function PrizePanel({
   const router = useRouter();
   if (choosers.length === 0) return null;
   return (
-    <section aria-label="Give the prize" className="space-y-4 rounded-lg border border-border bg-card p-4 sm:p-5">
+    <section aria-label="Give the prize" className="space-y-6 rounded-xl bg-card p-4 md:p-6">
       {choosers.map((chooser) => (
         <div key={chooser.userId} className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">
+          <h2 className="text-lg font-semibold leading-snug text-foreground">
             {chooser.userId === viewerId ? "Give your prize" : `Give ${chooser.name}'s prize`}
           </h2>
           <PrizePicker

@@ -32,9 +32,9 @@ export function BoardColumns({
 }) {
   return (
     <div className="@container min-w-0">
-      <div className={cn("grid min-w-0 items-start gap-5", GRID[variant])}>
-        <div className="flex min-w-0 flex-col gap-5">{main}</div>
-        <div className={cn("flex min-w-0 flex-col gap-5", RAIL[variant])}>{rail}</div>
+      <div className={cn("grid min-w-0 items-start gap-4", GRID[variant])}>
+        <div className="flex min-w-0 flex-col gap-4">{main}</div>
+        <div className={cn("flex min-w-0 flex-col gap-4", RAIL[variant])}>{rail}</div>
       </div>
     </div>
   );
@@ -49,4 +49,4 @@ export const HIDDEN_WHEN_STACKED = "@max-[68rem]:hidden";
  * switch above already names the list and its count. (The header is the Panel's first child;
  * its title still names the section for assistive tech through aria-labelledby.)
  */
-export const HEADER_HIDDEN_WHEN_STACKED = "@max-[68rem]:[&>div:first-child]:hidden";
+export const HEADER_HIDDEN_WHEN_STACKED = "@max-[68rem]:pt-1.5 @max-[68rem]:[&>div:first-child]:hidden";

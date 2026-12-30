@@ -35,7 +35,6 @@ export default function WorkflowPage() {
     <MarketingPage active="workflow">
       <div className="space-y-6">
         <PageHeader
-          eyebrow="Workflow"
           title="From first cut to final"
           description="The same steps for every package, for class members and outside reviewers."
           actions={
@@ -51,12 +50,12 @@ export default function WorkflowPage() {
           }
         />
 
-        <ol className="divide-y divide-border border border-border bg-card px-5 md:px-8">
+        <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {workflow.map((step) => (
-            <li key={step.step} className="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 py-6 md:grid-cols-[3rem_12rem_minmax(0,1fr)]">
-              <span className="font-mono-broadcast text-base tabular-nums text-brand-green">{String(step.step).padStart(2, "0")}</span>
-              <h2 className="text-xl font-semibold tracking-tight">{step.title}</h2>
-              <p className="max-w-[64ch] text-[15px] leading-relaxed text-[var(--ink-text)] max-md:col-start-2">{step.body}</p>
+            <li key={step.step} className="rounded-xl bg-card p-4 md:p-6">
+              <span className="text-sm font-medium text-muted-foreground">Step {step.step}</span>
+              <h2 className="mt-1 text-xl font-semibold">{step.title}</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-subtle">{step.body}</p>
             </li>
           ))}
         </ol>

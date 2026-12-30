@@ -36,6 +36,7 @@ import {
   sortRequests,
   studentLabel
 } from "@/components/equipment/equipment-status";
+import { HeldReveal } from "@/components/equipment/held-reveal";
 import { StatusLine } from "@/components/equipment/status-alert";
 import { ABOVE_PHONE_TABBAR } from "@/components/equipment/sticky-bar";
 
@@ -130,30 +131,30 @@ function RequestDetail({
         ) : null
       }
     >
-      <div className="space-y-5">
-        {error ? (
+      <div className="space-y-6">
+        <HeldReveal open={Boolean(error)}>
           <Alert tone="danger" compact>
             {error}
           </Alert>
-        ) : null}
+        </HeldReveal>
         <KeyValueList
           items={[
             { label: "Student ID", value: request.student?.studentId ?? "—", mono: true },
             { label: "Email", value: request.email },
             { label: "Requested", value: formatShortDateTime(request.createdAt) },
-            { label: "Pickup", value: formatPacificWindowTime(request.pickupAt), mono: true },
-            { label: "Return", value: formatPacificWindowTime(request.returnAt), mono: true }
+            { label: "Pickup", value: formatPacificWindowTime(request.pickupAt) },
+            { label: "Return", value: formatPacificWindowTime(request.returnAt) }
           ]}
         />
         <div>
           <SectionLabel as="h3" className="mb-2">
             {itemCountLabel(request.items.length)}
           </SectionLabel>
-          <ul aria-label="Requested items" className="divide-y divide-border overflow-hidden rounded-md border border-border">
+          <ul aria-label="Requested items" className="divide-y divide-border rounded-lg bg-well px-4">
             {request.items.map((entry) => {
               const style = ITEM_STATE[itemStatus(entry.item)];
               return (
-                <li key={entry.id} className="flex min-h-12 items-center gap-3 px-3 py-2">
+                <li key={entry.id} className="flex min-h-14 items-center gap-3 py-2">
                   <div className="min-w-0 flex-1">
                     <p className="break-words text-sm text-foreground">{entry.item.name}</p>
                     <p className="break-all font-mono text-xs tabular-nums text-muted-foreground">{entry.item.barcode}</p>
@@ -246,7 +247,7 @@ export function ManageRequests({
   // With nothing to list, one full-width card (no empty detail column beside it).
   const empty =
     shown.length === 0 ? (
-      <div className="rounded-md border border-border bg-card">
+      <div className="rounded-xl bg-card">
         {filter === "pending" ? (
           <EmptyState
             icon={Inbox}

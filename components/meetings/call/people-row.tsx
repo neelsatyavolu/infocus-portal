@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { ArrowDown, Mic, MicOff, UserMinus } from "lucide-react";
-import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import type { MeetingClientMessage, MeetingParticipantView, MeetingWaitingView } from "@/src/lib/meetings/protocol";
 import { cn } from "@/src/lib/utils";
@@ -15,14 +14,14 @@ export type RowSize = "md" | "touch";
 /** 48px rows (56px on phones), so a row never mixes control sizes. */
 const ROW = { md: "min-h-12", touch: "min-h-14" } as const;
 /** Fixed trailing columns, so hand / lower / mic / remove line up down the list. */
-const COL = { md: "w-9", touch: "w-11" } as const;
+const COL = { md: "w-control", touch: "w-11" } as const;
 
 function Slot({ size, children }: { size: RowSize; children?: ReactNode }) {
   return <span className={cn("flex shrink-0 items-center justify-center", COL[size])}>{children}</span>;
 }
 
 /**
- * One person: avatar, name, You / Host tags, then fixed columns, right-aligned so mic and remove
+ * One person: avatar, name, who they are (You, Host), then fixed columns, right-aligned so mic and remove
  * line up in every section.
  * Raised hands (`handColumns`): [hand badge] [lower hand (hosts)] [mic] [remove (hosts)]
  * In the call:                                                   [mic] [remove (hosts)]
@@ -52,16 +51,19 @@ export function PeopleRow({
   const p = person;
   const iconSize = size === "touch" ? "touch" : "md";
   return (
-    <li className={cn("flex items-center gap-3 pl-4 pr-2", ROW[size])}>
+    <div className={cn("flex items-center gap-3 pl-4 pr-2", ROW[size])}>
       <Avatar name={p.name} size="sm" />
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <span className="truncate text-sm text-foreground">{p.name}</span>
-        {isSelf ? <StatusTag size="sm">You</StatusTag> : null}
-        {p.isHost ? <StatusTag size="sm">Host</StatusTag> : null}
+        {isSelf || p.isHost ? (
+          <span className="shrink-0 text-[13px] text-muted-foreground">
+            {[isSelf ? "You" : null, p.isHost ? "Host" : null].filter(Boolean).join(" · ")}
+          </span>
+        ) : null}
       </div>
       <div className="flex shrink-0 items-center">
         {handColumns ? (
-          <Slot size={size}>{handPosition ? <HandBadge position={handPosition} compact className="gap-0.5 px-1" /> : null}</Slot>
+          <Slot size={size}>{handPosition ? <HandBadge position={handPosition} plain /> : null}</Slot>
         ) : null}
         {handColumns && isHost ? (
           <Slot size={size}>
@@ -101,7 +103,7 @@ export function PeopleRow({
           </Slot>
         ) : null}
       </div>
-    </li>
+    </div>
   );
 }
 
@@ -119,9 +121,9 @@ export function WaitingRow({
   onDeny: () => void;
   onAdmit: () => void;
 }) {
-  const control = size === "touch" ? "h-11" : "h-8";
+  const control = size === "touch" ? "h-11" : undefined;
   return (
-    <li className={cn("flex items-center gap-3 pl-4 pr-2", ROW[size])}>
+    <div className={cn("flex items-center gap-3 pl-4 pr-2", ROW[size])}>
       <Avatar name={person.name} size="sm" />
       <span className="min-w-0 flex-1 truncate text-sm text-foreground">{person.name}</span>
       <span className="flex shrink-0 items-center gap-1.5">
@@ -131,12 +133,12 @@ export function WaitingRow({
         <Button
           size="sm"
           variant={single ? "default" : "outline"}
-          className={cn(control, !single && "text-[var(--brand-green)]")}
+          className={control}
           onClick={onAdmit}
         >
           Admit
         </Button>
       </span>
-    </li>
+    </div>
   );
 }

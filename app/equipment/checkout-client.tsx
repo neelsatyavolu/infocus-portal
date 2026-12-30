@@ -294,9 +294,8 @@ export default function EquipmentCheckoutClient() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
-        eyebrow="Equipment"
         status={
           <SessionTag
             unlocked={unlocked}
@@ -306,7 +305,7 @@ export default function EquipmentCheckoutClient() {
           />
         }
         title="Checkout"
-        description="Scan items to check them out or back in. The same student email and code returns an item."
+        description="Scan items out or back in. The same student email and code returns an item."
         actions={
           unlocked ? (
             <Button type="button" variant="outline" onClick={() => void lockStation()} disabled={busy}>

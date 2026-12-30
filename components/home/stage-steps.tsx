@@ -1,7 +1,7 @@
 import { SegmentNav } from "@/components/kit/segment-nav";
 import { DueTag, StatusTag } from "@/components/kit/status-tag";
 import { formatDueTagLabel, formatShortDueDate, shortStageLabel, stageDueDays, stageDueTone } from "@/components/home/home-format";
-import { stageAction, type HomeStageStep } from "@/src/lib/home-stages";
+import { stageAction, stageDoneLabel, type HomeStageStep } from "@/src/lib/home-stages";
 
 /** Spoken after the stage name; the current stage is announced by aria-current instead. */
 const SR_STATE: Record<HomeStageStep["tone"], string> = {
@@ -16,7 +16,8 @@ export function StageSteps({ steps }: { steps: HomeStageStep[] }) {
     <SegmentNav
       ariaLabel="Package stages"
       columns={4}
-      items={steps.map((step, index) => {
+      className="max-sm:[&_li>*]:px-3 [&_li>*]:rounded-lg [&_li>*]:bg-well [&_li>a:hover]:bg-selected [&_li>[aria-current]]:bg-selected"
+      items={steps.map((step) => {
         const done = step.tone === "done";
         const action = stageAction(step.status);
         const days = done ? null : stageDueDays(step.dueDate);
@@ -24,7 +25,6 @@ export function StageSteps({ steps }: { steps: HomeStageStep[] }) {
         const fullDue = done ? null : formatDueTagLabel(step.dueDate);
         return {
           key: step.key,
-          index: index + 1,
           href: step.tone === "locked" ? undefined : step.href,
           state: step.tone,
           title: fullDue ? `${step.label} · ${fullDue}` : step.label,
@@ -38,16 +38,12 @@ export function StageSteps({ steps }: { steps: HomeStageStep[] }) {
             <StatusTag tone={step.status === "needs-revisions" ? "danger" : "review"} size="sm" wrap>{action}</StatusTag>
           ) : done ? (
             <StatusTag tone="success" size="sm">
-              Submitted
+              {stageDoneLabel(step.status)}
             </StatusTag>
           ) : days !== null ? (
             <DueTag days={days} tone={stageDueTone(days)} size="sm" />
           ) : undefined,
-          meta: done || action ? undefined : date ? (
-            <span className="font-mono-broadcast tabular-nums">{date}</span>
-          ) : (
-            "No due date"
-          )
+          meta: done || action ? undefined : (date ?? "No due date")
         };
       })}
     />

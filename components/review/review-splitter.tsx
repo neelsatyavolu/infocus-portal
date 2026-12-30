@@ -40,19 +40,12 @@ export function ReviewSplitter({
         onKeyDown={onKeyDown}
         className={cn(
           "group/splitter relative h-full w-full cursor-col-resize touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          isResizing && "bg-[var(--brand-green)]/5"
         )}
       >
         <span
           className={cn(
-            "pointer-events-none absolute bottom-2 left-1/2 top-2 w-px -translate-x-1/2 bg-border transition-colors",
-            isResizing ? "bg-[var(--brand-green)]" : "group-hover/splitter:bg-muted-foreground"
-          )}
-        />
-        <span
-          className={cn(
-            "pointer-events-none absolute left-1/2 top-1/2 h-12 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-sm transition-colors",
-            isResizing ? "bg-[var(--brand-green)]/70" : "bg-[var(--ink-4)] group-hover/splitter:bg-muted-foreground"
+            "pointer-events-none absolute left-1/2 top-1/2 h-12 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors",
+            isResizing ? "bg-accent" : "bg-selected group-hover/splitter:bg-muted-foreground"
           )}
         />
       </div>

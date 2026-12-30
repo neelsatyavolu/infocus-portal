@@ -4,6 +4,7 @@ import { useId } from "react";
 import { ChevronDown, Hourglass, RotateCw } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { EmptyState } from "@/components/kit/empty-state";
+import { Reveal, useCascade } from "@/components/kit/motion";
 import { LoadingRegion, Skeleton } from "@/components/kit/skeleton";
 import { Spinner } from "@/components/kit/spinner";
 import { Button } from "@/components/ui/button";
@@ -11,9 +12,10 @@ import { cn } from "@/src/lib/utils";
 import type { RequestActions } from "./request-actions";
 import { LIST_LABEL, RequestListHeader, RequestRow } from "./request-row";
 import type { FilterValue, RequestView } from "./request-view";
+import { useMovingRows, type ListRow } from "./use-moving-rows";
 
 /** The list card is the container the rows' column layout queries (see ROW_GRID in request-row.tsx). */
-const CARD = "@container overflow-hidden rounded-md border border-border bg-card";
+const CARD = "@container overflow-hidden rounded-xl bg-card";
 
 const FILTER_EMPTY: Record<FilterValue, string> = {
   "needs-you": "Nothing needs you right now.",
@@ -28,9 +30,9 @@ export function RequestListSkeleton() {
   return (
     <LoadingRegion label="Loading extension requests" className={CARD}>
       <RequestListHeader />
-      <div aria-hidden className="divide-y divide-border">
+      <div aria-hidden className="p-1.5 @4xl:pt-0">
         {[0, 1, 2, 3].map((index) => (
-          <div key={index} className="flex min-h-14 items-center gap-4 px-4 py-2.5">
+          <div key={index} className="flex min-h-14 items-center gap-4 px-3 py-2.5">
             <div className="min-w-0 flex-1 space-y-2">
               <Skeleton className={index % 2 ? "h-3.5 w-1/3" : "h-3.5 w-1/2"} />
               <Skeleton className="h-3 w-1/4" />
@@ -69,17 +71,23 @@ type RowProps = {
   actions: RequestActions;
 };
 
-function Rows({ views, openId, isNew, onToggle, registerButton, actions }: RowProps & { views: RequestView[] }) {
-  return views.map((view) => (
-    <RequestRow
-      key={view.entry.id}
-      view={view}
-      open={openId === view.entry.id}
-      isNew={isNew(view)}
-      onToggle={() => onToggle(view.entry.id)}
-      registerButton={registerButton}
-      actions={actions}
-    />
+/** A leaving row is on its way out: J/K and focus moves must not find it. */
+function registerNothing() {}
+
+function Rows({ rows, openId, isNew, onToggle, registerButton, actions }: RowProps & { rows: ListRow[] }) {
+  return rows.map(({ view, phase }) => (
+    <li key={view.entry.id}>
+      <Reveal open={phase === "in"} className="pb-0.5">
+        <RequestRow
+          view={view}
+          open={openId === view.entry.id}
+          isNew={isNew(view)}
+          onToggle={() => onToggle(view.entry.id)}
+          registerButton={phase === "leaving" ? registerNothing : registerButton}
+          actions={actions}
+        />
+      </Reveal>
+    </li>
   ));
 }
 
@@ -87,35 +95,35 @@ function Rows({ views, openId, isNew, onToggle, registerButton, actions }: RowPr
  * Denied requests in All: a closed "Denied N" row at the bottom that opens them in place. Its
  * chevron sits in the rows' chevron column and turns the same way (down, up when open).
  */
-function DeniedFold({ views, open, onToggle, rowProps }: {
-  views: RequestView[];
+function DeniedFold({ rows, open, onToggle, rowProps }: {
+  rows: ListRow[];
   open: boolean;
   onToggle: () => void;
   rowProps: RowProps;
 }) {
   const listId = useId();
   return (
-    <li>
+    <>
       <button
         type="button"
         aria-expanded={open}
-        aria-controls={open ? listId : undefined}
+        aria-controls={listId}
         onClick={onToggle}
         className={cn(
           LIST_LABEL,
-          "flex min-h-10 w-full items-center gap-2 px-4 text-left transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left transition-colors hover:bg-well hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         )}
       >
         Denied
-        <span className="font-mono-broadcast tabular-nums tracking-normal">{views.length}</span>
-        <ChevronDown aria-hidden className={cn("ml-auto h-4 w-4 shrink-0 transition-transform", open && "rotate-180")} />
+        <span>{rows.filter((row) => row.phase !== "leaving").length || rows.length}</span>
+        <ChevronDown aria-hidden className={cn("ml-auto h-4 w-4 shrink-0 transition-transform duration-[420ms] ease-spring", open && "rotate-180")} />
       </button>
-      {open ? (
-        <ul id={listId} aria-label="Denied extension requests" className="divide-y divide-border border-t border-border">
-          <Rows views={views} {...rowProps} />
+      <Reveal id={listId} open={open}>
+        <ul aria-label="Denied extension requests" className="pt-0.5">
+          <Rows rows={rows} {...rowProps} />
         </ul>
-      ) : null}
-    </li>
+      </Reveal>
+    </>
   );
 }
 
@@ -127,6 +135,7 @@ export function RequestList({
   deniedOpen,
   onToggleDenied,
   filter,
+  pickCount,
   emptyDescription,
   onShowAll,
   ...rowProps
@@ -142,9 +151,14 @@ export function RequestList({
   deniedOpen: boolean;
   onToggleDenied: () => void;
   filter: FilterValue;
+  /** Goes up each time the viewer picks a filter; the new list then shows at once. */
+  pickCount: number;
   emptyDescription: string;
   onShowAll: () => void;
 }) {
+  const listRef = useCascade<HTMLUListElement>("requests");
+  const rows = useMovingRows(shown, pickCount);
+  const deniedRows = useMovingRows(denied, pickCount);
   if (total === 0) {
     return (
       <div className={CARD}>
@@ -152,9 +166,24 @@ export function RequestList({
       </div>
     );
   }
-  if (matchingCount === 0) {
-    return (
-      <div className={CARD}>
+  const labelled = shown.length > 0 || deniedOpen;
+  return (
+    <div className={CARD}>
+      <Reveal open={matchingCount > 0}>
+        {labelled ? <RequestListHeader /> : null}
+        <ul ref={listRef} aria-label="Extension requests" className={cn("p-1.5 pb-1", labelled && "@4xl:pt-0")}>
+          <Rows rows={rows} {...rowProps} />
+          <li key={`denied-${pickCount}`}>
+            <Reveal open={denied.length > 0} className="pb-0.5">
+              {deniedRows.length > 0 ? (
+                <DeniedFold rows={deniedRows} open={deniedOpen} onToggle={onToggleDenied} rowProps={rowProps} />
+              ) : null}
+            </Reveal>
+          </li>
+        </ul>
+      </Reveal>
+      {/* Unfolds as the last row leaves; keyed, so picking an empty filter shows it at once. */}
+      <Reveal key={pickCount} open={matchingCount === 0}>
         <EmptyState
           size="inline"
           title={FILTER_EMPTY[filter]}
@@ -164,19 +193,7 @@ export function RequestList({
             </Button>
           }
         />
-      </div>
-    );
-  }
-
-  return (
-    <div className={CARD}>
-      {shown.length > 0 || deniedOpen ? <RequestListHeader /> : null}
-      <ul aria-label="Extension requests" className="divide-y divide-border">
-        <Rows views={shown} {...rowProps} />
-        {denied.length > 0 ? (
-          <DeniedFold views={denied} open={deniedOpen} onToggle={onToggleDenied} rowProps={rowProps} />
-        ) : null}
-      </ul>
+      </Reveal>
     </div>
   );
 }

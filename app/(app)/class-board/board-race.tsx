@@ -63,31 +63,31 @@ const LANE_SCALE = [
  * alternate between two rows (first, third, fifth, seventh on top) and each can use two columns.
  */
 const GATE_LABEL = [
-  "whitespace-nowrap font-medium uppercase leading-[1.2] tracking-normal text-foreground",
+  "whitespace-nowrap font-medium leading-[1.2] text-foreground",
   "text-[length:min(max(11px,var(--b-label)),6.4cqw)] xl:text-[length:min(max(11px,var(--b-label)),3.2cqw)]"
 ].join(" ");
 const GATE_DATE = [
-  "mt-0.5 whitespace-nowrap font-mono-broadcast tabular-nums leading-[1.2] text-muted-foreground xl:mt-1",
+  "mt-0.5 whitespace-nowrap tabular-nums leading-[1.2] text-muted-foreground xl:mt-1",
   "text-[length:min(max(10px,calc(var(--b)*0.75)),7cqw)] xl:text-[length:min(max(10px,calc(var(--b)*0.75)),3.5cqw)]"
 ].join(" ");
 
 function segmentClass(state: RaceDot, tone: GroupTileStatusTone) {
-  if (state === "done") return "bg-[var(--brand-green)]";
-  if (state === "upcoming") return "bg-[var(--ink-5)]/60";
-  if (tone === "warn") return "bg-[var(--brand-amber)]";
+  if (state === "done") return "bg-accent";
+  if (state === "upcoming") return "bg-selected";
+  if (tone === "warn") return "bg-warning";
   if (tone === "danger") return "bg-danger-fill";
-  if (tone === "approved") return "bg-[var(--brand-green)]";
+  if (tone === "approved") return "bg-accent";
   return "bg-foreground/75";
 }
 
 function dotClass(state: RaceDot, tone: GroupTileStatusTone) {
-  if (state === "done") return "size-[var(--dot)] bg-[var(--brand-green)]";
+  if (state === "done") return "size-[var(--dot)] bg-accent";
   // Ink 5 (about 3.4:1 on the card) so the seven stops still read from across the room.
-  if (state === "upcoming") return "size-[var(--dot)] border-2 border-[var(--ink-5)] bg-card";
+  if (state === "upcoming") return "size-[var(--dot)] border-2 border-input bg-card";
   const current = "size-[var(--dot-now)] ring-2 lg:ring-[3px]";
-  if (tone === "warn") return cn(current, "bg-[var(--brand-amber)] ring-[var(--brand-amber)]/35");
+  if (tone === "warn") return cn(current, "bg-warning ring-warning/35");
   if (tone === "danger") return cn(current, "bg-danger-fill ring-danger-fill/40");
-  if (tone === "approved") return cn(current, "bg-[var(--brand-green)] ring-[var(--brand-green)]/35");
+  if (tone === "approved") return cn(current, "bg-accent ring-accent/35");
   return cn(current, "bg-foreground ring-foreground/25");
 }
 
@@ -105,7 +105,7 @@ export function BoardRace({ gates, lanes }: { gates: ClassBoardGate[]; lanes: Cl
     <section
       aria-label="Package race"
       // Clipped only on lg: below it the page scrolls and the column heads stick to the top.
-      className="flex min-h-0 flex-col border border-border bg-card lg:overflow-hidden"
+      className="flex min-h-0 flex-col rounded-xl bg-card lg:overflow-hidden"
     >
       <RaceHeader gates={gates} />
       {lanes.length === 0 ? (
@@ -132,8 +132,8 @@ function RaceHeader({ gates }: { gates: ClassBoardGate[] }) {
     <div
       className={cn(
         LANE_GRID,
-        "sticky top-0 z-20 shrink-0 items-center gap-y-2 border-b border-border bg-[var(--ink-3)] py-2.5",
-        "md:gap-y-0 lg:static lg:h-[var(--b-head-tall)] lg:rounded-none lg:py-0"
+        "sticky top-0 z-20 shrink-0 items-center gap-y-2 rounded-t-xl border-b border-border bg-card py-2.5",
+        "md:gap-y-0 lg:static lg:h-[var(--b-head-tall)] lg:py-0"
       )}
     >
       <span className={cn(BOARD_TEXT.label, "text-right")}>#</span>
@@ -167,13 +167,13 @@ function Lane({ lane, gates }: { lane: ClassBoardLane; gates: ClassBoardGate[] }
         LANE_SCALE,
         "items-center gap-y-2 border-b border-border py-3 last:border-b-0 md:gap-y-0",
         "lg:min-h-0 lg:flex-1 lg:overflow-hidden lg:py-[calc(var(--b)*0.2)]",
-        lane.packageOfCycle && "bg-[var(--brand-green)]/[0.08]"
+        lane.packageOfCycle && "bg-well"
       )}
     >
       <p
         className={cn(
-          "self-start text-right font-mono-broadcast text-[length:var(--lane-place)] font-medium leading-[1.15] tabular-nums md:self-center",
-          lane.place === 1 ? "text-[var(--brand-green)]" : "text-[var(--ink-text)]"
+          "self-start text-right text-[length:var(--lane-place)] font-medium leading-[1.15] tabular-nums md:self-center",
+          lane.place === 1 ? "text-foreground" : "text-muted-foreground"
         )}
       >
         {lane.place}
@@ -188,14 +188,14 @@ function Lane({ lane, gates }: { lane: ClassBoardLane; gates: ClassBoardGate[] }
         >
           {lane.topic}
         </h2>
-        {/* The names, then the extension ("10 Day Extension"): the names truncate first. */}
+        {/* The names, then the extension ("10-day extension"): the names truncate first. */}
         <div
           className={cn(
             "mt-[0.25em] flex min-w-0 items-center gap-[0.5em] text-[length:var(--lane-meta)]",
             "[@container(max-height:2.15em)]:mt-0 [@container(max-height:2.15em)]:flex-1"
           )}
         >
-          <p className="min-w-0 truncate leading-[1.3] text-[var(--ink-text)]">{lane.detail}</p>
+          <p className="min-w-0 truncate leading-[1.3] text-subtle">{lane.detail}</p>
           {lane.extension ? (
             <BoardTag size="inline" tone="warning">
               {extensionBadgeLabel(lane.extensionDays)}

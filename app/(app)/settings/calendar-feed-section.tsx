@@ -54,30 +54,30 @@ export function CalendarFeedSection() {
         >
           {link ? (
             <>
-              <Button type="button" variant="outline" size="sm" onClick={copyLink}>
+              <Button type="button" variant="outline" onClick={copyLink}>
                 Copy link
               </Button>
-              <a href={link.webcalUrl} className={buttonVariants({ size: "sm" })}>
+              <a href={link.webcalUrl} className={buttonVariants()}>
                 Subscribe
               </a>
             </>
           ) : error ? null : (
-            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-control w-48" />
           )}
         </SettingsRow>
         {link ? (
-          <div className="px-4 py-3 md:px-5">
+          <div className="px-4 py-4 md:px-6">
             <input
               readOnly
               aria-label="Calendar link"
               value={link.webcalUrl}
               onFocus={(event) => event.currentTarget.select()}
-              className="w-full truncate rounded-md border border-border bg-[var(--ink-2)] px-3 py-2 font-mono text-xs text-foreground"
+              className="h-field w-full truncate rounded-md bg-well px-3 font-mono text-[13px] text-foreground"
             />
           </div>
         ) : null}
         {error ? (
-          <div className="px-4 py-3 md:px-5">
+          <div className="px-4 py-3 md:px-6">
             <InlineError>{error}</InlineError>
           </div>
         ) : null}

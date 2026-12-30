@@ -86,13 +86,13 @@ export function ManageInventory({
         onChange={(event) => setEditDraft((prev) => ({ ...prev, [field]: event.target.value }))}
         onKeyDown={(event) => onEditKeyDown(event, id)}
         autoFocus={field === "name"}
-        className={cn("h-8", field === "barcode" && "font-mono tabular-nums", className)}
+        className={cn("h-control-sm", field === "barcode" && "font-mono tabular-nums", className)}
       />
     );
   }
 
   function actions(item: EquipmentItem, phone = false) {
-    const size = phone ? "h-10" : undefined;
+    const size = phone ? "h-control" : undefined;
     if (editingId === item.id) {
       return (
         <>
@@ -158,7 +158,7 @@ export function ManageInventory({
   const query = filter.trim();
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Panel id="inventory-add" title="Add item" titleAs="h2">
         <form onSubmit={addItem} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
           <div className="space-y-2">
@@ -169,7 +169,6 @@ export function ManageInventory({
               onChange={(event) => setNewItem((prev) => ({ ...prev, name: event.target.value }))}
               placeholder="e.g. Canon T8i"
               required
-              className="h-10 md:h-9"
             />
           </div>
           <div className="space-y-2">
@@ -180,10 +179,10 @@ export function ManageInventory({
               onChange={(event) => setNewItem((prev) => ({ ...prev, barcode: event.target.value }))}
               placeholder="Scan or type the code"
               required
-              className="h-10 font-mono tabular-nums placeholder:font-sans md:h-9"
+              className="font-mono tabular-nums placeholder:font-sans"
             />
           </div>
-          <Button type="submit" disabled={busy} className="h-10 md:h-9">
+          <Button type="submit" disabled={busy} className="h-field">
             <Plus aria-hidden />
             Add item
           </Button>
@@ -211,10 +210,10 @@ export function ManageInventory({
                 <>
                   {query ? (
                     <>
-                      <span className="font-mono tabular-nums">{shown.length}</span> of{" "}
+                      {shown.length} of{" "}
                     </>
                   ) : null}
-                  <span className="font-mono tabular-nums">{items.length}</span> {items.length === 1 ? "item" : "items"}
+                  {items.length} {items.length === 1 ? "item" : "items"}
                   <span aria-hidden> · </span>
                 </>
               ) : null}
@@ -227,13 +226,13 @@ export function ManageInventory({
                 href="/api/equipment/manage/export?kind=inventory"
                 label="Export inventory"
                 title="Every item and where it is now (CSV)"
-                className="max-md:h-10"
+                className="max-md:h-control"
               />
               <ExportCsvButton
                 href="/api/equipment/manage/export?kind=checkouts"
                 label="Export checkouts"
                 title="Full checkout history, newest first (CSV)"
-                className="max-md:h-10"
+                className="max-md:h-control"
               />
             </>
           }
@@ -264,18 +263,20 @@ export function ManageInventory({
           renderMobileRow={(item) =>
             editingId === item.id ? (
               <div className="space-y-2 px-4 py-3">
-                {editInput("name", item.id, "h-10")}
-                {editInput("barcode", item.id, "h-10")}
+                {editInput("name", item.id, "h-field")}
+                {editInput("barcode", item.id, "h-field")}
                 <div className="flex justify-end gap-2">{actions(item, true)}</div>
               </div>
             ) : (
               <div className="space-y-1.5 px-4 py-3">
                 <div className="flex items-start justify-between gap-3">
-                  <p className="min-w-0 break-words text-sm font-semibold text-foreground">{item.name}</p>
+                  <p className="min-w-0 break-words text-[15px] font-medium text-foreground">{item.name}</p>
                   {statusTag(item)}
                 </div>
-                <p className="break-all font-mono text-xs tabular-nums text-muted-foreground">{item.barcode}</p>
-                <div className="flex justify-end gap-2 pt-1">{actions(item, true)}</div>
+                <div className="flex items-end justify-between gap-3">
+                  <p className="min-w-0 break-all pb-1 font-mono text-xs tabular-nums text-muted-foreground">{item.barcode}</p>
+                  <div className="-mr-3 flex shrink-0 gap-1">{actions(item, true)}</div>
+                </div>
               </div>
             )
           }

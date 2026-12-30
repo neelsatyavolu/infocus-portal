@@ -5,7 +5,7 @@ import { cn } from "@/src/lib/utils";
 
 /**
  * Heading row for a section that is not wrapped in a Panel ("Needs you", "Your groups", a card
- * grid's title): H2 or H3, a mono count, status tags, one muted line, h-8 actions on the right.
+ * grid's title): H2 or H3, a count, status tags, one muted line, h-8 actions on the right.
  * Pass `collapsible` to make the title a disclosure button (the caller owns the open state).
  */
 export function SectionHeader({
@@ -47,7 +47,7 @@ export function SectionHeader({
       >
         <ChevronDown
           aria-hidden
-          className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", !collapsible.open && "-rotate-90")}
+          className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-[420ms] ease-spring", !collapsible.open && "-rotate-90")}
         />
         {title}
       </button>
@@ -65,7 +65,7 @@ export function SectionHeader({
         <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {heading}
           {count != null ? (
-            <span className="font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">{count}</span>
+            <span className="text-sm text-muted-foreground">{count}</span>
           ) : null}
           {status}
         </div>
@@ -81,9 +81,9 @@ export function SectionHeader({
 }
 
 /**
- * An 11px caps label for a group of fields, tiles or list rows, with an optional right-aligned
- * end slot (a mono counter, a tag) and an optional hairline running to it. One baseline.
- * Also the list group label ("TODAY", "MATERIALS … 3 of 4 in").
+ * A 13px label for a group of fields, tiles or list rows, with an optional right-aligned
+ * end slot (a counter, a tag) and an optional hairline running to it. One baseline.
+ * Also the list group label ("Today", "Materials … 3 of 4 in").
  */
 export function SectionLabel({
   children,
@@ -117,12 +117,12 @@ export function SectionLabel({
       <Label
         id={id}
         htmlFor={htmlFor}
-        className="shrink-0 text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground"
+        className="shrink-0 text-[13px] font-medium leading-tight text-muted-foreground"
       >
         {children}
       </Label>
       {count != null ? (
-        <span className="font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">{count}</span>
+        <span className="text-[13px] text-muted-foreground">{count}</span>
       ) : null}
       {rule ? <span aria-hidden className="h-px min-w-4 flex-1 bg-border" /> : <span className="flex-1" />}
       {end ? <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">{end}</span> : null}

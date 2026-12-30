@@ -23,8 +23,8 @@ function Mark({ label, you, tone, word }: { label: string; you: boolean; tone: "
       </span>
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-1 text-xs font-medium",
-          tone === "ok" ? "text-[var(--brand-green)]" : tone === "no" ? "text-danger" : "text-muted-foreground"
+          "inline-flex shrink-0 items-center gap-1 text-[13px] font-medium",
+          tone === "ok" ? "text-foreground [&>svg]:text-accent" : tone === "no" ? "text-danger" : "text-muted-foreground"
         )}
       >
         <Icon aria-hidden className="h-4 w-4" />
@@ -184,7 +184,7 @@ function RequestFacts({ view }: { view: RequestView }) {
         label="Reason"
         value={
           entry.reason ? (
-            <q className="block max-w-prose text-[var(--ink-text)]">{entry.reason}</q>
+            <q className="block max-w-prose text-subtle">{entry.reason}</q>
           ) : (
             <span className="text-muted-foreground">—</span>
           )
@@ -195,14 +195,13 @@ function RequestFacts({ view }: { view: RequestView }) {
 }
 
 /** The open row's body: Request facts on the left, Sign-off steps on the right, then the actions. */
-export function RequestDetail({ view, panelId, labelledBy, actions }: {
+export function RequestDetail({ view, labelledBy, actions }: {
   view: RequestView;
-  panelId: string;
   labelledBy: string;
   actions: RequestActions;
 }) {
   return (
-    <div id={panelId} role="region" aria-labelledby={labelledBy} className="border-t border-border px-4 py-4 md:py-5">
+    <div role="region" aria-labelledby={labelledBy} className="px-3 pb-4 pt-2">
       <div className="grid gap-5 md:grid-cols-2 md:gap-8">
         <section className="min-w-0 space-y-2">
           <SectionLabel as="h2">Request</SectionLabel>

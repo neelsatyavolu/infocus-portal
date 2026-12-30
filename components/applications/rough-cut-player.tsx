@@ -54,7 +54,7 @@ export function RoughCutPlayer({
     };
   }, [load, src]);
 
-  if (state === "loading") return <div className="aspect-video w-full animate-pulse rounded-md bg-[var(--ink-3)]" aria-label="Loading the rough cut" />;
+  if (state === "loading") return <div className="aspect-video w-full animate-pulse rounded-lg bg-well" aria-label="Loading the rough cut" />;
   if (state === "missing" || state === "error" || !url) {
     return (
       <EmptyState

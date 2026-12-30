@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useScrollAway } from "@/components/assistant/use-scroll-away";
 import { CountBadge, StatusDot } from "@/components/kit/status-tag";
 import type { AssistantAudience } from "@/src/lib/assistant-access";
 import { cn } from "@/src/lib/utils";
@@ -22,8 +23,9 @@ function preloadAssistantPanel() {
 }
 
 /**
- * The ✱ launcher for Assistant and Messages: the 48px green button in the bottom-right corner,
- * above the phone tab bar. Hidden while the panel is open.
+ * The ✱ launcher for Assistant and Messages: a round button floating in the bottom-right corner,
+ * above the phone tab bar. Hidden while the panel is open. Below xl it lies over the page, so it
+ * steps out of the way while the reader scrolls down and returns when they scroll up.
  *
  * Decision: it stays a floating corner button (approved Assistant spec, part A) rather than a
  * top-bar control. StickyActionBar's right gutter and the upload toast's right edge are set from
@@ -47,6 +49,7 @@ export function AssistantChat({
   const messagesPollingRef = useRef(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
+  const away = useScrollAway();
 
   const closePanel = useCallback(() => setOpen(false), []);
   const setMessagesPolling = useCallback((active: boolean) => {
@@ -91,7 +94,7 @@ export function AssistantChat({
     }
     const frame = window.requestAnimationFrame(() => {
       const active = document.activeElement;
-      if (!active || active === document.body) {
+      if (!active || active === document.body || active.closest(`#${CSS.escape(PANEL_ID)}`)) {
         launcherRef.current?.focus();
       }
     });
@@ -123,19 +126,19 @@ export function AssistantChat({
         aria-controls={open ? PANEL_ID : undefined}
         title="Assistant and Messages"
         className={cn(
-          "fixed bottom-[calc(var(--phone-tabbar-h,0px)+max(1.25rem,env(safe-area-inset-bottom)))] right-[max(1.25rem,env(safe-area-inset-right))] z-50 grid h-12 w-12 place-items-center rounded-md bg-primary text-primary-foreground transition hover:bg-[var(--brand-fill-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95",
+          "fixed bottom-[calc(var(--phone-tabbar-h,0px)+max(1.25rem,env(safe-area-inset-bottom)))] right-[max(1.25rem,env(safe-area-inset-right))] z-50 grid size-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-float transition-[transform,opacity] duration-[420ms] ease-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95 lg:size-12",
+          away && "max-xl:not-focus-visible:pointer-events-none max-xl:not-focus-visible:translate-y-6 max-xl:not-focus-visible:opacity-0",
           // The open panel covers the corner, so the button steps aside until it closes.
-          open && "hidden"
+          open && "invisible opacity-0 transition-[opacity,visibility]"
         )}
       >
-        <span aria-hidden className="text-2xl leading-none">
+        <span aria-hidden className="text-[22px] leading-none">
           ✱
         </span>
-        {/* On the green button the marks are Soft White (DESIGN.md §10: no green on green). */}
         {unread > 0 ? (
-          <CountBadge count={unread} tone="onBrand" className="absolute -right-1 -top-1 ring-2 ring-background" />
+          <CountBadge count={unread} className="absolute -right-1 -top-1 bg-accent text-accent-foreground ring-2 ring-background" />
         ) : assistantNews ? (
-          <StatusDot className="absolute -right-0.5 -top-0.5 bg-[var(--on-brand)] ring-2 ring-background" />
+          <StatusDot size={8} className="absolute right-0 top-0 ring-2 ring-background" />
         ) : null}
       </button>
 

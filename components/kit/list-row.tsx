@@ -4,27 +4,27 @@ import { renderIcon, type KitIcon } from "@/components/kit/icon";
 import { Spinner } from "@/components/kit/spinner";
 import { cn } from "@/src/lib/utils";
 
-/** A bordered card of rows with hairlines between them (inbox, queue, people, link lists). */
+/** A card of rows; each row's hover is a rounded well inside the card (inbox, queue, people, link lists). */
 export function List({
   label,
   className,
   children,
   "aria-label": ariaLabel
 }: {
-  /** Caps label row above the rows, inside the card. */
+  /** Label row above the rows, inside the card. */
   label?: ReactNode;
   className?: string;
   children: ReactNode;
   "aria-label"?: string;
 }) {
   return (
-    <div className={cn("min-w-0 overflow-hidden rounded-md border border-border bg-card", className)}>
+    <div className={cn("min-w-0 rounded-xl bg-card p-1.5", className)}>
       {label ? (
-        <div className="border-b border-border px-4 py-2 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+        <div className="px-3 pb-1.5 pt-2 text-[13px] font-medium text-muted-foreground">
           {label}
         </div>
       ) : null}
-      <ul aria-label={ariaLabel} className="divide-y divide-border">
+      <ul aria-label={ariaLabel}>
         {children}
       </ul>
     </div>
@@ -35,7 +35,7 @@ export function List({
  * The standard tappable row: leading tile, title with inline tags and a right meta on line 1,
  * a muted subtitle on line 2, and a trailing slot (tag, count, chevron, h-8 action). 56px tall
  * (64px with `size="lg"`). Renders a link (`href`), a button (`onClick`) or a plain row.
- * `active` = the selected row in a list/detail (Ink 3 fill and a 3px green bar).
+ * `active` = the selected row in a list/detail (the selected plane).
  * Put it inside <List> or any <ul>; it renders its own <li>.
  */
 export function ListRow({
@@ -83,7 +83,7 @@ export function ListRow({
         isValidElement(leading) ? (
           <span className="flex w-8 shrink-0 justify-center [&>svg]:size-4 [&>svg]:text-muted-foreground">{leading}</span>
         ) : (
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[var(--ink-3)] text-muted-foreground [&>svg]:size-4">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-well text-muted-foreground [&>svg]:size-4">
             {renderIcon(leading, "h-4 w-4")}
           </span>
         )
@@ -100,8 +100,8 @@ export function ListRow({
     </>
   );
   const rowClass = cn(
-    "flex w-full min-w-0 items-center gap-3 px-4 text-left",
-    size === "lg" ? "min-h-16 py-3" : "min-h-14 py-2.5",
+    "flex w-full min-w-0 items-center gap-3 rounded-md px-3 text-left",
+    size === "lg" ? "min-h-[60px] py-2.5" : "min-h-[52px] py-2",
     interactive && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     disabled && "opacity-50"
   );
@@ -132,14 +132,14 @@ export function ListRow({
   return (
     <li
       className={cn(
-        "relative flex min-w-0 items-center",
-        interactive && "transition-colors hover:bg-[var(--ink-3)]",
-        active && "bg-[var(--ink-3)] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[var(--brand-green)]",
+        "relative flex min-w-0 items-center rounded-md",
+        interactive && "transition-colors hover:bg-well",
+        active && "bg-selected hover:bg-selected",
         className
       )}
     >
       {main}
-      {trailing ? <div className="flex shrink-0 items-center gap-2 pr-4">{trailing}</div> : null}
+      {trailing ? <div className="flex shrink-0 items-center gap-2 pr-3">{trailing}</div> : null}
     </li>
   );
 }
@@ -149,7 +149,7 @@ export function NavList({ label, className, children }: { label?: ReactNode; cla
   return (
     <nav aria-label={typeof label === "string" ? label : undefined} className={cn("min-w-0", className)}>
       {label ? (
-        <p className="px-2.5 pb-1.5 pt-3 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">{label}</p>
+        <p className="px-2.5 pb-1.5 pt-3 text-[13px] font-medium text-muted-foreground">{label}</p>
       ) : null}
       <ul className="space-y-0.5">{children}</ul>
     </nav>
@@ -180,7 +180,7 @@ export function NavListItem({
 }) {
   const className = cn(
     "flex h-9 w-full min-w-0 items-center gap-2.5 rounded-md pr-2.5 text-left text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>svg]:size-4 [&>svg]:shrink-0",
-    active ? "bg-[var(--brand-fill)] text-[var(--on-brand)]" : "text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+    active ? "bg-selected text-foreground" : "text-subtle hover:bg-well hover:text-foreground"
   );
   const style = { paddingLeft: `${0.625 + depth * 0.875}rem` };
   const body = (

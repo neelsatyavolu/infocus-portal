@@ -34,16 +34,16 @@ export function CutStep({ roundId, hasRoughCut, answers, config, onChange }: Pro
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <p className="max-w-[70ch] text-[15px] font-medium leading-snug">{cut.instructions}</p>
-        {cut.context ? <p className="max-w-[70ch] whitespace-pre-line text-sm text-muted-foreground">{cut.context}</p> : null}
+        <p className="max-w-[95ch] text-[15px] font-medium leading-snug">{cut.instructions}</p>
+        {cut.context ? <p className="max-w-[95ch] whitespace-pre-line text-sm text-muted-foreground">{cut.context}</p> : null}
       </div>
 
       {hasRoughCut ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 md:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-well px-4 py-3.5">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="text-sm font-semibold">Package review</span>
             {answers.cutReviewDone ? <StatusTag tone="success">Done</StatusTag> : noteCount ? <StatusTag tone="warning">In progress</StatusTag> : null}
-            <span className="font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">
+            <span className="text-[13px] text-muted-foreground">
               {noteCount} {noteCount === 1 ? "note" : "notes"}
             </span>
           </div>

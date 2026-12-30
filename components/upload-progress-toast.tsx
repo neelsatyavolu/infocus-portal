@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ProgressBar } from "@/components/kit/progress";
-import { CountBadge, StatusTag } from "@/components/kit/status-tag";
+import { StatusTag } from "@/components/kit/status-tag";
 import type { StatusToneInput } from "@/components/kit/tone";
 
 export type UploadToastStatus = "QUEUED" | "PREPARING" | "UPLOADING" | "PROCESSING" | "DONE" | "FAILED";
@@ -115,33 +115,27 @@ export function UploadProgressToast({ items }: UploadProgressToastProps) {
   const toast = (
     <section
       aria-label="Uploads"
-      className="fixed inset-x-4 bottom-[calc(var(--phone-tabbar-h,0px)+max(1.25rem,env(safe-area-inset-bottom))+3.5rem)] z-50 rounded-md border border-border bg-card p-4 sm:left-auto sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:w-[360px]"
+      className="card-enter fixed inset-x-4 bottom-[calc(var(--phone-tabbar-h,0px)+max(1.25rem,env(safe-area-inset-bottom))+3.5rem)] z-50 rounded-xl bg-popover p-4 shadow-float sm:left-auto sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:w-[360px]"
     >
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-foreground">Uploads in progress</p>
+      <div className="mb-4 min-w-0">
+          <p className="text-[15px] font-semibold text-foreground">Uploads in progress</p>
           <p role="status" className="sr-only">
             {announcement}
           </p>
-          <p className="text-xs text-muted-foreground">
-            <span className="font-mono-broadcast tabular-nums">
-              {doneCount}/{items.length}
-            </span>{" "}
-            uploaded
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
+            {doneCount} of {items.length} uploaded
             {failedCount ? ` · ${failedCount} failed` : ""}
             {activeCount ? ` · ${activeCount} active` : ""}
             {" · "}
             <span className="font-mono-broadcast tabular-nums">{Math.round(averageProgress)}%</span> overall
           </p>
-        </div>
-        <CountBadge count={items.length} tone="neutral" srLabel={`${items.length} uploads`} />
       </div>
 
-      <ul className="max-h-[360px] space-y-2 overflow-y-auto pr-1">
+      <ul className="max-h-[360px] space-y-4 overflow-y-auto">
         {items.map((item) => (
-          <li key={item.id} className="rounded-md border border-border bg-background p-3">
+          <li key={item.id} className="min-w-0">
             <div className="flex min-w-0 items-center gap-2">
-              <p className="min-w-0 flex-1 truncate text-xs font-medium text-foreground" title={item.fileName}>
+              <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground" title={item.fileName}>
                 {item.fileName}
               </p>
               <StatusTag
@@ -159,7 +153,7 @@ export function UploadProgressToast({ items }: UploadProgressToastProps) {
               label={`${item.fileName} upload progress`}
               className="mt-2"
             />
-            <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
+            <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
               <span className="font-mono-broadcast tabular-nums">{clampPercent(item.progress)}%</span>
               {item.status === "UPLOADING" ? (
                 <span className="font-mono-broadcast tabular-nums">· {formatSpeed(item.speedBytesPerSecond ?? 0)}</span>

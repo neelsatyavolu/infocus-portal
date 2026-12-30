@@ -9,6 +9,7 @@ import { useRememberedState } from "@/components/kit/remembered-state";
 import { Skeleton } from "@/components/kit/skeleton";
 import { folderDisplayName, folderPathSegments } from "@/src/lib/project-folders";
 import type { ProjectShellData } from "@/src/lib/project-shell";
+import { Reveal } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import { projectDestinations, type ProjectAssetView, type ProjectDestination } from "@/components/shell/project-nav";
 import type { ShellLinkClick } from "@/components/shell/use-shell-link";
@@ -146,14 +147,14 @@ function AssetRow({
         className={cn(
           "flex min-h-10 min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           destination.active
-            ? "bg-[var(--brand-green)]/10 font-medium text-foreground"
-            : "text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+            ? "bg-selected font-medium text-foreground"
+            : "text-muted-foreground hover:bg-well hover:text-foreground"
         )}
       >
-        <Icon className={cn("h-4 w-4 shrink-0", destination.active && "text-[var(--brand-green)]")} aria-hidden />
+        <Icon className="h-4 w-4 shrink-0" aria-hidden />
         <span className="min-w-0 flex-1 break-words leading-snug">{label}</span>
         {destination.count !== null ? (
-          <span className="font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">{destination.count}</span>
+          <span className="text-xs text-muted-foreground">{destination.count}</span>
         ) : countLoading ? (
           <Skeleton className="h-3 w-4 shrink-0" />
         ) : null}
@@ -182,20 +183,20 @@ function SectionToggle({ label, count, open, onToggle }: { label: string; count?
       type="button"
       aria-expanded={open}
       onClick={onToggle}
-      className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", !open && "-rotate-90")} aria-hidden />
+      <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform duration-[420ms] ease-spring", !open && "-rotate-90")} aria-hidden />
       <span className="flex-1 text-left">{label}</span>
-      {count !== undefined ? <span className="font-mono-broadcast tabular-nums">{count}</span> : null}
+      {count !== undefined ? <span className="text-xs font-normal">{count}</span> : null}
     </button>
   );
 }
 
 /**
  * The project's assets panel (lg, project asset pages): a sticky folder tree below the global header,
- * then one row style for every destination (project, Videos, folders, Recently Deleted), share
+ * then one row style for every destination (project, Videos, folders, Recently deleted), share
  * links for people who may see them, and storage. The header chevron folds the asset tree
- * (project, folders, Recently Deleted; Videos stays, as before), and the Folders and Share links
+ * (project, folders, Recently deleted; Videos stays, as before), and the Folders and Share links
  * sections fold too; each open state is remembered per browser.
  */
 export function ProjectAssetsPanel({
@@ -244,14 +245,14 @@ export function ProjectAssetsPanel({
   return (
     <aside
       aria-label="Project assets"
-      className="hidden min-w-0 rounded-md border border-border bg-card lg:sticky lg:top-[calc(var(--app-header-h,0px)+2rem)] lg:flex lg:h-[calc(100dvh-var(--app-header-h,0px)-6rem)] lg:flex-col"
+      className="hidden min-w-0 self-start rounded-xl bg-card lg:sticky lg:top-[calc(var(--app-header-h,0px)+2rem)] lg:flex lg:max-h-[calc(100dvh-var(--app-header-h,0px)-6rem)] lg:flex-col"
     >
-      <div className="flex h-14 shrink-0 items-center gap-1 border-b border-border pl-4 pr-2">
+      <div className="flex h-14 shrink-0 items-center gap-1 pl-4 pr-2">
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">Assets</h2>
         <IconButton label="Create folder" icon={Plus} size="sm" tooltip="bottom" onClick={onCreateFolder} />
         <IconButton
           label={treeOpen ? "Collapse assets" : "Expand assets"}
-          icon={<ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", !treeOpen && "-rotate-90")} aria-hidden />}
+          icon={<ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform duration-[420ms] ease-spring", !treeOpen && "-rotate-90")} aria-hidden />}
           size="sm"
           tooltip="bottom"
           aria-expanded={treeOpen}
@@ -260,16 +261,17 @@ export function ProjectAssetsPanel({
         />
       </div>
 
-      <nav id={navId} aria-label="Project folders" aria-busy={loading || undefined} className="flex-1 overflow-y-auto p-2">
-        <ul className="space-y-0.5">
-          {treeOpen ? (
+      <nav id={navId} aria-label="Project folders" aria-busy={loading || undefined} className="min-h-0 overflow-y-auto px-2 pb-2">
+        <Reveal open={treeOpen}>
+          <ul className="pb-0.5">
             <AssetRow destination={places.all} icon={Layers} label={data?.projectName ?? "Project"} onLinkClick={onLinkClick} />
-          ) : null}
+          </ul>
+        </Reveal>
+        <ul>
           <AssetRow destination={places.videos} icon={FileVideo2} label="Videos" countLoading={loading} onLinkClick={onLinkClick} />
         </ul>
-        {treeOpen ? (
-          <>
-            <div className="mt-3">
+        <Reveal open={treeOpen}>
+            <div className="pt-3">
               {loading ? (
                 <FolderRowsSkeleton />
               ) : !data ? (
@@ -282,8 +284,8 @@ export function ProjectAssetsPanel({
                     open={foldersOpen}
                     onToggle={() => setFoldersOpen((open) => !open)}
                   />
-                  {foldersOpen ? (
-                    <ul className="mt-0.5 space-y-0.5">
+                  <Reveal open={foldersOpen}>
+                    <ul className="space-y-0.5 pt-0.5">
                       {places.folders.map((place) => (
                         <AssetRow
                           key={place.key}
@@ -295,31 +297,30 @@ export function ProjectAssetsPanel({
                         />
                       ))}
                     </ul>
-                  ) : null}
+                  </Reveal>
                 </>
               ) : (
                 <button
                   type="button"
                   onClick={onCreateFolder}
-                  className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-well hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <FolderPlus className="h-4 w-4 shrink-0" aria-hidden />
                   No folders yet · Create one
                 </button>
               )}
             </div>
-            <ul className="mt-3 border-t border-border pt-3">
-              <AssetRow destination={places.deleted} icon={Trash2} label="Recently Deleted" onLinkClick={onLinkClick} />
+            <ul className="mt-3">
+              <AssetRow destination={places.deleted} icon={Trash2} label="Recently deleted" onLinkClick={onLinkClick} />
             </ul>
-          </>
-        ) : null}
+        </Reveal>
       </nav>
 
       {canViewShareLinks ? (
-        <div className="shrink-0 border-t border-border p-2">
+        <div className="shrink-0 px-2 pb-2">
           <SectionToggle label="Share links" open={linksOpen} onToggle={() => setLinksOpen((open) => !open)} />
-          {linksOpen ? (
-            shareLinks === null ? (
+          <Reveal open={linksOpen}>
+            {shareLinks === null ? (
               <p className="px-2 py-1.5 text-xs text-muted-foreground">Loading…</p>
             ) : shareLinks.length === 0 ? (
               <p className="px-2 py-1.5 text-xs text-muted-foreground">No active share links</p>
@@ -333,7 +334,7 @@ export function ProjectAssetsPanel({
                         type="button"
                         onClick={() => void copyShareLink(link.token)}
                         aria-label={`Copy ${label.toLowerCase()}`}
-                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-well hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Link2 className="h-4 w-4 shrink-0" aria-hidden />
                         <span className="min-w-0 flex-1 truncate text-left">{label}</span>
@@ -344,25 +345,25 @@ export function ProjectAssetsPanel({
                 })}
                 {shareLinks.length > SHARE_LINKS_SHOWN ? (
                   <li className="px-2 py-1 text-xs text-muted-foreground">
-                    and <span className="font-mono-broadcast tabular-nums">{shareLinks.length - SHARE_LINKS_SHOWN}</span> more
+                    and {shareLinks.length - SHARE_LINKS_SHOWN} more
                   </li>
                 ) : null}
               </ul>
-            )
-          ) : null}
+            )}
+          </Reveal>
         </div>
       ) : null}
 
-      <div className="shrink-0 border-t border-border p-3">
-        <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+      <div className="shrink-0 px-4 pb-4 pt-2">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
             <Cloud className="h-4 w-4" aria-hidden />
             Storage
           </span>
           {storage.state === "loading" ? (
             <Skeleton className="h-3 w-20" />
           ) : (
-            <span className="whitespace-nowrap font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">
+            <span className="whitespace-nowrap text-xs text-muted-foreground">
               {storage.state === "ready" ? formatStorage(storage.bytes) : "—"} / 1 TB
             </span>
           )}
@@ -374,9 +375,9 @@ export function ProjectAssetsPanel({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(usedPct)}
-            className="h-1 overflow-hidden rounded-full bg-[var(--ink-3)]"
+            className="h-1 overflow-hidden rounded-full bg-well"
           >
-            <div className="h-full rounded-full bg-[var(--brand-green)] transition-all" style={{ width: `${usedPct}%` }} />
+            <div className="h-full rounded-full bg-accent transition-[width] duration-[420ms] ease-spring" style={{ width: `${usedPct}%` }} />
           </div>
         ) : (
           <Skeleton className={cn("h-1 w-full rounded-full", storage.state === "failed" && "motion-safe:animate-none")} />
@@ -384,7 +385,7 @@ export function ProjectAssetsPanel({
         {storage.state === "loading" ? (
           <Skeleton className="mt-2 h-3 w-40" />
         ) : (
-          <p className="mt-1.5 text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             {storage.state === "failed"
               ? "Storage couldn't load"
               : storage.estimated

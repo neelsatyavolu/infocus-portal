@@ -3,6 +3,7 @@
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Kbd } from "@/components/kit/kbd";
+import { Reveal } from "@/components/kit/motion";
 import { useRememberedState } from "@/components/kit/remembered-state";
 import { Skeleton } from "@/components/kit/skeleton";
 import { Button } from "@/components/ui/button";
@@ -145,7 +146,9 @@ export function AllGradesView({
 
   /** Enter / Shift+Enter in a score box moves to the next / previous box. */
   const moveFocus = useCallback((from: HTMLInputElement, step: 1 | -1) => {
-    const inputs = Array.from(listRef.current?.querySelectorAll<HTMLInputElement>("input[data-grade-score]") ?? []);
+    const inputs = Array.from(listRef.current?.querySelectorAll<HTMLInputElement>("input[data-grade-score]") ?? []).filter(
+      (input) => !input.closest("[inert]")
+    );
     const next = inputs[inputs.indexOf(from) + step];
     if (!next) return;
     next.focus();
@@ -255,34 +258,34 @@ export function AllGradesView({
   const official = (
     <>
       Official {estimated?.letter ?? "—"} ·{" "}
-      {officialPct === null ? "not gradeable yet" : <span className="font-mono-broadcast tabular-nums">{officialPct.toFixed(1)}%</span>}
+      {officialPct === null ? "not gradeable yet" : `${officialPct.toFixed(1)}%`}
     </>
   );
   const legend = (
     <>
-      Type a number to try a what-if · <Kbd>-</Kbd> ungraded · <Kbd>\</Kbd> exempt · clear a box to restore the official
+      Type a number to try a what-if ·&nbsp;<Kbd>-</Kbd> ungraded ·&nbsp;<Kbd>\</Kbd> exempt ·&nbsp;clear a box to restore the official
       score. Nothing is saved.
     </>
   );
 
   return (
     <div className="@container min-w-0">
-      <div className="grid min-w-0 gap-5 @4xl:grid-cols-[minmax(0,1fr)_18rem] @4xl:items-start">
+      <div className="grid min-w-0 gap-4 @4xl:grid-cols-[minmax(0,1fr)_18rem] @4xl:items-start">
         <section
           aria-labelledby={intro ? titleId : undefined}
           aria-label={intro ? undefined : "Gradebook"}
-          className="flex min-w-0 flex-col rounded-md border border-border bg-card text-card-foreground"
+          className="flex min-w-0 flex-col rounded-xl bg-card text-card-foreground"
         >
           {/* With no title, the whole toolbar moves to the rail on wide containers. */}
           <div
             className={cn(
-              "flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center md:px-5",
+              "flex flex-col gap-3 px-4 pb-2 pt-4 sm:flex-row sm:items-center md:px-6",
               !intro && "@4xl:hidden"
             )}
           >
             {intro ? (
               <div className="min-w-0 flex-1">
-                <h2 id={titleId} className="text-base font-semibold leading-snug tracking-[-0.01em] text-foreground">
+                <h2 id={titleId} className="text-[17px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
                   {title}
                 </h2>
                 <p className="text-[13px] leading-snug text-muted-foreground">{description}</p>
@@ -303,17 +306,17 @@ export function AllGradesView({
                     letter={displayLetter}
                     percentage={displayPct}
                     label={hasWhatIf ? "What-if" : "Estimated"}
-                    tone={hasWhatIf ? "success" : "neutral"}
+                    tone={hasWhatIf ? "review" : "neutral"}
                   />
                 )}
-                {hasWhatIf ? <span className="text-xs text-muted-foreground">{official}</span> : null}
+                {hasWhatIf ? <span className="text-[13px] text-muted-foreground">{official}</span> : null}
               </div>
               {/* Always rendered (disabled until something changes), so the readout never shifts. */}
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="shrink-0 max-sm:h-10"
+                className="shrink-0"
                 disabled={!hasWhatIf}
                 onClick={resetWhatIf}
               >
@@ -337,8 +340,8 @@ export function AllGradesView({
                 score={displayPct === null ? "—" : `${displayPct.toFixed(1)}%`}
                 bar={displayPct}
               />
-              {openGroups.semester
-                ? groups.map((group) => {
+              <Reveal open={openGroups.semester}>
+                {groups.map((group) => {
                     const score = groupScore(group.rows);
                     return (
                       <div key={group.key}>
@@ -351,21 +354,21 @@ export function AllGradesView({
                           outOf={`/ ${formatPoints(score.possible)}`}
                           bar={pctOf(score.earned, score.possible)}
                         />
-                        {openGroups[group.key] ? (
-                          group.rows.length === 0 && group.empty ? (
+                        <Reveal open={openGroups[group.key]}>
+                          {group.rows.length === 0 && group.empty ? (
                             <GradeGroupEmpty>{group.empty}</GradeGroupEmpty>
                           ) : (
                             group.rows.map(({ id, ...row }) => <GradeItemRow key={id} id={id} {...row} onMove={moveFocus} />)
-                          )
-                        ) : null}
+                          )}
+                        </Reveal>
                       </div>
                     );
-                  })
-                : null}
+                })}
+              </Reveal>
             </div>
           )}
 
-          <p className="mt-auto px-4 py-3 text-xs leading-relaxed text-muted-foreground md:px-5 @4xl:hidden">{legend}</p>
+          <p className="mt-auto px-4 py-3 text-[13px] leading-relaxed text-muted-foreground md:px-6 @4xl:hidden">{legend}</p>
         </section>
 
         <div className="hidden min-w-0 @4xl:sticky @4xl:top-[calc(var(--app-header-h,0px)+1rem)] @4xl:block">

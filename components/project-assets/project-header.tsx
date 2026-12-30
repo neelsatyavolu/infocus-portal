@@ -2,29 +2,24 @@ import type { ReactNode } from "react";
 import { StatusTag } from "@/components/kit/status-tag";
 import { PageHeader } from "@/components/page-header";
 import type { FolderItem, ScopeMode } from "@/components/project-assets/types";
-import { folderDisplayName, folderParentPath } from "@/src/lib/project-folders";
-
-function Num({ children }: { children: ReactNode }) {
-  return <span className="font-mono-broadcast tabular-nums">{children}</span>;
-}
+import { folderDisplayName } from "@/src/lib/project-folders";
 
 function plural(count: number, singular: string) {
   return count === 1 ? singular : `${singular}s`;
 }
 
-/** "{n} assets", "{n} comments"… with the number in Geist Mono. */
+/** "{n} assets", "{n} comments"… */
 function Count({ count, noun }: { count: number; noun: string }) {
   return (
     <>
-      <Num>{count}</Num> {plural(count, noun)}
+      {count} {plural(count, noun)}
     </>
   );
 }
 
 /**
- * The project plate. The title is the place you're looking at (project, folder, Videos or
- * Recently deleted); the eyebrow is one level up: the workspace at the project root, the parent
- * folder (a Cycle group) inside a stage folder, otherwise the project. The summary counts the
+ * The project's title: the place you're looking at (project, folder, Videos or Recently
+ * deleted). The breadcrumbs above it say where that place is. The summary counts the
  * place, not just this page: every active asset in the project at the root, the open folder's
  * own count (subfolders included) inside one, plus its subfolders; comments (on the assets on
  * this page) only when there are any. Recently deleted says only how long items stay. What's
@@ -34,7 +29,6 @@ function Count({ count, noun }: { count: number; noun: string }) {
  */
 export function ProjectHeader({
   projectName,
-  workspaceName,
   projectAssetCount,
   scope,
   collection,
@@ -48,7 +42,6 @@ export function ProjectHeader({
   actions
 }: {
   projectName: string;
-  workspaceName: string;
   /** Active assets in the whole project (folders included). */
   projectAssetCount: number;
   scope: ScopeMode;
@@ -69,14 +62,6 @@ export function ProjectHeader({
 }) {
   const deleted = scope === "deleted";
   const openFolder = !deleted && !collection ? folder : null;
-  const parentPath = openFolder ? folderParentPath(openFolder.name) : null;
-  const eyebrow = openFolder
-    ? parentPath
-      ? folderDisplayName(parentPath)
-      : projectName
-    : deleted || collection
-      ? projectName
-      : workspaceName || "Project";
   const title = deleted ? "Recently deleted" : collection ? "Videos" : folder ? folderDisplayName(folder.name) : projectName;
   // Comments cover this page's assets only; say so when the asset count covers more than that.
   const comments =
@@ -92,7 +77,7 @@ export function ProjectHeader({
     "Deleted assets appear here for 7 days before permanent cleanup."
   ) : collection ? (
     <>
-      {collectionDescription} · <Num>{totalItems}</Num> {plural(totalItems, "asset")} in view
+      {collectionDescription} · {totalItems} {plural(totalItems, "asset")} in view
       {comments}
     </>
   ) : (
@@ -117,11 +102,9 @@ export function ProjectHeader({
 
   return (
     <PageHeader
-      eyebrow={eyebrow}
       status={status}
       title={title}
       description={description}
-      className="items-center py-6 md:px-8 max-md:[&>div:last-child>*]:h-10"
       actions={actions}
     />
   );

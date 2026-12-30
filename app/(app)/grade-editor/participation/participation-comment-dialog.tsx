@@ -60,29 +60,27 @@ export function ParticipationCommentDialog({
             </DialogDescription>
           ) : null}
         </DialogHeader>
-        {open ? (
-          <div className="min-w-0 space-y-2">
-            <AutoGrowTextarea
-              value={note}
-              onChange={(event) => onChange(event.target.value)}
-              rows={5}
-              maxLength={NOTE_MAX}
-              placeholder="Why points were docked…"
-              aria-label={`Comment for ${studentName}`}
-              aria-describedby="participation-comment-help"
-              className="min-h-32 max-h-[50dvh]"
-              autoFocus
-            />
-            <div className="flex items-start justify-between gap-4 text-xs text-muted-foreground">
-              <p id="participation-comment-help" className="min-w-0">
-                {helper}
-              </p>
-              <span className="shrink-0 font-mono-broadcast tabular-nums">
-                {note.length} / {NOTE_MAX}
-              </span>
-            </div>
+        <div className="min-w-0 space-y-2">
+          <AutoGrowTextarea
+            value={note}
+            onChange={(event) => onChange(event.target.value)}
+            rows={5}
+            maxLength={NOTE_MAX}
+            placeholder="Why points were docked…"
+            aria-label={`Comment for ${studentName}`}
+            aria-describedby="participation-comment-help"
+            className="min-h-32 max-h-[50dvh]"
+            autoFocus
+          />
+          <div className="flex items-start justify-between gap-4 text-xs text-muted-foreground">
+            <p id="participation-comment-help" className="min-w-0">
+              {helper}
+            </p>
+            <span className="shrink-0">
+              {note.length} / {NOTE_MAX}
+            </span>
           </div>
-        ) : null}
+        </div>
         <DialogFooter>
           <Button type="button" onClick={onClose}>
             Done

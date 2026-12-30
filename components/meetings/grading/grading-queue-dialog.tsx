@@ -2,7 +2,7 @@
 
 import { pointerSafeAutoFocus } from "@/components/meetings/focus-modality";
 import { useEffect, useState } from "react";
-import { ClipboardCheck, Play, X } from "lucide-react";
+import { Check, ClipboardCheck, Play, X } from "lucide-react";
 import { ActionBar } from "@/components/kit/action-bar";
 import { EmptyState, ErrorState } from "@/components/kit/empty-state";
 import { LoadingRegion, Skeleton } from "@/components/kit/skeleton";
@@ -15,7 +15,7 @@ import type { MeetingGradingItem } from "@/src/lib/meetings/types";
 import { cn } from "@/src/lib/utils";
 import { IconButton } from "../call/call-button";
 
-const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]";
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 /** Side padding shared by every band of the dialog, so their edges line up. */
 const BAND = "px-4 sm:px-6";
 
@@ -42,15 +42,17 @@ function QueueRow({
         onClick={onSelect}
         onDoubleClick={onStart}
         className={cn(
-          "grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 rounded-md border px-3 py-3 text-left transition-colors",
-          selected ? "border-[var(--brand-green)] bg-[var(--ink-3)]" : "border-border hover:bg-[var(--ink-3)]",
+          "grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-4 py-3 text-left transition-colors",
+          selected ? "bg-selected" : "bg-well hover:bg-selected",
           FOCUS
         )}
       >
-        <span className="font-mono text-xs tabular-nums text-muted-foreground">{index + 1}</span>
+        <span className="text-[13px] text-muted-foreground">
+          {selected ? <Check className="h-4 w-4 text-accent" aria-hidden /> : index + 1}
+        </span>
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-foreground">{item.topic}</span>
-          <span className="block truncate text-xs text-muted-foreground">
+          <span className="block truncate text-[13px] text-muted-foreground">
             Cycle {item.cycleNumber} · Final Cut v{item.versionNumber}
             {item.durationSeconds ? ` · ${formatWatchTime(item.durationSeconds)}` : ""}
             {item.members.length ? ` · ${item.members.join(", ")}` : ""}
@@ -67,7 +69,7 @@ function QueueRow({
             </StatusTag>
           )}
           {item.gradersTotal > 0 ? (
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {item.gradersDone}/{item.gradersTotal} execs done
             </span>
           ) : null}
@@ -82,7 +84,7 @@ function RowsSkeleton() {
     <LoadingRegion label="Loading the grading queue">
       <div aria-hidden className="space-y-2">
         {Array.from({ length: 5 }, (_, index) => (
-          <Skeleton key={index} className="h-[62px] w-full rounded-md" />
+          <Skeleton key={index} className="h-[62px] w-full rounded-lg" />
         ))}
       </div>
     </LoadingRegion>
@@ -176,7 +178,7 @@ export function GradingQueueDialog({
       <DialogContent
         hideClose
         onOpenAutoFocus={pointerSafeAutoFocus}
-        className="flex max-h-[min(720px,85dvh)] max-w-2xl flex-col gap-0 p-0 outline-none sm:p-0 [&>*]:min-w-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:max-w-none max-sm:border-0 max-sm:pt-[env(safe-area-inset-top)]"
+        className="flex max-h-[min(720px,85dvh)] max-w-2xl flex-col gap-0 p-0 outline-none sm:p-0 [&>*]:min-w-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:max-w-none max-sm:rounded-none max-sm:pt-[env(safe-area-inset-top)]"
       >
         <div className={cn("flex shrink-0 items-start gap-3 pt-4 sm:pt-6", BAND)}>
           <DialogHeader className="min-w-0 flex-1 text-left">
@@ -186,7 +188,7 @@ export function GradingQueueDialog({
               scores on their own, and anyone can type the group feedback.
             </DialogDescription>
           </DialogHeader>
-          <IconButton label="Close" className="-mr-2 -mt-1.5 max-sm:h-10 max-sm:w-10" onClick={() => onOpenChange(false)}>
+          <IconButton label="Close" className="-mr-2 -mt-1.5 " onClick={() => onOpenChange(false)}>
             <X />
           </IconButton>
         </div>
@@ -204,7 +206,7 @@ export function GradingQueueDialog({
               {selected ? `Start with ${selected.topic}` : items?.length === 0 ? "Nothing left to grade." : "Loading…"}
             </p>
             {replacing && selected ? (
-              <p className="truncate text-xs text-[var(--brand-amber)]">This replaces the video everyone is watching.</p>
+              <p className="truncate text-[13px] text-warning">This replaces the video everyone is watching.</p>
             ) : null}
           </div>
           <ActionBar size="touch" fullWidthOnPhone className="shrink-0">

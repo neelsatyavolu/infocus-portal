@@ -224,7 +224,7 @@ describe("dates", () => {
     expect(showDateKey("2026-10-21T00:00:00.000Z")).toBe("2026-10-21");
     expect(showDateKey("not a date")).toBeNull();
     expect(formatShowDateLong("2026-10-21T00:00:00.000Z")).toBe("Wed, Oct 21");
-    expect(railDateParts("2026-10-21T00:00:00.000Z")).toEqual({ weekday: "WED", date: "10/21" });
+    expect(railDateParts("2026-10-21T00:00:00.000Z")).toEqual({ weekday: "Wed", date: "10/21" });
     expect(railDateParts(null)).toBeNull();
   });
 });

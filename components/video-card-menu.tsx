@@ -3,19 +3,8 @@
 import { useState, type MouseEvent } from "react";
 import type { Route } from "next";
 import Link from "next/link";
-import {
-  Check,
-  Download,
-  GitMerge,
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  PlayCircle,
-  RefreshCw,
-  RotateCcw,
-  Trash2,
-  UploadCloud
-} from "lucide-react";
+import { Check, Download, GitMerge, MoreHorizontal, Pencil, PlayCircle, RefreshCw, RotateCcw, Trash2, UploadCloud } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { IconButton } from "@/components/kit/icon-button";
 import { renderIcon } from "@/components/kit/icon";
 import { ActionMenu, visibleMenuEntries, type MenuEntry, type MenuItem } from "@/components/kit/menu";
@@ -59,7 +48,7 @@ type VideoCardMenuProps = {
   className?: string;
 };
 
-const TOUCH_TRIGGER = "[@media(hover:none)]:h-10 [@media(hover:none)]:w-10";
+const TOUCH_TRIGGER = "[@media(hover:none)]:h-11 [@media(hover:none)]:w-11";
 
 function isItem(entry: MenuEntry): entry is MenuItem {
   return typeof entry === "object" && !("type" in entry);
@@ -132,7 +121,7 @@ function buildEntries({
     {
       key: "sync-turn-in",
       label: "Sync turn-in date",
-      icon: syncTurnedInDisabled ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden /> : RefreshCw,
+      icon: syncTurnedInDisabled ? <LensSpinner className="h-4 w-4" aria-hidden /> : RefreshCw,
       hidden: !onSyncTurnedInDate,
       disabled: syncTurnedInDisabled,
       onSelect: onSyncTurnedInDate
@@ -156,7 +145,7 @@ function buildEntries({
   return visibleMenuEntries(entries);
 }
 
-/** Phone and tablet: the same entries in a bottom sheet with 40px rows and no nested flyouts. */
+/** Phone and tablet: the same entries in a bottom sheet with 44px rows and no nested flyouts. */
 function MenuSheet({
   open,
   onOpenChange,
@@ -170,18 +159,18 @@ function MenuSheet({
 }) {
   const rowClass = (item: MenuItem) =>
     cn(
-      "flex min-h-10 w-full items-center gap-3 rounded-sm px-2 py-2 text-left text-sm outline-none transition-colors",
+      "flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm outline-none transition-colors",
       item.disabled
         ? "cursor-not-allowed opacity-50"
         : item.tone === "danger"
           ? "text-danger hover:bg-danger-tint focus-visible:bg-danger-tint"
-          : "text-foreground hover:bg-[var(--ink-3)] focus-visible:bg-[var(--ink-3)]"
+          : "text-foreground hover:bg-well focus-visible:bg-well"
     );
 
   const body = (item: MenuItem) => (
     <>
       <span className="flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:size-4">
-        {item.checked ? <Check className="h-4 w-4 text-[var(--brand-green)]" aria-hidden /> : renderIcon(item.icon, "h-4 w-4")}
+        {item.checked ? <Check className="h-4 w-4 text-accent" aria-hidden /> : renderIcon(item.icon, "h-4 w-4")}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate">{item.label}</span>
@@ -195,14 +184,14 @@ function MenuSheet({
       <div role="menu" aria-label={title} className="flex flex-col">
         {entries.map((entry, index) => {
           if (entry === "separator") {
-            return <div key={`separator-${index}`} role="separator" className="my-1 h-px bg-border" />;
+            return <div key={`separator-${index}`} role="separator" className="mx-3 my-1.5 h-px bg-border" />;
           }
           if (!isItem(entry)) {
             return (
               <div
                 key={`label-${index}`}
                 role="presentation"
-                className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground"
+                className="px-3 pb-1 pt-2 text-[13px] font-medium text-muted-foreground"
               >
                 {entry.label}
               </div>

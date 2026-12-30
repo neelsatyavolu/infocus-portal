@@ -8,8 +8,8 @@ import { cn } from "@/src/lib/utils";
 
 /**
  * Copy-to-clipboard button with a "Copied" state. With `size` or `variant` it uses the Button
- * family (h-8 / h-9 / square icon) so it matches the buttons beside it; without either it keeps
- * its original 40px look (the meeting call dialogs rely on that).
+ * family so it matches the buttons beside it; without either it keeps
+ * a plain well button (the meeting call dialogs size it themselves).
  */
 export function CopyTextButton({
   text,
@@ -74,14 +74,13 @@ export function CopyTextButton({
           ? cn(
               buttonVariants({
                 variant: variant ?? "outline",
-                size: size === "icon-sm" ? "icon" : (size ?? "default")
+                size: size ?? "default"
               }),
-              size === "icon-sm" && "h-8 w-8",
-              copied && "text-[var(--brand-green)]",
+              copied && "text-accent",
               className
             )
           : cn(
-              "inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-secondary px-3 text-sm font-semibold text-foreground transition-transform hover:bg-accent active:scale-[0.96] disabled:opacity-50",
+              "inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-fill px-4 text-sm font-medium text-foreground transition-colors hover:bg-fill-hover disabled:opacity-50",
               className
             )
       }

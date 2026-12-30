@@ -28,8 +28,8 @@ function cadenceLabel(meetings: MeetingPolicy) {
 }
 
 /**
- * The recurring InFocus Producer Meeting in one card: its cadence, an "On now" tag while one is
- * on (neutral, no red dot: the Join now row carries the one LIVE dot), when it meets next, its
+ * The recurring InFocus Producer Meeting in one card: its cadence, "On now" while one is
+ * on (neutral, no red dot: the Join now row carries the one live dot), when it meets next, its
  * stable link with Copy link, and the Calendar invites sheet (its Google Calendar guest list). Shown from the first paint, before the meetings list loads (or if it
  * fails), so the link and the invites are always in reach; only "Next" waits for the list.
  * The card is its own container: in the 22rem rail and on phones the two buttons sit under Next
@@ -64,7 +64,7 @@ export const ProducerSeriesCard = memo(function ProducerSeriesCard({
       <div className="grid min-w-0 gap-3 @min-[36rem]:grid-cols-[minmax(0,1fr)_auto] @min-[36rem]:items-end @min-[36rem]:gap-x-6">
         <KeyValueList
           dense
-          labelWidth="3.5rem"
+          labelWidth="2.5rem"
           items={[
             {
               label: "Next",
@@ -81,7 +81,7 @@ export const ProducerSeriesCard = memo(function ProducerSeriesCard({
             {
               label: "Link",
               value: (
-                <span className="block truncate font-mono text-[13px] tabular-nums text-[var(--ink-text)]" title={url}>
+                <span className="block truncate text-[13px]" title={url}>
                   {url.replace(/^https?:\/\//, "")}
                 </span>
               )

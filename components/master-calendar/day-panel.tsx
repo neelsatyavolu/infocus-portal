@@ -17,7 +17,7 @@ const HEADER_H = "var(--app-header-h, 3.5rem)";
 /** The phone tab bar plus the home indicator below it (the bar pads itself by the safe area). */
 const TABBAR_H = "calc(var(--phone-tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))";
 
-const NAV_BUTTON = "pointer-coarse:h-10 pointer-coarse:w-10";
+const NAV_BUTTON = "pointer-coarse:h-11 pointer-coarse:w-11";
 
 /** Only the body is keyed by day so Previous and Next keep focus while stepping. */
 export function DayPanel({
@@ -63,9 +63,9 @@ export function DayPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="brand-hero-panel space-y-2 p-4">
+      <header className="space-y-2 p-4 pb-2 md:p-5 md:pb-2">
         {standalone ? (
-          <Button type="button" variant="ghost" className="-ml-3 h-10 px-3 text-brand-green" onClick={onDismiss}>
+          <Button type="button" variant="ghost" className="-ml-3 px-3" onClick={onDismiss}>
             <ArrowLeft aria-hidden /> Back to month
           </Button>
         ) : null}
@@ -88,14 +88,14 @@ export function DayPanel({
           </div>
         </div>
         {tags.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {tags.map((tag) => (
               <Fragment key={tag.key}>{tag.node}</Fragment>
             ))}
           </div>
         ) : null}
       </header>
-      <div key={day.dateKey} className={cn("min-h-0 flex-1 space-y-5 p-4", !standalone && "overflow-y-auto overscroll-contain")}>
+      <div key={day.dateKey} className={cn("min-h-0 flex-1 space-y-5 p-4 md:p-5 md:pt-3", !standalone && "overflow-y-auto overscroll-contain")}>
         {failure ? (
           <Alert tone="danger" compact onDismiss={onDismissFailure} title={failure.kind === "save" ? "Couldn't save" : "Couldn't randomize"}>
             {failure.message}
@@ -145,11 +145,11 @@ export function DayWorkspace({
       id={DAY_PANEL_ID}
       tabIndex={-1}
       aria-labelledby={TITLE_ID}
-      className={cn("flex min-w-0 flex-col border border-border bg-card outline-none", !standalone && "sticky overflow-hidden")}
+      className={cn("flex min-w-0 flex-col rounded-xl bg-card outline-none", focusOnOpen && "route-enter", !standalone && "sticky overflow-hidden")}
       style={{
         top: `calc(${HEADER_H} + 1rem)`,
         scrollMarginTop: `calc(${HEADER_H} + 1rem)`,
-        [standalone ? "minHeight" : "maxHeight"]: `calc(100dvh - ${HEADER_H} - ${TABBAR_H} - 2rem)`
+        maxHeight: standalone ? undefined : `calc(100dvh - ${HEADER_H} - ${TABBAR_H} - 2rem)`
       }}
     >
       {children}

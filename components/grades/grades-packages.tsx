@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Layers, MessageSquare } from "lucide-react";
 import { EmptyState } from "@/components/kit/empty-state";
-import { cycleLabel } from "@/components/kit/format";
 import { Panel } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
 import { ClampText, LABEL_CLASS, NewTag, ScoreStat, StageTags } from "@/components/grades/grade-parts";
@@ -99,21 +98,21 @@ function PackageRow({
     <li className={PACKAGE_ROW_CLASS}>
       <div className="col-span-2 min-w-0 sm:col-span-1">
         <div className="flex min-w-0 items-baseline gap-2">
-          {/* The heading says the cycle number for screen readers, so this mono label is visual only. */}
-          <span aria-hidden className="shrink-0 font-mono-broadcast text-xs tabular-nums text-muted-foreground">
-            {cycleLabel(cycle.cycleNumber)}
+          {/* The heading says the cycle number for screen readers, so this label is visual only. */}
+          <span aria-hidden className="shrink-0 text-sm text-muted-foreground">
+            Cycle {cycleNumberInSemester(cycle.cycleNumber)}
           </span>
-          <h3 title={topic} className="line-clamp-2 min-w-0 text-sm font-semibold leading-snug text-foreground">
+          <h3 title={topic} className="line-clamp-2 min-w-0 text-[15px] font-medium leading-snug text-foreground">
             <span className="sr-only">{`Cycle ${cycleNumberInSemester(cycle.cycleNumber)}: `}</span>
             {topic}
           </h3>
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
           <StatusTag tone={status.tone} title={status.detail}>
             {status.label}
           </StatusTag>
           {isNew ? <NewTag /> : null}
-          {revisedOn ? <span className="text-xs text-muted-foreground">Revised {revisedOn}</span> : null}
+          {revisedOn ? <span className="text-[13px] text-muted-foreground">Revised {revisedOn}</span> : null}
           <span className="sr-only">{status.detail}</span>
         </div>
       </div>
@@ -132,7 +131,7 @@ function PackageRow({
         {feedbackHref ? (
           <Link
             href={feedbackHref as never}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm text-sm font-medium text-[var(--brand-green)] transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-sm text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8"
           >
             <MessageSquare aria-hidden className="h-4 w-4" />
             View package feedback
@@ -141,7 +140,7 @@ function PackageRow({
       </div>
 
       {note ? (
-        <div className="col-span-2 min-w-0 border-l-2 border-border pl-3 sm:col-span-3">
+        <div className="col-span-2 min-w-0 rounded-lg bg-well px-4 py-3 sm:col-span-3">
           <p className={LABEL_CLASS}>Producer note</p>
           <ClampText text={note} lines={3} className="mt-1 text-sm text-foreground" />
         </div>

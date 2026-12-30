@@ -123,7 +123,7 @@ function TopicField({
           onCommit(latestValueRef.current);
         }}
         className={cn(
-          "-mx-2 min-h-10 whitespace-pre-wrap break-words rounded-md px-[7px] py-[7px] font-semibold leading-6 text-foreground outline-none focus:border-input focus-visible:ring-2 focus-visible:ring-ring @4xl:min-h-8 @4xl:py-[3px]",
+          "min-h-11 whitespace-pre-wrap break-words rounded-md px-[7px] py-[9px] font-semibold leading-6 text-foreground outline-none focus:border-input focus-visible:ring-2 focus-visible:ring-ring @4xl:-mx-2 @4xl:min-h-8 @4xl:py-[3px]",
           FIELD_TEXT,
           FIELD_BORDER
         )}
@@ -131,7 +131,7 @@ function TopicField({
       {empty ? (
         <span
           aria-hidden
-          className={cn("pointer-events-none absolute left-0 top-0 flex h-10 items-center text-muted-foreground @4xl:h-8", FIELD_TEXT)}
+          className={cn("pointer-events-none absolute left-2 top-0 flex h-11 items-center text-muted-foreground @4xl:left-0 @4xl:h-8", FIELD_TEXT)}
         >
           Untitled package
         </span>
@@ -154,7 +154,7 @@ export function TopicCell({
   const number = rowNumberLabel(index);
   return (
     <div className="flex min-w-0 items-start gap-2 [grid-area:topic]">
-      <span className="w-6 shrink-0 font-mono-broadcast text-xs leading-10 tabular-nums text-muted-foreground @4xl:leading-8">
+      <span className="w-6 shrink-0 font-mono-broadcast text-xs leading-11 tabular-nums text-muted-foreground @4xl:leading-8">
         {number}
       </span>
       {context.editing ? (
@@ -169,7 +169,7 @@ export function TopicCell({
       ) : (
         <p
           className={cn(
-            "min-w-0 flex-1 break-words py-2 font-semibold leading-6 @4xl:py-1",
+            "min-w-0 flex-1 break-words py-2.5 font-semibold leading-6 @4xl:py-1",
             FIELD_TEXT,
             row.groupTopic ? "text-foreground" : "font-normal text-muted-foreground"
           )}
@@ -302,57 +302,74 @@ function ProducerSelect({
   const executivesList = options.filter((option) => option.kind === "ep");
   const associatesList = options.filter((option) => option.kind === "ap");
 
+  const chosen = options.find((option) => option.userId === value);
+
   return (
-    <NativeSelect
-      id={id}
-      size="sm"
-      value={value}
-      disabled={context.locked}
-      onClick={(event) => event.stopPropagation()}
-      onChange={(event) => {
-        const nextId = event.target.value || null;
-        const match = nextId ? options.find((option) => option.userId === nextId) ?? null : null;
-        onUpdate(
-          exclusiveProducerAssignment(
-            nextId,
-            match ? { userId: match.userId, name: match.name, email: match.email } : null,
-            context.executiveIds
-          )
-        );
-      }}
-      wrapperClassName="-mx-2"
-      className={cn(
-        "h-10 border-transparent pl-[7px] group-hover/row:border-input focus-visible:border-input pointer-coarse:border-input @4xl:h-8",
-        // Options inside optgroups are not direct children, so NativeSelect's option colors miss them.
-        "[&_optgroup]:bg-popover [&_optgroup]:text-popover-foreground [&_option]:bg-popover [&_option]:text-popover-foreground",
-        !value && "text-[var(--brand-amber)]"
-      )}
-    >
-      <option value="">Unassigned</option>
-      {!known ? (
-        <option value={value}>
-          {assigned?.name?.trim() || assigned?.email || "Assigned producer"} (not in producer list)
-        </option>
+    <div className="relative min-w-0 @4xl:-mx-2">
+      <NativeSelect
+        id={id}
+        size="sm"
+        value={value}
+        disabled={context.locked}
+        onClick={(event) => event.stopPropagation()}
+        onChange={(event) => {
+          const nextId = event.target.value || null;
+          const match = nextId ? options.find((option) => option.userId === nextId) ?? null : null;
+          onUpdate(
+            exclusiveProducerAssignment(
+              nextId,
+              match ? { userId: match.userId, name: match.name, email: match.email } : null,
+              context.executiveIds
+            )
+          );
+        }}
+        className={cn(
+          "h-11 border-transparent pl-[7px] group-hover/row:border-input focus-visible:border-input pointer-coarse:border-input @4xl:h-8",
+          // Options inside optgroups are not direct children, so NativeSelect's option colors miss them.
+          "[&_optgroup]:bg-popover [&_optgroup]:text-popover-foreground [&_option]:bg-popover [&_option]:text-popover-foreground",
+          !value && "text-warning",
+          chosen && "text-transparent"
+        )}
+      >
+        <option value="">Unassigned</option>
+        {!known ? (
+          <option value={value}>
+            {assigned?.name?.trim() || assigned?.email || "Assigned producer"} (not in producer list)
+          </option>
+        ) : null}
+        {executivesList.length > 0 ? (
+          <optgroup label="Executive producers">
+            {executivesList.map((option) => (
+              <option key={option.userId} value={option.userId}>
+                {label(option)} · EP
+              </option>
+            ))}
+          </optgroup>
+        ) : null}
+        {associatesList.length > 0 ? (
+          <optgroup label="Associate producers">
+            {associatesList.map((option) => (
+              <option key={option.userId} value={option.userId}>
+                {label(option)} · AP
+              </option>
+            ))}
+          </optgroup>
+        ) : null}
+      </NativeSelect>
+      {/* Drawn over the select so a long name is cut before its EP or AP. */}
+      {chosen ? (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-y-0 left-2 right-8 flex items-center gap-[0.35em] text-base md:text-sm",
+            context.locked && "opacity-50"
+          )}
+        >
+          <span className="min-w-0 truncate">{label(chosen)}</span>
+          <span className="shrink-0">· {chosen.kind === "ep" ? "EP" : "AP"}</span>
+        </span>
       ) : null}
-      {executivesList.length > 0 ? (
-        <optgroup label="Executive producers">
-          {executivesList.map((option) => (
-            <option key={option.userId} value={option.userId}>
-              {label(option)} · EP
-            </option>
-          ))}
-        </optgroup>
-      ) : null}
-      {associatesList.length > 0 ? (
-        <optgroup label="Associate producers">
-          {associatesList.map((option) => (
-            <option key={option.userId} value={option.userId}>
-              {label(option)} · AP
-            </option>
-          ))}
-        </optgroup>
-      ) : null}
-    </NativeSelect>
+    </div>
   );
 }
 
@@ -390,9 +407,9 @@ export function ProducerCell({
                 {producer.label}
               </span>
               {producer.kind ? (
-                <StatusTag tone="neutral" size="sm" title={producer.kind === "EP" ? "Executive producer" : "Associate producer"}>
+                <span className="shrink-0 text-[13px] text-muted-foreground" title={producer.kind === "EP" ? "Executive producer" : "Associate producer"}>
                   {producer.kind}
-                </StatusTag>
+                </span>
               ) : null}
             </>
           ) : (
@@ -432,10 +449,9 @@ export function NotesCell({
         // Interviews | Notes share a line on the row's own columns (a subgrid), like Members |
         // Producer; a note on its own takes the whole line.
         showNone ? "hidden" : "@2xl:grid @2xl:grid-cols-subgrid @2xl:space-y-0",
-        // Table: two fixed halves, Interviews then Notes (one note alone spans both), so every
-        // row's icons and text start on the same lines; held to the top of the row like every
-        // other cell instead of stretching to the row's height.
-        "@4xl:grid @4xl:min-h-8 @4xl:grid-cols-2 @4xl:items-center @4xl:content-start @4xl:self-start @4xl:gap-x-3"
+        // Table: Interviews over Notes, so each line has the whole column; held to the top of the
+        // row like every other cell.
+        "@4xl:grid @4xl:min-h-8 @4xl:grid-cols-1 @4xl:items-center @4xl:content-start @4xl:self-start"
       )}
     >
       {showInterviews ? (
@@ -461,12 +477,12 @@ export function NotesCell({
           editing={context.editing}
           disabled={context.locked}
           // Beside Interviews it starts on Producer's column (and spans the ⋮ column too, like Producer).
-          className={showBoth ? "@2xl:[grid-column:2/-1]" : "@2xl:col-span-full"}
+          className={showBoth ? "@2xl:[grid-column:2/-1] @4xl:col-span-full" : "@2xl:col-span-full"}
           onCommit={(value) => onUpdate({ possibleIdeas: value })}
         />
       ) : null}
       {showNone ? (
-        <span className="hidden h-8 items-center text-sm text-muted-foreground @4xl:col-span-2 @4xl:flex">
+        <span className="hidden h-8 items-center text-sm text-muted-foreground @4xl:flex">
           <span aria-hidden>—</span>
           <span className="sr-only">No interviews or notes</span>
         </span>

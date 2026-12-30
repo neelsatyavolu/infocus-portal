@@ -24,10 +24,10 @@ function Masked({ dots }: { dots: string }) {
 function TotpValue({ code, seconds }: { code: string; seconds: number }) {
   return (
     <span className="flex flex-wrap items-baseline gap-x-3">
-      <span className="font-mono-broadcast text-lg font-medium tracking-[0.12em] tabular-nums text-foreground">
+      <span className="font-mono-broadcast text-lg font-medium tabular-nums text-foreground">
         {formatTotpCode(code)}
       </span>
-      <span className={cn("font-mono-broadcast text-xs tabular-nums", seconds <= 5 ? "text-brand-amber" : "text-muted-foreground")}>
+      <span className={cn("font-mono-broadcast text-[13px] tabular-nums", seconds <= 5 ? "text-warning" : "text-muted-foreground")}>
         {seconds}s
       </span>
     </span>
@@ -147,7 +147,7 @@ export function VaultEntryFields({ entry, full, reveal }: { entry: VaultEntrySum
           }
           expanded={
             reveal.notes !== null ? (
-              <div className="rounded-md border border-border bg-background p-3">
+              <div className="rounded-lg bg-well p-3">
                 <p className="whitespace-pre-wrap text-sm text-foreground [overflow-wrap:anywhere]">{reveal.notes}</p>
                 <HidesCaption />
               </div>

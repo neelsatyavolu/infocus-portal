@@ -35,7 +35,6 @@ export default async function MeetingPreviewPage({ params }: Props) {
   const preview = await loadMeetingPreview(id);
   return (
     <CallPlate
-      eyebrow="Meeting"
       title={preview.title}
       body={preview.description}
       actions={

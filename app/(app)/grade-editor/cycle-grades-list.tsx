@@ -14,7 +14,7 @@ export function PhoneListSkeleton({ count = 8 }: { count?: number }) {
   return (
     <ul aria-hidden className="divide-y divide-border">
       {Array.from({ length: count }, (_, index) => (
-        <li key={index} className="flex min-h-16 flex-col justify-center gap-2 px-4 py-3">
+        <li key={index} className="flex min-h-[71px] flex-col justify-center gap-2 px-4 py-3">
           <Skeleton className={cn("h-3.5", index % 2 ? "w-1/2" : "w-2/3")} />
           <Skeleton className="h-3 w-3/4" />
         </li>
@@ -74,24 +74,23 @@ export function CycleGradesList({
             <button
               type="button"
               onClick={() => onOpenRow(row.userId)}
-              className={cn(
-                "flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                dirty && "bg-[var(--brand-amber)]/[0.07]"
-              )}
+              className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               <span className="min-w-0 flex-1">
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{rowLabel(row)}</span>
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground">{rowLabel(row)}</span>
+                  <RowSaveMark saving={savingUserId === row.userId} dirty={dirty} failed={failedUserId === row.userId} />
                   <RowStatusTag row={row} />
                 </span>
-                <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="truncate font-mono-broadcast">{emailLocalPart(row.email)}</span>
-                  <RowSaveMark saving={savingUserId === row.userId} dirty={dirty} failed={failedUserId === row.userId} />
-                </span>
-                <span className="mt-1 block truncate font-mono-broadcast text-xs tabular-nums text-[var(--ink-text)]">
-                  Final {finalLabel(row, finalCutMax)} · Check-ins{" "}
-                  {checkIns.possible > 0 ? `${checkIns.earned}/${checkIns.possible}` : "—"}
-                  {participation ? ` · Part. ${participation.participationEarned}/${participation.participationPossible}` : ""}
+                <span className="mt-1 flex min-w-0 flex-wrap gap-x-3 text-[13px] text-muted-foreground *:whitespace-nowrap">
+                  <span className="max-sm:hidden">{emailLocalPart(row.email)}</span>
+                  <span>Final {finalLabel(row, finalCutMax)}</span>
+                  <span>Check-ins {checkIns.possible > 0 ? `${checkIns.earned}/${checkIns.possible}` : "—"}</span>
+                  {participation ? (
+                    <span>
+                      Part. {participation.participationEarned}/{participation.participationPossible}
+                    </span>
+                  ) : null}
                 </span>
               </span>
               <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />

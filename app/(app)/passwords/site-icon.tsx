@@ -33,7 +33,7 @@ function SiteIconTile({ name, url, size }: { name: string; url: string | null; s
   const host = hostname(url);
   const [failed, setFailed] = useState(false);
   const dims = SIZE[size];
-  const tile = cn("grid shrink-0 place-items-center rounded-md border border-border bg-[var(--ink-3)]", dims.tile);
+  const tile = cn("grid shrink-0 place-items-center rounded-md bg-fill", dims.tile);
 
   if (WIFI_NAME.test(name)) {
     return (
@@ -52,8 +52,7 @@ function SiteIconTile({ name, url, size }: { name: string; url: string | null; s
   }
 
   return (
-    <span className={cn(tile, "overflow-hidden bg-foreground/[0.06]")} aria-hidden>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+    <span className={cn(tile, "overflow-hidden")} aria-hidden>
       <img
         src={`/api/vault/favicon?host=${encodeURIComponent(host)}`}
         alt=""

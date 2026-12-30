@@ -7,6 +7,7 @@ import { Calculator, CheckCircle2, ClipboardCheck, Clapperboard, SearchX, UserRo
 import { Alert } from "@/components/kit/alert";
 import { useHydrated } from "@/components/project-assets/use-hydrated";
 import { EmptyState, ErrorState } from "@/components/kit/empty-state";
+import { Reveal, RevealValue, useLingering } from "@/components/kit/motion";
 import { useMediaQuery } from "@/components/kit/remembered-state";
 import { rovingIndex } from "@/components/kit/roving";
 import { ListDetailSkeleton } from "@/components/kit/skeleton";
@@ -547,8 +548,12 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
   }
 
   const tabValue = viewMode === "cycle" ? `cycle:${shownCycleNumber}` : viewMode;
+  // The semester's cycles hold their places until they arrive, so the other views don't move down.
+  const firstCycleNumber = shownCycleNumber - cycleNumberInSemester(shownCycleNumber) + 1;
+  const tabCycles: Array<Pick<CycleTab, "cycleNumber"> & Partial<CycleTab>> =
+    cycles.length > 0 || !grades.loading ? cycles : [0, 1, 2].map((offset) => ({ cycleNumber: firstCycleNumber + offset }));
   const tabItems = [
-    ...cycles.map((cycle) => {
+    ...tabCycles.map((cycle) => {
       const count = missingByCycle.get(cycle.cycleNumber) ?? 0;
       const blockedReason = cycleSwitchBlockedReason(cycle.cycleNumber);
       return {
@@ -556,7 +561,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
         label: `Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`,
         icon: Clapperboard,
         title: blockedReason ?? (cycle.focus?.trim() || undefined),
-        disabled: blockedReason !== null,
+        disabled: blockedReason !== null || cycles.length === 0,
         count,
         countTone: "warning" as const,
         countLabel: `${count} ${count === 1 ? "person" : "people"} missing or unpublished`
@@ -567,14 +572,25 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
     { value: "student", label: "Student", icon: UserRound }
   ];
 
-  const feedbackRow = grades.rows.find((row) => row.userId === feedbackModalUserId) ?? null;
-  const historyRow = grades.rows.find((row) => row.userId === publicationHistoryUserId) ?? null;
-  const extensionNoteRow = grades.rows.find((row) => row.userId === extensionNoteUserId) ?? null;
-  const notesView = allTotalsViews.find((view) => view.row.userId === totalsNotesUserId) ?? null;
-  const sheetRow = viewMode === "cycle" ? (grades.rows.find((row) => row.userId === sheetUserId) ?? null) : null;
-  const sheetTotalsView = viewMode === "total" ? (allTotalsViews.find((view) => view.row.userId === sheetUserId) ?? null) : null;
+  // Each dialog stays mounted with its row until its closing animation is over.
+  const shownFeedbackId = useLingering(feedbackModalUserId);
+  const shownHistoryId = useLingering(publicationHistoryUserId);
+  const shownExtensionNoteId = useLingering(extensionNoteUserId);
+  const shownNotesId = useLingering(totalsNotesUserId);
+  const shownMissing = useLingering(missingOpen || null);
+  const openSheet = sheetUserId && (viewMode === "cycle" || viewMode === "total") ? `${viewMode}:${sheetUserId}` : null;
+  const shownSheet = useLingering(openSheet);
+  const shownSheetUserId = shownSheet?.slice(shownSheet.indexOf(":") + 1) ?? null;
+  const feedbackRow = grades.rows.find((row) => row.userId === shownFeedbackId) ?? null;
+  const historyRow = grades.rows.find((row) => row.userId === shownHistoryId) ?? null;
+  const extensionNoteRow = grades.rows.find((row) => row.userId === shownExtensionNoteId) ?? null;
+  const notesView = allTotalsViews.find((view) => view.row.userId === shownNotesId) ?? null;
+  const sheetRow = shownSheet?.startsWith("cycle:") ? (grades.rows.find((row) => row.userId === shownSheetUserId) ?? null) : null;
+  const sheetTotalsView = shownSheet?.startsWith("total:")
+    ? (allTotalsViews.find((view) => view.row.userId === shownSheetUserId) ?? null)
+    : null;
   const sheetOrder = viewMode === "cycle" ? visibleRows.map((row) => row.userId) : visibleTotalsViews.map((view) => view.row.userId);
-  const sheetNeighbors = sheetUserId ? neighborIds(sheetOrder, sheetUserId) : { previous: null, next: null };
+  const sheetNeighbors = shownSheetUserId ? neighborIds(sheetOrder, shownSheetUserId) : { previous: null, next: null };
   const stepSheet = (id: string | null) => (id ? () => setSheetUserId(id) : null);
   const selectedStudent = totalsByUserId.get(selectedStudentId ?? "") ?? null;
 
@@ -600,12 +616,12 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
         value={tabValue}
         active
         className={cn(
-          "flex min-w-0 flex-col gap-4",
+          "flex min-w-0 flex-col gap-5",
           tableView && "lg:h-[calc(100dvh-var(--app-header-h,4rem)-8rem)] lg:min-h-[36rem] xl:h-[calc(100dvh-var(--app-header-h,4rem)-4rem)]"
         )}
       >
         {viewMode === "participation" ? (
-          // Its own page plate (title, the approval rule), toolbar and Save bar.
+          // Its own page title (title, the approval rule), toolbar and Save bar.
           <ParticipationClient onDirtyChange={setParticipationDirty} />
         ) : (
           <>
@@ -635,12 +651,14 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
             />
 
             {viewMode === "student" ? (
-              <>
-                {message ? (
-                  <Alert tone="danger" onDismiss={() => setMessage(null)}>
-                    {message}
-                  </Alert>
-                ) : null}
+              <div className="min-w-0">
+                <RevealValue value={message} className="pb-5">
+                  {(text) => (
+                    <Alert tone="danger" onDismiss={() => setMessage(null)}>
+                      {text}
+                    </Alert>
+                  )}
+                </RevealValue>
                 <StudentGradebookPanel
                   people={studentPeople}
                   selectedUserId={selectedStudentId}
@@ -652,18 +670,18 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
                   refreshing={totals.totalsRefreshing}
                   loading={(totals.totalsLoading || !totals.totalsSettled) && studentPeople.length === 0}
                 />
-              </>
+              </div>
             ) : (
               <section
                 aria-label={viewMode === "cycle" ? "Cycle grades" : "Total grades"}
-                className="relative flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card lg:min-h-0 lg:flex-1"
+                className="relative flex min-w-0 flex-col overflow-hidden rounded-xl bg-card lg:min-h-0 lg:flex-1"
               >
                 {panelBusy ? (
-                  <span aria-hidden className="absolute inset-x-0 top-0 z-40 h-0.5 overflow-hidden bg-[var(--ink-3)]">
-                    <span className="block h-full w-1/3 bg-[var(--brand-fill)] motion-safe:animate-[loading-bar_1s_ease-in-out_infinite]" />
+                  <span aria-hidden className="absolute inset-x-0 top-0 z-40 h-0.5 overflow-hidden bg-well">
+                    <span className="block h-full w-1/3 bg-accent motion-safe:animate-[loading-bar_1s_ease-in-out_infinite]" />
                   </span>
                 ) : null}
-                <div className="shrink-0 space-y-3 border-b border-border p-4">
+                <div className="shrink-0 p-4 pb-1 lg:pb-2">
                   <GradeEditorToolbar
                     viewMode={viewMode}
                     search={search}
@@ -682,14 +700,18 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
                     onSaveAll={() => void grades.saveAllRows()}
                   />
                   {viewMode === "cycle" ? (
-                    <CycleFilterRow value={cycleFilter} onChange={selectFilter} counts={filterCounts} size={isDesktop ? "sm" : "touch"} />
+                    <div className="pt-3">
+                      <CycleFilterRow value={cycleFilter} onChange={selectFilter} counts={filterCounts} size={isDesktop ? "sm" : "touch"} />
+                    </div>
                   ) : null}
-                  {message ? (
-                    <Alert tone="danger" compact onDismiss={() => setMessage(null)}>
-                      {message}
-                    </Alert>
-                  ) : null}
-                  {viewMode === "cycle" && shownCycle && !shownCycle.finalCutDate ? (
+                  <RevealValue value={message} className="pt-3">
+                    {(text) => (
+                      <Alert tone="danger" compact onDismiss={() => setMessage(null)}>
+                        {text}
+                      </Alert>
+                    )}
+                  </RevealValue>
+                  <Reveal open={viewMode === "cycle" && shownCycle !== null && !shownCycle.finalCutDate} className="pt-3">
                     <Alert
                       tone="warning"
                       compact
@@ -701,7 +723,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
                     >
                       Turned in dates unlock once this cycle has a Final Cut date.
                     </Alert>
-                  ) : null}
+                  </Reveal>
                 </div>
 
                 {/* The table's scroll box: from lg the page is held to the window and this box is the
@@ -751,9 +773,9 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
         )}
       </ViewTabPanel>
 
-      {missingOpen ? (
+      {shownMissing ? (
         <MissingGradesSheet
-          open
+          open={missingOpen}
           onOpenChange={setMissingOpen}
           data={missing.missingData}
           loading={missing.missingLoading}
@@ -771,6 +793,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
 
       {sheetRow ? (
         <CycleRowSheet
+          open={openSheet !== null}
           row={sheetRow}
           cycleNumber={grades.activeCycleNumber}
           state={rowState}
@@ -786,6 +809,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
 
       {sheetTotalsView ? (
         <TotalsRowSheet
+          open={openSheet !== null}
           view={sheetTotalsView}
           notesState={totals.notesState[sheetTotalsView.row.userId] ?? "idle"}
           onUpdateAdjustment={totals.updateAdjustment}
@@ -801,6 +825,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
 
       {feedbackRow ? (
         <FeedbackDialog
+          open={feedbackModalUserId !== null}
           row={feedbackRow}
           cycleNumber={grades.activeCycleNumber}
           saveState={rowSaveState(feedbackRow.userId)}
@@ -810,11 +835,17 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
       ) : null}
 
       {historyRow ? (
-        <PublishHistoryDialog row={historyRow} cycleNumber={grades.activeCycleNumber} onClose={() => setPublicationHistoryUserId(null)} />
+        <PublishHistoryDialog
+          open={publicationHistoryUserId !== null}
+          row={historyRow}
+          cycleNumber={grades.activeCycleNumber}
+          onClose={() => setPublicationHistoryUserId(null)}
+        />
       ) : null}
 
       {extensionNoteRow ? (
         <ExtensionExceptionDialog
+          open={extensionNoteUserId !== null}
           row={extensionNoteRow}
           cycleNumber={grades.activeCycleNumber}
           finalCutDate={activeCycle?.finalCutDate ?? null}
@@ -824,6 +855,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
 
       {notesView ? (
         <TotalNotesDialog
+          open={totalsNotesUserId !== null}
           row={notesView.row}
           notes={notesView.adjustments.notes}
           saveState={totals.notesState[notesView.row.userId] ?? "idle"}

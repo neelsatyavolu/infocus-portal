@@ -86,8 +86,8 @@ export function MoveToShowDialog({
           </Alert>
         ) : null}
         {status === "published" ? <InlineNote>Moving it won&apos;t upload it again.</InlineNote> : null}
-        <div className="min-w-0 overflow-hidden rounded-md border border-border">
-          <ul aria-label="Shows" className="divide-y divide-border">
+        <div className="-mx-3 min-w-0">
+          <ul aria-label="Shows">
             {row && !row.queuedForShowDate ? (
               <ListRow
                 title="Next empty show"
@@ -108,7 +108,7 @@ export function MoveToShowDialog({
                 }
                 meta={
                   option.full ? undefined : (
-                    <span className="font-mono-broadcast tabular-nums">
+                    <span className="tabular-nums">
                       {option.count}/{MAX_PACKAGES_PER_SHOW}
                     </span>
                   )

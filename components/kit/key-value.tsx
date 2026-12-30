@@ -50,7 +50,7 @@ export function KeyValueRow({
     <div className={cn(rowClass(layout, dense, divided), className)}>
       <dt
         className={cn(
-          "min-w-0 text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground",
+          "min-w-0 text-[13px] leading-snug text-muted-foreground",
           layout === "columns" && "col-span-2 sm:col-span-1"
         )}
       >
@@ -72,7 +72,7 @@ export function KeyValueRow({
 }
 
 /**
- * Aligned label / value pairs as a <dl>: caps labels in a fixed column, values lined up, an
+ * Aligned label / value pairs as a <dl>: muted labels in a fixed column, values lined up, an
  * optional trailing column for a tag or action. Labels stack above values on phones.
  * `stacked` always puts the label above (narrow rails, phone cards).
  */

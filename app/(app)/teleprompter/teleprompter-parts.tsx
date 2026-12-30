@@ -4,13 +4,13 @@ import { StatusDot, StatusTag } from "@/components/kit/status-tag";
 import { cn } from "@/src/lib/utils";
 import type { DocStatus } from "./teleprompter-model";
 
-/** Every pane header (Scripts, the script toolbar, Rundown) is h-14, so their bottom lines meet. */
-export const PANE_HEADER_HEIGHT = "h-14";
+/** Every pane header (Scripts, the script toolbar, Rundown) is h-16, so their first rows line up. */
+export const PANE_HEADER_HEIGHT = "h-16";
 
 /** Sticky panes sit right under the host's sticky top bar (AppShell or TeleprompterShell). */
 export const STICKY_TOP = "top-[var(--app-header-h,0px)]";
 
-/** A pane title bar: caps label, optional mono count, right-aligned actions. */
+/** A pane title bar: label, optional count, right-aligned actions. */
 export function PaneHeader({
   label,
   count,
@@ -23,11 +23,11 @@ export function PaneHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex shrink-0 items-center gap-2 border-b border-border px-3", PANE_HEADER_HEIGHT, className)}>
-      <p className="flex min-w-0 flex-1 items-baseline gap-2 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+    <div className={cn("flex shrink-0 items-center gap-2 px-4", PANE_HEADER_HEIGHT, className)}>
+      <p className="flex min-w-0 flex-1 items-baseline gap-2 text-[15px] font-semibold text-foreground">
         <span className="truncate">{label}</span>
         {count !== undefined ? (
-          <span className="font-mono-broadcast text-xs normal-case tracking-normal tabular-nums text-[var(--ink-text)]">{count}</span>
+          <span className="text-[13px] font-normal text-muted-foreground">{count}</span>
         ) : null}
       </p>
       {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
@@ -45,25 +45,25 @@ export function ProgressEdge({ value, label }: { value: number; label: string })
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={clamped}
-      className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden"
     >
-      <div className="h-full bg-[var(--brand-green)] transition-[width] duration-200" style={{ width: `${clamped}%` }} />
+      <div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${clamped}%` }} />
     </div>
   );
 }
 
-/** REFORMATTING nn% as a tag (the % in Geist Mono), the same size as the tags beside it. */
+/** "Reformatting nn%" as a tag, the same size as the tags beside it. */
 export function ReformattingTag({ progress }: { progress: number }) {
   return (
     <StatusTag tone="neutral" size="sm" spinner title="Reformatting">
-      Reformatting <span className="font-mono-broadcast tabular-nums">{Math.round(progress)}%</span>
+      Reformatting <span className="tabular-nums">{Math.round(progress)}%</span>
     </StatusTag>
   );
 }
 
 export function DocStatusTag({ status, size = "md" }: { status: DocStatus; size?: "sm" | "md" }) {
   return (
-    <StatusTag tone={status.tone} size={size} dot={status.kind === "today"}>
+    <StatusTag tone={status.tone} size={size}>
       {status.label}
     </StatusTag>
   );
@@ -76,9 +76,9 @@ export function ToFillCount({ count }: { count: number }) {
   }
   const words = `${count} ${count === 1 ? "section" : "sections"} to fill`;
   return (
-    <span title={words} className="inline-flex shrink-0 items-center gap-0.5 text-[var(--brand-amber)]">
+    <span title={words} className="inline-flex shrink-0 items-center gap-0.5 text-warning">
       <AlertTriangle className="h-3 w-3" aria-hidden />
-      <span aria-hidden className="font-mono-broadcast text-[11px] tabular-nums">
+      <span aria-hidden className="text-xs">
         {count}
       </span>
       <span className="sr-only">{words}</span>
@@ -86,13 +86,13 @@ export function ToFillCount({ count }: { count: number }) {
   );
 }
 
-/** "Updated since your last visit": the green new-item dot plus the mono age. */
+/** "Updated since your last visit": the green new-item dot plus the age. */
 export function UpdatedMark({ age, className }: { age: string; className?: string }) {
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-1.5", className)} title="Updated since your last visit">
       <StatusDot tone="new" size={6} />
       <span className="sr-only">Updated since your last visit,</span>
-      {age ? <span className="font-mono-broadcast text-[11px] tabular-nums text-[var(--brand-green)]">{age}</span> : null}
+      {age ? <span className="text-xs text-accent">{age}</span> : null}
     </span>
   );
 }

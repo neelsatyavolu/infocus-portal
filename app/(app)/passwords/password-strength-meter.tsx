@@ -3,8 +3,8 @@ import { cn } from "@/src/lib/utils";
 
 const SEGMENTS = 4;
 /** Very weak, Weak, Fair, Good, Strong. Brand tokens only. */
-const SCORE_BARS = ["bg-danger-fill", "bg-danger-fill", "bg-brand-amber", "bg-[var(--brand-green)]/60", "bg-[var(--brand-green)]"];
-const SCORE_TEXT = ["text-danger", "text-danger", "text-brand-amber", "text-[var(--brand-green)]", "text-[var(--brand-green)]"];
+const SCORE_BARS = ["bg-danger-fill", "bg-danger-fill", "bg-warning", "bg-accent/60", "bg-accent"];
+const SCORE_TEXT = ["text-danger", "text-danger", "text-warning", "text-accent", "text-accent"];
 
 /**
  * Four-segment strength bar and its label. Any non-empty password lights at least one segment;

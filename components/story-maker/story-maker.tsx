@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { flushSync } from "react-dom";
-import { ArrowLeft, Download, Images, Redo2, RotateCcw, Undo2 } from "lucide-react";
+import { Download, Images, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { IconButton } from "@/components/kit/icon-button";
 import { useRememberedState } from "@/components/kit/remembered-state";
@@ -48,7 +47,7 @@ const isBoolean = (value: unknown): value is boolean => typeof value === "boolea
 const EDITOR_ROOT = "space-y-6 md:@container/story";
 /**
  * Editor columns. The preview's width matches StoryFrame's own height bound with room for the
- * stage's chrome: sticky below the app header + about 11.25rem of actions, status line, switch and up to three
+ * stage's chrome: sticky below the app header + about 11.25rem of actions, switches, status line and up to two
  * hint lines = 18rem. `svh`, so the columns don't re-flow while a browser toolbar collapses.
  * The template rail joins as a third column only from a 74rem editor: rail 12rem + preview up to
  * 26rem + gaps still leaves the fields a 30rem inside (where short fields pair up), so the fields
@@ -323,17 +322,6 @@ export function StoryMaker({ canAppoint }: { canAppoint: boolean }) {
   return (
     <div className={EDITOR_ROOT} style={barRoom ? { paddingBottom: barRoom } : undefined}>
       <PageHeader
-        size="compact"
-        eyebrow={
-          <>
-            <Link href={"/managers" as never} className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
-              <ArrowLeft aria-hidden className="h-3 w-3" />
-              Managers
-            </Link>
-            <span aria-hidden>·</span>
-            <span>Social media</span>
-          </>
-        }
         title="Instagram Post Maker"
         description="Choose a template, edit the preview and download a PNG. Photos stay on this device."
         actions={
@@ -357,7 +345,7 @@ export function StoryMaker({ canAppoint }: { canAppoint: boolean }) {
           disabled={busy}
           className={cn(
             "hidden @min-[74rem]/story:col-start-1 @min-[74rem]/story:row-span-2 @min-[74rem]/story:row-start-1 @min-[74rem]/story:grid @min-[74rem]/story:self-start",
-            "max-h-[calc(100dvh-var(--app-header-h,4rem)-6rem)] overflow-y-auto rounded-md border border-border bg-card px-1 py-3 [&_button]:min-h-10 [&_button_span]:whitespace-normal",
+            "max-h-[calc(100dvh-var(--app-header-h,4rem)-6rem)] overflow-y-auto rounded-xl bg-card p-2 pt-4",
             RAIL_STICKY,
             STICKY_TOP
           )}
@@ -407,7 +395,7 @@ export function StoryMaker({ canAppoint }: { canAppoint: boolean }) {
           ) : null}
         </StoryStage>
 
-        <InspectorCard className="md:col-start-2 md:row-start-2 @min-[74rem]/story:col-start-3">
+        <InspectorCard className="md:self-start md:col-start-2 md:row-start-2 @min-[74rem]/story:col-start-3">
           {!state ? (
             <InspectorSkeleton label="Loading your drafts" />
           ) : template.kind === "custom" ? (
@@ -416,7 +404,7 @@ export function StoryMaker({ canAppoint }: { canAppoint: boolean }) {
             <ShowPanel api={show} locked={busy} />
           ) : template.kind === "livestream" ? (
             // Inputs at the phone touch height, like every other template's fields.
-            <InspectorSection title="Details" className="max-md:[&_input]:h-10">
+            <InspectorSection title="Details" className="max-md:[&_input]:h-11">
               <LivestreamForm fields={state.livestream} onChange={(livestream) => setState({ ...state, livestream })} />
             </InspectorSection>
           ) : values ? (

@@ -154,7 +154,7 @@ export function ProjectDialogs({
         onOpenChange={closeConfirm}
         tone="default"
         title="Move to recently deleted"
-        description={`Move ${confirmAction?.label ?? "these videos"} to Recently Deleted?`}
+        description={`Move ${confirmAction?.label ?? "these videos"} to Recently deleted?`}
         confirmLabel="Move to deleted"
         busyLabel="Moving…"
         cancelLabel="Cancel"

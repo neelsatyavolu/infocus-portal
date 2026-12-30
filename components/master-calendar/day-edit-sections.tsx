@@ -23,12 +23,12 @@ import { EditableHtmlBlock } from "@/components/master-calendar/editable-html-bl
 import type { CalendarCrewRole } from "@/src/lib/calendar-show-content";
 import { cn } from "@/src/lib/utils";
 
-/** Section actions are 32px with a mouse and 40px on touch screens. */
-const SECTION_ACTION = "pointer-coarse:h-10";
+/** Section actions are 32px with a mouse and 44px on touch screens. */
+const SECTION_ACTION = "pointer-coarse:h-11";
 
-/** NamePicker's own trigger box (h-9, like Input), 40px on touch screens. */
+/** NamePicker's own trigger box (as tall as Input). */
 const PICKER_TRIGGER =
-  "flex h-9 w-full items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-transparent px-3 text-left text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-10";
+  "flex h-field w-full items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-card px-3 text-left text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
  * A name slot's trigger, named for screen readers by its slot ("Anchor 1: Abby"). Returned as a
@@ -128,11 +128,11 @@ function CrewChips({
   const { label, add } = CREW_LABELS[role];
   return (
     <div className="space-y-1.5">
-      <h4 className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">{label}</h4>
-      {!add ? <p className="text-xs text-muted-foreground">Add each person to a list below to sort them.</p> : null}
+      <h4 className="text-[13px] font-medium text-muted-foreground">{label}</h4>
+      {!add ? <p className="text-[13px] text-muted-foreground">Add each person to a list below to sort them.</p> : null}
       <ul className="flex flex-wrap items-center gap-1.5">
         {names.map((name) => (
-          <li key={name} className={cn(NAME_CHIP_CLASS, "pr-0 pointer-coarse:h-10")}>
+          <li key={name} className={cn(NAME_CHIP_CLASS, "pr-0 pointer-coarse:h-11")}>
             {name}
             <button
               type="button"
@@ -140,7 +140,7 @@ function CrewChips({
               title={`Remove ${name}`}
               disabled={busy}
               onClick={() => onChange(names.filter((entry) => entry !== name))}
-              className="ml-0.5 grid h-8 w-8 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[var(--ink-4)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:h-10 pointer-coarse:w-10"
+              className="ml-0.5 grid h-8 w-8 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-selected hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>
@@ -325,11 +325,11 @@ export default function DayEditSections({
             onPillClick={(pill, anchor) => actions.openPillRename(dateKey, pill, anchor)}
             className={cn(
               NOTES_TEXT_STYLES,
-              "min-h-24 rounded-md border border-input bg-background p-3 text-base outline-none sm:text-sm focus-visible:ring-2 focus-visible:ring-ring",
+              "min-h-24 rounded-md border border-input bg-card p-3 text-base outline-none sm:text-sm focus-visible:ring-2 focus-visible:ring-ring",
               "[&_.package-pill]:cursor-pointer empty:before:pointer-events-none empty:before:text-muted-foreground empty:before:content-[attr(data-placeholder)]"
             )}
           />
-          <p id={notesHintId} className="text-xs text-muted-foreground">
+          <p id={notesHintId} className="text-[13px] text-muted-foreground">
             Type [package] to add a package pill. Click a pill to rename or remove it.
           </p>
         </DaySection>

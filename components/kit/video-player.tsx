@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref, type SyntheticEvent } from "react";
-import {
-  AlertTriangle, Loader2, Maximize, Minimize, Pause, PictureInPicture2, Play, RotateCcw, RotateCw, Volume1, Volume2, VolumeX
-} from "lucide-react";
+import { AlertTriangle, Maximize, Minimize, Pause, PictureInPicture2, Play, RotateCcw, RotateCw, Volume1, Volume2, VolumeX } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { useVideoPlayer, type VideoPlayerState } from "@/components/kit/use-video-player";
 import { VideoSeekBar } from "@/components/kit/video-seek-bar";
 import { chapterTime, type ShowChapter } from "@/src/lib/show-chapters";
@@ -26,7 +25,7 @@ type VideoPlayerProps = {
 };
 
 const CONTROL_BUTTON =
-  "grid h-8 w-8 shrink-0 place-items-center rounded-md text-soft-white/85 transition-colors hover:bg-soft-white/10 hover:text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] pointer-coarse:h-10 pointer-coarse:w-10 [&_svg]:h-[18px] [&_svg]:w-[18px]";
+  "grid h-8 w-8 shrink-0 place-items-center rounded-md text-soft-white/85 transition-colors hover:bg-soft-white/10 hover:text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-10 pointer-coarse:w-10 [&_svg]:h-[18px] [&_svg]:w-[18px]";
 
 /**
  * The Portal's video player (everywhere except the review page, which has its own timeline). A flat InFocus
@@ -84,7 +83,7 @@ export function VideoPlayer({
       }}
       onFocus={player.poke}
       className={cn(
-        "group/player relative aspect-video w-full overflow-hidden bg-black text-soft-white outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]",
+        "group/player relative aspect-video w-full overflow-hidden bg-black text-soft-white outline-none focus-visible:ring-2 focus-visible:ring-ring",
         !showControls && "cursor-none",
         className,
         player.fullscreen && "aspect-auto h-full max-h-none max-w-none rounded-none border-0"
@@ -130,7 +129,7 @@ function CenterMark({ player }: { player: VideoPlayerState }) {
     return (
       <div role="status" className="pointer-events-none absolute inset-0 grid place-items-center bg-black/70 p-4 text-center text-sm">
         <span className="inline-flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-[var(--brand-amber)]" aria-hidden />
+          <AlertTriangle className="h-4 w-4 text-warning" aria-hidden />
           This video can&apos;t play right now.
         </span>
       </div>
@@ -139,7 +138,7 @@ function CenterMark({ player }: { player: VideoPlayerState }) {
   if (player.waiting && player.playing) {
     return (
       <div role="status" aria-label="Loading video" className={cn(PLATE, "pointer-events-none")}>
-        <Loader2 className="h-7 w-7 motion-safe:animate-spin" aria-hidden />
+        <LensSpinner className="h-7 w-7" aria-hidden />
       </div>
     );
   }
@@ -149,7 +148,7 @@ function CenterMark({ player }: { player: VideoPlayerState }) {
       type="button"
       aria-label={player.ended ? "Replay" : "Play"}
       onClick={player.toggle}
-      className={cn(PLATE, "border-b-[3px] border-primary transition-colors hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]")}
+      className={cn(PLATE, "border-b-[3px] border-primary transition-colors hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
     >
       {player.ended ? <RotateCcw className="h-7 w-7" aria-hidden /> : <Play className="ml-0.5 h-7 w-7 fill-current" aria-hidden />}
     </button>
@@ -279,7 +278,7 @@ function RateMenu({ rate, open, onOpenChange, onPick }: {
               )}
             >
               {option === 1 ? "Normal" : `${option}x`}
-              {option === rate ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" /> : null}
+              {option === rate ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" /> : null}
             </button>
           ))}
         </div>

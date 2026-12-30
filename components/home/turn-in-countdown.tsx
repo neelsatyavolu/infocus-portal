@@ -30,7 +30,7 @@ export function TurnInCountdown({ dateKey, closesAt, now }: { dateKey: string; c
 
   return (
     <Panel id="home-turn-in-countdown" title="Semester turn-in closes soon" titleAs="h2" bodyClassName="flex flex-col gap-1">
-      <p className="font-mono text-4xl font-semibold leading-none tracking-tight tabular-nums" role="timer" aria-live="off">
+      <p className="font-mono text-4xl font-medium leading-none tracking-tight tabular-nums" role="timer" aria-live="off">
         {closed ? "00:00:00" : formatLeft(left)}
       </p>
       <p className="text-sm text-muted-foreground">

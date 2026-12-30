@@ -37,7 +37,7 @@ export function FinalCutShowCard({
       titleAs="h2"
       status={
         missingToss || missingThumbnail ? (
-          <span className="flex flex-wrap gap-1.5">
+          <span className="flex flex-wrap gap-x-3 gap-y-1">
             {missingToss ? <StatusTag tone="warning">No toss</StatusTag> : null}
             {missingThumbnail ? <StatusTag tone="warning">No thumbnail</StatusTag> : null}
           </span>
@@ -45,17 +45,17 @@ export function FinalCutShowCard({
       }
       padding="md"
       className={className}
-      actions={
+      footer={
         canEdit || thumbnail?.onChoose ? (
           <span className="flex flex-wrap gap-2">
             {thumbnail?.onChoose ? (
-              <Button type="button" size="sm" variant="outline" className="max-sm:h-10" onClick={thumbnail.onChoose}>
+              <Button type="button" size="sm" variant="outline" className="max-sm:h-11" onClick={thumbnail.onChoose}>
                 <ImageIcon aria-hidden />
                 {thumbnail.chosen ? "Change thumbnail" : "Choose thumbnail"}
               </Button>
             ) : null}
             {canEdit ? (
-              <Button type="button" size="sm" variant="outline" className="max-sm:h-10" onClick={onEdit}>
+              <Button type="button" size="sm" variant="outline" className="max-sm:h-11" onClick={onEdit}>
                 <Pencil aria-hidden />
                 {missingToss ? "Add a toss" : "Edit toss"}
               </Button>
@@ -66,6 +66,8 @@ export function FinalCutShowCard({
     >
       <KeyValueList
         layout="stacked"
+        divided={false}
+        className="-my-2 space-y-2"
         items={[
           {
             key: "headline",

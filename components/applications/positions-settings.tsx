@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_POSITIONS, type ManagerPosition } from "@/src/lib/applications/config";
+import { SmoothHeight } from "@/components/public-entry/motion";
 
 const MAX_QUESTIONS = 4;
 
@@ -22,6 +23,7 @@ export function PositionsSettings({ positions, onChange }: { positions: ManagerP
       count={positions.length}
       description="Applicants read these on the first step, then pick a 1st and 2nd choice and answer that position's questions. If you add, remove or rename a position, update the Decision desk picks and Decisions below to match."
     >
+      <SmoothHeight>
       <div className="space-y-4">
         {positions.map((position, index) => (
           <PositionEditor
@@ -47,6 +49,7 @@ export function PositionsSettings({ positions, onChange }: { positions: ManagerP
           Add position
         </Button>
       </div>
+      </SmoothHeight>
     </Panel>
   );
 }
@@ -58,9 +61,13 @@ function PositionEditor({ position, onChange, onRemove }: { position: ManagerPos
     onChange({ questions: position.questions.map((question, i) => (i === index ? { ...question, ...patch } : question)) });
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-3">
-      <div className="flex items-start gap-2">
-        <FormSection cols={2} className="flex-1">
+    <div className="space-y-4 rounded-lg bg-well p-4">
+      <div className="space-y-2">
+        <div className="flex min-h-control-sm items-center justify-between gap-2">
+          <h4 className="min-w-0 text-[15px] font-semibold">{position.title || "Untitled position"}</h4>
+          {onRemove ? <IconButton label={`Remove ${position.title}`} icon={X} variant="ghost" size="sm" onClick={onRemove} /> : null}
+        </div>
+        <FormSection cols={2}>
           <Field label="Title" htmlFor={`${id}-title`} required>
             <Input id={`${id}-title`} value={position.title} maxLength={80} onChange={(e) => onChange({ title: e.target.value })} />
           </Field>
@@ -79,16 +86,15 @@ function PositionEditor({ position, onChange, onRemove }: { position: ManagerPos
             />
           </Field>
         </FormSection>
-        {onRemove ? <IconButton label={`Remove ${position.title}`} icon={X} variant="ghost" onClick={onRemove} /> : null}
       </div>
       <label className="flex items-center gap-3 text-sm">
         <Switch checked={position.asksAvailability} onCheckedChange={(asksAvailability) => onChange({ asksAvailability })} />
         Ask applicants who pick it when they&apos;re usually free (lunch / after school)
       </label>
       <div className="space-y-2">
-        <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">Questions</p>
+        <p className="text-[13px] font-medium leading-tight text-muted-foreground">Questions</p>
         {position.questions.map((question, index) => (
-          <div key={index} className="grid gap-2 sm:grid-cols-[1fr_6rem_auto]">
+          <div key={index} className="grid grid-cols-[minmax(0,1fr)_5rem_auto] gap-2 max-sm:[&>*:first-child]:col-span-3 max-sm:[&>*:nth-child(2)]:col-start-2">
             <Input aria-label={`${position.title} question ${index + 1}`} value={question.prompt} maxLength={500} onChange={(e) => setQuestion(index, { prompt: e.target.value })} />
             <Input
               aria-label={`Word limit for question ${index + 1}`}
@@ -97,7 +103,6 @@ function PositionEditor({ position, onChange, onRemove }: { position: ManagerPos
               max={1000}
               value={question.maxWords}
               onChange={(e) => setQuestion(index, { maxWords: Math.max(10, Number(e.target.value) || 10) })}
-              className="font-mono tabular-nums"
             />
             <IconButton
               label={`Remove question ${index + 1}`}

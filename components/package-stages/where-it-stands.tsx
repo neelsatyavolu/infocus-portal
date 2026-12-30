@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Alert } from "@/components/kit/alert";
 import { Panel } from "@/components/kit/panel";
-import { cn } from "@/src/lib/utils";
 import { StepList, type StepState } from "@/components/kit/segment-nav";
 import { StatusTag } from "@/components/kit/status-tag";
 import type { ApprovalStep } from "@/components/package-stages/stage-status";
@@ -35,13 +34,13 @@ export function WhereItStands({
       title="Where it stands"
       titleAs="h2"
       padding="md"
-      className={cn("rounded-none border-l-4 border-l-brand-fill", className)}
+      className={className}
       bodyClassName="space-y-4"
     >
       <p className="text-[15px] leading-relaxed text-foreground">{nextStep}</p>
       {approvalSteps ? (
         <div className="space-y-3">
-          <h3 className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">
+          <h3 className="text-[13px] font-medium leading-tight text-muted-foreground">
             Approval path
           </h3>
           <StepList

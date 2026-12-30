@@ -6,7 +6,7 @@ import { ArrowUpRight, Clock3, MessageSquareText, Users } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
 import { Disclosure } from "@/components/kit/disclosure";
 import { ProgressBar } from "@/components/kit/progress";
-import { SectionLabel } from "@/components/kit/section";
+import { Panel } from "@/components/kit/panel";
 import { MetricStrip } from "@/components/kit/stat-tile";
 import { StatusTag } from "@/components/kit/status-tag";
 import type { StatusToneInput } from "@/components/kit/tone";
@@ -55,38 +55,54 @@ function ScoreBreakdown({ associate }: { associate: AssociatePerformance }) {
     { label: "Feedback coverage", weight: 5, value: metrics.feedbackCoverage, detail: "Eligible groups with written feedback" }
   ];
   return (
-    <section aria-labelledby="associate-score-breakdown" className="space-y-3">
-      <SectionLabel as="h4" id="associate-score-breakdown" rule>
-        Score breakdown
-      </SectionLabel>
-      <ul className="space-y-3">
+    <Panel title="Score breakdown" titleAs="h3" padding="lg">
+      <ul className="grid gap-x-8 gap-y-5 lg:grid-cols-2">
         {items.map((item) => (
           <li key={item.label}>
             <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
               <span className="min-w-0">
                 {item.label}
-                <span className="ml-2 text-xs text-muted-foreground">{item.weight}% weight</span>
+                <span className="ml-2 text-[13px] text-muted-foreground">{item.weight}% weight</span>
               </span>
-              <span className="font-mono-broadcast text-[13px] tabular-nums">
+              <span className="text-[13px] tabular-nums">
                 {item.value === null ? "—" : `${Math.round(item.value)}%`}
               </span>
             </div>
             <ProgressBar value={item.value} tone="success" label={item.label} />
-            <p className="mt-1 text-xs text-muted-foreground">{item.detail}</p>
+            <p className="mt-1.5 text-[13px] text-muted-foreground">{item.detail}</p>
           </li>
         ))}
       </ul>
-    </section>
+      <Disclosure summary="How this score works" className="mt-3" bodyClassName="space-y-2 text-[13px] leading-relaxed text-muted-foreground">
+        <p className="max-w-prose">
+          Response time runs from when the group submits brainstorming (doc and three proofs), its first A-roll/B-roll clip, or
+          initial cut v1, to this associate&apos;s first written feedback: a comment, or a review or approval with a note. An approval
+          with no note ends the wait but has no response time. Unanswered work has a 48-hour grace period. Hours include nights
+          and weekends. The median counts work still waiting past the grace period at its wait so far, and leaves out stages whose
+          upload time is an estimate.
+        </p>
+        <p className="max-w-prose">
+          The score combines the six components above. Missing components are excluded and the available weights are rescaled to 100;
+          the result is labeled provisional. No feedback on eligible reviews gives quality zero; no eligible work is unscored. More
+          comments do not earn extra points. Current assignments determine the groups shown; past reassignments are not reconstructed.
+        </p>
+        <p className="max-w-prose">
+          Older upload times are estimates. Approvals without attribution are excluded. Verified comments and approvals still count
+          toward coverage when submission timing is missing; only response speed is unavailable. Missing timing is excluded from
+          responsiveness. {metrics.unknown} {metrics.unknown === 1 ? "stage has" : "stages have"} incomplete history.
+        </p>
+      </Disclosure>
+    </Panel>
   );
 }
 
-/** Overview tab of the Associates dialog: review habits, score parts, evidence and due milestones. */
+/** Overview tab of the Associates view: review habits, score parts, evidence and due milestones. */
 export function AssociatesOverview({ associate }: { associate: AssociatePerformance }) {
   const metrics = associate.metrics;
   // When the overview opened: milestones due after it say Not due.
   const [now] = useState(() => Date.now());
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <MetricStrip
         columns={3}
         items={[
@@ -120,77 +136,51 @@ export function AssociatesOverview({ associate }: { associate: AssociatePerforma
 
       <ScoreBreakdown associate={associate} />
 
-      <Disclosure summary="How this score works" className="rounded-md border border-border px-4" bodyClassName="space-y-2 pb-4 text-[13px] leading-relaxed text-muted-foreground">
-        <p className="max-w-prose">
-          Response time runs from when the group submits brainstorming (doc and three proofs), its first A-roll/B-roll clip, or
-          initial cut v1, to this associate&apos;s first written feedback: a comment, or a review or approval with a note. An approval
-          with no note ends the wait but has no response time. Unanswered work has a 48-hour grace period. Hours include nights
-          and weekends. The median counts work still waiting past the grace period at its wait so far, and leaves out stages whose
-          upload time is an estimate.
-        </p>
-        <p className="max-w-prose">
-          The score combines the six components above. Missing components are excluded and the available weights are rescaled to 100;
-          the result is labeled provisional. No feedback on eligible reviews gives quality zero; no eligible work is unscored. More
-          comments do not earn extra points. Current assignments determine the groups shown; past reassignments are not reconstructed.
-        </p>
-        <p className="max-w-prose">
-          Older upload times are estimates. Approvals without attribution are excluded. Verified comments and approvals still count
-          toward coverage when submission timing is missing; only response speed is unavailable. Missing timing is excluded from
-          responsiveness. {metrics.unknown} {metrics.unknown === 1 ? "stage has" : "stages have"} incomplete history.
-        </p>
-      </Disclosure>
-
-      <section aria-labelledby="associate-review-evidence" className="space-y-2">
-        <SectionLabel as="h4" id="associate-review-evidence" count={associate.samples.length} rule>
-          Review evidence
-        </SectionLabel>
+      <Panel title="Review evidence" titleAs="h3" count={associate.samples.length} padding="lg">
         {associate.samples.length === 0 ? (
           <p className="text-sm text-muted-foreground">No reviewable work in this cycle yet.</p>
         ) : (
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="space-y-2">
             {associate.samples.map((sample) => (
-              <li key={`${sample.rowId}:${sample.stage}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
+              <li key={`${sample.rowId}:${sample.stage}`} className="flex min-h-14 justify-between gap-x-3 gap-y-1 rounded-lg max-sm:flex-col sm:items-center bg-well px-4 py-2.5">
                 <div className="min-w-0">
                   <Link
                     href={associateStageHref(sample.rowId, sample.stage) as never}
-                    className="inline-flex max-w-full items-center gap-1 text-sm font-medium hover:text-[var(--brand-green)]"
+                    className="inline-flex max-w-full items-center gap-1 text-sm font-medium hover:text-subtle"
                   >
-                    <span className="truncate">{sample.topic}</span>
+                    <span className="line-clamp-2 sm:line-clamp-1">{sample.topic}</span>
                     <ArrowUpRight aria-hidden className="h-3.5 w-3.5 shrink-0" />
                   </Link>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[13px] text-muted-foreground">
                     {ASSOCIATE_STAGE_LABELS[sample.stage]}
                     {sample.estimated ? " · estimated timing" : ""}
                   </p>
                 </div>
-                <span className="shrink-0 font-mono-broadcast text-xs tabular-nums text-muted-foreground">{sampleStatus(sample)}</span>
+                <span className="shrink-0 text-[13px] text-muted-foreground">{sampleStatus(sample)}</span>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
 
-      <section aria-labelledby="associate-group-progress" className="space-y-2">
-        <SectionLabel as="h4" id="associate-group-progress" count={associate.progress.groups.length} rule>
-          Group progress
-        </SectionLabel>
-        <p className="max-w-prose text-[13px] leading-relaxed text-muted-foreground">
+      <Panel title="Group progress" titleAs="h3" count={associate.progress.groups.length} padding="lg">
+        <p className="mb-3 max-w-prose text-[13px] leading-relaxed text-muted-foreground">
           Current milestone completion, not proof of individual impact. Future and undated milestones are excluded. Approved extensions
           move the final-cut deadline. Student effort and later reviewer decisions also affect progress.
         </p>
         {associate.progress.groups.length === 0 ? (
           <p className="text-sm text-muted-foreground">No assigned groups in this cycle.</p>
         ) : (
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="space-y-2">
             {associate.progress.groups.map((group) => (
-              <li key={group.rowId} className="space-y-2 px-4 py-3">
-                <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate font-medium">{group.topic}</span>
-                  <span className="shrink-0 font-mono-broadcast text-xs tabular-nums text-muted-foreground">
+              <li key={group.rowId} className="space-y-2 rounded-lg bg-well px-4 py-3">
+                <div className="flex justify-between gap-x-3 gap-y-0.5 text-sm max-sm:flex-col sm:items-baseline">
+                  <span className="line-clamp-2 min-w-0 font-medium sm:line-clamp-1">{group.topic}</span>
+                  <span className="shrink-0 text-[13px] text-muted-foreground">
                     {group.completed}/{group.due} due milestones
                   </span>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
                   {group.milestones.map((milestone) => {
                     const tag = milestoneTag(milestone, now);
                     return (
@@ -204,7 +194,7 @@ export function AssociatesOverview({ associate }: { associate: AssociatePerforma
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
     </div>
   );
 }

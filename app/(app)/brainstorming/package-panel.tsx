@@ -38,7 +38,7 @@ function NextStepText({ pkg, showARollLink }: { pkg: BrainstormPackage; showARol
       {showARollLink ? (
         <>
           {" "}
-          <Link href={"/a-roll" as never} className="whitespace-nowrap text-[var(--brand-green)] underline-offset-2 hover:underline">
+          <Link href={"/a-roll" as never} className="whitespace-nowrap text-accent underline-offset-2 hover:underline">
             Open A-roll/B-roll →
           </Link>
         </>
@@ -81,14 +81,14 @@ function Materials({
           as="h3"
           id={proofsId}
           end={
-            <span className="font-mono-broadcast tabular-nums">
+            <span className="text-[13px]">
               {pkg.proofs.length} of {PROOF_OF_CONTACT_REQUIRED}
             </span>
           }
         >
           Proofs of contact
         </SectionLabel>
-        <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
+        <div className="grid gap-2 sm:grid-cols-3">
           {PROOF_OF_CONTACT_SLOTS.map((slot) => (
             <ProofSlot
               key={slot}
@@ -157,11 +157,11 @@ export function PackageWorkspace({
   const { pkg } = props;
   const materialsFirst = !pkg.proofOfContact && !pkg.needsChanges;
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className={cn("min-w-0", materialsFirst ? "max-lg:order-1" : "max-lg:order-3")}>
         <MaterialsPanel {...props} />
       </div>
-      <div className="min-w-0 max-lg:contents lg:sticky lg:top-[calc(var(--app-header-h,0px)+1rem)] lg:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] lg:space-y-6 lg:overflow-y-auto">
+      <div className="min-w-0 max-lg:contents lg:sticky lg:top-[calc(var(--app-header-h,0px)+1rem)] lg:max-h-[calc(100dvh-var(--app-header-h,0px)-2rem)] lg:space-y-4 lg:overflow-y-auto">
         <WhereItStands
           className={materialsFirst ? "max-lg:order-2" : "max-lg:order-1"}
           nextStep={<NextStepText pkg={pkg} showARollLink={showARollLink} />}

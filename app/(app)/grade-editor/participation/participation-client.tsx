@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpDown, CalendarOff, MessageSquare, RotateCw, Save, Users } from "lucide-react";
+import { useLingering } from "@/components/kit/motion";
 import { Alert } from "@/components/kit/alert";
 import { DateStepper } from "@/components/kit/button-group";
 import { EmptyState } from "@/components/kit/empty-state";
@@ -172,9 +173,11 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
     onOpenComment: (userId, dateKey) => setNoteTarget({ userId, dateKey })
   };
 
-  const noteStudent = noteTarget ? students.find((student) => student.id === noteTarget.userId) : null;
-  const noteDay = noteTarget ? (days.find((day) => day.dateKey === noteTarget.dateKey)?.date ?? null) : null;
-  const noteKey = noteTarget ? entryKey(noteTarget.userId, noteTarget.dateKey) : "";
+  // The dialog keeps its cell until its closing animation is over.
+  const shownNote = useLingering(noteTarget);
+  const noteStudent = shownNote ? students.find((student) => student.id === shownNote.userId) : null;
+  const noteDay = shownNote ? (days.find((day) => day.dateKey === shownNote.dateKey)?.date ?? null) : null;
+  const noteKey = shownNote ? entryKey(shownNote.userId, shownNote.dateKey) : "";
 
   // Every pending request (data.pendingCount, including 0), amber whenever there are any — the
   // number the old Pending button showed. It comes with every week load, so Save, Approve and Deny
@@ -226,23 +229,21 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
       ) : null}
     </span>
   );
-  // Desktop Week view: always, so Save is always in reach (it sits in the page flow). Phones and
+  // Desktop Week view: whenever there are scores to enter, so Save is always in reach (it sits in the page flow). Phones and
   // tablets, where the bar is fixed over the rows, and the Pending view: only while there is
   // something to save or a save/refresh to report.
   const barVisible =
     Boolean(data) &&
     (isDesktop
-      ? view === "week" || dirtyCount > 0 || week.saving
+      ? (view === "week" && columns.length > 0) || dirtyCount > 0 || week.saving
       : dirtyCount > 0 || week.saving || week.refreshing);
 
   return (
-    <div className="route-enter min-w-0 space-y-4">
+    <div className="route-enter min-w-0 space-y-5">
       <PageHeader
         size="compact"
-        className="items-center"
-        eyebrow={`Grade Editor · ${participationWeight}% of grade`}
         title="Participation"
-        description="Full marks post now. Docked scores wait for the adviser or another executive producer to approve."
+        description={`${participationWeight}% of the grade. Full marks post now; docked scores wait for the adviser or another executive producer to approve.`}
         actions={<ExportCsvButton href="/api/participation/export" title="Every saved participation score, all weeks" />}
       />
 
@@ -253,7 +254,7 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
         </>
       ) : (
         <>
-          <div className="flex min-w-0 flex-wrap items-center gap-3 border border-border bg-card p-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
             <SegmentedControl<View>
               ariaLabel="Participation view"
               size="touch"
@@ -279,7 +280,7 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
                   label="Sort students"
                   triggerIcon={ArrowUpDown}
                   variant="outline"
-                  className="h-10 md:h-9 lg:hidden"
+                  className="h-control lg:hidden"
                   items={nameSortMenuEntries(sortBy, setSortBy)}
                 />
                 {/* Phones: the stepper fills its own row, the week label taking the spare width. */}
@@ -350,7 +351,7 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
               {week.loading ? (
                 <ParticipationWeekSkeleton />
               ) : !data ? null : students.length === 0 ? (
-                <div className="rounded-md border border-border bg-card">
+                <div className="rounded-xl bg-card">
                   <EmptyState
                     icon={Users}
                     title="No students found."
@@ -359,7 +360,7 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
                 </div>
               ) : columns.length === 0 ? (
                 scheduleKnown ? (
-                  <div className="rounded-md border border-border bg-card">
+                  <div className="rounded-xl bg-card">
                     <EmptyState
                       icon={CalendarOff}
                       title="No class days to grade this week."
@@ -412,8 +413,8 @@ export default function ParticipationClient({ onDirtyChange }: { onDirtyChange?:
         open={Boolean(noteTarget)}
         studentName={noteStudent?.name ?? noteStudent?.email ?? "Student"}
         day={noteDay}
-        points={noteTarget ? drafts.points[noteKey] : undefined}
-        max={noteTarget ? week.maxFor(noteTarget.dateKey) : 0}
+        points={shownNote ? drafts.points[noteKey] : undefined}
+        max={shownNote ? week.maxFor(shownNote.dateKey) : 0}
         note={drafts.notes[noteKey] ?? ""}
         onChange={(note) => {
           if (noteTarget) week.setNote(noteTarget.userId, noteTarget.dateKey, note);

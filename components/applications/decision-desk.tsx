@@ -16,6 +16,7 @@ import { ordinal } from "@/src/lib/applications/desk";
 import { formatPacific, pacificInputToIso } from "@/src/lib/applications/format";
 import { cn } from "@/src/lib/utils";
 import type { RoundOverview } from "@/src/server/applications/review";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 /** Ranking, the shared board, majority votes and release, for one round. */
 export function DecisionDesk({ overview }: { overview: RoundOverview }) {
@@ -23,7 +24,7 @@ export function DecisionDesk({ overview }: { overview: RoundOverview }) {
   const { viewer, myPicks } = overview;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {overview.round.kind === "manager" ? null : <InterviewSchedule overview={overview} />}
       {viewer.canManage ? (
         <MyPicks
@@ -82,13 +83,13 @@ function Board({ overview }: { overview: RoundOverview }) {
       status={locked ? <StatusTag tone="info">Votes locked for release</StatusTag> : null}
     >
       {rows.length === 0 ? (
-        <p className="px-4 py-4 text-sm text-muted-foreground md:px-5">No submitted applications yet.</p>
+        <p className="px-4 py-4 text-sm text-muted-foreground md:px-6">No submitted applications yet.</p>
       ) : (
         <ul className="divide-y divide-border">
           {rows.map((row) => {
             const winner = decisions.find((decision) => decision.key === (row.decisionKey ?? row.tally.winner));
             return (
-              <li key={row.id} className="space-y-3 px-4 py-3 md:px-5">
+              <li key={row.id} className="space-y-3 px-4 py-4 md:px-6">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <Link href={`/applications/manage/${overview.round.id}/a/${row.id}` as never} className="text-sm font-semibold hover:underline">
                     {row.name}
@@ -97,13 +98,13 @@ function Board({ overview }: { overview: RoundOverview }) {
                   {row.choices.some(Boolean) ? <span className="text-[13px] text-muted-foreground">{row.choices.filter(Boolean).join(" / ")}</span> : null}
                   {row.picks
                     ? pickLists.map((list) => (
-                        <span key={list.key} className="font-mono text-[13px] tabular-nums" title={`Execs who picked ${row.name} for ${list.label}`}>
+                        <span key={list.key} className="text-[13px]" title={`Execs who picked ${row.name} for ${list.label}`}>
                           {shortLabel(list.label)} {row.picks?.[list.key] ?? 0}
                         </span>
                       ))
                     : null}
                   {row.ai ? (
-                    <span className="font-mono text-[12px] tabular-nums text-muted-foreground" title="AI read, reference only">
+                    <span className="text-[13px] text-muted-foreground" title="AI read, reference only">
                       AI {ordinal(row.ai.place)} of {row.ai.of}
                     </span>
                   ) : null}
@@ -116,10 +117,10 @@ function Board({ overview }: { overview: RoundOverview }) {
                       if (!list) return null;
                       const reason = ranker.reasons[row.id];
                       return (
-                        <span key={ranker.reviewerId} className="inline-flex max-w-full items-baseline gap-1.5 rounded border border-border px-2 py-1 text-[12px]" title={reason || undefined}>
+                        <span key={ranker.reviewerId} className="inline-flex max-w-full items-baseline gap-1.5 rounded-md bg-well px-2.5 py-1 text-left text-[13px]" title={reason || undefined}>
                           <span className="text-muted-foreground">{ranker.name.split(" ")[0]}</span>
-                          <span className="font-mono tabular-nums">{shortLabel(list.label)}</span>
-                          {reason ? <span className="truncate text-muted-foreground">· {reason}</span> : null}
+                          <span>{shortLabel(list.label)}</span>
+                          {reason ? <span className="min-w-0 text-muted-foreground">· {reason}</span> : null}
                         </span>
                       );
                     })}
@@ -139,15 +140,15 @@ function Board({ overview }: { overview: RoundOverview }) {
                         onClick={() => void vote(row.id, mine ? null : decision.key)}
                       >
                         {decision.label}
-                        <span className="font-mono tabular-nums opacity-80">{count}</span>
+                        <span className="opacity-80">{count}</span>
                       </Button>
                     ) : (
-                      <span key={decision.key} className={cn("rounded border border-border px-2 py-1 text-[12px]", count && "text-foreground")}>
-                        {decision.label} <span className="font-mono tabular-nums">{count}</span>
+                      <span key={decision.key} className={cn("rounded-md bg-well px-2.5 py-1 text-[13px]", count && "text-foreground")}>
+                        {decision.label} <span>{count}</span>
                       </span>
                     );
                   })}
-                  <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
+                  <span className="text-[13px] text-muted-foreground">
                     {row.tally.cast}/{voters.length} voted
                   </span>
                 </div>
@@ -164,6 +165,7 @@ function ReleasePanel({ overview }: { overview: RoundOverview }) {
   const router = useRouter();
   const [when, setWhen] = useState("2027-03-24T20:00");
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState<"release" | "cancel" | null>(null);
   const { round } = overview;
   const undecided = overview.applications.filter((row) => row.status === "SUBMITTED" && !row.isMock && !row.tally.winner).length;
 
@@ -206,33 +208,47 @@ function ReleasePanel({ overview }: { overview: RoundOverview }) {
           <Button
             variant="destructive-quiet"
             disabled={busy}
-            onClick={() => {
-              if (window.confirm(round.released ? "Hide decisions from applicants again and unlock votes?" : "Cancel the scheduled release and unlock votes?"))
-                void setRelease(null, "Release cancelled. Votes are unlocked.");
-            }}
+            onClick={() => setConfirming("cancel")}
           >
             {round.released ? "Un-release" : "Cancel release"}
           </Button>
         </div>
       ) : (
         <div className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1.5 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+          <label className="grid gap-1.5 text-[13px] font-medium text-muted-foreground">
             Release at (Pacific)
-            <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="w-56 normal-case tracking-normal" />
+            <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="w-56" />
           </label>
           <Button variant="outline" disabled={busy || !when} onClick={() => void setRelease(pacificInputToIso(when), "Release scheduled.")}>
             Schedule release
           </Button>
           <Button
             disabled={busy}
-            onClick={() => {
-              if (window.confirm("Release decisions to applicants now?")) void setRelease(new Date().toISOString(), "Decisions released.");
-            }}
+            onClick={() => setConfirming("release")}
           >
             Release now
           </Button>
         </div>
       )}
+      <ConfirmDialog
+        open={confirming === "release"}
+        onOpenChange={(open) => setConfirming(open ? "release" : null)}
+        title="Release decisions now?"
+        description="Applicants see their own result right away, and votes lock."
+        confirmLabel="Release now"
+        cancelLabel="Not yet"
+        tone="default"
+        onConfirm={() => setRelease(new Date().toISOString(), "Decisions released.")}
+      />
+      <ConfirmDialog
+        open={confirming === "cancel"}
+        onOpenChange={(open) => setConfirming(open ? "cancel" : null)}
+        title={round.released ? "Hide decisions again?" : "Cancel the scheduled release?"}
+        description={round.released ? "Applicants stop seeing their decisions, and votes unlock." : "Decisions stay hidden, and votes unlock."}
+        confirmLabel={round.released ? "Un-release" : "Cancel release"}
+        cancelLabel="Keep it"
+        onConfirm={() => setRelease(null, "Release cancelled. Votes are unlocked.")}
+      />
     </Panel>
   );
 }
@@ -252,7 +268,7 @@ function FinalList({ overview }: { overview: RoundOverview }) {
         <section key={group.key} className="min-w-0 space-y-2">
           <div className="flex items-baseline gap-2">
             <h3 className="text-sm font-semibold">{group.label}</h3>
-            <span className="font-mono text-[13px] tabular-nums text-muted-foreground">{group.rows.length}</span>
+            <span className="text-[13px] text-muted-foreground">{group.rows.length}</span>
           </div>
           {group.rows.length ? (
             <ul className="space-y-1 text-sm">

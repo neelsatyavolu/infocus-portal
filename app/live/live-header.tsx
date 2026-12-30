@@ -9,7 +9,7 @@ import type { LiveEventSummary } from "@/src/server/live-graphics";
 import { eventContext, formatEventOption } from "./live-status";
 
 /**
- * "Switch livestream": looks like an outline button, but it is the native <select id="live-event">
+ * "Switch livestream": looks like a quiet button, but it is the native <select id="live-event">
  * laid over it, so phones keep their own picker. It never repeats the event (the title does).
  */
 function SwitchLivestream({
@@ -28,7 +28,7 @@ function SwitchLivestream({
     <div
       className={cn(
         buttonVariants({ variant: "outline" }),
-        "relative h-11 px-3 focus-within:ring-2 focus-within:ring-ring md:h-9",
+        "relative h-11 px-3 focus-within:ring-2 focus-within:ring-ring md:h-control",
         disabled && "pointer-events-none opacity-50"
       )}
     >
@@ -66,10 +66,8 @@ function SwitchLivestream({
 }
 
 /**
- * The /live nameplate: a square Ink 2 plate with the green strip, like every Portal page header,
- * compact so the scoring surface fits on a laptop screen. Wordmark | eyebrow + status tags,
- * the event as the title, when and where | Switch livestream and Back.
- * Phones: wordmark and the two actions on one row, then the event.
+ * The /live header, compact so the scoring surface fits on a laptop screen: the wordmark with
+ * Switch livestream and Back on one row, then the event with its status, and when and where.
  */
 export function LiveHeader({
   event,
@@ -92,25 +90,23 @@ export function LiveHeader({
 }) {
   const context = event ? eventContext(event) : "";
   return (
-    <header className="brand-hero-panel grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 [grid-template-areas:'logo_actions'_'id_id'] md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-5 md:px-6 md:[grid-template-areas:'logo_id_actions']">
-      <div className="flex items-center [grid-area:logo] md:self-stretch md:border-r md:border-border md:pr-5">
-        <BrandWordmark className="h-8 w-[120px] max-w-full object-contain md:h-9" priority />
-      </div>
+    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 [grid-template-areas:'logo_actions'_'id_id']">
+      <BrandWordmark className="h-control w-[128px] max-w-full object-cover [grid-area:logo]" priority />
 
       <div className="min-w-0 [grid-area:id]">
-        <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="eyebrow">Livestream dashboard</p>
-          {status ? <div className="flex flex-wrap items-center gap-1.5">{status}</div> : null}
+        <div className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1">
+          {loading ? (
+            <>
+              <h1 className="sr-only">Livestream dashboard</h1>
+              <Skeleton className="h-6 w-64 max-w-full" />
+            </>
+          ) : (
+            <h1 className="min-w-0 break-words text-xl font-semibold leading-8 md:text-2xl md:leading-8 text-foreground">{event?.title || "No livestream selected"}</h1>
+          )}
+          {status ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{status}</div> : null}
         </div>
-        {loading ? (
-          <>
-            <h1 className="sr-only">Livestream dashboard</h1>
-            <Skeleton className="mt-1.5 h-6 w-64 max-w-full" />
-          </>
-        ) : (
-          <h1 className="mt-1 min-w-0 break-words text-xl font-semibold tracking-tight md:text-2xl text-foreground">{event?.title || "No livestream selected"}</h1>
-        )}
-        {context ? <p className="mt-1 min-w-0 break-words text-sm text-[var(--ink-text)]">{context}</p> : null}
+        {loading ? <Skeleton className="mt-2 h-4 w-48 max-w-full" /> : null}
+        {context ? <p className="mt-1 min-w-0 break-words text-sm text-subtle">{context}</p> : null}
       </div>
 
       <div className="flex items-center gap-2 justify-self-end [grid-area:actions]">
@@ -119,7 +115,7 @@ export function LiveHeader({
           <Link
             href="/livestreams"
             aria-label="Back to Livestreams"
-            className={cn(buttonVariants({ variant: "ghost" }), "h-11 w-11 px-0 md:h-9 md:w-auto md:px-3")}
+            className={cn(buttonVariants({ variant: "ghost" }), "h-11 w-11 px-0 md:h-control md:w-auto md:px-3")}
           >
             <ChevronLeft aria-hidden />
             <span className="hidden md:inline">Back to Livestreams</span>

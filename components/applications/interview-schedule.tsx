@@ -93,7 +93,7 @@ export function InterviewSchedule({ overview }: { overview: RoundOverview }) {
                     const person = holder.get(slot.id);
                     return (
                       <li key={slot.id} className="flex items-center gap-2 text-sm">
-                        <span className="w-14 shrink-0 font-mono text-[13px] tabular-nums text-muted-foreground">Slot {slot.number}</span>
+                        <span className="w-14 shrink-0 text-[13px] text-muted-foreground">Slot {slot.number}</span>
                         {viewer.canManage ? (
                           <NativeSelect
                             size="sm"
@@ -118,7 +118,7 @@ export function InterviewSchedule({ overview }: { overview: RoundOverview }) {
                         ) : (
                           <span className="text-muted-foreground">Open</span>
                         )}
-                        {slot.time ? <span className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">{slot.time}</span> : null}
+                        {slot.time ? <span className="shrink-0 text-[13px] text-muted-foreground">{slot.time}</span> : null}
                       </li>
                     );
                   })}

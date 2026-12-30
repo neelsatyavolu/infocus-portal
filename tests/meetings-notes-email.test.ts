@@ -170,7 +170,7 @@ describe("notesEmailHtml", () => {
   it("renders headings, bullets, bold and action boxes, escaping everything", () => {
     const html = notesEmailHtml("# T\n\nSay <script>x</script> & **go**\n\n## Action items\n- [ ] **Otto** — Email");
     expect(html).toContain("&lt;script&gt;x&lt;/script&gt; &amp; <strong>go</strong>");
-    expect(html).toContain("<li style=\"margin:0 0 4px\">☐ <strong>Otto</strong> — Email</li>");
+    expect(html).toContain("<li style=\"margin:0 0 4px;list-style:none;margin-left:-20px\">☐ <strong>Otto</strong> — Email</li>");
     expect(html).not.toContain("<script>");
   });
 });

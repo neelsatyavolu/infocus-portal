@@ -109,7 +109,7 @@ export function AppearanceSection() {
     >
       <SettingsPanel>
         <SettingsGrid>
-          <SettingsCell inline title="Theme" description="System follows your device." className="min-h-16">
+          <SettingsCell inline title="Theme" description={<span className="max-sm:hidden">System follows your device.</span>} className="min-h-16">
             <SegmentedControl
               label="Theme"
               value={themePreference}

@@ -55,11 +55,9 @@ function IdeaSection({ category, ideas }: { category: IdeaCategory; ideas: IdeaS
     <section id={`ideas-${category}`} aria-labelledby={titleId} className="scroll-mt-[calc(var(--app-header-h,0px)+5.5rem)] lg:scroll-mt-22 xl:scroll-mt-8">
       <SectionHeader
         id={titleId}
-        // H2 above the 18px card titles (DESIGN.md: section 24px, card title 18px); the kit h2 is 18px.
-        title={<span className="text-xl md:text-2xl">{IDEA_CATEGORY_LABELS[category]}</span>}
+        title={<span className="text-xl">{IDEA_CATEGORY_LABELS[category]}</span>}
         count={ideas.length}
         description={CATEGORY_HINTS[category]}
-        className="border-b border-border pb-2"
       />
       <div className={cn("mt-4", IDEA_GRID)}>
         {ideas.map((idea, index) => {
@@ -73,8 +71,8 @@ function IdeaSection({ category, ideas }: { category: IdeaCategory; ideas: IdeaS
 
 function IdeasEmpty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
   return (
-    <div className="rounded-md border border-border bg-card">
-      <EmptyState size="page" icon={Newspaper} title={title} description={text} action={action} className="md:py-12" />
+    <div className="rounded-xl bg-card">
+      <EmptyState size="page" icon={Newspaper} title={title} description={text} action={action} />
     </div>
   );
 }
@@ -114,7 +112,6 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
       )}
       <div className="min-w-0 space-y-6">
         <PageHeader
-          eyebrow={<><Newspaper className="size-4" aria-hidden /> Ideas</>}
           status={setTag}
           title="Story ideas from around the Bay"
           description={
@@ -166,7 +163,7 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
         ) : sections.length === 0 ? (
           <IdeasEmpty title="These ideas could not be shown" text="Pick another date from Past ideas, or tell a producer." />
         ) : (
-          <div className="@container space-y-8">
+          <div className="@container space-y-12">
             {sections.map(({ category, ideas }) => (
               <IdeaSection key={category} category={category} ideas={ideas} />
             ))}

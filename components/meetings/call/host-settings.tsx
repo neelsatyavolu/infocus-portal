@@ -21,7 +21,7 @@ function SettingRow({ id, label, hint, control }: { id?: string; label: string; 
         ) : (
           <p className="text-sm font-medium text-foreground">{label}</p>
         )}
-        {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+        {hint ? <p className="mt-0.5 text-[13px] text-muted-foreground">{hint}</p> : null}
       </div>
       <div className="flex shrink-0 items-center">{control}</div>
     </div>
@@ -76,10 +76,10 @@ export const HostSettingsSection = forwardRef<
 
   return (
     <section ref={ref} tabIndex={-1} aria-labelledby="host-settings-title" className="scroll-mt-4 outline-none">
-      <h3 id="host-settings-title" className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+      <h3 id="host-settings-title" className="text-base font-semibold text-foreground">
         Host settings
       </h3>
-      <div className="mt-1 divide-y divide-border border-b border-border">
+      <div className="mt-3 divide-y divide-border rounded-lg bg-well px-4">
         <SettingRow
           id="host-quick-access"
           label="Quick access"
@@ -125,7 +125,7 @@ export const HostSettingsSection = forwardRef<
           label="End meeting"
           hint="Everyone leaves the call now."
           control={
-            <Button variant="destructive-quiet" onClick={onEnd}>
+            <Button variant="destructive-quiet" className="bg-fill" onClick={onEnd}>
               End for everyone
             </Button>
           }

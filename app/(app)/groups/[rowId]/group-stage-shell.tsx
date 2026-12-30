@@ -38,17 +38,21 @@ type GroupStageShellProps = {
 };
 
 /**
- * "Abby, Otto · AP Sage · EP unassigned". Unassigned is a plain word, not a warning: assigning an
+ * "Abby, Otto", "AP Sage", "EP unassigned". Unassigned is a plain word, not a warning: assigning an
  * EP clears the AP, and an unassigned group falls back to its category's associate.
  */
 function peopleLine(members: string, assignedProducer: string | null, assignedExecutive: string | null) {
-  return [members, `AP ${assignedProducer ?? "unassigned"}`, `EP ${assignedExecutive ?? "unassigned"}`]
-    .filter(Boolean)
-    .join(" · ");
+  return (
+    <span className="flex flex-wrap gap-x-4">
+      <span>{members}</span>
+      <span>AP {assignedProducer ?? "unassigned"}</span>
+      <span>EP {assignedExecutive ?? "unassigned"}</span>
+    </span>
+  );
 }
 
 /**
- * A group's stage pages: the group header plate (cycle, topic, people, Previous/Next with the
+ * A group's stage pages: the group header (cycle, topic, people, Previous/Next with the
  * queue position), the five-stage bar with statuses, Initial Cut's approval stages on its
  * routes, then the stage itself. The stage workspace uses the full width.
  */
@@ -82,23 +86,23 @@ export function GroupStageShell({
     <GroupStageStateContext.Provider value={stageState}>
       <DecisionLeadProvider value={lead.value}>
         {/* No entrance transform here: it would pin the phone decision dock to this div (template.tsx fades the page). */}
-        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr]">
+          <PageHeader
+            className="xl:col-start-2"
+            eyebrow={
+              <>
+                <Link href="/groups" className="inline-flex items-center gap-2 hover:text-foreground max-sm:min-h-11">
+                  <ArrowLeft aria-hidden className="size-4" /> Groups
+                </Link>
+                <span className="text-muted-foreground">/ Cycle {cycleNumberInSemester(cycleNumber)}</span>
+              </>
+            }
+            title={groupTopic || "Untitled group"}
+            description={peopleLine(members, assignedProducer, assignedExecutive)}
+            actions={showStepper ? <GroupStepper order={order} /> : undefined}
+          />
           <GroupStageBar cells={cells} changed={changed} />
-          <div className="min-w-0 space-y-5">
-            <PageHeader
-              className="items-center py-4"
-              eyebrow={
-                <>
-                  <Link href="/groups" className="inline-flex min-h-10 items-center gap-2 hover:text-foreground">
-                    <ArrowLeft aria-hidden className="size-4" /> Groups
-                  </Link>
-                  <span className="text-muted-foreground">/ Cycle {cycleNumberInSemester(cycleNumber)}</span>
-                </>
-              }
-              title={groupTopic || "Untitled group"}
-              description={peopleLine(members, assignedProducer, assignedExecutive)}
-              actions={showStepper ? <GroupStepper order={order} /> : undefined}
-            />
+          <div className="min-w-0 space-y-4 xl:col-start-2">
             {steps && !lead.claimed ? <ApprovalPath steps={steps} /> : null}
             {/*
               The hosted StageWorkspace also draws a read-only approval path under the newest cut.

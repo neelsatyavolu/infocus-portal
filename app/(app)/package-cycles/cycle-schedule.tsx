@@ -23,9 +23,8 @@ import {
 import {
   CARDS_ONLY,
   CLOSED_CYCLES_STORAGE_KEY,
-  CURRENT_TINT,
+  CURRENT_ROW,
   ClosedGroupRow,
-  CurrentBar,
   CycleName,
   DATES_CONTAINER,
   ScheduleColumns,
@@ -59,11 +58,11 @@ function stageCell(entry: OrderedCycle, stage: StageField, today: Date, soonest:
   };
 }
 
-/** Line 1: the date in Geist Mono ("Thu, Oct 16"; the full date on hover), or TBD. */
+/** Line 1: the date ("Thu, Oct 16"; the full date on hover), or TBD. */
 function DateValue({ date, today, muted }: { date: Date | null; today: Date; muted: boolean }) {
   if (!date) {
     return (
-      <span title="No date set" className="block font-mono-broadcast text-[13px] leading-5 text-muted-foreground">
+      <span title="No date set" className="block text-sm leading-5 text-muted-foreground">
         TBD
       </span>
     );
@@ -73,7 +72,7 @@ function DateValue({ date, today, muted }: { date: Date | null; today: Date; mut
     <span
       title={full}
       className={cn(
-        "block font-mono-broadcast text-[13px] leading-5 tabular-nums",
+        "block text-sm leading-5 tabular-nums",
         muted ? "text-muted-foreground" : "text-foreground"
       )}
     >
@@ -93,7 +92,7 @@ function StageStatus({ cell }: { cell: StageCell }) {
   if (!cell.date || cell.days === null) return null;
   if (cell.days < 0) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs leading-5 text-muted-foreground">
+      <span className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-muted-foreground">
         <Check aria-hidden className="h-3.5 w-3.5 shrink-0" />
         Completed
       </span>
@@ -118,7 +117,7 @@ function StageStatus({ cell }: { cell: StageCell }) {
       </StatusTag>
     );
   }
-  return <span className="font-mono-broadcast text-xs leading-5 tabular-nums text-muted-foreground">{countdown}</span>;
+  return <span className="text-[13px] leading-5 text-muted-foreground">{countdown}</span>;
 }
 
 function daysWords(days: number) {
@@ -140,13 +139,13 @@ function StageTrack({ cycle, stageIndex, cell }: { cycle: OrderedCycle["cycle"];
         aria-hidden
         className={cn(
           "absolute bottom-0 left-0 size-2.5 rounded-full",
-          !cell.date ? "border border-muted-foreground bg-card" : cell.days !== null && cell.days < 0 ? "bg-muted-foreground" : "bg-foreground"
+          !cell.date ? "border border-muted-foreground bg-transparent" : cell.days !== null && cell.days < 0 ? "bg-muted-foreground" : "bg-foreground"
         )}
       />
       {gap !== null && next ? (
         <span
           title={`${daysWords(gap)} from ${STAGE_FIELDS[stageIndex].short} to ${next.short}`}
-          className="absolute -right-5 left-2.5 top-0 truncate text-center font-mono-broadcast text-[11px] leading-4 tabular-nums text-muted-foreground"
+          className="absolute -right-5 left-2.5 top-0 truncate text-center text-xs leading-4 text-muted-foreground"
         >
           <span aria-hidden>{daysWords(gap)}</span>
           <span className="sr-only">{`${daysWords(gap)} until ${next.label}`}</span>
@@ -162,7 +161,7 @@ function StageGap({ cycle, stageIndex }: { cycle: OrderedCycle["cycle"]; stageIn
   const previous = STAGE_FIELDS[stageIndex - 1];
   if (gap === null || !previous) return null;
   return (
-    <span className="font-mono-broadcast text-[11px] leading-4 tabular-nums text-muted-foreground">
+    <span className="text-xs leading-4 text-muted-foreground">
       {`${daysWords(gap)} after ${previous.short}`}
     </span>
   );
@@ -171,9 +170,8 @@ function StageGap({ cycle, stageIndex }: { cycle: OrderedCycle["cycle"]; stageIn
 function ScheduleRow({ entry, today, soonest, release }: RowProps) {
   const current = entry.section === "current";
   return (
-    <tr className={cn("border-t border-border", current && CURRENT_TINT)}>
-      <th scope="row" className="relative pb-3 pl-4 pr-3 pt-11 text-left align-top font-normal">
-        {current ? <CurrentBar /> : null}
+    <tr className={current ? CURRENT_ROW : undefined}>
+      <th scope="row" className="pb-3 pl-4 pr-3 pt-11 text-left align-top font-normal">
         <CycleName
           cycle={entry.cycle}
           section={entry.section}
@@ -203,8 +201,8 @@ function ScheduleTable({ ordered, today, soonest, release }: ScheduleProps) {
   const open = ordered.filter((entry) => entry.section !== "closed");
   const closed = ordered.filter((entry) => entry.section === "closed");
   return (
-    <div className={TABLE_ONLY}>
-      <table className="w-full table-fixed border-collapse text-sm">
+    <div className={cn(TABLE_ONLY, "p-2")}>
+      <table className="w-full table-fixed border-separate border-spacing-0 text-sm">
         <caption className="sr-only">Stage dates by cycle</caption>
         <ScheduleColumns />
         <ScheduleHead />
@@ -236,24 +234,23 @@ function CycleCard({ entry, today, soonest, release }: RowProps) {
   const titleId = `cycle-${cycle.cycleNumber}-title`;
   return (
     <li>
-      <article aria-labelledby={titleId} className={cn("relative px-4 py-4", current && CURRENT_TINT)}>
-        {current ? <CurrentBar /> : null}
+      <article aria-labelledby={titleId} className={cn("rounded-lg px-4 py-4", current && "bg-well")}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex min-h-6 items-center gap-2">
-              <h3 id={titleId} className="text-base font-semibold leading-snug tracking-[-0.01em] text-foreground">
+              <h3 id={titleId} className="text-base font-semibold leading-snug text-foreground">
                 {cycleLabel(cycle.cycleNumber)}
               </h3>
               <SemesterTag cycleNumber={cycle.cycleNumber} />
               <ReleaseWinnersButton cycleNumber={cycle.cycleNumber} release={release} />
             </div>
-            {month ? <p className="text-xs text-muted-foreground">{month}</p> : null}
+            {month ? <p className="text-[13px] text-muted-foreground">{month}</p> : null}
           </div>
           <StatusTag tone={SECTION_TONE[section]} className="mt-0.5">
             {SECTION_LABEL[section]}
           </StatusTag>
         </div>
-        <dl className="mt-3 divide-y divide-border border-t border-border">
+        <dl className="mt-2">
           {STAGE_FIELDS.map((stage, stageIndex) => {
             const cell = stageCell(entry, stage, today, soonest);
             return (
@@ -277,9 +274,9 @@ function ScheduleList({ ordered, today, soonest, release }: ScheduleProps) {
   const open = ordered.filter((entry) => entry.section !== "closed");
   const closed = ordered.filter((entry) => entry.section === "closed");
   return (
-    <div className={CARDS_ONLY}>
+    <div className={cn(CARDS_ONLY, "p-2")}>
       {open.length > 0 ? (
-        <ul className="divide-y divide-border">
+        <ul className="space-y-1">
           {open.map((entry) => (
             <CycleCard key={entry.cycle.cycleNumber} entry={entry} today={today} soonest={soonest} release={release} />
           ))}
@@ -290,10 +287,10 @@ function ScheduleList({ ordered, today, soonest, release }: ScheduleProps) {
           summary="Closed cycles"
           count={closed.length}
           storageKey={CLOSED_CYCLES_STORAGE_KEY}
-          className={cn("px-4", open.length > 0 && "border-t border-border")}
-          bodyClassName="-mx-4 border-t border-border pt-0"
+          className="px-4"
+          bodyClassName="-mx-4 pt-0"
         >
-          <ul className="divide-y divide-border">
+          <ul className="space-y-1">
             {closed.map((entry) => (
               <CycleCard key={entry.cycle.cycleNumber} entry={entry} today={today} soonest={soonest} release={release} />
             ))}
@@ -305,13 +302,13 @@ function ScheduleList({ ordered, today, soonest, release }: ScheduleProps) {
 }
 
 /**
- * The read-only schedule in one bordered card: a table from 45rem, cycle blocks below it (the
+ * The read-only schedule in one card: a table from 45rem, cycle blocks below it (the
  * editor's wider switch point is explained at DATES_CONTAINER).
  */
 export function CycleSchedule({ ordered, today, soonest, release }: ScheduleProps) {
   return (
     <div className={DATES_CONTAINER}>
-      <div className="overflow-hidden rounded-md border border-border bg-card">
+      <div className="overflow-hidden rounded-xl bg-card">
         {ordered.length === 0 ? (
           <EmptyState icon={CalendarClock} title="No cycles yet" description="Cycle dates show here once the semester has cycles." />
         ) : (

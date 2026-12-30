@@ -46,7 +46,7 @@ export function SubmittedToolbar<T extends string>({
   ];
 
   return (
-    <div role="group" aria-label="Submitted tools" className="flex min-w-0 items-start gap-2 border-b border-border pb-4 md:gap-3">
+    <div role="group" aria-label="Submitted tools" className="flex min-w-0 items-start gap-2 md:gap-3">
       <div className="min-w-0 flex-1">
         {chipsLoading ? (
           <SubmittedChipsSkeleton />
@@ -57,7 +57,6 @@ export function SubmittedToolbar<T extends string>({
             value={chipValue}
             onChange={onChipChange}
             size="touch"
-            className="pointer-coarse:*:h-10"
           />
         ) : null}
       </div>
@@ -79,10 +78,9 @@ export function SubmittedToolbar<T extends string>({
           size="touch"
           busy={refreshing}
           disabled={refreshDisabled}
-          className="pointer-coarse:h-10"
           onClick={onRefresh}
         />
-        <ActionMenu label="More actions" variant="outline" className="h-10 md:hidden" items={menuItems} />
+        <ActionMenu label="More actions" variant="outline" className="md:hidden" items={menuItems} />
       </div>
     </div>
   );

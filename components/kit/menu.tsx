@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
-import { Check, Loader2, MoreHorizontal } from "lucide-react";
+import { Check, MoreHorizontal } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { renderIcon, type KitIcon } from "@/components/kit/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -125,18 +126,18 @@ export function ActionMenu({
 
   const itemClass = (item: MenuItem) =>
     cn(
-      "flex min-h-9 w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-[13px] outline-none transition-colors",
+      "flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 max-md:min-h-11 text-left text-[13px] outline-none transition-colors",
       item.disabled
         ? "cursor-not-allowed opacity-50"
         : item.tone === "danger"
           ? "text-danger hover:bg-danger-tint focus-visible:bg-danger-tint"
-          : "text-foreground hover:bg-[var(--ink-3)] focus-visible:bg-[var(--ink-3)]"
+          : "text-foreground hover:bg-well focus-visible:bg-well"
     );
 
   const itemBody = (item: MenuItem) => (
     <>
       <span className="flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:size-4">
-        {item.checked ? <Check className="h-4 w-4 text-[var(--brand-green)]" aria-hidden /> : item.icon ? renderIcon(item.icon, "h-4 w-4") : null}
+        {item.checked ? <Check className="h-4 w-4 text-accent" aria-hidden /> : item.icon ? renderIcon(item.icon, "h-4 w-4") : null}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate">{item.label}</span>
@@ -159,11 +160,11 @@ export function ActionMenu({
               className={cn(
                 buttonVariants({ variant, size: triggerText ? (size === "sm" ? "sm" : "default") : "icon" }),
                 !triggerText && "aspect-square w-auto px-0",
-                size === "sm" ? "h-8" : "h-9",
+                size === "sm" ? "h-control-sm" : "h-control",
                 className
               )}
             >
-              {busy ? <Loader2 className="motion-safe:animate-spin" aria-hidden /> : renderIcon(triggerIcon, "h-4 w-4")}
+              {busy ? <LensSpinner className="" aria-hidden /> : renderIcon(triggerIcon, "h-4 w-4")}
               {triggerText}
             </button>
           )}
@@ -184,11 +185,11 @@ export function ActionMenu({
       >
         {entries.map((entry, index) => {
           if (entry === "separator") {
-            return <div key={`separator-${index}`} role="separator" className="-mx-1 my-1 h-px bg-border" />;
+            return <div key={`separator-${index}`} role="separator" className="mx-2.5 my-1.5 h-px bg-border" />;
           }
           if (!isItem(entry)) {
             return (
-              <div key={`label-${index}`} role="presentation" className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+              <div key={`label-${index}`} role="presentation" className="px-2.5 pb-1 pt-2 text-[13px] font-medium text-muted-foreground">
                 {entry.label}
               </div>
             );

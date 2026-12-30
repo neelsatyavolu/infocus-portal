@@ -3,7 +3,6 @@ import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ClassPolicyProvider } from "@/components/class-policy-provider";
-import { StatusTag } from "@/components/kit/status-tag";
 import { buttonVariants } from "@/components/ui/button";
 import { MeetCallLoader } from "@/components/meetings/call/meet-call-loader";
 import { CallPlate } from "@/components/meetings/call/status-plate";
@@ -35,8 +34,6 @@ const APP_LEAVE_URL = "/meetings?left=1";
 function NoProducerMeeting({ embedded }: { embedded: boolean }) {
   return (
     <CallPlate
-      eyebrow="InFocus Producer Meeting"
-      tag={<StatusTag tone="neutral">None scheduled</StatusTag>}
       title="No InFocus Producer Meeting scheduled"
       body="There isn't a live or upcoming one right now."
       actions={

@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Modal } from "./ui/simple-modal";
+import { Button } from "@/components/ui/button";
+import { DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Modal } from "./modal";
 import { MAX_BACKUPS, MAX_ROLE_NAME_LENGTH, MAX_ROLES, isBackupRole } from "../lib/constants";
 
 /** Problem with the draft in plain words, or null when it can be saved. */
@@ -28,8 +30,8 @@ export function EditRolesDialog({ open, config, onClose, onSave }) {
       title="Edit show roles"
       description="Changes apply to every show. Saved shows keep their picks; a removed role just stops showing."
     >
-      {/* Mounted per opening, so each edit starts from the saved roles. */}
-      {open ? <EditRolesForm config={config} onClose={onClose} onSave={onSave} /> : null}
+      {/* The dialog mounts its content per opening, so each edit starts from the saved roles. */}
+      <EditRolesForm config={config} onClose={onClose} onSave={onSave} />
     </Modal>
   );
 }
@@ -77,16 +79,14 @@ function EditRolesForm({ config, onClose, onSave }) {
     <>
       <ol className="space-y-2">
         {roles.map((role, index) => (
-          <li key={index} className="flex items-center gap-1.5">
-            <span className="w-6 flex-shrink-0 font-mono-broadcast text-[11px] text-muted-foreground">
-              {String(index + 1).padStart(2, "0")}
-            </span>
+          <li key={index} className="flex items-center gap-0.5">
+            <span className="w-6 shrink-0 text-[13px] tabular-nums text-muted-foreground">{index + 1}</span>
             <Input
               aria-label={`Role ${index + 1} name`}
               value={role}
               maxLength={MAX_ROLE_NAME_LENGTH}
               onChange={(event) => rename(index, event.target.value)}
-              className="interactive-surface h-9"
+              className="mr-1"
             />
             <Button variant="ghost" size="icon" aria-label={`Move ${role || "role"} up`} disabled={index === 0} onClick={() => move(index, -1)}>
               <ArrowUp className="h-4 w-4" />
@@ -113,43 +113,45 @@ function EditRolesForm({ config, onClose, onSave }) {
         ))}
       </ol>
       <Button
-        variant="ghost"
-        className="mt-2"
+        variant="outline"
+        className="justify-self-start"
         disabled={roles.length >= MAX_ROLES}
         onClick={() => setRoles((previous) => [...previous, ""])}
       >
-        <Plus className="mr-2 h-4 w-4" />
+        <Plus />
         Add role
       </Button>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
-        <label htmlFor="backup-count" className="text-sm font-medium">
-          Backups
-        </label>
-        <select
-          id="backup-count"
-          value={backupCount}
-          onChange={(event) => setBackupCount(Number(event.target.value))}
-          className="interactive-surface h-9 rounded-md border border-border bg-[var(--ink)] px-2 text-sm"
-        >
-          {Array.from({ length: MAX_BACKUPS + 1 }, (_, count) => (
-            <option key={count} value={count}>
-              {count}
-            </option>
-          ))}
-        </select>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium">Backups</p>
+        <Select value={String(backupCount)} onValueChange={(next) => setBackupCount(Number(next))}>
+          <SelectTrigger aria-label="Backups" className="w-24">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Array.from({ length: MAX_BACKUPS + 1 }, (_, count) => (
+              <SelectItem key={count} value={String(count)}>
+                {count}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      {error ? <p role="alert" className="mt-3 text-sm text-[var(--brand-red)]">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm text-danger">{error}</p>
+      ) : problem ? (
+        <p className="text-[13px] text-muted-foreground">{problem}</p>
+      ) : null}
 
-      <div className="mt-4 flex justify-end gap-2">
+      <DialogFooter sticky>
         <Button variant="ghost" onClick={onClose} disabled={saving}>
           Cancel
         </Button>
-        <Button variant="warning" onClick={save} disabled={saving || Boolean(problem)}>
+        <Button onClick={save} disabled={saving || Boolean(problem)}>
           {saving ? "Saving…" : "Save roles"}
         </Button>
-      </div>
+      </DialogFooter>
     </>
   );
 }

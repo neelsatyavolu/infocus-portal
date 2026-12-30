@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { Reveal } from "@/components/kit/motion";
 import { StatusDot, StatusTag } from "@/components/kit/status-tag";
 import { cn } from "@/src/lib/utils";
 import type { RequestActions } from "./request-actions";
@@ -16,13 +17,13 @@ import { daysLabel, type RequestView } from "./request-view";
 const ROW_GRID = "@4xl:grid-cols-[minmax(0,1.6fr)_3.5rem_4.5rem_minmax(0,1.3fr)_7.5rem_1rem]";
 
 /** Label style for the column header and the Denied fold row. */
-export const LIST_LABEL = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
+export const LIST_LABEL = "text-[13px] font-medium text-muted-foreground";
 
 const NEW_LABEL = "Updated since your last visit";
 
 export function RequestListHeader() {
   return (
-    <div aria-hidden className={cn("hidden min-h-9 items-center gap-x-4 border-b border-border px-4 @4xl:grid", ROW_GRID, LIST_LABEL)}>
+    <div aria-hidden className={cn("hidden min-h-11 items-center gap-x-4 px-[18px] pt-1 @4xl:grid", ROW_GRID, LIST_LABEL)}>
       <span>Group</span>
       <span className="text-right">Cycle</span>
       <span className="text-right">Days</span>
@@ -40,7 +41,7 @@ function Summary({ view, open, isNew }: { view: RequestView; open: boolean; isNe
     <>
       <span className="min-w-0">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="min-w-0 truncate font-medium text-foreground">{view.title}</span>
+          <span className="line-clamp-2 min-w-0 font-medium text-foreground @4xl:line-clamp-1">{view.title}</span>
           {entry.producerGranted ? <StatusTag tone="neutral">Exec grant</StatusTag> : null}
           {isNew ? (
             <span title={NEW_LABEL} className="flex shrink-0">
@@ -51,31 +52,30 @@ function Summary({ view, open, isNew }: { view: RequestView; open: boolean; isNe
         <span className="hidden truncate text-[13px] text-muted-foreground @4xl:block">
           {view.hasTopic ? view.memberNames : `${by} ${view.requesterLabel}`}
         </span>
-        <span className="block truncate text-[13px] text-muted-foreground @4xl:hidden">
-          Cycle {entry.cycleNumber} · +{daysLabel(view.shownDays)} · {view.nextStep}
+        <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted-foreground @4xl:hidden">
+          Cycle {entry.cycleNumber} ·&nbsp;+{daysLabel(view.shownDays)} ·&nbsp;{view.nextStep}
         </span>
       </span>
-      <span className="hidden text-right font-mono-broadcast text-[13px] tabular-nums text-foreground @4xl:block">
+      <span className="hidden text-right font-mono-broadcast text-sm tabular-nums text-foreground @4xl:block">
         <span className="sr-only">Cycle </span>
         {entry.cycleNumber}
       </span>
-      <span className="hidden text-right font-mono-broadcast text-[13px] tabular-nums text-foreground @4xl:block">
+      <span className="hidden text-right font-mono-broadcast text-sm tabular-nums text-foreground @4xl:block">
         +{view.shownDays}
         <span className="sr-only">{` ${view.shownDays === 1 ? "day" : "days"}`}</span>
       </span>
-      <span className="hidden min-w-0 truncate text-sm text-[var(--ink-text)] @4xl:block">{view.nextStep}</span>
+      <span className="hidden min-w-0 truncate text-sm text-subtle @4xl:block">{view.nextStep}</span>
       <span className="flex justify-end @4xl:justify-start">
         <StatusTag tone={view.status.tone}>{view.status.label}</StatusTag>
       </span>
-      <ChevronDown aria-hidden className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
+      <ChevronDown aria-hidden className={cn("h-4 w-4 text-muted-foreground transition-transform duration-[420ms] ease-spring", open && "rotate-180")} />
     </>
   );
 }
 
 /**
  * One request: a full-width summary button (topic, cycle, days, next step, status) that opens
- * the detail below it. The open row carries a 3px green rule on its left edge and an Ink 3 fill on its
- * summary, like every other open or selected row in the Portal.
+ * the detail below it. The open row and its detail share one well.
  */
 export function RequestRow({
   view,
@@ -97,30 +97,26 @@ export function RequestRow({
   const summaryId = `extension-${id}-summary`;
   const panelId = `extension-${id}-detail`;
   return (
-    <li
-      className={cn(
-        "relative",
-        open && "before:absolute before:inset-y-0 before:left-0 before:z-[1] before:w-[3px] before:bg-[var(--brand-green)]"
-      )}
-    >
+    <div className={cn("rounded-lg transition-colors", open && "bg-well")}>
       <button
         ref={(element) => registerButton(id, element)}
         id={summaryId}
         type="button"
         aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
+        aria-controls={panelId}
         onClick={onToggle}
         className={cn(
           // Below lg the window scrolls under the sticky top bar, so J/K and auto-advance keep the
           // row clear of it (from lg the shell's own scroller has scroll-padding for that).
-          "relative grid min-h-14 w-full scroll-mb-[calc(var(--phone-tabbar-h,0px)+0.5rem)] max-lg:scroll-mt-[calc(var(--app-header-h,0px)+0.5rem)] grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-x-3 gap-y-0.5 px-4 py-2.5 text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @4xl:gap-x-4",
-          ROW_GRID,
-          open && "bg-[var(--ink-3)]"
+          "relative grid min-h-14 w-full scroll-mb-[calc(var(--phone-tabbar-h,0px)+0.5rem)] max-lg:scroll-mt-[calc(var(--app-header-h,0px)+0.5rem)] grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-x-3 gap-y-0.5 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @4xl:gap-x-4",
+          ROW_GRID
         )}
       >
         <Summary view={view} open={open} isNew={isNew} />
       </button>
-      {open ? <RequestDetail view={view} panelId={panelId} labelledBy={summaryId} actions={actions} /> : null}
-    </li>
+      <Reveal id={panelId} open={open}>
+        <RequestDetail view={view} labelledBy={summaryId} actions={actions} />
+      </Reveal>
+    </div>
   );
 }

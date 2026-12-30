@@ -26,7 +26,7 @@ export function useShellCrumbs({
 }): AppBreadcrumb[] {
   return useMemo(() => {
     // Group pages name the group and link back to Groups in their own header.
-    if (route.segments[0] === "groups") return [];
+    if (route.segments[0] === "groups" || route.segments[0] === "meetings") return [];
     if (route.projectId) {
       const openFolderId = assetView.scope === "active" ? assetView.folderId : "all";
       return buildProjectBreadcrumbs({

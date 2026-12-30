@@ -54,16 +54,14 @@ const APPROVAL_STAGES = [
 
 const [PITCHING, BRAINSTORMING, A_ROLL, STAGE_1, STAGE_2, STAGE_3, FINAL_CUT] = STAGES;
 
-const LINK = "text-[var(--brand-green)] underline-offset-2 hover:underline";
+const LINK = "text-accent underline-offset-2 hover:underline";
 /**
  * Prose spans its panel, so text, callouts and rows share the card's right edge. Lines stay
  * readable because the panels sit two across only from xl (where each column still holds a
  * comfortable line beside the sidebar), and between md and xl (one column) the step rows put
  * their titles in a side column.
  */
-const PROSE = "text-pretty text-[15px] leading-relaxed text-[var(--ink-text)]";
-/** A rule called out from the prose: recessed box, 1px line, Info icon, the full width of the card. */
-const CALLOUT = "bg-background";
+const PROSE = "text-pretty text-[15px] leading-relaxed text-subtle";
 /** Panels clear the sticky top bar when a jump link scrolls to them. */
 const ANCHOR = "scroll-mt-28";
 
@@ -109,18 +107,18 @@ const NUMBERED_TEXT = "col-start-2 md:col-start-3 xl:col-start-2";
 const PLAIN_ROW = "grid-cols-1 md:grid-cols-[calc(14rem+1.25rem)_minmax(0,1fr)] md:gap-x-5 xl:grid-cols-1";
 
 /**
- * The one step-row treatment on this page (cycle stages and approval stages): hairline-divided
+ * The one step-row treatment on this page (cycle stages and approval stages): spaced
  * rows, an H3 title and the text in the prose style. The stage numbers are read out with the title.
  */
 function GuideList({ rows, numbered = false }: { rows: GuideRow[]; numbered?: boolean }) {
   return (
-    <ol className="divide-y divide-border">
+    <ol className="space-y-6">
       {rows.map((row) => (
-        <li key={row.key} className={`grid gap-x-3 gap-y-1 py-4 first:pt-0 last:pb-0 ${numbered ? NUMBERED_ROW : PLAIN_ROW}`}>
+        <li key={row.key} className={`grid gap-x-3 gap-y-1 ${numbered ? NUMBERED_ROW : PLAIN_ROW}`}>
           {numbered ? (
-            <span className="font-mono-broadcast text-[13px] font-medium leading-6 tabular-nums text-brand-green">{row.marker}</span>
+            <span className="text-[15px] leading-6 tabular-nums text-muted-foreground">{row.marker}</span>
           ) : null}
-          <h3 className="text-base font-semibold leading-6 tracking-tight text-foreground">{row.title}</h3>
+          <h3 className="text-base font-semibold leading-6 text-foreground">{row.title}</h3>
           <div className={numbered ? `${NUMBERED_TEXT} ${PROSE}` : PROSE}>
             {row.body}
           </div>
@@ -136,15 +134,13 @@ export default function CycleInformationPage() {
   return (
     <div className="route-enter space-y-6">
       <PageHeader
-        eyebrow="My package"
-        size="display"
         title="Cycle guide"
         description="Stages of a cycle, package pitching, and the approval process."
       />
 
       {/* Hidden from xl, where both columns show every section at once. */}
       <JumpLinks
-        className="xl:hidden [&_a]:max-md:h-10"
+        className="xl:hidden [&_a]:max-md:h-11"
         links={[
           { href: "#stages", label: "Stages of a Cycle" },
           { href: "#package-pitching", label: "Package Pitching" },
@@ -152,12 +148,12 @@ export default function CycleInformationPage() {
         ]}
       />
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         <Panel id="stages" titleAs="h2" title="Stages of a Cycle" className={ANCHOR}>
           <GuideList rows={GUIDE} numbered />
         </Panel>
 
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-4">
           <Panel
             id="package-pitching"
             titleAs="h2"
@@ -171,7 +167,7 @@ export default function CycleInformationPage() {
             <p className={PROSE}>
               Each group will rank their 3 or more topics, and while it is likely that a group will receive their number 1 topic, this is not guaranteed. Additionally, groups and topics may be shuffled around at the producer&apos;s discretion.
             </p>
-            <Alert tone="neutral" role="note" className={CALLOUT}>
+            <Alert tone="neutral" role="note">
               You are not permitted to repeat group members consecutively. This means that every cycle, your group members should not have been part of your last cycle’s package group.
             </Alert>
           </Panel>
@@ -181,17 +177,17 @@ export default function CycleInformationPage() {
             titleAs="h2"
             title="Package Approval & Feedback Process"
             className={`h-auto flex-1 ${ANCHOR}`}
-            bodyClassName="space-y-5"
+            bodyClassName="space-y-6"
           >
             <p className={PROSE}>
               Every package moves through a set review chain before it can publish, and each stage must sign off before it advances to the next. You cannot skip a stage.
             </p>
             <GuideList rows={APPROVAL} />
             <div className="space-y-3">
-              <Alert tone="neutral" role="note" className={CALLOUT}>
+              <Alert tone="neutral" role="note">
                 Man-on-the-street packages are prohibited from being your primary package for a cycle. If you would like to produce one, please contact a producer first.
               </Alert>
-              <Alert tone="neutral" role="note" className={CALLOUT}>
+              <Alert tone="neutral" role="note">
                 If an executive producer flags a package as controversial, three executive producers (instead of two) must approve it at Stage 3 before it can move forward.
               </Alert>
             </div>

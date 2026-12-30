@@ -67,17 +67,17 @@ export function AssistantConversation({
       <p role="status" className="sr-only">
         {busy ? `${progress[progress.length - 1]}…` : ""}
       </p>
-      <div className="flex min-h-full flex-col justify-end px-4 py-4">
+      <div className="flex min-h-full flex-col justify-end px-4 pb-3 pt-4">
         {empty ? (
           <Welcome audience={audience} canMutate={canMutate} touch={touch} onPickStarter={onPickStarter} />
         ) : (
           <div className="space-y-5">
             <div role="log" aria-label="Conversation" className="space-y-5">
               {messages.map((message) => (
-                <div key={message.id} className="space-y-2">
+                <div key={message.id} className="space-y-3">
                   {message.role === "user" ? (
                     <div className="flex justify-end">
-                      <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-md bg-primary px-3 py-2 text-sm leading-relaxed text-primary-foreground">
+                      <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-xl bg-selected px-3.5 py-2 text-sm leading-relaxed text-foreground">
                         <span className="sr-only">You: </span>
                         {message.content}
                       </p>
@@ -133,15 +133,10 @@ function Welcome({
   onPickStarter: (starter: string) => void;
 }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="space-y-2">
-        <h2 className="flex items-center gap-2 text-lg font-semibold leading-tight text-foreground">
-          <span aria-hidden className="text-2xl leading-none text-brand-green">
-            ✱
-          </span>
-          Ask Portal
-        </h2>
-        <div className="space-y-2 text-sm leading-relaxed text-[var(--ink-text)]">
+        <h2 className="text-xl font-semibold leading-tight tracking-[-0.01em] text-foreground">Ask Portal</h2>
+        <div className="space-y-2 text-sm leading-relaxed text-subtle">
           <p>{AUDIENCE_INTRO[audience]}</p>
           {canMutate ? <p>{MUTATE_INTRO}</p> : null}
         </div>
@@ -167,7 +162,7 @@ function Progress({ lines }: { lines: string[] }) {
         return (
           <div
             key={`${label}-${index}`}
-            className={cn("flex items-center gap-2", current ? "text-[var(--ink-text)]" : "text-muted-foreground")}
+            className={cn("flex items-center gap-2", current ? "text-subtle" : "text-muted-foreground")}
           >
             <span className="grid w-5 shrink-0 place-items-center">
               {current ? <TypingDots /> : <Check className="h-3.5 w-3.5" aria-hidden />}

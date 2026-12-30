@@ -43,10 +43,10 @@ const COLUMNS: Array<DataColumn<HomeProject>> = [
     key: "updated",
     header: "Updated",
     align: "end",
-    mono: true,
     width: "8rem",
-    className: "text-muted-foreground",
-    render: (project) => formatRelativeTime(project.updatedAt.toISOString())
+    render: (project) => (
+      <span className="text-muted-foreground">{formatRelativeTime(project.updatedAt.toISOString())}</span>
+    )
   }
 ];
 
@@ -79,7 +79,7 @@ export function ProjectList({ projects, canDelete }: { projects: HomeProject[]; 
       stackBelow="sm"
       columns={canDelete ? [...COLUMNS, ACTIONS_COLUMN] : COLUMNS}
       renderMobileRow={(project) => (
-        <div className="relative flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--ink-3)]">
+        <div className="relative flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-well">
           <div className="min-w-0 flex-1">
             <Link
               href={projectHref(project) as never}
@@ -88,7 +88,7 @@ export function ProjectList({ projects, canDelete }: { projects: HomeProject[]; 
               {project.name}
             </Link>
             <p className="mt-0.5 text-[13px] text-muted-foreground">
-              <span className="font-mono-broadcast tabular-nums">{project._count.mediaItems}</span> media · Updated{" "}
+              {project._count.mediaItems} media · Updated{" "}
               {formatRelativeTime(project.updatedAt.toISOString())}
             </p>
           </div>

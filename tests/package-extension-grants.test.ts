@@ -229,8 +229,8 @@ describe("mayGrantPendingRequest", () => {
 
 describe("extensionBadgeLabel", () => {
   it("shows the granted days", () => {
-    expect(extensionBadgeLabel(10)).toBe("10 Day Extension");
-    expect(extensionBadgeLabel(1)).toBe("1 Day Extension");
+    expect(extensionBadgeLabel(10)).toBe("10-day extension");
+    expect(extensionBadgeLabel(1)).toBe("1-day extension");
   });
 
   it("falls back to Extension when no days are on record", () => {
@@ -239,8 +239,8 @@ describe("extensionBadgeLabel", () => {
   });
 
   it("appends the time left when given", () => {
-    expect(extensionBadgeLabel(4, "3D")).toBe("4 Day Extension - Due in 3D");
-    expect(extensionBadgeLabel(4, null)).toBe("4 Day Extension");
+    expect(extensionBadgeLabel(4, "3d")).toBe("4-day extension · due in 3d");
+    expect(extensionBadgeLabel(4, null)).toBe("4-day extension");
   });
 });
 
@@ -249,12 +249,12 @@ describe("extensionDueIn", () => {
   const finalCut = new Date("2026-10-06T00:00:00.000Z");
 
   it("counts whole days left before the extended close", () => {
-    expect(extensionDueIn(finalCut, 4, new Date("2026-10-07T07:00:00.000Z"))).toBe("3D");
+    expect(extensionDueIn(finalCut, 4, new Date("2026-10-07T07:00:00.000Z"))).toBe("3d");
   });
 
   it("switches to hours under a day", () => {
-    expect(extensionDueIn(finalCut, 4, new Date("2026-10-10T19:30:00.000Z"))).toBe("12H");
-    expect(extensionDueIn(finalCut, 4, new Date("2026-10-11T06:30:00.000Z"))).toBe("1H");
+    expect(extensionDueIn(finalCut, 4, new Date("2026-10-10T19:30:00.000Z"))).toBe("12h");
+    expect(extensionDueIn(finalCut, 4, new Date("2026-10-11T06:30:00.000Z"))).toBe("1h");
   });
 
   it("is null once closed or with no Final Cut date", () => {

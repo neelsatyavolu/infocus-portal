@@ -1,7 +1,7 @@
 import { ListRow } from "@/components/kit/list-row";
 import { Panel } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
-import { EmptyLine, HOME_LIST_LIMIT, MoreLink, PanelError } from "@/components/home/executive-list";
+import { EmptyLine, HOME_LIST_CLASS, HOME_LIST_LIMIT, MoreLink, PanelError, RowTitle } from "@/components/home/executive-list";
 import type { GradingQueueRow } from "@/components/home/executive-groups";
 
 function scoringDetail(row: GradingQueueRow, gradersLoaded: boolean) {
@@ -40,20 +40,13 @@ export function ExecutiveGradingPanel({
       ) : rows.length === 0 ? (
         <EmptyLine>No Final Cuts waiting on grades.</EmptyLine>
       ) : (
-        <ul aria-label="Grading queue" className="divide-y divide-border">
+        <ul aria-label="Grading queue" className={HOME_LIST_CLASS}>
           {shown.map((row) => (
             <ListRow
               key={row.key}
               href={row.href}
-              title={row.topic}
-              tags={
-                  row.forViewer || row.cycleLabel ? (
-                    <>
-                      {row.cycleLabel ? <StatusTag tone="neutral">{row.cycleLabel}</StatusTag> : null}
-                      {row.forViewer ? <StatusTag tone="info">You</StatusTag> : null}
-                    </>
-                  ) : null
-                }
+              title={<RowTitle>{row.topic}</RowTitle>}
+              tags={row.forViewer ? <StatusTag tone="info">You</StatusTag> : null}
               meta={
                 row.state === "scoring" ? (
                   <StatusTag tone="warning">{gradersLoaded ? `${row.scored} of ${row.graders} scored` : "Scoring"}</StatusTag>
@@ -61,7 +54,7 @@ export function ExecutiveGradingPanel({
                   <StatusTag tone="neutral">Not published</StatusTag>
                 )
               }
-              subtitle={[row.state === "scoring" ? scoringDetail(row, gradersLoaded) : "Graded", row.members]
+              subtitle={[row.cycleLabel, row.state === "scoring" ? scoringDetail(row, gradersLoaded) : "Graded", row.members]
                 .filter(Boolean)
                 .join(" · ")}
             />

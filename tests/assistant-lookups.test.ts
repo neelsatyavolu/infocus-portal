@@ -44,7 +44,7 @@ describe("summarizeAssistantGroup", () => {
     expect(summary.members).toEqual(["Lo"]);
     expect(summary.producer).toBe("Ada");
     expect(summary.currentStage).toBe("Pitch");
-    expect(summary.status).toBe("Pitch Pending");
+    expect(summary.status).toBe("Pitch pending");
     expect(summary.noteCount).toBe(0);
   });
 
@@ -80,7 +80,7 @@ describe("summarizeAssistantGroup", () => {
       true
     );
     expect(summary.currentStage).toBe("Final");
-    expect(summary.status).toBe("Final Cut Submitted");
+    expect(summary.status).toBe("Final Cut submitted");
     expect(summary).toMatchObject({
       stages: {
         pitching: "approved",

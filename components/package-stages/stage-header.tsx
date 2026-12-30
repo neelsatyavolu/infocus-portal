@@ -9,11 +9,9 @@ import type { DecisionAction } from "@/components/package-stages/stage-decision-
 import { cn } from "@/src/lib/utils";
 
 /**
- * The student stage page's nameplate: "Cycle 03 · Initial Cut" eyebrow with the stage status
- * tag, the package topic as the title, one line of context (`description`: the group and its
+ * The student stage page's title: "Cycle 3 · Initial Cut" eyebrow, the stage status tag, the package topic as the title, one line of context (`description`: the group and its
  * producer), and one matched action row (Refresh icon, Give feedback when enabled, one primary).
- * The row is h-9, and 40px on phones: pass `max-sm:h-10` on each action (PageHeader holds
- * children to h-9). Brainstorming passes `nextStep` and `people` instead of `description`.
+ * Brainstorming passes `nextStep` and `people` instead of `description`.
  */
 export function StudentStageHeader({
   eyebrow,
@@ -49,7 +47,7 @@ export function StudentStageHeader({
         description ??
         (nextStep || people ? (
           <>
-            {nextStep ? <p className="text-[var(--ink-text)]">{nextStep}</p> : null}
+            {nextStep ? <p className="text-subtle">{nextStep}</p> : null}
             {people ? <p className="mt-0.5 text-[13px] text-muted-foreground">{people}</p> : null}
           </>
         ) : undefined)
@@ -64,7 +62,6 @@ export function StudentStageHeader({
                 variant="outline"
                 busy={refreshing}
                 onClick={onRefresh}
-                className="max-sm:h-10"
               />
             ) : null}
             {actions}
@@ -75,12 +72,12 @@ export function StudentStageHeader({
   );
 }
 
-const ROW = "flex min-w-0 flex-wrap items-center gap-2 *:h-9 max-sm:w-full max-sm:*:h-10 max-sm:*:flex-1 sm:ml-auto";
+const ROW = "ml-auto flex min-w-0 flex-wrap items-center gap-2 *:h-control";
 
 function ActionRow({ actions, className }: { actions: DecisionAction[]; className?: string }) {
   if (actions.length === 0) return null;
   return (
-    <div className={cn(ROW, className)}>
+    <div className={cn(ROW, actions.length > 1 && "max-sm:w-full max-sm:*:flex-1", className)}>
       {actions.map((action) => (
         <Fragment key={action.key}>{action.node}</Fragment>
       ))}
@@ -98,7 +95,7 @@ function isDecisionList(value: unknown): value is DecisionAction[] {
 /**
  * Producer decision bar (Groups → group → stage): one line under the GroupStageShell tabs with
  * the status tags and progress sentence on the left and the stage's decisions on the right
- * (h-9, at most one primary). With decisions it sticks to the top on desktop for long clip grids. Below lg the
+ * (at most one primary). With decisions it sticks to the top on desktop for long clip grids. Below lg the
  * main decisions move to the kit's StickyActionBar above the phone tab bar so they stay in
  * reach; the rest stay in the bar.
  * - `actions` as a DecisionAction list: each entry with `dock` is pinned on phones.
@@ -142,16 +139,16 @@ export function DecisionBar({
       <section
         aria-label={heading}
         className={cn(
-          "flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3 rounded-md border border-border bg-card px-4 py-3",
+          "flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-card px-4 py-3",
           // Only a bar with decisions stays in reach on desktop; a read-only one scrolls away.
           list.length > 0 && "z-20 lg:sticky lg:top-[var(--app-header-h,0px)]"
         )}
       >
         <h2 className="sr-only">{heading}</h2>
-        <div className="flex min-w-0 flex-[1_1_20rem] flex-wrap items-center gap-x-3 gap-y-1.5">
-          {lead ? <div className="w-full min-w-0">{lead}</div> : null}
+        {lead ? <div className="w-full min-w-0">{lead}</div> : null}
+        <div className="flex min-w-0 flex-[1_1_12rem] sm:flex-[1_1_16rem] flex-wrap items-center gap-x-3 gap-y-1.5 empty:hidden">
           {status ? <div className="flex flex-wrap items-center gap-1.5">{status}</div> : null}
-          {progress ? <p className="min-w-0 text-sm text-[var(--ink-text)]">{progress}</p> : null}
+          {progress ? <p className="min-w-0 text-sm text-subtle">{progress}</p> : null}
           {note ? (
             <div className="flex w-full min-w-0 flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
               {note}

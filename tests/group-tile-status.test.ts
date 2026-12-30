@@ -37,16 +37,16 @@ describe("groupTileStatus", () => {
       "initial-cut": "2026-09-18T12:00:00Z"
     };
     expect(groupTileStatus(base({ proofOfContact: false, reviewReadyAt }), now).label)
-      .toBe("Brainstorm Pending Review for 36h");
+      .toBe("Brainstorm pending review for 36h");
     expect(groupTileStatus(base({ aRollBRoll: false, reviewReadyAt }), now).label)
-      .toBe("A-roll/B-roll Pending Review for 24h");
+      .toBe("A-roll/B-roll pending review for 24h");
     expect(groupTileStatus(base({
       initialCutHasMedia: true, initialCutVersionNumber: 2,
       approvalStage: "ASSOCIATE_REVIEW", reviewReadyAt
-    }), now).label).toBe("Initial Cut V2 Pending Review for 0h");
+    }), now).label).toBe("Initial Cut V2 pending review for 0h");
     expect(groupTileStatus(base({
       aRollBRoll: false, aRollNeedsChanges: true, reviewReadyAt
-    }), now).label).toBe("A-roll/B-roll Needs Revisions");
+    }), now).label).toBe("A-roll/B-roll needs revisions");
   });
 
   it("omits unknown review times and never shows negative hours", () => {
@@ -54,11 +54,11 @@ describe("groupTileStatus", () => {
     for (const timestamp of [null, "invalid"]) {
       expect(groupTileStatus(base({
         aRollBRoll: false, reviewReadyAt: { "a-roll": timestamp }
-      }), now).label).toBe("A-roll/B-roll Pending Review");
+      }), now).label).toBe("A-roll/B-roll pending review");
     }
     expect(groupTileStatus(base({
       aRollBRoll: false, reviewReadyAt: { "a-roll": "2026-09-18T13:00:00Z" }
-    }), now).label).toBe("A-roll/B-roll Pending Review for 0h");
+    }), now).label).toBe("A-roll/B-roll pending review for 0h");
   });
 
   it("distinguishes Stage 1 approval awaiting upload from a revision request", () => {
@@ -69,7 +69,7 @@ describe("groupTileStatus", () => {
   });
 
   it("describes each pending stage for producers", () => {
-    expect(groupTileStatus(base({ pitching: false })).label).toBe("Pitch Pending");
+    expect(groupTileStatus(base({ pitching: false })).label).toBe("Pitch pending");
     expect(
       groupTileStatus(
         base({
@@ -79,7 +79,7 @@ describe("groupTileStatus", () => {
           brainstormDocUrl: "https://docs.google.com/document/d/abc"
         })
       )
-    ).toEqual({ label: "Brainstorm Pending Review", tone: "warn" });
+    ).toEqual({ label: "Brainstorm pending review", tone: "warn" });
     expect(
       groupTileStatus(
         base({
@@ -90,15 +90,15 @@ describe("groupTileStatus", () => {
           brainstormNeedsChanges: true
         })
       )
-    ).toEqual({ label: "Brainstorm Needs Revisions", tone: "danger" });
+    ).toEqual({ label: "Brainstorm needs revisions", tone: "danger" });
     expect(groupTileStatus(base({ aRollBRoll: false, aRollHasMedia: true }))).toEqual({
-      label: "A-roll/B-roll Pending Review",
+      label: "A-roll/B-roll pending review",
       tone: "warn"
     });
     expect(
       groupTileStatus(base({ aRollBRoll: false, aRollHasMedia: true, aRollNeedsChanges: true }))
     ).toEqual({
-      label: "A-roll/B-roll Needs Revisions",
+      label: "A-roll/B-roll needs revisions",
       tone: "danger"
     });
     expect(
@@ -109,7 +109,7 @@ describe("groupTileStatus", () => {
           approvalStage: "ASSOCIATE_REVIEW"
         })
       )
-    ).toEqual({ label: "Initial Cut V2 Pending Review", tone: "warn" });
+    ).toEqual({ label: "Initial Cut V2 pending review", tone: "warn" });
     expect(
       groupTileStatus(base({ initialCutHasMedia: true, approvalStage: "ADVISER_REVIEW" }))
     ).toEqual({ label: "Waiting for the adviser (Stage 2)", tone: "review" });
@@ -133,13 +133,13 @@ describe("groupTileStatus", () => {
     });
     expect(
       groupTileStatus(base({ approvalStage: "APPROVED", finalCutHasMedia: true }))
-    ).toEqual({ label: "Final Cut Submitted", tone: "warn" });
+    ).toEqual({ label: "Final Cut submitted", tone: "warn" });
     expect(
       groupTileStatus(base({ approvalStage: "APPROVED", finalCutHasMedia: true, notForAir: true }))
-    ).toEqual({ label: "Final Cut Not Queued", tone: "approved" });
+    ).toEqual({ label: "Final Cut not queued", tone: "approved" });
     expect(
       groupTileStatus(base({ approvalStage: "APPROVED", finalCutHasMedia: true, queuedForAir: true, finalCutGraded: true }))
-    ).toEqual({ label: "Final Cut Graded", tone: "approved" });
+    ).toEqual({ label: "Final Cut graded", tone: "approved" });
   });
 
   it("flags Stage 2 for the adviser and Stage 3 for executives", () => {
@@ -339,21 +339,21 @@ describe("canApprovePitchFromTile", () => {
 describe("finalCutGradesPill", () => {
   it("asks the viewer to grade first", () => {
     expect(finalCutGradesPill(true, { finalCutHasMedia: true, gradesPublished: false })).toEqual({
-      label: "Pending Grade From You",
+      label: "Needs your grade",
       tone: "warn"
     });
   });
 
-  it("shows Grades Pending until every member's grade is published", () => {
+  it("shows Grades pending until every member's grade is published", () => {
     expect(finalCutGradesPill(false, { finalCutHasMedia: true, gradesPublished: false })).toEqual({
-      label: "Grades Pending",
+      label: "Grades pending",
       tone: "neutral"
     });
   });
 
-  it("shows Grades Published once they are", () => {
+  it("shows Grades published once they are", () => {
     expect(finalCutGradesPill(false, { finalCutHasMedia: true, gradesPublished: true })).toEqual({
-      label: "Grades Published",
+      label: "Grades published",
       tone: "approved"
     });
   });

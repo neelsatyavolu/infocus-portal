@@ -49,19 +49,6 @@ function AccessValue({ meeting }: { meeting: MeetingSummary }) {
   return <StatusTag icon={meeting.access === "EXECS_ONLY" ? ShieldCheck : Lock}>{label}</StatusTag>;
 }
 
-/** The link as a read-only field with Copy beside it: two 36px controls on one line. */
-function LinkField({ link }: { link: string }) {
-  return (
-    <div className="flex min-w-0 items-center gap-2">
-      <span className="block h-9 min-w-0 flex-1 truncate rounded-md border border-input px-3 font-mono text-xs leading-[2.125rem] text-[var(--ink-text)]">
-        {link}
-      </span>
-      {/* Only the props CopyTextButton has always had; the class makes it the outline h-9 button. */}
-      <CopyTextButton text={link} label="Copy link" className={cn(buttonVariants({ variant: "outline" }), "min-h-0 active:scale-100")} />
-    </div>
-  );
-}
-
 /**
  * Meeting details: the link, who can join, host settings (hosts only, read live from the room)
  * and the privacy note. Opened from the title in the status bar or More ("info"), or straight to
@@ -124,9 +111,24 @@ export function MeetingDialog({
           {meeting ? (
             <KeyValueList
               labelWidth="7rem"
-              className="border-y border-border"
               items={[
-                { key: "link", label: "Link", value: <LinkField link={meetingUrl(meeting.id)} /> },
+                {
+                  key: "link",
+                  label: "Link",
+                  value: (
+                    <span className="flex h-control min-w-0 items-center rounded-md bg-well px-3 text-[13px] text-subtle">
+                      <span className="truncate">{meetingUrl(meeting.id)}</span>
+                    </span>
+                  ),
+                  // Only the props CopyTextButton has always had; the class makes it the quiet button.
+                  trailing: (
+                    <CopyTextButton
+                      text={meetingUrl(meeting.id)}
+                      label="Copy link"
+                      className={cn(buttonVariants({ variant: "outline" }), "min-h-0 active:scale-100")}
+                    />
+                  )
+                },
                 {
                   key: "access",
                   label: "Who can join",
@@ -152,7 +154,7 @@ export function MeetingDialog({
           <Alert tone="neutral" icon={Lock} compact role="note">
             Encrypted. Audio, video, screen and chat are encrypted on each device. Cloudflare only relays scrambled data.
           </Alert>
-          <div className="-mt-1 flex justify-start">
+          <div className="-ml-4 -mt-1 flex justify-start">
             <CopyDebugInfoButton meetingId={meetingId} uid={selfUid} />
           </div>
         </DialogContent>
@@ -186,7 +188,7 @@ export function DevicesDialog({
         <DialogHeader className="text-left">
           <DialogTitle>Audio and video</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-6 max-md:[&_section>h3]:sticky max-md:[&_section>h3]:top-0 max-md:[&_section>h3]:z-10 max-md:[&_section>h3]:bg-card max-md:[&_section>h3]:py-2 md:grid-cols-2 md:gap-8 [&>*]:min-w-0">
+        <div className="grid gap-6 max-md:[&_section>h3]:sticky max-md:[&_section>h3]:top-0 max-md:[&_section>h3]:z-10 max-md:[&_section>h3]:bg-popover max-md:[&_section>h3]:py-2 md:grid-cols-2 md:gap-8 [&>*]:min-w-0">
           <AudioSettings media={media} />
           <VideoSettings media={media} peopleCount={peopleCount} />
         </div>

@@ -10,6 +10,7 @@ import { cn } from "@/src/lib/utils";
 import { MembersCell, NotesCell, ProducerCell, StatusCell, TopicCell, type RosterCellContext } from "./roster-cells";
 import type { ProgressRow, RowStatus } from "./roster-model";
 import { RowMenu } from "./roster-row-menu";
+import { animateArrival, useRowChange } from "./use-row-change";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
 export type RosterEntry = {
@@ -30,7 +31,7 @@ export type RosterEntry = {
  * - a table from 56rem: Topic · Members · Producer · Interviews & notes · Stage · ⋮ — no sideways scroll.
  * The minimums plus gaps and padding fit inside 56rem.
  */
-// Cards: 4px between lines (the lines themselves are 32–40px tall).
+// Cards: 4px between lines (the lines themselves are 32–44px tall).
 const GRID_EDITOR = cn(
   "grid gap-x-3 gap-y-1",
   "[grid-template-columns:minmax(0,1fr)_auto] [grid-template-areas:'topic_menu'_'status_status'_'members_members'_'producer_producer'_'notes_notes']",
@@ -45,12 +46,12 @@ const GRID_VIEWER = cn(
   "@4xl:gap-y-0 @4xl:[grid-template-columns:minmax(10.5rem,1.4fr)_minmax(9.5rem,1.2fr)_minmax(8.5rem,1fr)_minmax(10rem,1.2fr)_minmax(9rem,1fr)] @4xl:[grid-template-areas:'topic_members_producer_notes_status']"
 );
 
-const ROW_PADDING = "px-4 py-4 md:px-5 @4xl:py-3";
-const HEADER_LABEL = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
+const ROW_PADDING = "px-4 py-4 md:px-6 @4xl:py-3";
+const HEADER_LABEL = "text-[13px] font-medium text-muted-foreground";
 
 function HeaderRow({ grid, canEdit }: { grid: string; canEdit: boolean }) {
   return (
-    <div aria-hidden className={cn(grid, "hidden items-center border-b border-border px-4 py-2.5 md:px-5 @4xl:grid")}>
+    <div aria-hidden className={cn(grid, "hidden items-center border-b border-border px-4 py-2.5 md:px-6 @4xl:grid")}>
       <span className={cn(HEADER_LABEL, "pl-8 [grid-area:topic]")}>Topic</span>
       <span className={cn(HEADER_LABEL, "[grid-area:members]")}>Members</span>
       <span className={cn(HEADER_LABEL, "[grid-area:producer]")}>Producer</span>
@@ -63,8 +64,8 @@ function HeaderRow({ grid, canEdit }: { grid: string; canEdit: boolean }) {
   );
 }
 
-/** One line of a skeleton cell: the same 40px (cards) / 32px (table) line as the real cells. */
-const SKELETON_LINE = "flex h-10 items-center @4xl:h-8";
+/** One line of a skeleton cell: the same 44px (cards) / 32px (table) line as the real cells. */
+const SKELETON_LINE = "flex h-11 items-center @4xl:h-8";
 
 function SkeletonRow({ grid, canEdit }: { grid: string; canEdit: boolean }) {
   return (
@@ -80,15 +81,19 @@ function SkeletonRow({ grid, canEdit }: { grid: string; canEdit: boolean }) {
       <div className={cn(SKELETON_LINE, "[grid-area:producer]")}>
         <Skeleton className="h-4 w-24" />
       </div>
-      <div className={cn(SKELETON_LINE, "[grid-area:notes]")}>
-        <Skeleton className="h-3 w-4/5" />
+      <div className="[grid-area:notes]">
+        {[0, 1].map((line) => (
+          <div key={line} className={SKELETON_LINE}>
+            <Skeleton className="h-3 w-4/5" />
+          </div>
+        ))}
       </div>
       <div className={cn(SKELETON_LINE, "[grid-area:status]")}>
         <Skeleton className="h-[18px] w-24" />
       </div>
       {canEdit ? (
         <div className="flex justify-end [grid-area:menu]">
-          <Skeleton className="h-10 w-10 rounded-md @4xl:h-8 @4xl:w-8" />
+          <Skeleton className="h-11 w-11 rounded-md @4xl:h-8 @4xl:w-8" />
         </div>
       ) : null}
     </li>
@@ -152,6 +157,7 @@ export function RosterList({
   onMenuOpenChange: (entry: RosterEntry, open: boolean) => void;
 }) {
   const grid = context.canEdit ? GRID_EDITOR : GRID_VIEWER;
+  const { leaving, arrivedKey, foldAway } = useRowChange({ entries, totalCount, loading, view: `${cycleNumber}:${filterLabel ?? ""}` });
 
   if (loadError && !loading) {
     return <ErrorState title={`Couldn't load Cycle ${cycleNumberInSemester(cycleNumber)}`} message={loadError} onRetry={onRetry} />;
@@ -168,6 +174,8 @@ export function RosterList({
       />
     );
   }
+
+  const rows = leaving ? entries.toSpliced(leaving.position, 0, leaving.entry) : entries;
 
   return (
     <div className="@container">
@@ -191,15 +199,19 @@ export function RosterList({
       <ul aria-label={`Groups in Cycle ${cycleNumberInSemester(cycleNumber)}`} aria-busy={loading || undefined}>
         {loading
           ? Array.from({ length: 6 }, (_, index) => <SkeletonRow key={index} grid={grid} canEdit={context.canEdit} />)
-          : entries.map((entry) => {
+          : rows.map((entry) => {
               const { row, index, key, status } = entry;
+              const gone = entry === leaving?.entry;
+              const rowContext = gone ? { ...context, editing: false } : context;
               const update = (next: Partial<ProgressRow>) => onUpdateRow(index, next);
               const clickToEdit = context.canEdit && !context.editing;
-              const menuOpen = menuRowKey === key;
+              const menuOpen = menuRowKey === key && !gone;
               return (
                 <li
-                  key={key}
-                  data-row-key={key}
+                  key={gone ? `leaving-${key}` : key}
+                  ref={gone ? foldAway : key === arrivedKey ? animateArrival : undefined}
+                  inert={gone}
+                  data-row-key={gone ? undefined : key}
                   data-menu-open={menuOpen || undefined}
                   onContextMenu={(event) => onRowContextMenu(entry, event)}
                   onClick={onRowClick}
@@ -207,16 +219,16 @@ export function RosterList({
                   className={cn(
                     grid,
                     ROW_PADDING,
-                    // The shared table row: Ink 3 on hover, and while its menu is open.
-                    "group/row border-b border-border transition-colors last:border-b-0 hover:bg-[var(--ink-3)]",
-                    menuOpen && "bg-[var(--ink-3)]",
+                    // The shared table row: a well on hover, and while its menu is open.
+                    "group/row border-b border-border transition-colors last:border-b-0 hover:bg-well",
+                    menuOpen && "bg-well",
                     clickToEdit && "cursor-pointer"
                   )}
                 >
-                  <TopicCell row={row} index={index} context={context} onUpdate={update} />
-                  <MembersCell row={row} context={context} onUpdate={update} />
-                  <ProducerCell row={row} rowKey={key} context={context} onUpdate={update} />
-                  <NotesCell row={row} context={context} onUpdate={update} />
+                  <TopicCell row={row} index={index} context={rowContext} onUpdate={update} />
+                  <MembersCell row={row} context={rowContext} onUpdate={update} />
+                  <ProducerCell row={row} rowKey={gone ? `leaving-${key}` : key} context={rowContext} onUpdate={update} />
+                  <NotesCell row={row} context={rowContext} onUpdate={update} />
                   <StatusCell status={status} topic={row.groupTopic} />
                   {context.canEdit ? (
                     <RowMenu

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Music, VolumeX } from "lucide-react";
+import { useScrollAway } from "@/components/assistant/use-scroll-away";
 import { readHalloweenPrefs, writeHalloweenPrefs } from "@/src/lib/halloween";
 import { isRunModeOpen, subscribeRunMode } from "@/src/lib/run-mode-signal";
 import { useHalloweenPrefs } from "@/src/lib/use-halloween";
@@ -66,12 +67,14 @@ export function HalloweenMusic() {
     return () => stopSpookyMusic();
   }, [ctx, playing]);
 
+  const away = useScrollAway();
   const label = musicOff ? "Play spooky music" : "Mute spooky music";
   return (
     <button
       type="button"
       className="hw-music hw-hit"
       data-playing={playing}
+      data-away={away}
       onClick={() => writeHalloweenPrefs({ ...readHalloweenPrefs(), musicOff: !musicOff })}
       aria-label={label}
       title={label}

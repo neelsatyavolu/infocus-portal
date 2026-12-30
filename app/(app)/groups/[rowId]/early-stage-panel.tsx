@@ -73,13 +73,12 @@ function busy(saving: boolean) {
 }
 
 /** The stage body's two columns, as on A/B-roll, Initial and Final: the work, then feedback (24rem from xl). */
-const BODY_GRID = "grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]";
+const BODY_GRID = "grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]";
 
 /**
- * Decisions are 40px on phones, where they dock above the tab bar (the dock's row holds children
- * to h-9; a child's own max-sm height wins), matching the feedback composer's Post button.
+ * Decisions are 44px on phones, where they dock above the tab bar.
  */
-const TOUCH = "max-sm:h-10";
+const TOUCH = "max-sm:h-11";
 
 /**
  * The stage column. Below lg the decision bar docks its decisions above the tab bar, and the
@@ -87,11 +86,11 @@ const TOUCH = "max-sm:h-10";
  * moves it to the end of the stage, where it keeps the page's end clear of the dock instead of
  * opening a gap under the bar.
  */
-const STAGE_COLUMN = "flex min-w-0 flex-col gap-5 [&>[aria-hidden]]:order-last";
+const STAGE_COLUMN = "flex min-w-0 flex-col gap-4 [&>[aria-hidden]]:order-last";
 
 /**
  * Pitch: the same decision bar as the later stages (status, one line, the decision; docked above
- * the tab bar on phones), then the pitch feedback thread on the page at reading width.
+ * the tab bar on phones), then the pitch feedback thread on the page.
  */
 export function PitchingPanel({
   rowId,
@@ -135,8 +134,7 @@ export function PitchingPanel({
         actions={action}
         phoneDock={Boolean(action)}
       />
-      {/* The thread is the whole body: held to a reading width on this wide route. */}
-      <StageComments variant="panel" rowId={rowId} stage="pitching" canWrite={canEdit} className="max-w-3xl" />
+      <StageComments variant="panel" rowId={rowId} stage="pitching" canWrite={canEdit} />
       <ApproveFeedbackDialog
         open={feedbackOpen}
         saving={saving}
@@ -247,7 +245,7 @@ export function BrainstormingPanel({
         progress={
           <>
             Review the three proofs and the group Google Doc, then approve the check-in.{" "}
-            <span className="font-mono-broadcast text-xs tabular-nums">
+            <span className="text-muted-foreground">
               {contactFacts({
                 proofCount: proofs.length,
                 docUrl,

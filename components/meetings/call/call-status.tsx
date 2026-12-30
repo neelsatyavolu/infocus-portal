@@ -61,7 +61,7 @@ function WallClock() {
 
 /** Tags that open People keep the tag look, with a 44px hit area on touch screens. */
 const TAG_BUTTON =
-  "relative inline-flex shrink-0 rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--ink)] [@media(pointer:coarse)]:before:absolute [@media(pointer:coarse)]:before:-inset-x-1 [@media(pointer:coarse)]:before:-inset-y-3 [@media(pointer:coarse)]:before:content-['']";
+  "relative inline-flex shrink-0 rounded-md transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background [@media(pointer:coarse)]:before:absolute [@media(pointer:coarse)]:before:-inset-x-1 [@media(pointer:coarse)]:before:-inset-y-3 [@media(pointer:coarse)]:before:content-['']";
 
 function StatusItemTag({ item, compact, onOpenPeople }: { item: CallStatusItem; compact: boolean; onOpenPeople: () => void }) {
   const iconOnly = item.quiet || (compact && item.short === null);
@@ -85,8 +85,8 @@ function StatusItemTag({ item, compact, onOpenPeople }: { item: CallStatusItem; 
 }
 
 /**
- * The call's status tags in priority order (rule 3: status is a tag, never control-sized). The
- * connection sits after a hairline so its Danger "Poor" never touches the red Notes dot.
+ * The call's status tags in priority order (rule 3: status is a tag, never control-sized), the
+ * connection last.
  * `vertical` wraps them into the 72px phone-landscape rail (Notes is too wide to share a row
  * with the connection there, so the two still never touch).
  */
@@ -112,10 +112,10 @@ export function StatusRail({
       className={cn(
         "flex",
         vertical
-          ? "w-full shrink-0 flex-wrap content-start items-center justify-center gap-1"
+          ? "w-full shrink-0 flex-wrap content-start items-center justify-center gap-x-2.5 gap-y-1"
           : // Full bar height so touch hit areas aren't clipped. The bar's title gives way first; this
             // scrolls sideways only once the title is down to its info icon.
-            "min-w-0 items-center gap-1.5 self-stretch overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            "min-w-0 items-center gap-3.5 self-stretch overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className
       )}
     >
@@ -123,10 +123,7 @@ export function StatusRail({
         <StatusItemTag key={item.kind} item={item} compact={compact} onOpenPeople={onOpenPeople} />
       ))}
       {quality ? (
-        <>
-          {status.length > 0 && !vertical ? <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-[var(--ink-4)]" /> : null}
-          <StatusItemTag item={quality} compact={compact} onOpenPeople={onOpenPeople} />
-        </>
+        <StatusItemTag item={quality} compact={compact} onOpenPeople={onOpenPeople} />
       ) : null}
       <span className="sr-only" aria-live="polite">
         {statusAnnouncement(items)}
@@ -147,7 +144,7 @@ export function ReconnectingNotice({ on, className }: { on: boolean; className?:
       {on ? (
         <span
           className={cn(
-            "inline-flex h-6 items-center gap-1.5 rounded-sm px-2.5 text-[11px] font-medium uppercase leading-none tracking-[0.11em]",
+            "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium leading-none",
             OVERLAY_PLATE
           )}
         >
@@ -222,20 +219,20 @@ export function CallStatusBar({
   onOpenPeople: () => void;
 }) {
   return (
-    <header className="shrink-0 border-b border-[var(--ink-4)] bg-[var(--ink)] pt-[env(safe-area-inset-top)]">
+    <header className="shrink-0 bg-background pt-[env(safe-area-inset-top)]">
       {/*
         One flex row. The title gives way first: its shrink weight dwarfs the rail's, so it truncates
         down to its info icon (min-w-8) before any status tag moves. The tags stay whole and
         right-aligned (ml-auto), as the old bar kept them; they scroll only past that point.
       */}
       <div className="flex h-12 items-center gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] md:pl-6 md:pr-6">
-        <h1 className="min-w-8 shrink-[1000]">
+        <h1 className="-ml-2 min-w-8 shrink-[1000]">
           <button
             type="button"
             onClick={onOpenDetails}
             className={cn(
-              "-ml-2 inline-flex max-w-full items-center gap-1.5 rounded-md px-2 text-foreground transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]",
-              mobile ? "h-11" : "h-9"
+              "inline-flex max-w-full items-center gap-1.5 rounded-md px-2 text-foreground transition-colors hover:bg-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              mobile ? "h-11" : "h-control"
             )}
           >
             <span className="truncate text-sm font-semibold">{title}</span>
@@ -247,8 +244,7 @@ export function CallStatusBar({
         <Lock role="img" aria-label="End-to-end encrypted" className="h-4 w-4 shrink-0 text-muted-foreground max-sm:hidden">
           <title>End-to-end encrypted</title>
         </Lock>
-        <span aria-hidden className="h-4 w-px shrink-0 bg-[var(--ink-4)]" />
-        <span className="shrink-0 whitespace-nowrap font-mono text-[13px] tabular-nums text-muted-foreground">
+        <span className="shrink-0 whitespace-nowrap text-[13px] text-muted-foreground">
           {!mobile ? (
             <>
               <span title="Pacific time">
@@ -257,7 +253,7 @@ export function CallStatusBar({
               <span aria-hidden> · </span>
             </>
           ) : null}
-          <span role="timer" aria-label="Time in call">
+          <span role="timer" aria-label="Time in call" className="font-mono tabular-nums">
             <Elapsed since={since} />
           </span>
         </span>

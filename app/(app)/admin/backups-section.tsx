@@ -22,7 +22,7 @@ const DUMP_GRID =
 
 function LastRun({ latest }: { latest: BackupLatest | null }) {
   return (
-    <div className="grid gap-1 px-4 py-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-start sm:gap-4 md:px-5">
+    <div className="grid gap-1 px-4 py-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-start sm:gap-4 md:px-6">
       <p className={cn(COLUMN_LABEL_CLASS, "sm:pt-0.5")}>Last run</p>
       {latest == null ? (
         <p className="text-[13px] text-muted-foreground">No backups yet.</p>
@@ -132,7 +132,7 @@ export function BackupsSection({
           <>
             {/* A refresh failed after an earlier load: keep the list, say so once, offer a retry. */}
             {error ? (
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 md:px-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 md:px-6">
                 <InlineError>{`Couldn't refresh backups. ${error}`}</InlineError>
                 <Button type="button" variant="ghost" size="sm" className={ROW_ACTION_CLASS} onClick={onRetry}>
                   Try again
@@ -147,7 +147,7 @@ export function BackupsSection({
               </SettingsPanelBody>
             ) : (
               <div>
-                <div aria-hidden="true" className={cn(DUMP_GRID, "hidden px-4 py-2 sm:grid md:px-5")}>
+                <div aria-hidden="true" className={cn(DUMP_GRID, "hidden px-4 py-2 sm:grid md:px-6")}>
                   <span className={COLUMN_LABEL_CLASS}>Saved</span>
                   <span className={cn(COLUMN_LABEL_CLASS, "text-right")}>Size</span>
                   <span className={COLUMN_LABEL_CLASS}>File</span>
@@ -158,7 +158,7 @@ export function BackupsSection({
                     // Both Download buttons say which backup, so screen readers can tell the rows apart.
                     const downloadLabel = `Download backup from ${new Date(dump.lastModified).toLocaleString()}`;
                     return (
-                      <li key={dump.key} className={cn(DUMP_GRID, "px-4 py-2 md:px-5")}>
+                      <li key={dump.key} className={cn(DUMP_GRID, "px-4 py-2 md:px-6")}>
                         <p className="col-start-1 row-start-1 text-[13px] text-foreground">
                           <When iso={dump.lastModified} />
                           <span className="font-mono tabular-nums text-muted-foreground sm:hidden"> · {formatStorage(dump.bytes)}</span>

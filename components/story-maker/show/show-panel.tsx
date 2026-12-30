@@ -3,6 +3,8 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { Alert, InlineError } from "@/components/kit/alert";
+import { Disclosure } from "@/components/kit/disclosure";
+import { Reveal, useGlide } from "@/components/kit/motion";
 import { rovingIndex } from "@/components/kit/roving";
 import { StatusTag } from "@/components/kit/status-tag";
 import { INSPECTOR_BODY_CLASS, InspectorSection, InspectorSkeleton } from "@/components/social-story/inspector-section";
@@ -21,7 +23,7 @@ const PANEL_ID = "show-slide-panel";
 /** The slide tabs' section, so the "Slide N of M" tag above the preview can jump to it. */
 export const SLIDES_ID = "show-slides";
 const tabId = (index: number) => `show-slide-tab-${index}`;
-const noteClass = "text-xs leading-snug text-muted-foreground";
+const noteClass = "text-[13px] leading-snug text-muted-foreground";
 
 function ShowPicker({ api, locked }: { api: ShowStoryApi; locked: boolean }) {
   const { story } = api;
@@ -77,6 +79,7 @@ function lastTabSpan(index: number, count: number) {
  */
 function SlideTabs({ api, current, locked }: { api: ShowStoryApi; current: number; locked: boolean }) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const track = useGlide<HTMLDivElement>();
   const count = api.draft?.packages.length ?? 0;
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -88,7 +91,7 @@ function SlideTabs({ api, current, locked }: { api: ShowStoryApi; current: numbe
   }
 
   return (
-    <div role="tablist" aria-label="Slides" className={cn("grid gap-0.5 rounded-md border border-input p-0.5", tabColumns(api.slides.length))}>
+    <div ref={track} role="tablist" aria-label="Slides" className={cn("glide grid rounded-lg bg-fill p-1 [--glide-bg:var(--raised)]", tabColumns(api.slides.length))}>
       {api.slides.map((slide, index) => {
         const selected = index === current;
         const name = showSlideName(slide, count);
@@ -100,6 +103,7 @@ function SlideTabs({ api, current, locked }: { api: ShowStoryApi; current: numbe
             }}
             type="button"
             role="tab"
+            data-on={selected ? "" : undefined}
             id={tabId(index)}
             aria-selected={selected}
             aria-controls={PANEL_ID}
@@ -109,14 +113,14 @@ function SlideTabs({ api, current, locked }: { api: ShowStoryApi; current: numbe
             onClick={() => api.setSlideIndex(index)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              "flex h-[34px] min-w-0 items-center gap-1.5 rounded-[4px] px-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed md:h-[30px]",
+              "flex h-10 min-w-0 items-center gap-2 rounded-md px-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed md:h-8",
               lastTabSpan(index, api.slides.length),
               selected
-                ? "bg-[var(--brand-fill)] font-medium text-[var(--on-brand)]"
-                : "text-muted-foreground enabled:hover:bg-[var(--ink-3)] enabled:hover:text-foreground disabled:opacity-60"
+                ? "font-medium text-foreground"
+                : "text-muted-foreground enabled:hover:text-foreground disabled:opacity-60"
             )}
           >
-            <span className="font-mono-broadcast text-xs tabular-nums opacity-80">{index + 1}</span>
+            <span className="text-[13px] tabular-nums text-muted-foreground">{index + 1}</span>
             <span className="truncate">{name}</span>
           </button>
         );
@@ -132,14 +136,14 @@ function AnnouncementSources({ api }: { api: ShowStoryApi }) {
   }
   const source = api.story?.announcementSource === "teleprompter" ? "from the teleprompter script" : "scheduled for this day (no teleprompter script yet)";
   return (
-    <details className="rounded-md border border-border bg-background px-3 py-2 text-sm">
-      <summary className="cursor-pointer text-[var(--ink-text)]">
-        {announcements.length} {announcements.length === 1 ? "announcement" : "announcements"} {source}
-      </summary>
-      <ol className="mt-2 grid list-decimal gap-2 pl-5 text-xs leading-snug text-muted-foreground">
+    <Disclosure
+      summary={`${announcements.length} ${announcements.length === 1 ? "announcement" : "announcements"} ${source}`}
+      className="rounded-lg bg-well px-3 py-1"
+    >
+      <ol className="grid list-decimal gap-2 pb-2 pl-9 text-[13px] leading-snug text-subtle">
         {announcements.map((text, index) => <li key={index}>{text}</li>)}
       </ol>
-    </details>
+    </Disclosure>
   );
 }
 
@@ -193,23 +197,25 @@ function AnnouncementFields({ api, locked }: SlideProps) {
           <p className={noteClass}>Gemini summarizes the first {MAX_SUMMARY_ANNOUNCEMENTS}.</p>
         ) : null}
       </div>
-      <StoryField
-        id="show-points"
-        label={`Lines, one per announcement (up to ${MAX_POINTS})`}
-        hint="Gemini writes a short line for each. Check every line against the original before posting."
-        trailing={
-          <span className={cn("shrink-0 font-mono-broadcast text-[11px] tabular-nums", over ? "text-brand-amber" : "text-muted-foreground")}>
-            {lineCount} / {MAX_POINTS}
-          </span>
-        }
-      >
-        <Textarea id="show-points" rows={5} value={draft.points} onChange={(event) => api.update({ points: event.target.value })} />
-      </StoryField>
-      {over ? (
-        <p role="status" className="text-xs text-brand-amber">
-          Only the first {MAX_POINTS} lines fit on the slide. Cut {lineCount - MAX_POINTS}.
-        </p>
-      ) : null}
+      <div>
+        <StoryField
+          id="show-points"
+          label={`Lines, one per announcement (up to ${MAX_POINTS})`}
+          hint="Gemini writes a short line for each. Check every line against the original before posting."
+          trailing={
+            <span className={cn("shrink-0 text-[13px] tabular-nums", over ? "text-warning" : "text-muted-foreground")}>
+              {lineCount} / {MAX_POINTS}
+            </span>
+          }
+        >
+          <Textarea id="show-points" rows={5} value={draft.points} onChange={(event) => api.update({ points: event.target.value })} />
+        </StoryField>
+        <Reveal open={over} className="pt-2">
+          <p role="status" className="text-[13px] text-warning">
+            Only the first {MAX_POINTS} lines fit on the slide. Cut {Math.max(1, lineCount - MAX_POINTS)}.
+          </p>
+        </Reveal>
+      </div>
     </>
   );
 }

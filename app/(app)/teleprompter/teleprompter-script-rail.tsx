@@ -17,26 +17,26 @@ import {
 } from "./teleprompter-model";
 import { DocStatusTag, PaneHeader, ReformattingTag, STICKY_TOP, ToFillCount, UpdatedMark } from "./teleprompter-parts";
 
-/** Weekday caps over MM/DD in Geist Mono, so dates line up as a column. */
+/** Weekday over MM/DD, so dates line up as a column. */
 function RailDate({ showDate }: { showDate: string | null }) {
   const parts = railDateParts(showDate);
   return (
     <span className="flex w-12 shrink-0 flex-col justify-center leading-none" aria-hidden={parts ? undefined : true}>
       {parts ? (
         <>
-          <span className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">{parts.weekday}</span>
-          <span className="mt-1.5 font-mono-broadcast text-xs tabular-nums text-[var(--ink-text)]">{parts.date}</span>
+          <span className="text-[13px] font-medium text-foreground">{parts.weekday}</span>
+          <span className="mt-1.5 text-[13px] tabular-nums text-muted-foreground">{parts.date}</span>
         </>
       ) : (
-        <span className="font-mono-broadcast text-xs text-muted-foreground">—</span>
+        <span className="text-[13px] text-muted-foreground">—</span>
       )}
     </span>
   );
 }
 
 /**
- * Line 2 of a script row: the section count and ONE status (TODAY > NEXT SHOW > TO FILL > NO
- * SECTIONS), or Reformatting nn% while the whole script is being reformatted.
+ * Line 2 of a script row: the section count and ONE status (Today > Next show > To fill > No
+ * sections), or Reformatting nn% while the whole script is being reformatted.
  */
 function DocMetaLine({ doc, statusContext, progress = null }: { doc: TeleprompterDoc; statusContext: DocStatusContext; progress?: number | null }) {
   const status = primaryDocStatus(doc, statusContext);
@@ -58,12 +58,12 @@ function DocMetaLine({ doc, statusContext, progress = null }: { doc: Teleprompte
 }
 
 /**
- * Row gutters: the desktop rail matches its pane header (12px); the Scripts sheet matches the
+ * Row gutters: the desktop rail matches its pane header (16px, the row's own 8px margin included); the Scripts sheet matches the
  * sheet's header (16px, 20px from md), with the ⋯ box where the sheet's Close box sits.
  */
 const ROW_INSET = {
-  rail: { start: "pl-3", end: "pr-3" },
-  sheet: { start: "pl-4 md:pl-5", end: "pr-2 md:pr-3" }
+  rail: { start: "pl-2", end: "pr-1" },
+  sheet: { start: "pl-2 md:pl-3", end: "pr-0 md:pr-1" }
 } as const;
 
 export type ScriptRailListProps = {
@@ -110,10 +110,8 @@ export function ScriptRailList({
             <li
               key={doc.id}
               className={cn(
-                "group relative mx-1 my-1 flex items-center rounded-md transition-colors",
-                selected
-                  ? "bg-brand-green/10 ring-1 ring-inset ring-brand-green/30"
-                  : "hover:bg-[var(--ink-3)]/60"
+                "group relative mx-2 my-0.5 flex items-center rounded-lg transition-colors",
+                selected ? "bg-selected" : "hover:bg-fill"
               )}
             >
               <button
@@ -121,7 +119,7 @@ export function ScriptRailList({
                 onClick={() => onSelect(doc.id)}
                 aria-current={selected ? "true" : undefined}
                 className={cn(
-                  "flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  "flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   gutter.start,
                   canEdit ? "pr-1" : gutter.end
                 )}
@@ -129,7 +127,7 @@ export function ScriptRailList({
                 <RailDate showDate={doc.showDate} />
                 <span className="min-w-0 flex-1">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span title={doc.title} className="min-w-0 flex-1 break-words text-sm font-semibold text-foreground">
+                    <span title={doc.title} className="min-w-0 flex-1 break-words text-sm font-medium text-foreground">
                       {doc.title}
                     </span>
                     {updated ? <UpdatedMark age={formatAge(latestDocUpdate(doc), now)} /> : null}
@@ -163,7 +161,7 @@ export function ScriptRailList({
         <button
           type="button"
           onClick={onToggleShowAll}
-          className="flex h-10 w-full items-center justify-center text-xs font-medium text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex h-10 w-full items-center justify-center text-[13px] text-muted-foreground transition-colors hover:bg-fill hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           {showAll ? "Show less" : `Show ${hiddenCount} more`}
         </button>
@@ -172,7 +170,7 @@ export function ScriptRailList({
   );
 }
 
-/** The desktop rail: a Scripts pane header and the rows, sticky under the top bar with its own scroll. */
+/** The desktop rail: its own card, sticky under the top bar with its own scroll. */
 export function ScriptRailPane({
   total,
   onHide,
@@ -183,14 +181,14 @@ export function ScriptRailPane({
   children: ReactNode;
 }) {
   return (
-    <aside aria-label="Scripts" className="min-w-0 border-r border-border bg-background">
-      <div className={cn("sticky flex max-h-[calc(100dvh-var(--app-header-h,0px))] flex-col", STICKY_TOP)}>
+    <aside aria-label="Scripts" className={cn("sticky min-w-0 self-start overflow-clip rounded-xl bg-card", STICKY_TOP)}>
+      <div className="flex max-h-[calc(100dvh-var(--app-header-h,0px)-1rem)] flex-col">
         <PaneHeader
           label="Scripts"
           count={total}
           actions={<IconButton label="Hide scripts" icon={PanelLeftClose} size="sm" className="pointer-coarse:h-10" onClick={onHide} />}
         />
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">{children}</div>
       </div>
     </aside>
   );
@@ -216,21 +214,21 @@ export function ScriptSwitcherCard({
   trailing?: ReactNode;
 }) {
   return (
-    <div className={cn("flex items-center gap-2 border-b border-border", trailing ? "pr-4" : undefined)}>
+    <div className={cn("flex items-center gap-2", trailing ? "pr-4" : undefined)}>
       <h2 className="sr-only">{doc.title}</h2>
       <button
         type="button"
         onClick={onOpen}
         aria-haspopup="dialog"
         className={cn(
-          "flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 text-left transition-colors hover:bg-[var(--ink-3)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 text-left transition-colors hover:bg-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           trailing ? "pr-2" : "pr-4"
         )}
       >
         <RailDate showDate={doc.showDate} />
         <span className="min-w-0 flex-1">
           <span className="sr-only">Change script. Open: </span>
-          <span title={doc.title} className="block truncate text-base font-semibold text-foreground">
+          <span title={doc.title} className="block break-words text-base font-semibold text-foreground">
             {doc.title}
           </span>
           <DocMetaLine doc={doc} statusContext={statusContext} progress={progress} />

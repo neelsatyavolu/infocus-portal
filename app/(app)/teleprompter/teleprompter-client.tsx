@@ -12,6 +12,7 @@ import { Sheet } from "@/components/kit/sheet";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { markRunModeOpen } from "@/src/lib/run-mode-signal";
+import { Unfold } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import { createTeleprompterActions } from "./teleprompter-actions";
 import { ScriptTitleDialog } from "./teleprompter-dialogs";
@@ -486,7 +487,7 @@ export default function TeleprompterClient() {
     body = <TeleprompterWorkspaceSkeleton />;
   } else if (!hasDocs) {
     body = (
-      <div className="rounded-md border border-border bg-card">
+      <div className="rounded-xl bg-card">
         {loadFailed ? (
           <ErrorState title="Couldn't load scripts" message={message} onRetry={requestRefresh} busy={loading} />
         ) : !activeWorkspaceId ? (
@@ -509,14 +510,13 @@ export default function TeleprompterClient() {
       </div>
     );
   } else {
-    // overflow-clip (not hidden) rounds the corners without breaking the sticky rail and toolbar.
     body = (
       <div
         aria-busy={refreshing || undefined}
         inert={refreshing || undefined}
         style={{ "--tp-code-w": `${codeColumnCh(activeDoc?.sections ?? [])}ch` } as CSSProperties}
         className={cn(
-          "grid min-w-0 overflow-clip border border-border bg-card transition-opacity duration-200",
+          "grid min-w-0 gap-4 transition-opacity duration-200",
           gridColumns,
           refreshing && "opacity-60"
         )}
@@ -545,7 +545,9 @@ export default function TeleprompterClient() {
             handlers={detailHandlers}
           />
         ) : (
-          <EmptyState title="Select a script to edit." />
+          <div className="rounded-xl bg-card">
+            <EmptyState title="Select a script to edit." />
+          </div>
         )}
       </div>
     );
@@ -566,8 +568,7 @@ export default function TeleprompterClient() {
           compact={layout.phone}
         />
 
-        {messageAlert || autofillAlert ? (
-          <div className="space-y-2">
+        <Unfold open={Boolean(messageAlert || autofillAlert)} className="space-y-2">
             {messageAlert ? (
               <Alert
                 tone="danger"
@@ -584,8 +585,7 @@ export default function TeleprompterClient() {
               </Alert>
             ) : null}
             {autofillAlert ? <Alert tone="warning">{autofillAlert}</Alert> : null}
-          </div>
-        ) : null}
+        </Unfold>
 
         {body}
       </div>
@@ -600,7 +600,7 @@ export default function TeleprompterClient() {
         className="max-md:max-h-[85dvh]"
         bodyClassName="p-0 pb-[env(safe-area-inset-bottom,0px)] md:px-0"
         headerExtra={
-          <span className="font-mono-broadcast text-xs tabular-nums text-muted-foreground">{pluralize(orderedDocs.length, "script")}</span>
+          <span className="text-[13px] text-muted-foreground">{pluralize(orderedDocs.length, "script")}</span>
         }
       >
         <ScriptRailList
@@ -675,7 +675,7 @@ export default function TeleprompterClient() {
         }}
       />
 
-      {/* On <body>: the page sits in an animated wrapper (route-fade) that is its own stacking
+      {/* On <body>: the page sits in an animated wrapper (PageSlide) that is its own stacking
           context, which kept full-screen run mode under the teleprompter header. */}
       {runModeOpen && activeDoc
         ? createPortal(

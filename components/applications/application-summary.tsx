@@ -40,7 +40,7 @@ export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, o
         {answers.video ? (
           <div className="space-y-2">
             {videoUrl ? (
-              <video src={videoUrl} controls playsInline preload="metadata" className="aspect-video w-full max-w-3xl rounded-md bg-black print:hidden" />
+              <video src={videoUrl} controls playsInline preload="metadata" className="aspect-video w-full rounded-lg bg-black print:hidden" />
             ) : null}
             <p className="text-sm text-muted-foreground">
               {answers.video.name || "Video"} · <span className="font-mono tabular-nums">{formatVideoLength(answers.video.seconds)}</span>
@@ -56,11 +56,11 @@ export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, o
         <div className="space-y-5">
           {hideNotes ? null : (
             <div className="space-y-2">
-              <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">Notes ({answers.cutNotes.length})</p>
+              <p className="text-[13px] font-medium leading-tight text-muted-foreground">Notes ({answers.cutNotes.length})</p>
               {answers.cutNotes.length ? (
-                <ol className="divide-y divide-border rounded-md border border-border">
+                <ol className="divide-y divide-border rounded-lg bg-well">
                   {answers.cutNotes.map((note) => (
-                    <li key={note.id} className="flex gap-3 px-3 py-2.5 text-sm">
+                    <li key={note.id} className="flex gap-3 px-4 py-3 text-sm">
                       {onSeek ? (
                         <Button type="button" size="sm" variant="outline" className="shrink-0 font-mono tabular-nums" onClick={() => onSeek(note.t)}>
                           {formatTimestamp(note.t)}
@@ -69,7 +69,7 @@ export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, o
                         <span className="w-12 shrink-0 pt-0.5 font-mono tabular-nums text-muted-foreground">{formatTimestamp(note.t)}</span>
                       )}
                       <div className="min-w-0 space-y-0.5">
-                        <p className="text-[12px] font-medium text-muted-foreground">{note.category || "No category"}</p>
+                        <p className="text-[13px] font-medium text-muted-foreground">{note.category || "No category"}</p>
                         <p className="whitespace-pre-line break-words">{note.text || empty}</p>
                       </div>
                     </li>
@@ -103,7 +103,7 @@ function ManagerSummary({ answers, config, onEdit, aiDetection }: { answers: App
   return (
     <div className="space-y-6">
       <SummarySection title="Positions" section="choices" onEdit={onEdit}>
-        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
           <Item label="First choice">{title(answers.firstChoice) || empty}</Item>
           <Item label="Second choice">{second}</Item>
         </dl>
@@ -113,7 +113,7 @@ function ManagerSummary({ answers, config, onEdit, aiDetection }: { answers: App
           <div className="space-y-6">
             {positions.map((position) => (
               <div key={position.key} className="space-y-4">
-                <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">{position.title}</p>
+                <p className="text-[13px] font-medium leading-tight text-muted-foreground">{position.title}</p>
                 {position.questions.map((question, index) => (
                   <Prose key={index} label={question.prompt} value={positionAnswer(answers, position.key, index)} max={question.maxWords} detection={aiDetection[positionAnswerKey(position.key, index)]} />
                 ))}
@@ -133,7 +133,7 @@ function ManagerSummary({ answers, config, onEdit, aiDetection }: { answers: App
 function FactsSummary({ answers, config, manager, onEdit }: { answers: ApplicationAnswers; config: Props["config"]; manager: boolean } & EditProp) {
   return (
     <SummarySection title={manager ? "About you" : "Quick facts"} section="facts" onEdit={onEdit}>
-      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         <Item label={manager ? "Grade" : "Grade next year"}>{answers.grade || empty}</Item>
         <Item label={manager ? "Year in InFocus" : "Years in InFocus (full)"}>{answers.years || empty}</Item>
         <Item label="Current role">{answers.currentRole || empty}</Item>
@@ -196,11 +196,11 @@ function SummarySection({
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-3 border-t border-border pt-4 first:border-t-0 first:pt-0 print:break-inside-avoid">
+    <section className="space-y-4 border-t border-border pt-6 first:border-t-0 first:pt-0 print:break-inside-avoid">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-base font-semibold">{title}</h3>
+        <h3 className="text-[17px] font-semibold">{title}</h3>
         {onEdit ? (
-          <Button type="button" size="sm" variant="ghost" onClick={() => onEdit(section)}>
+          <Button type="button" size="sm" variant="ghost" className="-mr-3" onClick={() => onEdit(section)}>
             <Pencil aria-hidden />
             Edit
           </Button>
@@ -214,7 +214,7 @@ function SummarySection({
 function Item({ label, wide = false, children }: { label: string; wide?: boolean; children: ReactNode }) {
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
-      <dt className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">{label}</dt>
+      <dt className="text-[13px] font-medium leading-tight text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-sm">{children}</dd>
     </div>
   );
@@ -227,12 +227,12 @@ function Prose({ label, value, max, detection }: { label: string; value: string;
         <p className="text-sm font-medium">{label}</p>
         <span className="flex shrink-0 items-center gap-2">
           <AiDetectionTag entry={detection} />
-          <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
+          <span className="text-[13px] text-muted-foreground">
             {countWords(value)} / {max}
           </span>
         </span>
       </div>
-      <p className="max-w-[75ch] whitespace-pre-line break-words text-sm leading-relaxed">{value || empty}</p>
+      <p className="max-w-[95ch] whitespace-pre-line break-words text-sm leading-relaxed">{value || empty}</p>
     </div>
   );
 }

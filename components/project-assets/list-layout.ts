@@ -12,11 +12,11 @@ export const LIST_COLUMNS = {
   check: "hidden w-10 shrink-0 items-center justify-center @min-[36rem]:flex",
   thumb: "flex w-24 shrink-0 @min-[36rem]:w-20",
   name: "min-w-0 flex-1",
-  version: "hidden w-12 shrink-0 font-mono-broadcast text-[13px] tabular-nums @min-[52rem]:block",
-  status: "hidden w-40 shrink-0 flex-wrap items-center gap-1 @min-[36rem]:flex",
+  version: "hidden w-12 shrink-0 text-[13px] @min-[52rem]:block",
+  status: "hidden w-44 shrink-0 flex-wrap items-center gap-x-3 gap-y-0.5 @min-[36rem]:flex",
   people: "flex w-10 shrink-0 items-center @min-[44rem]:w-32",
   comments: "hidden w-12 shrink-0 text-right font-mono-broadcast text-[13px] tabular-nums @min-[36rem]:block",
-  uploaded: "hidden w-28 shrink-0 font-mono-broadcast text-[13px] tabular-nums @min-[60rem]:block",
+  uploaded: "hidden w-32 shrink-0 pl-4 text-[13px] @min-[60rem]:block",
   actions: "flex shrink-0 items-center justify-end gap-2"
 } as const;
 
@@ -28,16 +28,19 @@ export const PHONE_ONLY = "@min-[36rem]:hidden";
 
 export const LIST_ROW = "flex min-h-14 items-center gap-3 px-3 py-2 @max-[36rem]:min-h-[4.5rem]";
 
-export const LIST_SHELL = "@container min-w-0 overflow-hidden rounded-md border border-border bg-card";
+/** Grid view: the 16px box itself, not its 40px hit area, sits on the content edge. */
+export const CHECK_FLUSH = "-ml-3";
+
+export const LIST_SHELL = "@container min-w-0 overflow-hidden rounded-xl bg-card";
 
 /**
  * In List view the toolbar's and selection bar's select-all box (the same 40px box as the rows')
- * moves in by LIST_SHELL's 1px border plus LIST_ROW's 12px padding, so it sits right above the
+ * moves in by LIST_ROW's 12px padding, so it sits right above the
  * checkbox column it controls.
  */
 export const LIST_CHECK_INSET = {
   /** The toolbar is a @container like the list: from 36rem, where rows show the column. */
-  toolbar: "@min-[36rem]:ml-[13px]",
+  toolbar: "-ml-3 @min-[36rem]:ml-3",
   /** The selection bar's select-all box only shows from lg. */
-  selectionBar: "lg:ml-[13px]"
+  selectionBar: "lg:ml-3"
 } as const;

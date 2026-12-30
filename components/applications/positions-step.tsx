@@ -1,6 +1,5 @@
 "use client";
 
-import { BoardWordmark } from "@/app/(app)/class-board/board-wordmark";
 import { Field, FormSection } from "@/components/kit/field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { NO_SECOND_CHOICE, type ApplicationAnswers } from "@/src/lib/applications/answers";
@@ -58,16 +57,10 @@ export function ChoicesStep({ answers, config, title, deadline, onChange }: Prop
 export function PositionsGuide({ positions, title, deadline }: { positions: ManagerPosition[]; title: string; deadline: string }) {
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-border pb-4">
-        <div className="space-y-2">
-          <BoardWordmark alt="InFocus" className="h-7" />
-          <p className="text-lg font-semibold leading-tight tracking-[-0.01em]">{title}: the positions</p>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Due <span className="font-mono font-medium tabular-nums text-foreground">{formatPacific(deadline)}</span>
-        </p>
-      </header>
-      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+      <p className="text-sm text-muted-foreground">
+        {title}: the positions. Due <span className="font-medium text-foreground">{formatPacific(deadline)}</span>
+      </p>
+      <div className="gap-x-10 md:columns-2">
         {positions.map((position) => (
           <PositionCard key={position.key} position={position} />
         ))}
@@ -78,7 +71,7 @@ export function PositionsGuide({ positions, title, deadline }: { positions: Mana
 
 function PositionCard({ position }: { position: ManagerPosition }) {
   return (
-    <section className="space-y-2 border-t border-border pt-4" aria-labelledby={`position-${position.key}`}>
+    <section className="mb-7 break-inside-avoid space-y-2" aria-labelledby={`position-${position.key}`}>
       <h3 id={`position-${position.key}`} className="text-base font-semibold">
         {position.title}
       </h3>

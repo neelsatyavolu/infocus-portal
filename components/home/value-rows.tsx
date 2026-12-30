@@ -23,7 +23,7 @@ export function ValueRows({ rows, className, "aria-label": ariaLabel }: { rows: 
             <span
               className={cn(
                 "shrink-0 text-right font-mono-broadcast text-[13px] tabular-nums text-foreground",
-                row.href && "transition-colors group-hover:text-[var(--brand-green)]"
+                row.href && "transition-colors group-hover:text-accent"
               )}
             >
               {row.value}
@@ -32,7 +32,7 @@ export function ValueRows({ rows, className, "aria-label": ariaLabel }: { rows: 
         );
         const rowClass = "flex min-h-10 items-center justify-between gap-3 py-2 text-sm";
         return (
-          <li key={row.key} className="min-w-0 border-t border-border">
+          <li key={row.key} className="min-w-0 border-t border-border first:border-t-0">
             {row.href ? (
               <Link
                 href={row.href as never}

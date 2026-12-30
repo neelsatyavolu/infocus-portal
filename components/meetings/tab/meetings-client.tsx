@@ -1,9 +1,11 @@
 "use client";
 
+import { cn } from "@/src/lib/utils";
+import { Reveal } from "@/components/kit/motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { CalendarPlus, Lock } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Alert } from "@/components/kit/alert";
 import { useRememberedState } from "@/components/kit/remembered-state";
@@ -15,6 +17,7 @@ import { cachedValue, rememberValue } from "@/src/lib/client-cache";
 import type { MeetingListResponse, MeetingSummary } from "@/src/lib/meetings/types";
 import { errorMessage, meetingsApi } from "@/src/lib/meetings/client/api";
 import { canJoinNow, pacificDayKey } from "@/src/lib/meetings/client/time";
+import { useLast } from "../fold-list";
 import { ConfirmDialog } from "../confirm-dialog";
 import { BoardColumns, HIDDEN_WHEN_STACKED, STACKED_ONLY } from "./board-columns";
 import { boardLists } from "./board-lists";
@@ -39,6 +42,8 @@ const TICK_MS = 10_000;
 const CACHE_KEY = "meetings:list";
 
 type Segment = "upcoming" | "past";
+/** The list the phone switch shows softens in, like the kit's tab panels. */
+const SWITCHED = "animate-[tab-in_180ms_ease]";
 const isSegment = (value: unknown): value is Segment => value === "upcoming" || value === "past";
 
 export default function MeetingsClient() {
@@ -119,6 +124,10 @@ export default function MeetingsClient() {
   const rememberAgendaCount = useCallback((meetingId: string, count: number) => {
     setAgendaCounts((prev) => (prev[meetingId] === count ? prev : { ...prev, [meetingId]: count }));
   }, []);
+  // What a dialog or alert says while it closes.
+  const dialogShown = useLast(dialog);
+  const cancellingShown = useLast(cancelling);
+  const errorShown = useLast(loadError);
   const startPrivate = useCallback(() => setDialog("private-now"), []);
 
   async function startNow() {
@@ -152,29 +161,24 @@ export default function MeetingsClient() {
     void load();
   };
 
-  // One filled button per view: while a Join is open, Start now steps back to outline.
+  // One filled button per view: while a Join is open, Start now steps back to a quiet one.
   const joinOpen = Boolean(lists && lists.now.length > 0);
   // Until the first list arrives: skeletons where the lists will be (not after a failed load).
   const loading = !lists && !loadError;
   const showLists = Boolean(lists) || loading;
 
   return (
-    <div className="route-enter space-y-5">
+    <div className="route-enter space-y-6">
       {/*
         No LIVE tag in the header: the Join now panel right under it shows each live meeting with
         the one Record Red dot (DESIGN.md: one touch of red), and the sidebar signals it too.
       */}
       <PageHeader
-        eyebrow="Producers"
         title="Meetings"
-        description={
-          <span className="flex items-center gap-1.5">
-            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden /> Calls are end-to-end encrypted. Times are Pacific.
-          </span>
-        }
+        description="Calls are end-to-end encrypted. Times are Pacific."
         actions={
           <>
-            <Button variant="outline" onClick={() => setDialog("schedule")} className="max-md:h-10!">
+            <Button variant="outline" onClick={() => setDialog("schedule")}>
               <CalendarPlus aria-hidden /> Schedule
             </Button>
             <StartMeetingButton
@@ -182,7 +186,6 @@ export default function MeetingsClient() {
               onStart={() => void startNow()}
               onStartPrivate={data?.canCreateInviteOnly ? startPrivate : undefined}
               variant={joinOpen ? "outline" : "default"}
-              className="max-md:h-10!"
             />
           </>
         }
@@ -196,27 +199,34 @@ export default function MeetingsClient() {
       <BoardColumns
         main={
           <>
-            {loadError ? (
-              <Alert
-                tone="danger"
-                action={
-                  <Button size="sm" variant="outline" onClick={() => void load()} className="max-md:h-10!">
-                    Try again
-                  </Button>
-                }
-              >
-                {loadError}
-              </Alert>
-            ) : null}
+            {/* The negative margin takes back the column gap while it's folded away. */}
+            <div className="-mb-4">
+              <Reveal open={loadError !== null} className="pb-4">
+                <Alert
+                  tone="danger"
+                  action={
+                    <Button size="sm" variant="outline" onClick={() => void load()}>
+                      Try again
+                    </Button>
+                  }
+                >
+                  {errorShown}
+                </Alert>
+              </Reveal>
+            </div>
             {lists ? (
-              <NowPanel
-                meetings={lists.now}
-                showMenuSlot={showMenuSlot}
-                agendaCounts={agendaCounts}
-                onAgenda={openAgenda}
-                onMove={setMoving}
-                onCancel={setCancelling}
-              />
+              <div className="-mb-4">
+                <Reveal open={lists.now.length > 0} className="pb-4">
+                  <NowPanel
+                    meetings={lists.now}
+                    showMenuSlot={showMenuSlot}
+                    agendaCounts={agendaCounts}
+                    onAgenda={openAgenda}
+                    onMove={setMoving}
+                    onCancel={setCancelling}
+                  />
+                </Reveal>
+              </div>
             ) : null}
             {showLists ? (
               <div className={STACKED_ONLY}>
@@ -234,7 +244,7 @@ export default function MeetingsClient() {
               </div>
             ) : null}
             {showLists ? (
-              <div className={segment === "past" ? HIDDEN_WHEN_STACKED : undefined}>
+              <div className={cn(SWITCHED, segment === "past" && HIDDEN_WHEN_STACKED)}>
                 {lists ? (
                   <UpcomingPanel
                     meetings={lists.upcoming}
@@ -258,7 +268,7 @@ export default function MeetingsClient() {
         rail={
           <>
             {showLists ? (
-              <div className={segment === "upcoming" ? HIDDEN_WHEN_STACKED : undefined}>
+              <div className={cn(SWITCHED, segment === "upcoming" && HIDDEN_WHEN_STACKED)}>
                 {lists ? <PastPanel meetings={lists.past} todayKey={todayKey} /> : <ListPanelSkeleton rows={4} />}
               </div>
             ) : null}
@@ -275,7 +285,7 @@ export default function MeetingsClient() {
       <ScheduleDialog
         open={dialog !== null}
         onOpenChange={(open) => !open && setDialog(null)}
-        mode={dialog ?? "schedule"}
+        mode={dialogShown ?? "schedule"}
         canCreateInviteOnly={Boolean(data?.canCreateInviteOnly)}
         onCreated={onCreated}
       />
@@ -294,7 +304,7 @@ export default function MeetingsClient() {
       <ConfirmDialog
         open={cancelling !== null}
         onOpenChange={(open) => !open && setCancelling(null)}
-        title={`Cancel ${cancelling?.title ?? "meeting"}?`}
+        title={`Cancel ${cancellingShown?.title ?? "meeting"}?`}
         description="Producers won't be able to join it. Calendar invites get an update."
         confirmLabel="Cancel meeting"
         onConfirm={() => (cancelling ? cancelMeeting(cancelling) : undefined)}

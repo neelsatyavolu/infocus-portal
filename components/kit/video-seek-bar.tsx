@@ -70,7 +70,7 @@ export function VideoSeekBar({ time, duration, buffered, chapters, onSeek }: {
         ))}
       </div>
       <div
-        className="pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-soft-white transition-transform group-hover/seek:scale-100 peer-focus-visible:scale-100 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--brand-green)]"
+        className="pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-soft-white transition-transform duration-[420ms] ease-spring group-hover/seek:scale-100 peer-focus-visible:scale-100 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
         style={{ left: `${played}%` }}
       />
       {hover !== null ? (

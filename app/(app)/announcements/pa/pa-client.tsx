@@ -180,12 +180,10 @@ export default function PaClient({ initialData }: { initialData: PaResponse | nu
   return (
     <div className="route-enter space-y-6">
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow={<><Mic2 className="size-4" aria-hidden />Next PA</>}
         title={
           data?.date ? (
             <>
-              <span className="sr-only">PA, </span>
+              <span className="sr-only">Next PA, </span>
               {data.dateLabel}
             </>
           ) : loading && !data ? (
@@ -200,7 +198,7 @@ export default function PaClient({ initialData }: { initialData: PaResponse | nu
         description={
           data?.date ? (
             <>
-              <p>{`${paTimeLabel(data.date)}. Read on school Mondays unless the bell schedule changes.`}</p>
+              <p>{`Next PA. ${paTimeLabel(data.date)}. Read on school Mondays unless the bell schedule changes.`}</p>
               {/* Below xl there is no rail, so who reads (and the Master Calendar link) is said up here. */}
               <OnTheMicLine announcers={data.announcers} className="mt-1 xl:hidden" />
             </>
@@ -242,14 +240,14 @@ export default function PaClient({ initialData }: { initialData: PaResponse | nu
           />
           {/* A sticky rail from xl; below it the page header says who is on the mic and a note under
               the editor says where its announcements come from. */}
-          <aside className={`hidden space-y-6 xl:block ${HUB_RAIL_STICKY}`}>
+          <aside className={`hidden space-y-4 xl:block ${HUB_RAIL_STICKY}`}>
             <OnTheMicPanel announcers={data.announcers} />
             <AnnouncementsToReadPanel />
           </aside>
           <AnnouncementsToReadNote className="xl:hidden" />
         </div>
       ) : data ? (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <EmptyState
             size="page"
             icon={Mic2}
@@ -269,7 +267,7 @@ export default function PaClient({ initialData }: { initialData: PaResponse | nu
           />
         </div>
       ) : error ? (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <ErrorState size="page" title="Couldn't load the PA script" message={error} onRetry={() => void loadData()} />
         </div>
       ) : null}

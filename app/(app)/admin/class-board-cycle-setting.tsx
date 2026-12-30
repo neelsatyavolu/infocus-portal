@@ -96,7 +96,7 @@ export function ClassBoardCycleSetting() {
       ) : failed ? (
         <p className="flex min-h-9 items-center text-[13px] text-danger">Couldn&apos;t load the Class Board cycle.</p>
       ) : (
-        <Skeleton className="h-9 w-full rounded-md" />
+        <Skeleton className="h-field w-full rounded-md" />
       )}
     </SettingsCell>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { Field } from "@/components/kit/field";
+import { Reveal, useLingering } from "@/components/kit/motion";
 import { Spinner } from "@/components/kit/spinner";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,14 +30,16 @@ function groupLabel(group: Group) {
 
 /**
  * Exec grants an extension to a package group (or some of its members).
- * Mount it only while open so its state starts fresh.
+ * Unmount it once it has closed so its state starts fresh.
  */
 export function GrantExtensionDialog({
+  open,
   initialCycleNumber,
   cycleNumbers,
   onOpenChange,
   onGranted
 }: {
+  open: boolean;
   /** The current cycle; the dialog opens on it. */
   initialCycleNumber: number;
   /** Real cycle numbers this semester, for the Cycle picker. */
@@ -81,6 +84,7 @@ export function GrantExtensionDialog({
   }, [cycleNumber]);
 
   const group = groups.find((entry) => entry.id === groupId) ?? null;
+  const shownGroup = useLingering(group);
   const cycleOptions = cycleNumbers.includes(cycleNumber) ? cycleNumbers : [...cycleNumbers, cycleNumber];
 
   /** A new cycle starts over: its groups load and nothing is picked. */
@@ -122,7 +126,7 @@ export function GrantExtensionDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(next) => !saving && onOpenChange(next)}>
+    <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Grant an extension</DialogTitle>
@@ -157,31 +161,34 @@ export function GrantExtensionDialog({
             <DaysField id={`${ids}-days`} value={days} onChange={setDays} />
           </div>
 
-          <Field label="Group" htmlFor={`${ids}-group`}>
-            <NativeSelect
-              id={`${ids}-group`}
-              value={groupId}
-              onChange={(event) => pickGroup(event.target.value)}
-              disabled={loadingGroups || groups.length === 0}
-              placeholderOption={
-                loadingGroups ? "Loading groups…" : groups.length === 0 ? "No groups in this cycle" : "Pick a group"
-              }
-            >
-              {groups.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {groupLabel(entry)}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-
-          {group ? (
-            <MemberChecklist
-              members={group.members.map((member) => ({ userId: member.userId, label: memberLabel(member) }))}
-              selected={selected}
-              onChange={setSelected}
-            />
-          ) : null}
+          <div className="min-w-0">
+            <Field label="Group" htmlFor={`${ids}-group`}>
+              <NativeSelect
+                id={`${ids}-group`}
+                value={groupId}
+                onChange={(event) => pickGroup(event.target.value)}
+                disabled={loadingGroups || groups.length === 0}
+                placeholderOption={
+                  loadingGroups ? "Loading groups…" : groups.length === 0 ? "No groups in this cycle" : "Pick a group"
+                }
+              >
+                {groups.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {groupLabel(entry)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Reveal open={group !== null} className="pt-4">
+              {shownGroup ? (
+                <MemberChecklist
+                  members={shownGroup.members.map((member) => ({ userId: member.userId, label: memberLabel(member) }))}
+                  selected={selected}
+                  onChange={setSelected}
+                />
+              ) : null}
+            </Reveal>
+          </div>
 
           <Field label="Reason (optional)" htmlFor={`${ids}-reason`}>
             <Input id={`${ids}-reason`} value={reason} onChange={(event) => setReason(event.target.value)} />

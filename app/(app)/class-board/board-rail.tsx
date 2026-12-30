@@ -37,7 +37,7 @@ const DUE_ROW = cn(
 );
 
 /**
- * The right rail: ONE card with three sections in order of urgency (what's due, who's needed,
+ * The right rail: a card per section, in order of urgency (what's due, who's needed,
  * what's on). Every section header is the same; the first matches the race header's height.
  * Tablet: Due next over Livestreams on the left, Calendar down the right. lg: one column; Due
  * next takes its rows, then Livestreams and Calendar share the rest (see below).
@@ -72,7 +72,7 @@ export function BoardRail({
   harvest?: BoardHarvest | null;
 }) {
   return (
-    <div className="flex min-h-0 flex-col overflow-hidden border border-border bg-card md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] lg:flex">
+    <div className="flex min-h-0 flex-col gap-4 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr] md:items-start lg:flex lg:items-stretch">
       <DueNext deadlines={deadlines} />
       {harvest && (harvest.hidden || harvest.rows.length > 0) ? <Leaderboard harvest={harvest} /> : null}
       {/*
@@ -82,7 +82,7 @@ export function BoardRail({
         sit in the rail's own layout.
       */}
       <div
-        className="contents lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden lg:[container-type:size]"
+        className="contents lg:flex lg:min-h-0 lg:gap-4 lg:flex-1 lg:flex-col lg:overflow-hidden lg:[container-type:size]"
         style={{ "--cal-rows": Math.max(days.length, 2) } as CSSProperties}
       >
         <Livestreams items={livestreams} />
@@ -108,14 +108,14 @@ function RailSection({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={cn("flex min-w-0 flex-col", className)}>
+    <section aria-labelledby={id} className={cn("flex min-w-0 flex-col overflow-hidden rounded-xl bg-card", className)}>
       <div
         className={cn(
-          "flex shrink-0 items-center justify-between gap-3 border-b border-border bg-[var(--ink-3)] px-4",
+          "flex shrink-0 items-center justify-between gap-3 border-b border-border px-4",
           tall ? "h-[var(--b-head-tall)]" : "h-[var(--b-head)]"
         )}
       >
-        <h2 id={id} className={BOARD_TEXT.label}>
+        <h2 id={id} className={BOARD_TEXT.title}>
           {title}
         </h2>
         {meta ? <p className={cn(BOARD_TEXT.label, "min-w-0 truncate text-muted-foreground")}>{meta}</p> : null}
@@ -126,7 +126,7 @@ function RailSection({
 }
 
 function RailEmpty({ children }: { children: ReactNode }) {
-  return <p className={cn(BOARD_TEXT.meta, "px-4 py-3 text-[var(--ink-text)]")}>{children}</p>;
+  return <p className={cn(BOARD_TEXT.meta, "px-4 py-3 text-subtle")}>{children}</p>;
 }
 
 /** The soonest stage dates across cycles. Amber only when it's today or tomorrow. */
@@ -156,7 +156,7 @@ function DueNext({ deadlines }: { deadlines: ClassBoardDeadline[] }) {
                   "@md:col-start-3 @md:row-start-1 @md:text-right lg:col-start-3 lg:row-start-1 lg:text-right"
                 )}
               >
-                <time dateTime={deadline.dateKey} className="font-mono-broadcast tabular-nums">
+                <time dateTime={deadline.dateKey} className="tabular-nums">
                   {formatGateDate(deadline.dateKey)}
                 </time>
                 {` · Cycle ${cycleNumberInSemester(deadline.cycleNumber)}`}
@@ -190,17 +190,17 @@ function Leaderboard({ harvest }: { harvest: BoardHarvest }) {
       id="class-board-leaderboard"
       title="Leaderboard"
       meta={meta}
-      className={cn(christmas ? "christmas-show" : "thanksgiving-show", "border-t border-border md:col-span-2 md:row-start-3 lg:shrink-0")}
+      className={cn(christmas ? "christmas-show" : "thanksgiving-show", "md:col-span-2 md:row-start-3 lg:shrink-0")}
     >
       {harvest.hidden ? <RailEmpty>{`Standings are hidden. Winner revealed ${harvest.revealLabel}.`}</RailEmpty> : null}
       <ol>
         {harvest.rows.map((row) => (
           <li key={row.userId} className={HARVEST_ROW}>
-            <span className={cn(BOARD_TEXT.mono, row.rank === 1 ? "text-[var(--brand-green)]" : "text-muted-foreground")}>
+            <span className={cn(BOARD_TEXT.data, row.rank === 1 ? "font-semibold text-foreground" : "text-muted-foreground")}>
               {`#${row.rank}`}
             </span>
             <p className={cn(BOARD_TEXT.body, "truncate font-semibold text-foreground")}>{row.name}</p>
-            <p className={cn(BOARD_TEXT.mono, "text-right text-foreground")}>{row.total}</p>
+            <p className={cn(BOARD_TEXT.data, "text-right text-foreground")}>{row.total}</p>
           </li>
         ))}
       </ol>
@@ -210,7 +210,7 @@ function Leaderboard({ harvest }: { harvest: BoardHarvest }) {
 
 /**
  * Every scheduled livestream in the next two weeks. On lg the list gets the height the calendar
- * doesn't need (the two section headers and rules, and --cal-rows days at their smallest), at
+ * doesn't need (the two section headers and rules, the gap, and --cal-rows days at their smallest), at
  * least one row, and shows only the whole rows that fit there (auto-fit rows of one fixed height;
  * the rest fall into zero-height rows past the clipped edge), so a row is never cut in half. The
  * header then says "+N more" for the livestreams left off (BoardRowCount).
@@ -221,14 +221,14 @@ function Livestreams({ items }: { items: ClassBoardLivestream[] }) {
       id="class-board-livestreams"
       title="Livestreams"
       meta={items.length > 0 ? <BoardRowCount listId={STREAM_LIST_ID} total={items.length} showTotal /> : "Next 14 days"}
-      className="border-t border-border md:col-start-1 md:row-start-2 lg:shrink-0"
+      className="md:col-start-1 md:row-start-2 lg:shrink-0"
     >
       {items.length === 0 ? (
         <RailEmpty>No livestreams in the next two weeks.</RailEmpty>
       ) : (
         <ul
           id={STREAM_LIST_ID}
-          className="lg:grid lg:max-h-[max(var(--b-stream),calc(100cqh_-_var(--b-head)*2_-_2px_-_var(--cal-rows)*var(--b-day)))] lg:auto-rows-[0px] lg:grid-rows-[repeat(auto-fit,var(--b-stream))] lg:overflow-hidden"
+          className="lg:grid lg:max-h-[max(var(--b-stream),calc(100cqh_-_var(--b-head)*2_-_2px_-_1rem_-_var(--cal-rows)*var(--b-day)))] lg:auto-rows-[0px] lg:grid-rows-[repeat(auto-fit,var(--b-stream))] lg:overflow-hidden"
         >
           {items.map((item) => (
             <LivestreamRow key={item.id} item={item} />
@@ -246,14 +246,14 @@ function LivestreamRow({ item }: { item: ClassBoardLivestream }) {
     <li className={cn(STREAM_ROW, "lg:overflow-hidden lg:py-0")}>
       <p className="min-w-0" title={item.dayLabel}>
         <span className="sr-only">{item.dayLabel}, </span>
-        <time aria-hidden="true" dateTime={item.dateKey} className={cn(BOARD_TEXT.mono, "block text-muted-foreground")}>
+        <time aria-hidden="true" dateTime={item.dateKey} className={cn(BOARD_TEXT.data, "block text-muted-foreground")}>
           {day.weekday} {day.dayNum}
         </time>
-        <span className={cn(BOARD_TEXT.mono, "block text-foreground")}>{item.timeLabel}</span>
+        <span className={cn(BOARD_TEXT.data, "block text-foreground")}>{item.timeLabel}</span>
       </p>
       <div className="min-w-0">
-        <h3 className={cn(BOARD_TEXT.body, "truncate font-semibold text-foreground")}>{item.title}</h3>
-        <p className={cn(BOARD_TEXT.meta, "line-clamp-2 break-words text-[var(--ink-text)] lg:line-clamp-1")}>
+        <h3 className={cn(BOARD_TEXT.body, "line-clamp-2 break-words font-semibold text-foreground lg:line-clamp-1")}>{item.title}</h3>
+        <p className={cn(BOARD_TEXT.meta, "line-clamp-2 break-words text-subtle lg:line-clamp-1")}>
           {item.crew === CREW_OPEN ? (
             CREW_OPEN
           ) : (
@@ -289,8 +289,7 @@ function Calendar({ days, todayKey }: { days: ClassBoardDay[]; todayKey: string 
       title="Calendar"
       meta={days.length > 0 ? <BoardRowCount listId={CALENDAR_LIST_ID} total={days.length} /> : "Next 14 days"}
       className={cn(
-        "border-t border-border md:col-start-2 md:row-[1/3] md:border-l md:border-t-0",
-        "lg:min-h-0 lg:flex-1 lg:border-l-0 lg:border-t"
+        "md:col-start-2 md:row-[1/3] lg:min-h-0 lg:flex-1"
       )}
     >
       {days.length === 0 ? (
@@ -318,11 +317,11 @@ function CalendarRow({ day, today }: { day: ClassBoardDay; today: boolean }) {
       aria-current={today ? "date" : undefined}
       className={cn(
         "col-span-full grid grid-cols-subgrid items-center border-t border-border py-2.5 first:border-t-0 lg:overflow-hidden lg:py-[calc(var(--b)*0.2)]",
-        today && "bg-[var(--ink-3)]"
+        today && "bg-well"
       )}
     >
-      <p className="col-start-2 whitespace-nowrap font-mono-broadcast tabular-nums leading-none">
-        <span className={cn("text-[length:var(--b-mono)]", today ? "text-[var(--brand-green)]" : "text-muted-foreground")}>
+      <p className="col-start-2 whitespace-nowrap tabular-nums leading-none">
+        <span className={cn("text-[length:var(--b-mono)]", today ? "font-medium text-foreground" : "text-muted-foreground")}>
           {day.weekday}
         </span>
         <span className={cn("ml-[0.35em] text-[length:var(--b)] font-medium", off ? "text-muted-foreground" : "text-foreground")}>
@@ -335,11 +334,11 @@ function CalendarRow({ day, today }: { day: ClassBoardDay; today: boolean }) {
       </span>
       {lines.length > 0 ? (
         // One truncated line per day on the TV (phones wrap and show every name).
-        <p className={cn(BOARD_TEXT.meta, "col-start-6 min-w-0 break-words lg:truncate", off ? "text-muted-foreground" : "text-foreground")}>
+        <p className={cn(BOARD_TEXT.meta, "col-start-6 min-w-0 break-words max-sm:col-[4/7] max-sm:row-start-2 max-sm:mt-1 lg:truncate", off ? "text-muted-foreground" : "text-foreground")}>
           {lines.map((line, index) => {
             const { role, value } = splitRoleLine(line);
             return (
-              <span key={index} className="mr-[1em] last:mr-0">
+              <span key={index} className="mr-[1em] last:mr-0 max-lg:mr-0 max-lg:block">
                 {role ? <span className={BOARD_TEXT.role}>{role}</span> : null}
                 {value}
               </span>

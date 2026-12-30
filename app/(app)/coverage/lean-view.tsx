@@ -36,7 +36,7 @@ function bucketNote(count: number, total: number, kind: string) {
 function Method() {
   return (
     <Disclosure summary="How this works" variant="section">
-      <div className="max-w-[70ch] space-y-2 text-sm leading-relaxed text-[var(--ink-text)]">
+      <div className="max-w-[70ch] space-y-2 text-sm leading-relaxed text-subtle">
         <p>
           It follows how AllSides and Ad Fontes Media rate outlets. An AI model (Nemotron on NVIDIA) first sorts every aired story from the
           past two school years by title: no political issue, a local civic issue, or a partisan issue (one where elected Democrats and
@@ -64,17 +64,17 @@ function Method() {
 function Report({ report }: { report: LeanReport }) {
   const { totals } = report;
   return (
-    <div className="space-y-5">
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <div className="space-y-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <LeanScore title="News" bucket={report.news} note={bucketNote(report.news.count, totals.stories, "news")} />
         <LeanScore title="Commentary" bucket={report.commentary} note={bucketNote(report.commentary.count, totals.stories, "opinion")} />
         <div className="md:col-span-2 xl:col-span-1">
           <LeanStoryChoice selection={report.selection} />
         </div>
       </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <LeanEvidenceList evidence={report.evidence} />
-        <div className="space-y-5">
+        <div className="space-y-4">
           <LeanCoverageMix report={report} />
           <LeanCraftNotes craft={report.craft} />
         </div>
@@ -118,9 +118,9 @@ export function LeanView({ initialRun }: { initialRun: LeanRunView | null }) {
       : "Not checked yet";
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3">
-        <p className="flex min-w-0 items-center gap-2 text-sm text-[var(--ink-text)]" aria-live="polite">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-4 md:px-5">
+        <p className="flex min-w-0 items-center gap-2 text-sm text-subtle" aria-live="polite">
           {running ? <Spinner size="sm" /> : null}
           <span className="min-w-0">{status}</span>
         </p>
@@ -133,7 +133,7 @@ export function LeanView({ initialRun }: { initialRun: LeanRunView | null }) {
       {report ? (
         <Report report={report} />
       ) : (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <EmptyState
             size="page"
             icon={Scale}

@@ -6,7 +6,6 @@ import { KeyValueList } from "@/components/kit/key-value";
 import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import type { AssistantPlacePreview } from "@/src/lib/assistant-places";
-import { cn } from "@/src/lib/utils";
 import type { ActionPreview, ActionState, PlaceState } from "@/components/assistant/assistant-stream";
 
 const DONE_FALLBACK = "Done.";
@@ -14,7 +13,7 @@ const ERROR_FALLBACK = "Could not make that change.";
 
 /**
  * Shared shell for the assistant's cards: a status slot, the title, a body, and a footer that
- * holds only actions or a note. Recessed (page Ink) against the Ink 2 panel, full column width.
+ * holds only actions or a note. A well in the panel, full column width.
  */
 function DecisionCard({
   status,
@@ -28,14 +27,14 @@ function DecisionCard({
   footer?: ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-md border border-border bg-background">
-      <header className="px-4 pt-3">
+    <section className="rounded-lg bg-fill p-4">
+      <header>
         <div className="flex min-h-5 flex-wrap items-center gap-2">{status}</div>
-        <p className="mt-1.5 text-sm font-medium text-foreground">{title}</p>
+        <p className="mt-1 text-[15px] font-medium text-foreground">{title}</p>
       </header>
-      <div className="px-4 pb-3 pt-2">{children}</div>
+      <div className="mt-2">{children}</div>
       {footer ? (
-        <div className="flex min-h-12 items-center justify-end gap-2 border-t border-border px-4 py-2">{footer}</div>
+        <div className="mt-4 flex items-center justify-end gap-2">{footer}</div>
       ) : null}
     </section>
   );
@@ -44,7 +43,7 @@ function DecisionCard({
 /** A dismissed card collapses to one quiet row. */
 function SkippedRow({ title }: { title: string }) {
   return (
-    <div className="flex min-h-10 items-center gap-2 rounded-md border border-border px-4 py-2 text-[13px] text-muted-foreground">
+    <div className="flex min-h-10 items-center gap-3 rounded-lg bg-fill px-4 py-2 text-[13px] text-muted-foreground">
       <StatusTag tone="neutral">Skipped</StatusTag>
       <span className="min-w-0 truncate">{title}</span>
     </div>
@@ -52,7 +51,7 @@ function SkippedRow({ title }: { title: string }) {
 }
 
 function cardButtonClass(touch: boolean) {
-  return touch ? "h-10 px-4 text-sm" : "h-8 px-3 text-[13px]";
+  return touch ? "h-control px-4 text-sm" : "h-control-sm px-3 text-[13px]";
 }
 
 /**
@@ -105,12 +104,10 @@ export function ApprovalCard({
         </Button>
         <Button
           type="button"
-          variant="outline"
           onClick={onApprove}
           disabled={running}
-          className={cn(buttonClass, "text-brand-green hover:text-brand-green")}
+          className={buttonClass}
         >
-          <Check aria-hidden />
           Approve
         </Button>
       </>
@@ -128,7 +125,7 @@ export function ApprovalCard({
       </>
     );
   } else if (state === "done" && note && note !== DONE_FALLBACK) {
-    footer = <p className="mr-auto min-w-0 break-words text-[13px] text-[var(--ink-text)]">{note}</p>;
+    footer = <p className="mr-auto min-w-0 break-words text-[13px] text-subtle">{note}</p>;
   }
 
   return (
@@ -170,7 +167,7 @@ export function PlaceCard({
     <DecisionCard
       status={
         <>
-          <span className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+          <span className="text-[13px] font-medium text-muted-foreground">
             {switching ? "Switch cycle" : "I can show where that is"}
           </span>
           {opened ? (
@@ -189,9 +186,8 @@ export function PlaceCard({
             </Button>
             <Button
               type="button"
-              variant="outline"
               onClick={onGo}
-              className={cn(buttonClass, "text-brand-green hover:text-brand-green")}
+              className={buttonClass}
             >
               {switching ? "Switch" : "Take me there"}
               <GoIcon aria-hidden />

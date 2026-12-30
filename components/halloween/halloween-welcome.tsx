@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useWelcomeOpen } from "@/components/season-notice";
+import { Kbd } from "@/components/kit/kbd";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { GhostSprite, PumpkinSprite } from "./sprites";
@@ -38,7 +39,7 @@ function markWelcomed() {
  * off switch of its own.
  */
 export function HalloweenWelcome() {
-  const [open, setOpen] = useState(needsWelcome);
+  const [open, setOpen] = useWelcomeOpen(needsWelcome);
 
   function close() {
     markWelcomed();
@@ -53,13 +54,13 @@ export function HalloweenWelcome() {
           <GhostSprite />
           <PumpkinSprite face={0} />
         </div>
-        <DialogHeader>
+        <DialogHeader className="pr-0">
           <DialogTitle className="text-xl">The Portal is haunted</DialogTitle>
           <DialogDescription>
             From October 15 through October 31, InFocus Portal belongs to the things that go bump in the night.
           </DialogDescription>
         </DialogHeader>
-        <ul className="space-y-3 text-sm">
+        <ul className="space-y-3 text-sm leading-normal">
           {WHAT_HAPPENS.map(([title, detail]) => (
             <li key={title}>
               <span className="font-semibold text-foreground">{title}</span>{" "}
@@ -67,18 +68,18 @@ export function HalloweenWelcome() {
             </li>
           ))}
         </ul>
-        <p className="hw-welcome-secret text-sm">
-          Tricks are hidden all over the Portal. Try typing <kbd>b</kbd> <kbd>o</kbd> <kbd>o</kbd> anywhere outside a text
+        <p className="rounded-lg bg-fill p-4 text-sm leading-6 text-foreground">
+          Tricks are hidden all over the Portal. Try typing <Kbd className="bg-popover">b</Kbd> <Kbd className="bg-popover">o</Kbd> <Kbd className="bg-popover">o</Kbd> anywhere outside a text
           box. That&apos;s one. There are more.
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           Too much? Turn the colors, sounds, music, BOOs or hauntings off in{" "}
           <Link href="/settings#appearance" className="underline underline-offset-2" onClick={close}>
             Settings → Appearance
           </Link>
           .
         </p>
-        <DialogFooter>
+        <DialogFooter sticky>
           <Button onClick={close} className="w-full sm:w-auto">
             Enter, if you dare
           </Button>

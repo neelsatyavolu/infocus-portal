@@ -191,7 +191,7 @@ export function MacNotificationsCard({ app, email }: { app: AppNotificationsStat
       }
     >
       <div className="space-y-2">
-        <p className="text-sm leading-snug text-[var(--ink-text)]">
+        <p className="text-sm leading-snug text-subtle">
           {status ? macNotificationStatusText(status, app.device) : `Checking this ${words.device}…`} They follow your email
           settings.
         </p>

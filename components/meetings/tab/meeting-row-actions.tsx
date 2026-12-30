@@ -63,7 +63,7 @@ export function MeetingRowActions({
 }: {
   meeting: MeetingSummary;
   joinable: boolean;
-  /** The one filled Join in view; the rest are outline. */
+  /** The one filled Join in view; the rest are quiet. */
   primary?: boolean;
   /** "9:10 PM": when a not-yet-open meeting opens. */
   opensAt?: string | null;
@@ -100,25 +100,23 @@ export function MeetingRowActions({
             label={`More for ${meeting.title}`}
             items={items}
             trigger={
-              <Button variant="outline" size="icon-sm" aria-label={`More for ${meeting.title}`} title="More" className="h-10 w-10 md:h-8 md:w-8">
+              <Button variant="outline" size="icon-sm" aria-label={`More for ${meeting.title}`} title="More" className={cn(ROW_CONTROL, "w-control md:w-control-sm")}>
                 <MoreHorizontal aria-hidden />
               </Button>
             }
           />
         ) : showMenuSlot ? (
-          <span aria-hidden className="w-10 shrink-0 md:w-8" />
+          <span aria-hidden className="w-control shrink-0 md:w-control-sm" />
         ) : null}
         <div className="hidden w-28 shrink-0 justify-end md:flex">
           {joinable ? (
             join(cn("w-full", ROW_CONTROL))
           ) : opensAt ? (
-            <span className="whitespace-nowrap text-xs text-muted-foreground">
-              Opens <span className="font-mono tabular-nums">{opensAt}</span>
-            </span>
+            <span className="whitespace-nowrap text-[13px] text-muted-foreground">Opens {opensAt}</span>
           ) : null}
         </div>
       </div>
-      {joinable ? join("col-span-full h-10 w-full md:hidden") : null}
+      {joinable ? join("col-span-full mt-1.5 h-control w-full md:hidden") : null}
     </>
   );
 }

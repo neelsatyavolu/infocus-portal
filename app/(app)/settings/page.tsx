@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangle, Bell, CalendarDays, Info, KeyRound, LayoutGrid, Monitor, Palette, PenLine, UserRound } from "lucide-react";
+import { Bell, CalendarDays, Info, KeyRound, LayoutGrid, Monitor, Palette, PenLine, UserRound } from "lucide-react";
 import { SettingsHeader, SettingsLayout, type SettingsNavItem } from "@/components/settings-layout";
-import { cn } from "@/src/lib/utils";
+import { StatusDot } from "@/components/kit/status-tag";
 import { PinsSection, useAccessPin } from "./access-pins";
 import { AboutSection } from "./about-section";
 import { AppearanceSection } from "./appearance-card";
@@ -29,22 +29,13 @@ const SECTION_LANDING =
  */
 function HeaderContext({ items }: { items: AttentionItem[] }) {
   if (items.length === 0) return <>{SAVE_NOTE}</>;
-  const danger = items.some((item) => item.tone === "danger");
   return (
     <>
       <span className="hidden xl:inline">{SAVE_NOTE}</span>
-      <span className="flex flex-wrap items-center gap-x-2 xl:hidden">
-        <AlertTriangle
-          aria-hidden="true"
-          className={cn("h-4 w-4 shrink-0", danger ? "text-danger" : "text-[var(--brand-amber)]")}
-        />
-        {items.map((item, index) => (
+      <span className="flex flex-wrap items-center gap-x-5 xl:hidden">
+        {items.map((item) => (
           <span key={item.text} className="inline-flex items-center gap-2">
-            {index > 0 ? (
-              <span aria-hidden="true" className="text-muted-foreground">
-                ·
-              </span>
-            ) : null}
+            <StatusDot tone={item.tone === "danger" ? "danger" : "warning"} />
             <a
               href={`#${item.id}`}
               className="inline-flex min-h-8 items-center text-foreground underline decoration-muted-foreground underline-offset-4 hover:decoration-current"
@@ -118,7 +109,6 @@ export default function SettingsPage() {
         nav={nav}
         header={
           <SettingsHeader
-            eyebrow="Account"
             title="Settings"
             description={<HeaderContext items={settingsAttention(statusInput)} />}
           />

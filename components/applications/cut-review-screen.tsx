@@ -65,21 +65,21 @@ export function CutReviewScreen({ open, roundId, notes, config, briefFirst, onBr
     <DialogPrimitive.Root open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Content
-          className="fixed inset-0 z-50 flex flex-col bg-background outline-none"
+          className="sheet-bottom-motion fixed inset-0 z-50 flex flex-col bg-background outline-none"
           aria-describedby={undefined}
           onOpenAutoFocus={() => {
             if (briefFirst && config.briefing) setBriefing(true);
           }}
         >
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-5">
-            <DialogPrimitive.Title className="text-base font-semibold">Package review</DialogPrimitive.Title>
-            <div className="flex flex-wrap items-center gap-2">
-              {config.briefing ? (
-                <Button type="button" size="sm" variant="ghost" onClick={() => setBriefing(true)}>
-                  <Info aria-hidden />
-                  Instructions
-                </Button>
-              ) : null}
+          <header className="flex flex-wrap items-center gap-3 px-4 pb-1 pt-[max(1rem,env(safe-area-inset-top))] md:px-6">
+            <DialogPrimitive.Title className="mr-auto text-xl font-semibold">Package review</DialogPrimitive.Title>
+            {config.briefing ? (
+              <Button type="button" size="sm" variant="ghost" className="max-sm:-mr-3" onClick={() => setBriefing(true)}>
+                <Info aria-hidden />
+                Instructions
+              </Button>
+            ) : null}
+            <div className="flex items-center gap-2 max-sm:w-full max-sm:*:flex-1 max-sm:*:px-2">
               <Button type="button" size="sm" variant="outline" onClick={onClose}>
                 Save and finish later
               </Button>
@@ -89,16 +89,16 @@ export function CutReviewScreen({ open, roundId, notes, config, briefFirst, onBr
             </div>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
-            {/* The video fits the screen's height and centres, so no band of empty space sits under it. */}
-            <div ref={playerBox} className="p-4 md:p-5 lg:flex lg:flex-col lg:justify-center lg:overflow-y-auto">
+            {/* The video fits the screen's height and lines up with the notes beside it. */}
+            <div ref={playerBox} className="p-4 md:p-6 lg:flex lg:flex-col lg:overflow-y-auto lg:pt-4">
               <div className="mx-auto w-full lg:max-w-[calc((100dvh-7rem)*16/9)]">
-                <RoughCutPlayer roundId={roundId} videoRef={videoRef} className="rounded-md" />
+                <RoughCutPlayer roundId={roundId} videoRef={videoRef} className="rounded-lg" />
                 {!enough ? (
                   <p className="mt-3 text-[13px] text-muted-foreground">Add at least {config.minNotes} notes before you finish the review.</p>
                 ) : null}
               </div>
             </div>
-            <div className="border-t border-border p-4 md:p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
+            <div className="p-4 pt-0 md:p-6 md:pt-0 lg:overflow-y-auto lg:pl-0 lg:pt-4">
               <CutNotes
                 notes={notes}
                 categories={config.categories}

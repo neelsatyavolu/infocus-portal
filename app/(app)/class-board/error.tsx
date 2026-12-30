@@ -64,7 +64,6 @@ export default function ClassBoardError({ error, reset }: { error: Error & { dig
   return (
     <StatusPlate
       className="h-dvh overflow-y-auto bg-background"
-      eyebrow="Class Board"
       tag={
         retrying ? (
           <StatusTag spinner>Retrying</StatusTag>
@@ -94,7 +93,7 @@ export default function ClassBoardError({ error, reset }: { error: Error & { dig
       }
     >
       {error.digest ? (
-        <p className="font-mono-broadcast text-xs tabular-nums text-muted-foreground">Ref {error.digest}</p>
+        <p className="font-mono-broadcast text-[13px] text-muted-foreground">Ref {error.digest}</p>
       ) : null}
     </StatusPlate>
   );

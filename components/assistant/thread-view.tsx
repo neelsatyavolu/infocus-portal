@@ -6,6 +6,7 @@ import { ChatComposer } from "@/components/assistant/chat-composer";
 import { ChatTile } from "@/components/assistant/chat-tile";
 import { formatClock, formatStamp, groupThread, showsTimeAfter } from "@/components/assistant/chat-time";
 import type { ThreadPayload } from "@/components/assistant/hub-chat-client";
+import { HeldReveal } from "@/components/equipment/held-reveal";
 import { Alert } from "@/components/kit/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
@@ -53,14 +54,14 @@ export function ThreadView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className={cn("flex shrink-0 items-center gap-2 border-b border-border px-4", touch ? "h-14" : "h-12")}>
+      <div className={cn("flex shrink-0 items-center gap-2 border-b border-border px-4 pb-2", touch ? "h-14" : "h-13")}>
         <Button
           type="button"
           variant="ghost"
           size="icon"
           onClick={onBack}
           aria-label="Back to messages"
-          className={cn("-ml-2 shrink-0 text-muted-foreground", touch ? "h-11 w-11" : "h-9 w-9")}
+          className={cn("-ml-2 shrink-0 text-muted-foreground", touch ? "h-11 w-11" : "h-control w-control")}
         >
           <ChevronLeft aria-hidden />
         </Button>
@@ -74,20 +75,16 @@ export function ThreadView({
       </div>
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className={cn("flex min-h-full flex-col px-4 py-4", empty ? "justify-center" : "justify-end")}>
+        <div className={cn("flex min-h-full flex-col px-4 pb-3 pt-4", empty ? "justify-center" : "justify-end")}>
           {empty ? (
             <p className="text-center text-sm text-muted-foreground">No messages yet. Say hi.</p>
           ) : (
             <div role="log" aria-label="Messages" className="space-y-4">
               {days.map((day) => (
                 <section key={day.key} aria-label={day.label} className="space-y-3">
-                  <div className="flex items-center gap-3" aria-hidden>
-                    <span className="h-px flex-1 bg-border" />
-                    <span className="text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
-                      {day.label}
-                    </span>
-                    <span className="h-px flex-1 bg-border" />
-                  </div>
+                  <p aria-hidden className="text-center text-xs text-muted-foreground">
+                    {day.label}
+                  </p>
                   {day.runs.map((run) => (
                     <div key={run.key} className={cn("flex flex-col gap-1", run.mine ? "items-end" : "items-start")}>
                       {showNames && !run.mine ? (
@@ -98,8 +95,8 @@ export function ThreadView({
                           <div
                             title={formatStamp(message.createdAt)}
                             className={cn(
-                              "max-w-[85%] whitespace-pre-wrap break-words rounded-md px-3 py-2 text-sm leading-relaxed",
-                              run.mine ? "bg-primary text-primary-foreground" : "bg-[var(--ink-3)] text-foreground"
+                              "max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-3.5 py-2 text-sm leading-relaxed",
+                              run.mine ? "bg-primary text-primary-foreground" : "bg-fill text-foreground"
                             )}
                           >
                             {message.body}
@@ -108,7 +105,7 @@ export function ThreadView({
                             </time>
                           </div>
                           {showsTimeAfter(run.messages, index) ? (
-                            <p aria-hidden className="font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">
+                            <p aria-hidden className="text-xs text-muted-foreground">
                               {formatClock(message.createdAt)}
                             </p>
                           ) : null}
@@ -123,13 +120,13 @@ export function ThreadView({
         </div>
       </div>
 
-      {error ? (
-        <div className="shrink-0 px-4 pb-1 pt-2">
+      <HeldReveal open={Boolean(error)} className="shrink-0">
+        <div className="px-4 pb-1 pt-2">
           <Alert tone="danger" compact>
             {error}
           </Alert>
         </div>
-      ) : null}
+      </HeldReveal>
 
       <ChatComposer
         ref={inputRef}

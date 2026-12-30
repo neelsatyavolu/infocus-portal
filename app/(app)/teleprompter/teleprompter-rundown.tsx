@@ -60,10 +60,10 @@ function ChipStatus({ item }: { item: RundownItem }) {
     return <Spinner size="sm" />;
   }
   if (item.editing) {
-    return <Pencil className="h-3 w-3 shrink-0 text-[var(--brand-green)]" aria-hidden />;
+    return <Pencil className="h-3 w-3 shrink-0 text-accent" aria-hidden />;
   }
   if (item.status === "to-fill") {
-    return <AlertTriangle className="h-3 w-3 shrink-0 text-[var(--brand-amber)]" aria-hidden />;
+    return <AlertTriangle className="h-3 w-3 shrink-0 text-warning" aria-hidden />;
   }
   if (item.status === "empty") {
     return <CircleDashed className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />;
@@ -100,13 +100,13 @@ export function RundownStrip({
                 onClick={() => onJump(item.id)}
                 aria-label={itemLabel(item)}
                 className={cn(
-                  "inline-flex max-w-[14rem] items-center gap-1.5 rounded-md border px-2.5 text-xs transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  touch ? "h-10 md:h-9" : "h-8 pointer-coarse:h-10",
-                  item.editing ? "border-[var(--brand-green)]/60" : "border-border"
+                  "inline-flex max-w-[14rem] items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors hover:bg-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  touch ? "h-control" : "h-8 pointer-coarse:h-10",
+                  item.editing ? "bg-selected" : "bg-fill"
                 )}
               >
                 <span className="shrink-0 font-mono-broadcast font-medium tabular-nums text-foreground">{item.code}</span>
-                {item.beat ? <span className="min-w-0 truncate text-[var(--ink-text)]">{item.beat}</span> : null}
+                {item.beat ? <span className="min-w-0 truncate text-subtle">{item.beat}</span> : null}
                 <ChipStatus item={item} />
                 {item.updatedSinceVisit ? <StatusDot tone="new" size={6} /> : null}
               </button>
@@ -151,8 +151,8 @@ function RundownRowStatus({ item }: { item: RundownItem }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 font-mono-broadcast text-[11px] tabular-nums",
-        item.updatedSinceVisit ? "text-[var(--brand-green)]" : "text-muted-foreground"
+        "inline-flex items-center gap-1.5 text-xs",
+        item.updatedSinceVisit ? "text-accent" : "text-muted-foreground"
       )}
     >
       {item.updatedSinceVisit ? <StatusDot tone="new" size={6} /> : null}
@@ -174,27 +174,27 @@ export function RundownColumn({
   onSetAllCollapsed: (collapsed: boolean) => void;
 }) {
   return (
-    <aside aria-label="Rundown" className="min-w-0 border-l border-border">
-      <div className={cn("sticky flex max-h-[calc(100dvh-var(--app-header-h,0px))] flex-col", STICKY_TOP)}>
+    <aside aria-label="Rundown" className={cn("sticky min-w-0 self-start overflow-clip rounded-xl bg-card", STICKY_TOP)}>
+      <div className="flex max-h-[calc(100dvh-var(--app-header-h,0px)-1rem)] flex-col">
         <PaneHeader
           label="Rundown"
           count={items.length}
           actions={items.length > 0 ? <ExpandAllToggle anyCollapsed={anyCollapsed} onSetAllCollapsed={onSetAllCollapsed} /> : null}
         />
         {items.length === 0 ? (
-          <p className="px-3 py-4 text-xs text-muted-foreground">Sections appear here as you add them.</p>
+          <p className="px-4 pb-4 text-[13px] text-muted-foreground">Sections appear here as you add them.</p>
         ) : (
-          <ol className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
+          <ol className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
             {items.map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
                   onClick={() => onJump(item.id)}
                   aria-label={itemLabel(item)}
-                  className="grid h-10 w-full grid-cols-[var(--tp-code-w,2ch)_minmax(0,1fr)_auto] items-center gap-2 px-3 text-left text-[13px] transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className="grid h-10 w-full grid-cols-[var(--tp-code-w,2ch)_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-2 text-left text-[13px] transition-colors hover:bg-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                   <span className="truncate font-mono-broadcast text-xs font-medium tabular-nums text-foreground">{item.code}</span>
-                  <span className="truncate text-[var(--ink-text)]">{item.beat ?? ""}</span>
+                  <span className="truncate text-subtle">{item.beat ?? ""}</span>
                   <RundownRowStatus item={item} />
                 </button>
               </li>

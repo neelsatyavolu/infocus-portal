@@ -22,7 +22,7 @@ const updatedFormat = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_
 /** Map for every producer; Political lean only for executive producers, the adviser and super admin. */
 function CoverageLayout({ active, children }: { active: "map" | "lean" | null; children: ReactNode }) {
   return (
-    <div className={active ? "route-enter grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6" : "route-enter"}>
+    <div className={active ? "route-enter grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]" : "route-enter"}>
       {active && (
         <HubTabs tabs={[
           { href: "/coverage", label: "Map", active: active === "map" },
@@ -39,8 +39,6 @@ async function LeanPage() {
   return (
     <CoverageLayout active="lean">
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow="Coverage"
         title="Political lean"
         description="How InFocus's political stories and commentaries lean, rated the way AllSides rates news outlets, with the quotes behind every score."
       />
@@ -65,8 +63,6 @@ export default async function CoveragePage({ searchParams }: { searchParams: Pro
   return (
     <CoverageLayout active={executive ? "map" : null}>
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow="Coverage"
         status={totals.gaps > 0 ? <StatusTag tone="warning">{totals.gaps} gaps</StatusTag> : null}
         title="What InFocus has covered"
         description={
@@ -95,7 +91,7 @@ export default async function CoveragePage({ searchParams }: { searchParams: Pro
       {stories.length ? (
         <CoverageMapView map={map} gapMonths={COVERAGE_GAP_MONTHS} />
       ) : (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <EmptyState
             size="page"
             icon={MapPinned}

@@ -35,7 +35,7 @@ function Choice({ id, value, options, onChange }: { id: string; value: string; o
   );
 }
 
-/** Checkbox lists: 3 across on wide screens, 32px rows from sm (phones keep the 40px tap target). */
+/** Checkbox lists: 3 across on wide screens, tighter rows from sm (phones keep the full tap target). */
 const CHECK_GRID = "grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3";
 const CHECK_ROW = "sm:min-h-8";
 
@@ -153,9 +153,9 @@ function CustomSkills({ answers, onChange }: Pick<Props, "answers" | "onChange">
       {list.length ? (
         <ul className="flex flex-wrap gap-2" aria-label="Your other skills">
           {list.map((skill) => (
-            <li key={skill} className="inline-flex h-8 items-center gap-1 rounded-md border border-border pl-3 pr-1 text-sm">
+            <li key={skill} className="inline-flex h-control-sm items-center gap-1 rounded-full bg-fill pl-3 pr-1 text-sm">
               {skill}
-              <IconButton label={`Remove ${skill}`} icon={X} size="sm" variant="ghost" className="h-6 w-6" onClick={() => onChange({ customSkills: list.filter((item) => item !== skill) })} />
+              <IconButton label={`Remove ${skill}`} icon={X} size="sm" variant="ghost" className="h-7 w-7 rounded-full" onClick={() => onChange({ customSkills: list.filter((item) => item !== skill) })} />
             </li>
           ))}
         </ul>

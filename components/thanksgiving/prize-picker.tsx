@@ -74,14 +74,14 @@ export function PrizePicker({
   }
 
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-[var(--ink-text)]">
+    <div className="max-w-xl space-y-4">
+      <p className="text-sm text-subtle">
         {forSelf
           ? `Your ${group} already turned in its Final Cut, so you get to give your ${days} to a group still working on theirs.`
           : `${chooser.name}'s group already turned in its Final Cut. Pick the group that gets the ${days} for them.`}
       </p>
       <Select value={rowId} onValueChange={setRowId}>
-        <SelectTrigger aria-label="Group to give the extension days to" className="h-11 md:h-9">
+        <SelectTrigger aria-label="Group to give the extension days to" className="h-field">
           <SelectValue placeholder={`Pick a ${group}`} />
         </SelectTrigger>
         <SelectContent>
@@ -93,11 +93,11 @@ export function PrizePicker({
           ))}
         </SelectContent>
       </Select>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button onClick={submit} disabled={!picked || busy} className="w-full sm:w-auto">
           {picked ? `Give ${prizeDays} ${unit} to ${picked.topic}` : `Give the ${unit}`}
         </Button>
-        <p className="text-xs text-muted-foreground">This can&apos;t be undone.</p>
+        <p className="text-[13px] text-muted-foreground">This can&apos;t be undone.</p>
       </div>
     </div>
   );

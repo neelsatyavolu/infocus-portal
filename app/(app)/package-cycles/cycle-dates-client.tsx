@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, CalendarClock, Check, Pencil, RefreshCcw } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Pencil, RefreshCcw } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Alert } from "@/components/kit/alert";
 import { ErrorState } from "@/components/kit/empty-state";
@@ -45,6 +45,7 @@ import { CycleEditor } from "./cycle-editor";
 import { CycleSchedule } from "./cycle-schedule";
 import { CycleWinners, hasWinners, releaseStateByCycle, useCycleWinners } from "./cycle-winners";
 import { SemesterStrip } from "./semester-strip";
+import { RevealValue } from "@/components/kit/motion";
 
 const CYCLES_CACHE_KEY = "package-cycles";
 const CLOSE_NOTE = "Dates close at 11:59 PM Pacific.";
@@ -83,8 +84,8 @@ function summaryLine(cycles: PackageCycle[], today: Date, soonest: Deadline | nu
     return (
       <>
         Next: {cycleFullLabel(soonest.cycleNumber)} {soonest.stage.short} ·{" "}
-        <span className="font-mono-broadcast text-[13px] tabular-nums">{formatDateShort(soonest.date, today)}</span> ·{" "}
-        <span className="font-mono-broadcast text-[13px] tabular-nums">{relativeDaysLabel(soonest.days)}</span>
+        {formatDateShort(soonest.date, today)} ·{" "}
+        {relativeDaysLabel(soonest.days)}
       </>
     );
   }
@@ -246,7 +247,7 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
     body = loading ? (
       <CycleScheduleSkeleton />
     ) : (
-      <div className="rounded-md border border-border bg-card">
+      <div className="rounded-xl bg-card">
         <ErrorState
           size="page"
           title="Couldn't load cycle dates"
@@ -265,7 +266,7 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
   function jumpLink(target: "semester-one" | "semester-two", label: string, below: boolean) {
     const Arrow = below ? ArrowDown : ArrowUp;
     return (
-      <a className="inline-flex min-h-10 items-center gap-2 text-sm text-brand-green hover:underline" href={`#${target}`}>
+      <a className="inline-flex min-h-11 items-center gap-2 text-sm text-accent hover:underline" href={`#${target}`}>
         {label} <Arrow className="size-4" aria-hidden />
       </a>
     );
@@ -313,13 +314,6 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
   return (
     <div className="route-enter min-w-0 space-y-6">
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow={
-          <>
-            <CalendarClock className="size-4" aria-hidden />
-            Package deadlines
-          </>
-        }
         status={
           editing || unsaved.length > 0 ? (
             <>
@@ -362,22 +356,25 @@ export default function CycleDatesClient({ initialData }: { initialData: Package
         }
       />
 
-      {schedule && pageError ? (
-        <Alert
-          tone="danger"
-          title="Couldn't refresh cycle dates."
-          action={
-            <Button type="button" variant="outline" size="sm" onClick={() => void refresh()} disabled={refreshing}>
-              Try again
-            </Button>
-          }
-        >
-          {pageError}
-        </Alert>
-      ) : null}
+      <RevealValue value={schedule && pageError}>
+        {(message) => (
+          <Alert
+            tone="danger"
+            title="Couldn't refresh cycle dates."
+            action={
+              <Button type="button" variant="outline" size="sm" onClick={() => void refresh()} disabled={refreshing}>
+                Try again
+              </Button>
+            }
+          >
+            {message}
+          </Alert>
+        )}
+      </RevealValue>
 
       <CycleDatesColumns
-        strip={stripShown ? <SemesterStrip savedCounts={cycleCounts} onSaved={handleCountSaved} /> : null}
+        strip={<RevealValue value={stripShown} className="pb-4">{() => <SemesterStrip savedCounts={cycleCounts} onSaved={handleCountSaved} />}</RevealValue>}
+        stripShown={stripShown}
         dates={
           <div className="space-y-8">
             {semesterTwoStarted ? (

@@ -30,31 +30,31 @@ export function LeanMeter({ bucket, label }: { bucket: LeanBucket; label: string
       aria-label={rated ? `${label}: ${bucket.label}, ${formatLean(bucket.score!)} on a scale from −6 (left) to +6 (right), likely between ${formatLean(bucket.low!)} and ${formatLean(bucket.high!)}.` : `${label}: not rated.`}
     >
       <div className="relative h-7">
-        <div className="absolute inset-x-0 top-2 flex h-3 overflow-hidden rounded-sm">
+        <div className="absolute inset-x-0 top-2 flex h-3 overflow-hidden rounded-full">
           {BANDS.map((band, index) => (
             <span
               key={band.label}
               style={{ width: `${((band.to - band.from) / 12) * 100}%` }}
-              className={cn("h-full", index === 2 ? "bg-[var(--ink-4)]" : index % 2 ? "bg-[var(--ink-3)]" : "bg-[var(--ink-2)]", index > 0 && "border-l border-border")}
+              className={cn("h-full", index === 2 ? "bg-selected" : "bg-well", index > 0 && "border-l border-border")}
             />
           ))}
         </div>
         {rated ? (
           <>
             <span
-              className="absolute top-3 h-1 rounded-full bg-[var(--brand-green)]/45"
+              className="absolute top-3 h-1 rounded-full bg-accent/45"
               style={{ left: position(bucket.low!), width: `calc(${position(bucket.high!)} - ${position(bucket.low!)})` }}
             />
             <span
-              className="absolute top-0.5 h-6 w-1.5 -translate-x-1/2 rounded-full bg-[var(--brand-green)] outline outline-2 outline-[var(--card)]"
+              className="absolute top-0.5 h-6 w-1.5 -translate-x-1/2 rounded-full bg-accent outline outline-2 outline-[var(--card)]"
               style={{ left: position(bucket.score!) }}
             />
           </>
         ) : null}
       </div>
-      <div aria-hidden className="mt-1 flex text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+      <div aria-hidden className="mt-1 flex text-xs text-muted-foreground">
         {BANDS.map((band) => (
-          <span key={band.label} style={{ width: `${((band.to - band.from) / 12) * 100}%` }} className="truncate text-center">
+          <span key={band.label} style={{ width: `${((band.to - band.from) / 12) * 100}%` }} className="text-center leading-tight">
             {band.label}
           </span>
         ))}
@@ -77,14 +77,14 @@ function LeanSpread({ bucket }: { bucket: LeanBucket }) {
       <div aria-hidden className="flex h-8 items-end gap-px">
         {bucket.spread.map((count, index) => (
           <span key={index} className="flex h-full flex-1 flex-col justify-end" title={`${formatLean(index - 6)}: ${count}`}>
-            {count ? <span className="block rounded-t-sm bg-[var(--brand-green)]/55" style={{ height: `${(count / most) * 100}%` }} /> : null}
+            {count ? <span className="block rounded-t-sm bg-accent/55" style={{ height: `${(count / most) * 100}%` }} /> : null}
           </span>
         ))}
       </div>
-      <p className="mt-1.5 text-[13px] text-[var(--ink-text)]">
-        <span className="font-mono tabular-nums text-foreground">{left}</span> lean left ·{" "}
-        <span className="font-mono tabular-nums text-foreground">{center}</span> center ·{" "}
-        <span className="font-mono tabular-nums text-foreground">{right}</span> lean right
+      <p className="mt-1.5 text-[13px] text-subtle">
+        <span className="text-foreground">{left}</span> lean left ·{" "}
+        <span className="text-foreground">{center}</span> center ·{" "}
+        <span className="text-foreground">{right}</span> lean right
       </p>
     </div>
   );
@@ -95,15 +95,15 @@ const CONFIDENCE_LABEL = { low: "Low confidence", medium: "Medium confidence", n
 /** News or Commentary: the label, the number, the confidence and how many stories it rests on. */
 export function LeanScore({ title, bucket, note }: { title: string; bucket: LeanBucket; note: string }) {
   return (
-    <section aria-label={title} className="min-w-0 space-y-3 rounded-md border border-border bg-card p-4 md:p-5">
+    <section aria-label={title} className="min-w-0 space-y-3 rounded-xl bg-card p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+        <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
         <StatusTag tone={bucket.confidence === "medium" ? "success" : "neutral"}>{CONFIDENCE_LABEL[bucket.confidence]}</StatusTag>
       </div>
       {bucket.score !== null ? (
         <p className="flex items-baseline gap-3">
-          <span className="text-3xl font-semibold tracking-[-0.02em] text-foreground">{bucket.label}</span>
-          <span className="font-mono text-lg tabular-nums text-[var(--ink-text)]">{formatLean(bucket.score)}</span>
+          <span className="text-[26px] font-semibold tracking-[-0.02em] text-foreground">{bucket.label}</span>
+          <span className="text-lg text-subtle">{formatLean(bucket.score)}</span>
         </p>
       ) : (
         <p className="text-lg font-semibold text-foreground">Not enough political coverage to rate</p>

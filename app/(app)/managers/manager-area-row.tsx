@@ -54,7 +54,7 @@ export function ManagerAreaColumns() {
   return (
     <div
       aria-hidden
-      className={cn(fieldLabelClass, "hidden h-10 items-center gap-x-4 border-b border-border px-4 @4xl:grid", AREA_COLUMNS)}
+      className={cn(fieldLabelClass, "hidden h-11 items-center gap-x-4 border-b border-border px-6 text-muted-foreground @4xl:grid", AREA_COLUMNS)}
     >
       {/* An empty cell over the icons, so "Area" sits over the area names. */}
       <span />
@@ -76,18 +76,18 @@ export function ManagerAreaRow({ area, people, yours }: { area: ManagerArea; peo
   return (
     <li
       className={cn(
-        "group relative grid grid-cols-[2.5rem_minmax(0,1fr)_1rem] items-start gap-x-4 gap-y-3 px-4 py-4 @4xl:items-center @4xl:py-5",
+        "group relative grid grid-cols-[2.5rem_minmax(0,1fr)_1rem] items-start gap-x-4 gap-y-3 px-4 py-5 @4xl:px-6",
         AREA_COLUMNS,
-        area.canOpen && "transition-colors hover:bg-[var(--ink-3)]"
+        area.canOpen && "transition-colors hover:bg-well"
       )}
     >
       <IconTile icon={ICONS[area.id]} tone={area.canOpen ? "brand" : "neutral"} />
 
       <div className="min-w-0">
         <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
-          <p className={cn(fieldLabelClass, area.canOpen && "text-[var(--brand-green)]")}>{area.title}</p>
+          <p className={cn(fieldLabelClass, "text-muted-foreground")}>{area.title}</p>
           {yours ? (
-            <StatusTag tone="success" size="sm">
+            <StatusTag tone="neutral" size="sm">
               Your role
             </StatusTag>
           ) : null}
@@ -97,11 +97,11 @@ export function ManagerAreaRow({ area, people, yours }: { area: ManagerArea; peo
             </StatusTag>
           )}
         </div>
-        <h3 className="mt-1 text-lg font-semibold leading-snug tracking-tight text-foreground">
+        <h3 className="mt-0.5 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
           {area.canOpen ? (
             <Link
               href={area.href as never}
-              className="outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-[var(--brand-green)]"
+              className="outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
             >
               {area.tool}
             </Link>
@@ -109,27 +109,27 @@ export function ManagerAreaRow({ area, people, yours }: { area: ManagerArea; peo
             area.tool
           )}
         </h3>
-        <p className="mt-1 text-sm leading-relaxed text-[var(--ink-text)]">{area.description}</p>
+        <p className="mt-1 text-sm leading-relaxed text-subtle">{area.description}</p>
       </div>
 
       {/* Phone: the full row width, each label over its value. Tablet: under the area text, labels
           beside values. Wide: the Managers and Access columns. */}
       <dl className="col-span-3 col-start-1 grid gap-y-3 text-sm leading-relaxed @md:col-span-2 @md:col-start-2 @md:gap-y-2 @4xl:col-span-2 @4xl:col-start-3 @4xl:row-start-1 @4xl:grid-cols-subgrid">
         <div className={PAIR}>
-          <dt className={cn(fieldLabelClass, "@4xl:sr-only")}>Managers</dt>
+          <dt className={cn(fieldLabelClass, "text-muted-foreground @4xl:sr-only")}>Managers</dt>
           <dd className="min-w-0 break-words">
             <Names people={people} />
           </dd>
         </div>
         <div className={PAIR}>
-          <dt className={cn(fieldLabelClass, "@4xl:sr-only")}>Access</dt>
-          <dd className="min-w-0 text-[var(--ink-text)]">{access}</dd>
+          <dt className={cn(fieldLabelClass, "text-muted-foreground @4xl:sr-only")}>Access</dt>
+          <dd className="min-w-0 text-subtle">{access}</dd>
         </div>
       </dl>
 
-      <span aria-hidden className="col-start-3 row-start-1 flex h-10 items-center justify-end @4xl:col-start-5 @4xl:h-auto">
+      <span aria-hidden className="col-start-3 row-start-1 flex h-10 items-center justify-end @4xl:col-start-5">
         {area.canOpen ? (
-          <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+          <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform duration-[420ms] ease-spring group-hover:translate-x-0.5 group-hover:text-foreground" />
         ) : null}
       </span>
     </li>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useListHotkeys } from "@/components/kit/hotkeys";
+import { SPRING_MS } from "@/components/kit/motion";
 import { readRemembered, writeRemembered } from "@/components/kit/remembered-state";
 import { neighborIds } from "@/src/lib/keyboard-nav";
 import {
@@ -66,6 +67,12 @@ function useStoredChoice<T>(key: string, initial: T, validate: (value: unknown) 
   return [state.value, remember] as const;
 }
 
+/** For `onCloseAutoFocus`: a decision already moved focus to a row, so the closing dialog leaves it there. */
+export function keepMovedFocus(event: Event) {
+  const active = document.activeElement;
+  if (active && active !== document.body && !(event.target as Node).contains(active)) event.preventDefault();
+}
+
 /**
  * Queue state for the list: the status filter (Needs you first, else the remembered chip),
  * denied requests folded away in All, one open row at a time (auto-opened when it waits on you
@@ -78,6 +85,8 @@ export function useRequestQueue(views: RequestView[] | null) {
 
   const [remembered, setRemembered] = useStoredChoice<FilterValue | null>(FILTER_KEY, null, isFilterOrNull);
   const [picked, setPicked] = useState<FilterValue | null>(null);
+  // Counts the viewer's own filter changes: those swap the list at once, everything else moves.
+  const [pickCount, setPickCount] = useState(0);
   const filter: FilterValue = picked ?? defaultFilter(counts, remembered);
   const matching = useMemo(() => list.filter((view) => matchesFilter(view, filter)), [list, filter]);
 
@@ -94,6 +103,7 @@ export function useRequestQueue(views: RequestView[] | null) {
   const setFilter = useCallback(
     (value: FilterValue) => {
       setPicked(value);
+      setPickCount((count) => count + 1);
       setRemembered(value);
       setOpenChoice(undefined);
     },
@@ -124,14 +134,27 @@ export function useRequestQueue(views: RequestView[] | null) {
       setDeniedOpen(true);
       return;
     }
-    const timer = window.setTimeout(() => {
+    let settle: number | undefined;
+    let timer: number | undefined;
+    const focusRow = () => {
       const element = buttons.current.get(id);
       if (!element) return;
+      // A row that just arrived can't take focus until it starts to unfold.
+      if (element.closest("[inert]")) {
+        timer = window.setTimeout(focusRow, 16);
+        return;
+      }
       focusTarget.current = null;
       element.focus({ preventScroll: true });
       element.scrollIntoView({ block: "nearest" });
-    }, 0);
-    return () => window.clearTimeout(timer);
+      // The row that folded shut above it moves this one, so check again once both are still.
+      settle = window.setTimeout(() => element.scrollIntoView({ block: "nearest" }), SPRING_MS + 40);
+    };
+    timer = window.setTimeout(focusRow, 0);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(settle);
+    };
   }, [openId, visible, matching, list, filter, denied, deniedOpen]);
 
   /**
@@ -195,6 +218,7 @@ export function useRequestQueue(views: RequestView[] | null) {
     counts,
     filter,
     setFilter,
+    pickCount,
     /** Every row the filter matches, folded or not. */
     matchingCount: matching.length,
     /** Rows above the Denied fold (all matching rows outside All). */

@@ -11,8 +11,7 @@ function earnedOf({ earned, possible }: { earned: number; possible: number }) {
 
 /**
  * The student's estimated grade: the letter beside the percentage and semester, then the three
- * parts as link rows pinned to the bottom (so they end on the same line as My package's number
- * strip beside it). The header is one title row, like every Home panel, so bodies in a grid row
+ * parts as link rows that share the rest of the height (so they end with My package's facts beside it). The header is one title row, like every Home panel, so bodies in a grid row
  * start on one line. `snapshot` is null when the grade couldn't be loaded.
  */
 export function GradePanel({ snapshot, className }: { snapshot: StudentDashboardSnapshot | null; className?: string }) {
@@ -31,7 +30,7 @@ export function GradePanel({ snapshot, className }: { snapshot: StudentDashboard
             <span
               className={
                 snapshot.letter
-                  ? "text-4xl font-semibold leading-none tracking-tight text-[var(--brand-green)]"
+                  ? "text-4xl font-semibold leading-none tracking-tight text-foreground"
                   : "text-4xl font-semibold leading-none tracking-tight text-muted-foreground"
               }
             >
@@ -44,7 +43,7 @@ export function GradePanel({ snapshot, className }: { snapshot: StudentDashboard
           </p>
           <ValueRows
             aria-label="Grade parts"
-            className="mt-auto"
+            className="flex flex-1 flex-col *:flex *:flex-1 *:flex-col *:justify-center"
             rows={[
               { key: "packages", label: `Packages · ${weightLabel(snapshot.weights.packages)}`, value: earnedOf(snapshot.packages), href: "/grades" },
               { key: "participation", label: `Participation · ${weightLabel(snapshot.weights.participation)}`, value: earnedOf(snapshot.participation), href: "/grades" },

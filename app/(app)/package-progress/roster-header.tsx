@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Eye, ListChecks } from "lucide-react";
+import { ArrowUpRight, Eye } from "lucide-react";
 import { cycleLabel } from "@/components/kit/format";
 import { SaveState, StatusTag, type SaveStateValue } from "@/components/kit/status-tag";
 import { PageHeader } from "@/components/page-header";
@@ -17,7 +17,7 @@ const CYCLE_STATUS_TAG: Record<CycleStatus, { label: string; tone: "success" | "
 };
 
 /**
- * The header plate. Eyebrow "Roster · Cycle 03" with the cycle's Active / Planned / Closed tag
+ * The page header. Eyebrow "Cycle 3", then the cycle's Active / Planned / Closed tag
  * and the save state (or View only). While editing, the save tag always shows, so editors can see
  * that changes save automatically before their first edit. The line of context is the cycle's
  * focus (or the default line when it has none) and the cycle's span ("Sep 2 – Oct 3"), one line
@@ -47,8 +47,7 @@ export function RosterHeader({
   const about = cycle?.focus?.trim() || DEFAULT_DESCRIPTION;
   return (
     <PageHeader
-      className="items-center py-6 md:px-8"
-      eyebrow={<><ListChecks className="size-4" aria-hidden />{cycle ? cycleLabel(cycle.cycleNumber) : "Roster"}</>}
+      eyebrow={cycle ? cycleLabel(cycle.cycleNumber) : undefined}
       status={
         <>
           {status ? (

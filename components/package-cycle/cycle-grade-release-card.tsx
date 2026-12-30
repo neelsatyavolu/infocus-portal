@@ -19,7 +19,7 @@ function formatDay(value: string | null) {
 /**
  * The shared cycle grade note (same for every producer) and Publish grades. Publish is the
  * page's primary action only when `publishPrimary` (every member has an official grade). Once
- * published, the PUBLISHED tag and the footer line say so; the Publish button goes away (it can't
+ * published, the Published tag and the footer line say so; the Publish button goes away (it can't
  * be undone here, and status is never a disabled button).
  */
 export function CycleGradeReleaseCard({
@@ -66,12 +66,12 @@ export function CycleGradeReleaseCard({
               ? publishedDay
                 ? `Visible on Grades since ${publishedDay}.`
                 : "Visible on the student Grades tab."
-              : "Students cannot see this cycle grade until you publish."}
-          </span>
-          <div className="flex flex-wrap items-center gap-2 *:h-9">
-            <span className="inline-flex items-center font-mono-broadcast text-xs tabular-nums">
-              {draft.length}/{MAX_CYCLE_GRADE_FEEDBACK}
+              : "Students cannot see this cycle grade until you publish."}{" "}
+            <span className="whitespace-nowrap tabular-nums">
+              {draft.length}/{MAX_CYCLE_GRADE_FEEDBACK} characters
             </span>
+          </span>
+          <div className="flex flex-wrap items-center gap-2 *:h-control">
             <Button type="button" variant="outline" disabled={busy || !dirty} onClick={() => onSave(draft)}>
               {saving ? <Spinner /> : null}
               Save feedback

@@ -31,12 +31,12 @@ function Steps() {
     <>Choose that file below.</>
   ];
   return (
-    <ol className="space-y-2 text-sm text-[var(--ink-text)]">
+    <ol className="space-y-2 text-sm text-subtle">
       {steps.map((step, index) => (
         <li key={index} className="flex items-start gap-3">
           <span
             aria-hidden
-            className="grid h-5 w-5 shrink-0 place-items-center rounded-sm bg-[var(--ink-3)] text-[11px] tabular-nums text-foreground"
+            className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-fill text-xs font-medium text-foreground"
           >
             {index + 1}
           </span>
@@ -201,7 +201,7 @@ export function VaultImportDialog({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={busy === "parse"}
-              className="flex w-full flex-col items-center gap-2 rounded-md border border-dashed border-input px-4 py-10 text-sm text-muted-foreground transition-colors hover:border-[var(--brand-green)]/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              className="flex w-full flex-col items-center gap-2 rounded-lg border border-dashed border-input px-4 py-10 text-sm text-muted-foreground transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
             >
               {busy === "parse" ? <Spinner label="Reading the file" /> : <FileUp className="h-6 w-6" aria-hidden />}
               Choose a .1pux or .csv export
@@ -221,23 +221,23 @@ export function VaultImportDialog({
                 {allVisibleSelected ? "Select none" : "Select all"}
               </Button>
               <span aria-live="polite" className="flex items-center whitespace-nowrap text-sm text-muted-foreground">
-                <span className="font-mono-broadcast tabular-nums text-foreground">{selected.size}</span>
+                <span className="text-foreground">{selected.size}</span>
                 &nbsp;of&nbsp;
-                <span className="font-mono-broadcast tabular-nums text-foreground">{candidates.length}</span>
+                <span className="text-foreground">{candidates.length}</span>
                 &nbsp;selected
               </span>
             </ActionBar>
 
-            <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto rounded-md border border-border">
+            <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto rounded-lg bg-well">
               {visible.map((item) => {
                 const duplicate = existingKeys.has(duplicateKey(item.name, item.username));
                 return (
                   <li key={item.key}>
-                    <label className="grid cursor-pointer grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 transition-colors hover:bg-[var(--ink-3)]">
+                    <label className="grid cursor-pointer grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 transition-colors hover:bg-well">
                       <Checkbox checked={selected.has(item.key)} onCheckedChange={() => toggle(item.key)} />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold text-foreground">{item.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">
+                        <span className="block truncate text-[13px] text-muted-foreground">
                           {[item.username, item.url, item.folder].filter(Boolean).join(" · ") || "No username"}
                         </span>
                       </span>

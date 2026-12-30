@@ -129,7 +129,7 @@ function stop(event: SyntheticEvent) {
   event.stopPropagation();
 }
 
-/** The row's ⋯ button and its menu (40px in card mode, 32px in table mode). */
+/** The row's ⋯ button and its menu (44px in card mode, 32px in table mode). */
 export function RowMenu({
   topic,
   open,
@@ -151,7 +151,7 @@ export function RowMenu({
         open={open}
         onOpenChange={onOpenChange}
         disabled={disabled}
-        className="h-10 text-muted-foreground @4xl:h-8"
+        className="h-11 text-muted-foreground @4xl:h-8"
       />
     </div>
   );

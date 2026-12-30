@@ -4,16 +4,15 @@ import { cn } from "@/src/lib/utils";
 
 function FeedDaySkeleton({ rows }: { rows: number }) {
   return (
-    <div className="space-y-2">
-      <div className="flex h-6 items-center gap-2">
+    <div className="space-y-3">
+      <div className="flex h-7 items-center justify-between gap-2">
         <Skeleton className="h-3 w-40" />
-        <span className="h-px flex-1 bg-border" />
         <Skeleton className="h-3 w-12" />
       </div>
-      <div className="divide-y divide-border rounded-md border border-border bg-card">
+      <div className="divide-y divide-border rounded-xl bg-card">
         {Array.from({ length: rows }, (_, index) => (
           <div key={index} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 p-4 sm:grid-cols-[2.25rem_minmax(0,1fr)] md:p-5">
-            <Skeleton className="h-8 w-8 rounded-full sm:h-9 sm:w-9" />
+            <Skeleton className="h-8 w-8 rounded-full sm:h-control sm:w-control" />
             <div className="min-w-0 space-y-3 pt-2">
               <div className="flex items-center gap-3">
                 <Skeleton className="h-3.5 w-32" />
@@ -49,7 +48,7 @@ export function SubmittedChipsSkeleton() {
   return (
     <div aria-hidden className="flex gap-2">
       {["w-12", "w-24", "w-28", "w-24"].map((width, index) => (
-        <Skeleton key={index} className={cn("h-10 rounded-md md:h-9", width)} />
+        <Skeleton key={index} className={cn("h-control rounded-md", width)} />
       ))}
     </div>
   );
@@ -63,9 +62,9 @@ function SubmittedToolbarSkeleton() {
         <SubmittedChipsSkeleton />
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <Skeleton className="h-9 w-36 rounded-md max-md:hidden" />
-        <Skeleton className="h-10 w-10 rounded-md md:h-9 md:w-9" />
-        <Skeleton className="h-10 w-10 rounded-md md:hidden" />
+        <Skeleton className="h-control w-36 rounded-md max-md:hidden" />
+        <Skeleton className="h-control w-control rounded-md" />
+        <Skeleton className="h-control w-control rounded-md md:hidden" />
       </div>
     </div>
   );
@@ -82,12 +81,12 @@ export function SubmittedSectionsSkeleton() {
               <Skeleton className="h-5 w-32" />
               <Skeleton className="h-3.5 w-5" />
             </div>
-            <Skeleton className="h-10 w-24 rounded-md md:h-8" />
+            <Skeleton className="h-control-sm w-24 rounded-md" />
           </div>
           <div className="@container">
             <div className="grid gap-3 @3xl:grid-cols-2">
               {Array.from({ length: cards }, (_, index) => (
-                <div key={index} className="flex min-h-48 flex-col rounded-md border border-border bg-card">
+                <div key={index} className="flex min-h-48 flex-col rounded-xl bg-card">
                   <div className="flex-1 space-y-3 p-4 md:p-5">
                     <div className="flex gap-2">
                       <Skeleton className="h-5 w-24" />
@@ -97,7 +96,7 @@ export function SubmittedSectionsSkeleton() {
                   </div>
                   <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 md:px-5">
                     <Skeleton className="h-3.5 w-40" />
-                    <Skeleton className="h-10 w-16 rounded-md md:h-8" />
+                    <Skeleton className="h-control-sm w-16 rounded-md" />
                   </div>
                 </div>
               ))}
@@ -124,23 +123,23 @@ export function SubmittedPageSkeleton() {
 export function PaEditorSkeleton() {
   return (
     <div aria-hidden className={HUB_RAIL_GRID}>
-      <div className="rounded-md border border-border bg-card">
-        <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border px-4 md:px-5">
+      <div className="rounded-xl bg-card">
+        <div className="flex min-h-14 items-center justify-between gap-3 px-4 pt-2 md:px-6">
           <div className="flex items-center gap-2">
             <Skeleton className="h-4 w-16" />
             <Skeleton className="h-5 w-24" />
           </div>
           <div className="flex items-center gap-2">
-            <Skeleton className="h-10 w-28 rounded-md md:h-8" />
-            <Skeleton className="h-10 w-10 rounded-md md:h-8 md:w-8" />
+            <Skeleton className="h-control-sm w-28 rounded-md" />
+            <Skeleton className="h-control-sm w-control-sm rounded-md" />
           </div>
         </div>
-        <div className="space-y-4 p-4 md:p-5">
+        <div className="space-y-4 p-4 pt-1 md:px-6 md:pb-6">
           <Skeleton className="h-3.5 w-[28rem] max-w-full" />
           <SkeletonText lines={12} />
         </div>
       </div>
-      <div className="space-y-5 max-xl:hidden">
+      <div className="space-y-4 max-xl:hidden">
         <PanelSkeleton rows={2} />
         <PanelSkeleton rows={3} />
       </div>

@@ -1,0 +1,17 @@
+/* The panel opens out of the ✱ launcher and closes back into it: a clip, so its text never stretches.
+   The end inset of the card is negative so its shadow isn't cut. */
+.assistant-motion {
+  --launcher: 2.75rem;
+  --from: inset(calc(100% - var(--launcher)) 0px 0px calc(100% - var(--launcher)) round 1.5rem);
+  --to: inset(-5rem -5rem -5rem -5rem round 5rem);
+}
+.assistant-motion[data-sheet="true"] {
+  --edge: 1.25rem;
+  --lift: calc(var(--phone-tabbar-h, 0px) + max(1.25rem, env(safe-area-inset-bottom)));
+  --from: inset(calc(100% - var(--launcher) - var(--lift)) var(--edge) var(--lift) calc(100% - var(--launcher) - var(--edge)) round 1.5rem);
+  --to: inset(0px 0px 0px 0px round 0px);
+}
+.assistant-motion[data-state="open"] { animation: assistant-open var(--dur-spring) var(--settle); }
+.assistant-motion[data-state="closed"] { animation: assistant-close 200ms var(--ease-in-out) forwards; }
+@keyframes assistant-open { from { clip-path: var(--from); } to { clip-path: var(--to); } }
+@keyframes assistant-close { from { clip-path: var(--to); } 60% { opacity: 1; } to { clip-path: var(--from); opacity: 0; } }

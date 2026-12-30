@@ -4,11 +4,11 @@ import type { StatusToneInput } from "@/components/kit/tone";
 import type { MeetingNotesStatusValue, MeetingSummary } from "@/src/lib/meetings/types";
 
 /**
- * Status tags for meetings (Meetings tab rows, the notes page, the call's info dialog).
+ * States for meetings (Meetings tab rows, the notes page, the call's info dialog).
  * The rows themselves live in now-panel, upcoming-panel and past-panel.
  */
 
-/** Tag text for restricted meetings; null for meetings every producer can join. */
+/** State text for restricted meetings; null for meetings every producer can join. */
 export function accessTagLabel(meeting: Pick<MeetingSummary, "access" | "inviteeCount">) {
   if (meeting.access === "EXECS_ONLY") return "Execs only";
   if (meeting.access === "INVITE_ONLY") {
@@ -50,7 +50,7 @@ export function NotesTag({ status, size = "md" }: { status: MeetingNotesStatusVa
   ) : null;
 }
 
-/** The LIVE tag: an Ink tag with the one Record Red dot. */
+/** Live: the one Record Red dot and the word. */
 export function LiveTag({ size = "md" }: { size?: "sm" | "md" }) {
   return (
     <StatusTag tone="live" size={size}>

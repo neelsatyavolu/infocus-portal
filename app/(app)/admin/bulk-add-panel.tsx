@@ -113,21 +113,21 @@ export function BulkAddPanel({
             autoFocus
             aria-label="People to add"
             placeholder={"One person per line:\nAbby Example\notto@example.edu\nSage Test <sage@example.edu>"}
-            className="font-mono text-[13px]"
+            className="text-sm"
           />
-          <p className="text-[12px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             {directoryConnected
               ? "Names are matched in the school directory. Rows copied from a spreadsheet work too."
               : "Each line needs an email until the school directory is connected. Rows copied from a spreadsheet work too."}
           </p>
         </div>
       ) : (
-        <ul className="max-h-[50vh] divide-y divide-border overflow-y-auto rounded-md border border-border">
+        <ul className="max-h-[50vh] divide-y divide-border overflow-y-auto rounded-lg bg-well">
           {rows.map((row) => (
-            <li key={row.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto_auto] items-center gap-2 px-2 py-1.5">
-              <Input value={row.name} onChange={(event) => updateRow(row.key, { name: event.target.value })} aria-label="Name" className="h-8" />
+            <li key={row.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_6rem_auto]">
+              <Input value={row.name} onChange={(event) => updateRow(row.key, { name: event.target.value })} aria-label="Name" className="h-control-sm max-sm:col-span-2" />
               {row.status === "pick" || (row.options.length > 1 && row.status === "ready") ? (
-                <NativeSelect value={row.email} onChange={(event) => pickOption(row.key, event.target.value)} aria-label="Which account" className="h-8">
+                <NativeSelect value={row.email} onChange={(event) => pickOption(row.key, event.target.value)} aria-label="Which account" className="h-control-sm" wrapperClassName="max-sm:col-span-2">
                   <option value="">Pick the right account…</option>
                   {row.options.map((option) => (
                     <option key={option.email} value={option.email}>
@@ -141,7 +141,7 @@ export function BulkAddPanel({
                   onChange={(event) => updateRow(row.key, { email: event.target.value })}
                   placeholder="name@pausd.us"
                   aria-label="Email"
-                  className="h-8 font-mono text-[12px]"
+                  className="h-control-sm max-sm:col-span-2"
                 />
               )}
               <StatusTag tone={STATUS_TONE[row.status]} size="sm">
@@ -166,9 +166,9 @@ export function BulkAddPanel({
         </Checkbox>
       ) : null}
       {error ? <InlineError>{error}</InlineError> : null}
-      <DialogFooter className="gap-2 sm:items-center">
+      <DialogFooter className="sm:items-center">
         {rows ? (
-          <p className="mr-auto font-mono text-[12px] text-muted-foreground">
+          <p className="mr-auto text-[13px] text-muted-foreground">
             {readyCount} ready{waitingCount > 0 ? ` · ${waitingCount} need an email` : ""}
           </p>
         ) : null}

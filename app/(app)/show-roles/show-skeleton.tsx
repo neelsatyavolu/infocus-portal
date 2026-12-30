@@ -1,91 +1,50 @@
 import type { ReactNode } from "react";
 import { LoadingRegion, PageHeaderSkeleton, Skeleton } from "@/components/kit/skeleton";
-import { cn } from "@/src/lib/utils";
 
-/**
- * A flush panel: header row (title, optional tag, optional h-10 action of `action` width) over a
- * rule, then the body.
- */
-function PanelBlock({
-  tag = true,
-  action,
-  children
-}: {
-  tag?: boolean;
-  action?: string;
-  children: ReactNode;
-}) {
+/** A card's header row (title, optional state and action) over its body. */
+function PanelBlock({ tag = true, action = false, children }: { tag?: boolean; action?: boolean; children: ReactNode }) {
   return (
-    <div aria-hidden className="min-w-0">
-      <div className="mb-3 flex min-h-10 items-center gap-2">
-        <Skeleton className="h-6 w-24" />
-        {tag ? <Skeleton className="h-5 w-16" /> : null}
-        {action ? <Skeleton className={cn("ml-auto h-10 rounded-md", action)} /> : null}
+    <div aria-hidden className="min-w-0 rounded-xl bg-card px-4 pb-2 pt-4 md:px-6 md:pt-5">
+      <div className="flex min-h-8 items-center gap-3 pb-2">
+        <Skeleton className="h-5 w-28" />
+        {tag ? <Skeleton className="h-4 w-20" /> : null}
+        {action ? <Skeleton className="ml-auto h-control-sm w-28" /> : null}
       </div>
-      <div className="@container border border-border bg-card">{children}</div>
+      {children}
     </div>
   );
 }
 
-/** Cast: Show manager (label row, picker, rotation line) and Anchors (label row, two pickers). */
+function RowsBlock({ rows }: { rows: number }) {
+  return (
+    <PanelBlock action>
+      <div className="divide-y divide-border">
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index} className="flex min-h-[60px] items-center gap-4">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="ml-auto h-4 w-16" />
+          </div>
+        ))}
+      </div>
+    </PanelBlock>
+  );
+}
+
+/** Cast: Show manager (label row, picker) and Anchors (label row, two pickers). */
 function CastBlock() {
   return (
     <PanelBlock tag={false}>
-      <div className="space-y-3 px-4 py-4 md:px-5">
-        <div className="flex min-h-8 items-center gap-2">
-          <Skeleton className="h-3 w-28" />
-          <Skeleton className="h-5 w-16" />
-        </div>
-        <div className="space-y-2">
-          <Skeleton className="h-10 w-full rounded-md" />
-          <Skeleton className="h-3 w-40" />
-        </div>
-      </div>
-      <div className="@container space-y-3 border-t border-border px-4 py-4 md:px-5">
-        <div className="flex min-h-8 items-center gap-2">
-          <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-5 w-28" />
-          <Skeleton className="ml-auto h-8 w-24 rounded-md" />
-        </div>
-        <div className="grid gap-3 @lg:grid-cols-2">
-          {[0, 1].map((index) => (
-            <Skeleton key={index} className="h-10 w-full rounded-md" />
-          ))}
-        </div>
-      </div>
-    </PanelBlock>
-  );
-}
-
-/** Show roles: one 64px row per crew role. */
-function RolesBlock() {
-  return (
-    <PanelBlock action="w-32">
       <div className="divide-y divide-border">
-        {Array.from({ length: 5 }, (_, index) => (
-          <div key={index} className="flex min-h-16 items-center gap-3 px-4 md:px-5">
-            <Skeleton className="h-3 w-28" />
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="ml-auto h-5 w-20" />
-          </div>
-        ))}
-      </div>
-    </PanelBlock>
-  );
-}
-
-/** Packages: the show's two 80px rows. */
-function PackagesBlock() {
-  return (
-    <PanelBlock action="w-32">
-      <div className="divide-y divide-border">
-        {[0, 1].map((index) => (
-          <div key={index} className="flex min-h-20 items-center gap-3 bg-card px-4 md:px-5">
-            <Skeleton className="h-3 w-5" />
-            <div className="flex-1 space-y-1.5">
-              <Skeleton className="h-4 w-1/2" />
-              <Skeleton className="h-3 w-1/3" />
+        {[1, 2].map((pickers) => (
+          <div key={pickers} className="space-y-3 py-4 md:py-5">
+            <div className="flex min-h-8 items-center justify-between">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-control-sm w-24" />
             </div>
+            {Array.from({ length: pickers }, (_, index) => (
+              <Skeleton key={index} className="h-field w-full" />
+            ))}
           </div>
         ))}
       </div>
@@ -93,20 +52,33 @@ function PackagesBlock() {
   );
 }
 
-/** The overview's shape while it loads (header, show strip, the three panels), so nothing jumps. */
+/** ShowDateStrip's cells. */
+export function StripSkeleton() {
+  return (
+    <div aria-hidden className="grid auto-cols-[minmax(8.25rem,1fr)] grid-flow-col gap-0.5 overflow-hidden rounded-xl bg-card p-1.5">
+      {Array.from({ length: 8 }, (_, index) => (
+        <div key={index} className="h-20 space-y-2.5 px-2.5 py-3">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-3 w-16" />
+          <Skeleton className="h-3 w-20" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The overview's shape while it loads (header, show strip, the cards), so nothing jumps. */
 export function ShowSkeleton() {
   return (
-    <LoadingRegion label="Loading the show" className="@container">
-      <PageHeaderSkeleton actions={2} className="py-6 md:px-8" />
-      <div aria-hidden className="grid auto-cols-[minmax(8rem,1fr)] grid-flow-col gap-px overflow-hidden">
-        {Array.from({ length: 8 }, (_, index) => (
-          <Skeleton key={index} className="h-20 rounded-none" />
-        ))}
+    <LoadingRegion label="Loading the show" className="@container space-y-6">
+      <div className="space-y-5">
+        <PageHeaderSkeleton actions={2} />
+        <StripSkeleton />
       </div>
-      <div className="mt-6 grid items-start gap-6 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)] @5xl:gap-8">
-        <div className="min-w-0 space-y-6">
-          <RolesBlock />
-          <PackagesBlock />
+      <div className="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)]">
+        <div className="min-w-0 space-y-4">
+          <RowsBlock rows={3} />
+          <RowsBlock rows={2} />
         </div>
         <CastBlock />
       </div>
@@ -114,11 +86,18 @@ export function ShowSkeleton() {
   );
 }
 
-/** The generator app while its code loads. */
+/** The generator app while its code and first data load: the open show, the roles, the member pool. */
 export function GeneratorAppSkeleton() {
   return (
-    <LoadingRegion label="Loading the generator">
-      <Skeleton className="h-[60vh] w-full rounded-md" />
+    <LoadingRegion label="Loading the generator" className="space-y-6">
+      <PageHeaderSkeleton actions={1} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="min-w-0 space-y-4">
+          <RowsBlock rows={3} />
+          <RowsBlock rows={5} />
+        </div>
+        <CastBlock />
+      </div>
     </LoadingRegion>
   );
 }
@@ -127,7 +106,7 @@ export function GeneratorAppSkeleton() {
 export function GeneratorSkeleton() {
   return (
     <div className="space-y-4">
-      <Skeleton className="h-8 w-40 rounded-md" />
+      <Skeleton className="h-8 w-40" />
       <GeneratorAppSkeleton />
     </div>
   );

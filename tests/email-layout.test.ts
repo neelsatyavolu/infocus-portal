@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EMAIL_BRAND, escapeHtml, renderBrandedEmail } from "@/src/lib/email-layout";
 
 describe("branded email layout", () => {
-  it("wraps copy in the InFocus dark shell", () => {
+  it("wraps copy in the light InFocus layout", () => {
     const { html, text } = renderBrandedEmail({
       heading: "Ready for adviser review",
       paragraphs: ["Lee-Patel (Cycle 1) is ready for adviser review."],
@@ -13,13 +13,13 @@ describe("branded email layout", () => {
 
     expect(html).toContain(EMAIL_BRAND.green);
     expect(html).toContain(EMAIL_BRAND.ink);
-    expect(html).toContain("infocus-wordmark.png");
+    expect(html).toContain("infocus-wordmark-light.png");
     expect(html).toContain("Ready for adviser review");
     expect(html).toContain("Open in Groups");
     expect(html).toContain("https://infocuspaly.com/groups/row_1/initial-cut");
     expect(html).toContain("Notification settings");
     expect(html).toContain("InFocus Portal");
-    expect(html).toContain('alt="InFocus Portal"');
+    expect(html).toContain('alt="InFocus"');
     expect(text).toContain("Ready for adviser review");
     expect(text).toContain("Open in Groups: https://infocuspaly.com/groups/row_1/initial-cut");
   });

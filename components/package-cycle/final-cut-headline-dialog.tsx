@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { InlineError } from "@/components/kit/alert";
+import { RevealValue } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -92,11 +93,11 @@ export function FinalCutHeadlineDialog({
                 autoFocus
               />
               <div className="flex items-start justify-between gap-3 text-xs">
-                {showHeadlineError ? (
-                  <InlineError id="final-cut-headline-error">{headlineProblem}</InlineError>
-                ) : (
-                  <span />
-                )}
+                <div className="min-w-0 flex-1">
+                  <RevealValue value={showHeadlineError && headlineProblem}>
+                    {(problem) => <InlineError id="final-cut-headline-error">{problem}</InlineError>}
+                  </RevealValue>
+                </div>
                 <span className="shrink-0 tabular-nums text-muted-foreground">
                   {headline.trim().length}/{HEADLINE_MAX_LENGTH}
                 </span>
@@ -112,7 +113,7 @@ export function FinalCutHeadlineDialog({
               value={toss}
               onChange={(event) => setToss(event.target.value)}
               maxLength={TOSS_MAX_LENGTH}
-              rows={4}
+              rows={5}
               placeholder={TOSS_EXAMPLE}
               aria-invalid={showTossError}
               aria-describedby={showTossError ? "final-cut-toss-hint final-cut-toss-error" : "final-cut-toss-hint"}
@@ -122,7 +123,11 @@ export function FinalCutHeadlineDialog({
               One or two sentences that set up the story and name the reporters.
             </p>
             <div className="flex items-start justify-between gap-3 text-xs">
-              {showTossError ? <InlineError id="final-cut-toss-error">{tossProblem}</InlineError> : <span />}
+              <div className="min-w-0 flex-1">
+                <RevealValue value={showTossError && tossProblem}>
+                  {(problem) => <InlineError id="final-cut-toss-error">{problem}</InlineError>}
+                </RevealValue>
+              </div>
               <span className="shrink-0 tabular-nums text-muted-foreground">
                 {toss.trim().length}/{TOSS_MAX_LENGTH}
               </span>

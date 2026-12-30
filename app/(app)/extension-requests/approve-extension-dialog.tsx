@@ -15,13 +15,14 @@ import { clampExtensionDays } from "@/src/lib/package-extensions";
 import { DaysField } from "./extension-days-input";
 import { MemberChecklist } from "./member-checklist";
 import { daysLabel, type GrantTerms } from "./request-view";
+import { keepMovedFocus } from "./use-request-queue";
 
 type Member = { userId: string; label: string };
 
 /**
  * Approve step for a producer. The first approver picks days and members;
  * once another producer has approved, those terms are shown read-only.
- * Mount it only while approving so its state starts from `initialTerms`.
+ * Give it a key per request so its state starts from `initialTerms`.
  * With `grantWithoutAgreement`, an exec grants a request the group hasn't fully agreed to.
  */
 export function ApproveExtensionDialog({
@@ -70,7 +71,7 @@ export function ApproveExtensionDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" onCloseAutoFocus={keepMovedFocus}>
         <DialogHeader>
           <DialogTitle>{grantWithoutAgreement ? "Grant extension" : "Approve extension"}</DialogTitle>
           {context ? <p className="min-w-0 truncate text-sm text-foreground">{context}</p> : null}
@@ -98,9 +99,9 @@ export function ApproveExtensionDialog({
           {lockedTerms ? (
             <KeyValueList
               labelWidth="6rem"
-              className="rounded-md border border-border px-3"
+              className="rounded-lg bg-well px-4 py-1"
               items={[
-                { label: "Days", value: `+${daysLabel(lockedTerms.grantedDays)}`, mono: true },
+                { label: "Days", value: `+${daysLabel(lockedTerms.grantedDays)}` },
                 { label: "Students", value: lockedTerms.grantedUserIds.map(labelFor).join(", ") }
               ]}
             />

@@ -13,6 +13,7 @@ import { errorText, type ReportMessage } from "./admin-types";
 import { BulkAddPanel } from "./bulk-add-panel";
 import { DirectoryNameSearch } from "./directory-name-search";
 import { DIRECTORY_CONNECT_URL, useGoogleDirectory, type DirectoryStatus } from "./use-google-directory";
+import { SmoothHeight } from "@/components/public-entry/motion";
 
 type AddMode = "one" | "list";
 
@@ -100,7 +101,7 @@ export function AddPersonDialog({
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogContent className={mode === "list" ? "max-w-2xl" : "max-w-md"}>
+      <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>Add person</DialogTitle>
           <DialogDescription>
@@ -111,7 +112,6 @@ export function AddPersonDialog({
           value={mode}
           onChange={setMode}
           ariaLabel="How to add"
-          size="sm"
           fullWidth
           options={[
             { value: "one", label: "One person" },
@@ -119,6 +119,7 @@ export function AddPersonDialog({
           ]}
         />
         <DirectoryLine status={directory.status} onDisconnect={directory.disconnect} />
+        <SmoothHeight>
         {mode === "list" ? (
           <BulkAddPanel directoryConnected={directoryConnected} onCancel={() => changeOpen(false)} onAdded={onChanged} />
         ) : (
@@ -153,7 +154,7 @@ export function AddPersonDialog({
               </Checkbox>
               {error ? <InlineError>{error}</InlineError> : null}
             </div>
-            <DialogFooter className="gap-2">
+            <DialogFooter>
               <Button type="button" variant="outline" onClick={() => changeOpen(false)} disabled={adding}>
                 Cancel
               </Button>
@@ -163,6 +164,7 @@ export function AddPersonDialog({
             </DialogFooter>
           </form>
         )}
+        </SmoothHeight>
       </DialogContent>
     </Dialog>
   );
@@ -173,9 +175,9 @@ function DirectoryLine({ status, onDisconnect }: { status: DirectoryStatus | nul
   if (!status) return null;
   if (status.connected) {
     return (
-      <p className="flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
+      <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
         <span>
-          Searching the school directory as <span className="font-mono">{status.accountEmail}</span>
+          Searching the school directory as {status.accountEmail}
         </span>
         {status.canConnect ? (
           <button
@@ -191,7 +193,7 @@ function DirectoryLine({ status, onDisconnect }: { status: DirectoryStatus | nul
   }
   if (!status.canConnect) return null;
   return (
-    <p className="text-[12px] text-muted-foreground">
+    <p className="text-[13px] text-muted-foreground">
       <a href={DIRECTORY_CONNECT_URL} className="text-foreground underline underline-offset-2">
         Connect your school Google account
       </a>{" "}

@@ -50,7 +50,7 @@ export function EditedShowVideo({ videoUrl, posterUrl, label, chapters = [] }: {
         chapters={chapters}
         onError={onError}
         onLoadedMetadata={onLoadedMetadata}
-        className="rounded-md border border-border"
+        className="rounded-lg"
         label={label}
       />
       {chapters.length > 1 ? (
@@ -61,9 +61,9 @@ export function EditedShowVideo({ videoUrl, posterUrl, label, chapters = [] }: {
                 <button
                   type="button"
                   onClick={() => jump(chapter.start)}
-                  className="rounded-md border border-border px-2 py-1 text-[13px] hover:bg-muted"
+                  className="inline-flex h-control-sm items-center gap-1.5 rounded-full bg-fill px-3 text-[13px] transition-colors hover:bg-fill-hover"
                 >
-                  <span className="font-mono text-[12px] text-muted-foreground tabular-nums">{chapterTime(chapter.start)}</span>{" "}
+                  <span className="font-mono text-[12px] text-muted-foreground tabular-nums">{chapterTime(chapter.start)}</span>
                   {chapter.title}
                 </button>
               </li>

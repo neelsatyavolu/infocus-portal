@@ -124,7 +124,7 @@ export function CommandPalette({
         <DialogDescription className="sr-only">
           Type to filter pages, use the arrow keys to choose one, and press Enter to open it.
         </DialogDescription>
-        <div className="flex h-12 items-center gap-2.5 border-b border-border px-4 pr-12">
+        <div className="flex h-14 items-center gap-3 border-b border-border px-5 pr-14">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           <input
             autoFocus
@@ -140,10 +140,10 @@ export function CommandPalette({
             aria-controls={listId}
             aria-activedescendant={activeId}
             aria-autocomplete="list"
-            className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground md:text-sm"
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground md:text-[15px]"
           />
         </div>
-        <ul ref={listRef} id={listId} role="listbox" aria-label="Pages" className="max-h-[min(360px,60dvh)] overflow-y-auto p-1.5">
+        <ul ref={listRef} id={listId} role="listbox" aria-label="Pages" className="h-[min(400px,60dvh)] overflow-y-auto p-2">
           {results.length === 0 ? (
             <li className="px-3 py-8 text-center text-sm text-muted-foreground">No pages match “{query.trim()}”.</li>
           ) : (
@@ -160,7 +160,7 @@ export function CommandPalette({
                   onClick={() => go(place)}
                   className={cn(
                     "flex min-h-14 cursor-pointer items-center gap-3 rounded-md px-3 py-2",
-                    active ? "bg-[var(--ink-3)]" : ""
+                    active && "bg-fill"
                   )}
                 >
                   <span className="min-w-0 flex-1">
@@ -168,7 +168,7 @@ export function CommandPalette({
                       <span className="truncate text-sm font-medium text-foreground">{place.label}</span>
                       {place.external ? <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden /> : null}
                     </span>
-                    <span className="mt-1 block break-words text-[13px] leading-snug text-muted-foreground">{place.hint}</span>
+                    <span className="mt-0.5 block break-words text-[13px] leading-snug text-muted-foreground">{place.hint}</span>
                   </span>
                   {active ? <CornerDownLeft className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden /> : null}
                 </li>
@@ -176,7 +176,7 @@ export function CommandPalette({
             })
           )}
         </ul>
-        <div className="hidden border-t border-border px-4 py-2 md:block">
+        <div className="hidden border-t border-border px-5 py-2.5 md:block">
           <KeyHints
             showOnTouch
             items={[

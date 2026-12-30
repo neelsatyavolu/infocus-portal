@@ -41,7 +41,7 @@ export function RollKindDialog({
               key={kind}
               type="button"
               onClick={() => onPick(kind)}
-              className="flex h-20 min-w-0 flex-col items-start justify-center gap-1 rounded-md border border-input px-4 text-left transition-colors hover:border-[var(--brand-green)] hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-20 min-w-0 flex-col items-start justify-center gap-1 rounded-lg bg-well px-4 text-left transition-colors hover:bg-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="text-base font-semibold text-foreground">{rollKindLabel(kind)}</span>
               <span className="text-[13px] text-muted-foreground">{detail}</span>

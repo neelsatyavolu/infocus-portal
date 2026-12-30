@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { applicationSteps, EMPTY_ANSWERS, validateForSubmit, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
 import { countdown, formatPacific } from "@/src/lib/applications/format";
+import { useGlide } from "@/components/kit/motion";
+import { SmoothHeight } from "@/components/public-entry/motion";
 import { cn } from "@/src/lib/utils";
 import type { MyApplicationView } from "@/src/server/applications/applicant";
 
@@ -37,11 +39,12 @@ export function ApplicationForm({ view }: { view: MyApplicationView }) {
   return <EditableApplication view={view} />;
 }
 
-function Header({ view, status }: { view: MyApplicationView; status?: React.ReactNode }) {
+/** `intro` is how to fill it in, so it goes once the application is sent. */
+function Header({ view, status, intro = true }: { view: MyApplicationView; status?: React.ReactNode; intro?: boolean }) {
   const { round } = view;
   return (
     <PageHeader
-      eyebrow={round.positionLabel}
+      eyebrow={round.positionLabel === round.title ? undefined : round.positionLabel}
       status={
         <>
           {view.preview ? <StatusTag tone="review">Test copy (Mock)</StatusTag> : null}
@@ -49,7 +52,7 @@ function Header({ view, status }: { view: MyApplicationView; status?: React.Reac
         </>
       }
       title={round.title}
-      description={round.intro ? <p className="whitespace-pre-line">{round.intro}</p> : undefined}
+      description={intro && round.intro ? <p className="whitespace-pre-line">{round.intro}</p> : undefined}
     />
   );
 }
@@ -77,6 +80,7 @@ function ReadOnlyApplication({ view }: { view: MyApplicationView }) {
     <div className="space-y-5">
       <Header
         view={view}
+        intro={application?.status !== "SUBMITTED"}
         status={
           application?.status === "SUBMITTED" ? (
             <StatusTag tone="success">Submitted</StatusTag>
@@ -118,12 +122,12 @@ function ReadOnlyApplication({ view }: { view: MyApplicationView }) {
         </Alert>
       )}
       {application ? (
-        <section className="rounded-md border border-border bg-card p-4 md:p-5">
+        <section className="rounded-xl bg-card p-4 md:p-6">
           <ApplicationSummary answers={application.answers} config={round.config} videoUrl={view.videoUrl} />
         </section>
       ) : null}
       {round.config.kind === "manager" && !view.decision ? (
-        <section className="rounded-md border border-border bg-card p-4 md:p-5">
+        <section className="rounded-xl bg-card p-4 md:p-6">
           <PositionsGuide positions={round.config.positions} title={round.title} deadline={win.deadline} />
         </section>
       ) : null}
@@ -144,6 +148,7 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
   const [left, setLeft] = useState(() => countdown(win.deadline));
   const dirty = useRef(false);
   const inFlight = useRef<Promise<void> | null>(null);
+  const stepsRef = useGlide<HTMLElement>();
   const latest = useRef({ answers, attested });
   useEffect(() => {
     latest.current = { answers, attested };
@@ -252,7 +257,7 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
         {left ? <StatusTag tone={left.includes("day") ? "neutral" : "warning"}>{left}</StatusTag> : null}
       </div>
 
-      <nav aria-label="Application sections" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <nav ref={stepsRef} aria-label="Application sections" className="glide grid grid-cols-2 gap-1 rounded-lg bg-fill p-1 [--glide-bg:var(--raised)] sm:grid-cols-[repeat(5,auto)]">
         {STEPS.map((item, index) => {
           const issues = item.key === "review" ? 0 : problemsBySection(item.key);
           return (
@@ -261,20 +266,25 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
               type="button"
               onClick={() => go(index)}
               aria-current={index === step ? "step" : undefined}
+              data-on={index === step ? "" : undefined}
               className={cn(
-                "flex min-h-12 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                index === step ? "border-[var(--brand-green)] bg-[var(--ink-3)] font-medium" : "border-border hover:bg-[var(--ink-3)]"
+                "flex min-h-11 items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors max-sm:last:col-span-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                index === step ? "text-foreground" : "text-subtle hover:text-foreground"
               )}
             >
-              <span className="font-mono text-[12px] tabular-nums text-muted-foreground">{index + 1}</span>
-              <span className="min-w-0 flex-1 leading-tight">{item.label}</span>
-              {issues > 0 && index !== step ? <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{issues} left</span> : null}
+              <span className="text-[13px] font-normal text-muted-foreground">{index + 1}</span>
+              <span className="flex min-w-0 flex-1 flex-col gap-x-2 leading-tight sm:flex-row sm:items-center sm:justify-between">
+                {item.label}
+                {issues > 0 && index !== step ? <span className="shrink-0 text-[13px] font-normal text-muted-foreground">{issues} left</span> : null}
+              </span>
             </button>
           );
         })}
       </nav>
 
       <Panel title={current.label} titleAs="h2">
+        <SmoothHeight>
+        <div key={current.key} className="route-enter">
         {current.key === "choices" ? <ChoicesStep answers={answers} config={config} title={round.title} deadline={win.deadline} onChange={patch} /> : null}
         {current.key === "roles" ? (
           <RolesStep answers={answers} config={config} onChange={patch} onPickPositions={() => go(STEPS.findIndex((item) => item.key === "choices"))} />
@@ -315,6 +325,8 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
             </div>
           </div>
         ) : null}
+        </div>
+        </SmoothHeight>
       </Panel>
 
       <div className="flex items-center justify-between gap-2">

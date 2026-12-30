@@ -3,7 +3,6 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/kit/empty-state";
 import { SegmentedControl } from "@/components/kit/segmented-control";
@@ -29,13 +28,6 @@ import { useShowEdit } from "./use-show-edit";
 const ShowUploadDialog = dynamic(
   () => import("../show-roles/show-upload-dialog").then((mod) => mod.ShowUploadDialog),
   { ssr: false }
-);
-
-const EYEBROW = (
-  <>
-    <Wand2 className="size-4" aria-hidden />
-    Editing
-  </>
 );
 
 const VIEW_OPTIONS = EDITING_VIEWS.map((value) => ({ value, label: EDITING_VIEW_LABELS[value] }));
@@ -123,19 +115,22 @@ export default function EditingClient({ initial, howTo }: { initial: LoadedOverv
 
   return (
     <div className="@container route-enter space-y-6">
-      <div>
+      <div className="space-y-5">
         <PageHeader
-          eyebrow={EYEBROW}
-          status={state ? <EditorStatusTag worker={state.worker} devices={state.devices} /> : undefined}
           title={view === "show" ? (showDate ? formatShowDateLabel(showDate) : fallbackTitle(requestedDate)) : EDITING_VIEW_LABELS[view]}
-          className="items-center py-6 md:px-8"
+          // Keeps its line while the state loads.
+          description={
+            <span className="block min-h-[22px]">
+              {state ? <EditorStatusTag worker={state.worker} devices={state.devices} /> : null}
+            </span>
+          }
           actions={
             <SegmentedControl
               ariaLabel="Editing view"
               value={view}
               onChange={selectView}
               options={VIEW_OPTIONS}
-              className="min-w-0 max-sm:w-full max-sm:*:px-2 max-[400px]:grid max-[400px]:h-auto! max-[400px]:grid-cols-2 max-[400px]:*:min-h-10 min-[400px]:h-10! min-[400px]:max-sm:*:flex-auto"
+              className="min-w-0 max-sm:w-full max-sm:*:flex-auto max-sm:*:px-2"
             />
           }
         />
@@ -152,7 +147,7 @@ export default function EditingClient({ initial, howTo }: { initial: LoadedOverv
         {body()}
       </div>
 
-      {uploadOpen && showDate ? (
+      {showDate ? (
         <ShowUploadDialog
           open={uploadOpen}
           onOpenChange={setUploadOpen}

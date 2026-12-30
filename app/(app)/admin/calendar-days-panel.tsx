@@ -36,7 +36,7 @@ async function send(input: RequestInfo, init: RequestInit, fallback: string) {
  * happens, Name across name + source, then Save day), so its fields sit over the list's columns.
  * The action column keeps its width on rows that can't be removed.
  */
-const DAY_COLUMNS = "@4xl:grid-cols-[13rem_11rem_minmax(0,1fr)_9rem_7.5rem]";
+const DAY_COLUMNS = "@4xl:grid-cols-[17rem_11rem_minmax(0,1fr)_8rem_7rem]";
 const DAY_GRID = cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1", DAY_COLUMNS);
 
 function dateRange(group: CalendarDayGroup) {
@@ -115,7 +115,7 @@ export function CalendarDaysPanel({
 
       <form
         onSubmit={add}
-        className={cn("grid gap-3 border-t border-border px-4 py-4 md:px-5 @xl:grid-cols-2 @xl:items-end", DAY_COLUMNS)}
+        className={cn("grid gap-3 border-t border-border px-4 py-4 md:px-6 @xl:grid-cols-2 @xl:items-end", DAY_COLUMNS)}
       >
         <Field label="Date" htmlFor="calendar-day-date">
           <Input
@@ -124,7 +124,6 @@ export function CalendarDaysPanel({
             required
             value={date}
             onChange={(event) => setDate(event.target.value)}
-            className="font-mono tabular-nums"
           />
         </Field>
         <Field label="What happens" htmlFor="calendar-day-kind">
@@ -161,12 +160,12 @@ export function CalendarDaysPanel({
       {loading ? (
         <RowsSkeleton className="border-t border-border" />
       ) : groups.length === 0 ? (
-        <p className="border-t border-border px-4 py-4 text-sm text-muted-foreground md:px-5">
+        <p className="border-t border-border px-4 py-4 text-sm text-muted-foreground md:px-6">
           No upcoming days off or special days.
         </p>
       ) : (
         <>
-          <div aria-hidden="true" className={cn(DAY_GRID, "hidden border-t border-border px-4 py-2 @4xl:grid md:px-5")}>
+          <div aria-hidden="true" className={cn(DAY_GRID, "hidden border-t border-border px-4 py-2 @4xl:grid md:px-6")}>
             <span className={COLUMN_LABEL_CLASS}>Date</span>
             <span className={COLUMN_LABEL_CLASS}>What happens</span>
             <span className={COLUMN_LABEL_CLASS}>Name</span>
@@ -175,8 +174,8 @@ export function CalendarDaysPanel({
           </div>
           <ul aria-label="Upcoming days off and special days" className="divide-y divide-border border-t border-border">
             {groups.map((group) => (
-              <li key={`${group.from}-${group.source}`} className={cn(DAY_GRID, "px-4 py-2.5 text-sm md:px-5")}>
-                <span className="col-start-1 row-start-1 min-w-0 font-mono text-[13px] tabular-nums text-foreground">
+              <li key={`${group.from}-${group.source}`} className={cn(DAY_GRID, "px-4 py-2.5 text-sm md:px-6")}>
+                <span className="col-start-1 row-start-1 min-w-0 text-[13px] text-foreground">
                   {dateRange(group)}
                 </span>
                 {/* Phones: what happens, the name (when it has one) and source share the second line. From @4xl each is its own column. */}

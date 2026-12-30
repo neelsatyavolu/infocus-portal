@@ -91,7 +91,7 @@ export function TrySuggestions({
       <ul
         ref={listRef}
         style={reserve.height > 0 ? { minHeight: reserve.height } : undefined}
-        className={cn("space-y-2 transition-opacity duration-200", opaque ? "opacity-100" : "opacity-0")}
+        className={cn("space-y-1.5 transition-opacity duration-200", opaque ? "opacity-100" : "opacity-0")}
       >
         {examples.map((starter) => (
           <li key={starter}>
@@ -101,8 +101,8 @@ export function TrySuggestions({
               onFocus={pause}
               onBlur={resume}
               className={cn(
-                "flex w-full items-center gap-3 rounded-md border border-border px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                touch ? "min-h-11" : "min-h-9"
+                "flex w-full items-center gap-3 rounded-md bg-fill px-3.5 py-2 text-left text-sm text-foreground transition-colors hover:bg-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                touch ? "min-h-11" : "min-h-10"
               )}
             >
               <span className="min-w-0 flex-1">{starter}</span>

@@ -13,7 +13,7 @@ import { cn } from "@/src/lib/utils";
 
 /**
  * Pre-join gear: compact Audio (mic level from the preview's processed track) and Video
- * (camera, background, mirror), in the same section recipe as the in-call settings dialog.
+ * (camera, background, mirror), in the same sections as the in-call settings dialog.
  * The pre-join preview already shows the camera and blur. Device lists load only when it opens.
  */
 export function DevicePopover({ media, micTrack }: { media: LocalMedia; micTrack: MediaStreamTrack | undefined }) {
@@ -33,12 +33,12 @@ export function DevicePopover({ media, micTrack }: { media: LocalMedia; micTrack
           collisionPadding={16}
           className={cn(
             MENU_SURFACE,
-            "max-h-[min(36rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] space-y-5 overflow-y-auto overscroll-contain p-4"
+            "max-h-[min(36rem,var(--radix-popover-content-available-height))] w-[min(22rem,calc(100vw-2rem))] space-y-5 overflow-y-auto overscroll-contain p-4"
           )}
         >
           <div className="grid gap-4">
             <AudioSettings media={media} showMeter={false} />
-            <div className="flex min-h-9 items-center gap-3 rounded-md bg-[var(--ink-3)] px-3 text-xs text-muted-foreground">
+            <div className="flex min-h-control items-center gap-3 rounded-lg bg-well px-3 text-[13px] text-muted-foreground">
               <LevelMeter track={micTrack} />
               <span>{micTestLabel(media.audioOn)}</span>
             </div>

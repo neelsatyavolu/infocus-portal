@@ -80,14 +80,14 @@ describe("coverage and labels", () => {
   });
 
   it("describes coverage for screen readers", () => {
-    expect(coverageLabel([0, 3])).toBe("Notes: General, Cycle 03");
+    expect(coverageLabel([0, 3])).toBe("Notes: General, Cycle 3");
     expect(coverageLabel([])).toBe("No notes yet");
   });
 
   it("names tabs and missing cycles", () => {
     expect(tabTitle(0)).toBe("General");
     expect(tabTitle(12)).toBe("Cycle 12");
-    expect(missingCyclesText([2, 4])).toBe("No notes for Cycle 02, 04.");
+    expect(missingCyclesText([2, 4])).toBe("No notes for Cycle 2, 4.");
   });
 
   it("keeps the header copy for each tab", () => {

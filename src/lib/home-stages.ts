@@ -1,3 +1,4 @@
+import { CYCLE_STAGE_STATUS_LABELS } from "@/src/lib/package-stage-status";
 import type { DashboardStage } from "@/src/server/dashboard-data";
 
 export type HomeStageTone = "done" | "current" | "locked";
@@ -30,10 +31,15 @@ export function homeStageSteps(stages: DashboardStage[]): HomeStageStep[] {
 export function stageAction(status: DashboardStage["status"]) {
   switch (status) {
     case "stage-1-approved": return "Upload a revised cut";
-    case "needs-revisions": return "Changes requested";
+    case "needs-revisions": return CYCLE_STAGE_STATUS_LABELS["needs-revisions"];
     case "submitted": return "Awaiting review";
     case "stage-2": return "Adviser review";
     case "stage-3": return "Executive review";
     default: return null;
   }
+}
+
+/** The word on a finished stage, the same one the My package pages use. */
+export function stageDoneLabel(status: DashboardStage["status"]) {
+  return status === "approved" || status === "queued" ? CYCLE_STAGE_STATUS_LABELS[status] : CYCLE_STAGE_STATUS_LABELS.submitted;
 }

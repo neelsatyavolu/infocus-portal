@@ -53,7 +53,7 @@ export function FinalGradePanel({ grade }: { grade: SemesterFinalGrade }) {
     <>
       <Panel id="home-final-grade" title={`Semester ${grade.term} final grade`} titleAs="h2" bodyClassName="flex flex-col gap-2">
         <p className="flex items-baseline gap-3">
-          <span className="text-4xl font-semibold leading-none tracking-tight text-[var(--brand-green)]">{grade.letter ?? "—"}</span>
+          <span className="text-4xl font-semibold leading-none tracking-tight text-foreground">{grade.letter ?? "—"}</span>
           <span className="text-sm text-muted-foreground tabular-nums">{gradeText(grade)} · finalized</span>
         </p>
         <p className="text-sm text-muted-foreground">{DISCLAIMER}</p>
@@ -65,7 +65,7 @@ export function FinalGradePanel({ grade }: { grade: SemesterFinalGrade }) {
             <DialogDescription>{DISCLAIMER}</DialogDescription>
           </DialogHeader>
           <p className="flex items-baseline gap-3">
-            <span className="text-5xl font-semibold leading-none tracking-tight text-[var(--brand-green)]">{grade.letter ?? "—"}</span>
+            <span className="text-5xl font-semibold leading-none tracking-tight text-foreground">{grade.letter ?? "—"}</span>
             <span className="text-base text-muted-foreground tabular-nums">{gradeText(grade)}</span>
           </p>
           <DialogFooter>

@@ -15,19 +15,24 @@ import {
   formatCommentWhen,
   type StageComment
 } from "@/components/package-stages/use-stage-comments";
+import { Reveal } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 
 function ReviewLink({ href }: { href: string }) {
   return (
     <Link
       href={href as never}
-      className="inline-flex items-center gap-1 rounded-sm font-medium text-[var(--brand-green)] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex items-center gap-1 rounded-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Play className="h-3.5 w-3.5" aria-hidden />
       Open review
     </Link>
   );
 }
+
+/** Notes past the fold open and close by height below xl, like Reveal. */
+const NOTE_FOLD =
+  "grid grid-rows-[1fr] transition-[grid-template-rows,opacity,visibility] duration-[420ms] [transition-timing-function:var(--unfold)] motion-reduce:transition-none";
 
 /** "Abby submitted a review…" notes: automatic, each pointing at a review on the video page. */
 export function isReviewNotice(comment: StageComment) {
@@ -37,7 +42,7 @@ export function isReviewNotice(comment: StageComment) {
 /**
  * Feedback notes, newest first: author, time and tags on one row with a small resolve button,
  * then the note (and an inline Open review link when it points at one). Notes in `newIds`
- * (unread when the page opened) get a New tag and a green edge. `foldFrom` hides the rest below
+ * (unread when the page opened) get a New tag. `foldFrom` hides the rest below
  * xl, where the page is one column (the panel's "Show all"). With `onToggleResolved`, each note
  * gets Mark resolved / Reopen; resolved notes carry a Resolved tag and dim.
  * Automatic review notices don't crowd the notes: they fold into a closed "Review activity (n)"
@@ -64,62 +69,60 @@ export function FeedbackNotes({
   const newNotices = notices.filter((comment) => newIds?.has(comment.id)).length;
 
   return (
-    <div className={cn("space-y-3.5", className)}>
+    <div className={cn("space-y-3", className)}>
       {notes.length > 0 ? (
-        <ul className="space-y-3.5">
+        <ul>
           {notes.map((comment, index) => {
             const isNew = Boolean(newIds?.has(comment.id));
             const resolved = Boolean(comment.resolvedAt);
+            const folded = foldFrom !== undefined && index >= foldFrom;
             return (
-              <li
-                key={comment.id}
-                className={cn(
-                  "min-w-0 border-l-2 pl-3",
-                  isNew ? "border-l-[var(--brand-green)]" : "border-l-border",
-                  foldFrom !== undefined && index >= foldFrom && "max-xl:hidden"
-                )}
-              >
-                <div className="flex min-h-8 min-w-0 items-center gap-2">
-                  <span className="min-w-0 truncate text-[13px] font-semibold text-foreground">
-                    {commentAuthorLabel(comment.author)}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{formatCommentWhen(comment.createdAt)}</span>
-                  {isNew ? (
-                    <StatusTag tone="success" size="sm" className="shrink-0">
-                      New
-                    </StatusTag>
-                  ) : null}
-                  {resolved ? (
-                    <StatusTag size="sm" className="shrink-0">
-                      Resolved
-                    </StatusTag>
-                  ) : null}
-                  {onToggleResolved ? (
-                    <IconButton
-                      label={resolved ? "Reopen" : "Mark resolved"}
-                      icon={resolved ? RotateCcw : Check}
-                      size="sm"
-                      pressed={resolved}
-                      busy={resolvingId === comment.id}
-                      disabled={resolvingId === comment.id}
-                      className="-my-1 ml-auto shrink-0"
-                      onClick={() => onToggleResolved(comment.id, !resolved)}
-                    />
-                  ) : null}
+              <li key={comment.id} className={cn(NOTE_FOLD, folded && "max-xl:invisible max-xl:grid-rows-[0fr] max-xl:opacity-0")}>
+                <div className="min-h-0 min-w-0 overflow-hidden">
+                  <div className={cn("min-w-0 rounded-lg bg-well px-3 pb-3 pt-1.5", index > 0 && "mt-2")}>
+                    <div className="flex min-h-8 min-w-0 items-center gap-2">
+                      <span className="min-w-0 truncate text-[13px] font-semibold text-foreground">
+                        {commentAuthorLabel(comment.author)}
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground">{formatCommentWhen(comment.createdAt)}</span>
+                      {isNew ? (
+                        <StatusTag tone="success" size="sm" className="shrink-0">
+                          New
+                        </StatusTag>
+                      ) : null}
+                      {resolved ? (
+                        <StatusTag size="sm" className="shrink-0">
+                          Resolved
+                        </StatusTag>
+                      ) : null}
+                      {onToggleResolved ? (
+                        <IconButton
+                          label={resolved ? "Reopen" : "Mark resolved"}
+                          icon={resolved ? RotateCcw : Check}
+                          size="sm"
+                          pressed={resolved}
+                          busy={resolvingId === comment.id}
+                          disabled={resolvingId === comment.id}
+                          className="-my-1 ml-auto shrink-0"
+                          onClick={() => onToggleResolved(comment.id, !resolved)}
+                        />
+                      ) : null}
+                    </div>
+                    <p
+                      className={cn(
+                        "whitespace-pre-wrap break-words text-sm",
+                        resolved ? "text-muted-foreground" : "text-subtle"
+                      )}
+                    >
+                      {comment.body}
+                    </p>
+                    {comment.reviewHref ? (
+                      <p className="mt-1 text-sm">
+                        <ReviewLink href={comment.reviewHref} />
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
-                <p
-                  className={cn(
-                    "whitespace-pre-wrap break-words text-sm",
-                    resolved ? "text-muted-foreground" : "text-[var(--ink-text)]"
-                  )}
-                >
-                  {comment.body}
-                </p>
-                {comment.reviewHref ? (
-                  <p className="mt-1 text-sm">
-                    <ReviewLink href={comment.reviewHref} />
-                  </p>
-                ) : null}
               </li>
             );
           })}
@@ -131,11 +134,11 @@ export function FeedbackNotes({
             type="button"
             variant="ghost"
             size="sm"
-            className="-ml-2 max-sm:h-10"
+            className="-ml-2 max-sm:h-11"
             aria-expanded={activityOpen}
             onClick={() => setActivityOpen((open) => !open)}
           >
-            <ChevronDown aria-hidden className={cn("transition-transform", activityOpen && "rotate-180")} />
+            <ChevronDown aria-hidden className={cn("transition-transform duration-[420ms] ease-spring", activityOpen && "rotate-180")} />
             {`Review activity (${notices.length})`}
             {newNotices > 0 ? (
               <StatusTag tone="success" size="sm">
@@ -143,8 +146,8 @@ export function FeedbackNotes({
               </StatusTag>
             ) : null}
           </Button>
-          {activityOpen ? (
-            <ul className="mt-1 divide-y divide-border">
+          <Reveal open={activityOpen}>
+            <ul className="pt-1">
               {notices.map((comment) => (
                 <li key={comment.id} className="flex min-h-9 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1.5 text-sm">
                   <span className="min-w-0 truncate font-medium text-foreground">{commentAuthorLabel(comment.author)}</span>
@@ -159,7 +162,7 @@ export function FeedbackNotes({
                 </li>
               ))}
             </ul>
-          ) : null}
+          </Reveal>
         </div>
       ) : null}
     </div>
@@ -168,7 +171,7 @@ export function FeedbackNotes({
 
 /**
  * The note box under a feedback thread: a visible label (which names the field) with an optional
- * helper line, the shared Textarea, Cmd/Ctrl+Enter to post, and one h-9 submit button.
+ * helper line, the shared Textarea, Cmd/Ctrl+Enter to post, and one submit button.
  */
 export function FeedbackComposer({
   label,
@@ -209,7 +212,7 @@ export function FeedbackComposer({
       <div>
         <label
           htmlFor={id}
-          className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground"
+          className="text-[13px] font-medium leading-tight text-muted-foreground"
         >
           {label}
         </label>
@@ -235,7 +238,7 @@ export function FeedbackComposer({
         className="resize-y"
       />
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant={submitVariant} disabled={saving || !draft.trim()} className="max-sm:h-10">
+        <Button type="submit" variant={submitVariant} disabled={saving || !draft.trim()} className="max-sm:h-11">
           {saving ? <Spinner /> : null}
           {submitLabel}
         </Button>

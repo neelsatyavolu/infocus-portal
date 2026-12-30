@@ -17,11 +17,11 @@ const categoryLabels: Record<CategoryKey, string> = {
   grades: "Grades"
 };
 
-const LABEL_CLASS = "text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+const LABEL_CLASS = "text-[13px] font-medium leading-tight text-muted-foreground";
 const CARD_CLASS =
-  "flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card @xl:row-span-3 @xl:grid @xl:grid-rows-subgrid @xl:gap-y-0";
+  "flex min-w-0 flex-col overflow-hidden rounded-xl bg-card @xl:row-span-3 @xl:grid @xl:grid-rows-subgrid @xl:gap-y-0";
 // No vertical padding: the title's label fills the 56px row, so the whole header is a touch target.
-const HEADER_CLASS = cn(ENTRY_PAD_X, "flex min-h-14 items-center justify-between gap-3 border-b border-border");
+const HEADER_CLASS = cn(ENTRY_PAD_X, "flex min-h-14 items-center justify-between gap-3");
 /** A 44px-tall hit area around the 20px master switch (DESIGN.md §10 touch targets). */
 const SWITCH_HIT_AREA = "relative after:absolute after:-inset-x-2 after:-inset-y-3";
 
@@ -33,7 +33,7 @@ const SWITCH_HIT_AREA = "relative after:absolute after:-inset-x-2 after:-inset-y
 export function ChannelGrid({ children }: { children: ReactNode }) {
   return (
     <div className="@container">
-      <div className="grid gap-6 @xl:grid-cols-2 @xl:gap-y-0">{children}</div>
+      <div className="grid gap-4 @xl:grid-cols-2 @xl:gap-y-0">{children}</div>
     </div>
   );
 }
@@ -56,11 +56,8 @@ function SendMeList({
   return (
     <div role="group" aria-labelledby={labelId}>
       <p id={labelId} className={LABEL_CLASS}>
-        Send me
+        Send me{enabled ? null : <span className="font-normal"> once {word} is on</span>}
       </p>
-      {!enabled ? (
-        <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">{word} is off. Turn it on to choose what it sends.</p>
-      ) : null}
       <ul className="mt-1 divide-y divide-border">
         {CATEGORIES.map((category) => {
           const id = `onboarding-${channel}-${category}`;
@@ -115,7 +112,7 @@ export function ChannelCard({
       <div className={HEADER_CLASS}>
         <h3
           id={titleId}
-          className="flex min-w-0 flex-1 self-stretch text-base font-semibold leading-snug tracking-[-0.01em] text-foreground"
+          className="flex min-w-0 flex-1 self-stretch text-[17px] font-semibold leading-snug text-foreground"
         >
           <label htmlFor={switchId} className="flex min-h-14 flex-1 cursor-pointer items-center">
             {word}
@@ -129,7 +126,7 @@ export function ChannelCard({
           className={SWITCH_HIT_AREA}
         />
       </div>
-      <div className={cn(ENTRY_PAD_X, "min-w-0 pt-4")}>{children}</div>
+      <div className={cn(ENTRY_PAD_X, "min-w-0 pt-1")}>{children}</div>
       <div className={cn(ENTRY_PAD_X, "min-w-0 py-4")}>
         <SendMeList channel={channel} enabled={enabled} isOn={isOn} onChange={onCategoryChange} />
       </div>
@@ -145,7 +142,7 @@ export function ChannelCardSkeleton() {
         <Skeleton className="h-4 w-20" />
         <Skeleton className="h-5 w-9 rounded-full" />
       </div>
-      <div className={cn(ENTRY_PAD_X, "space-y-2 pt-4")}>
+      <div className={cn(ENTRY_PAD_X, "space-y-2 pt-1")}>
         <Skeleton className="h-3.5 w-16" />
         <Skeleton className={cn(ENTRY_CONTROL, "w-full rounded-md")} />
         <Skeleton className="h-3 w-2/3" />

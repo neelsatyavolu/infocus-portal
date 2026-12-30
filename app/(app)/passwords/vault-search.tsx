@@ -71,7 +71,7 @@ export function VaultSearch({
           type="button"
           onClick={clear}
           aria-label="Clear search"
-          className="absolute right-1 grid h-7 w-7 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground"
+          className="absolute right-1 grid h-7 w-7 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-well hover:text-foreground"
         >
           <X className="h-4 w-4" aria-hidden />
         </button>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { collectCommentThreadIds, type ReviewComment } from "@/components/review/comment-utils";
+import { leave } from "@/components/kit/motion";
 
 type CreatedComment = Omit<ReviewComment, "authorName">;
 
@@ -242,6 +243,7 @@ export function useReviewComments({ initialComments, guestToken }: { initialComm
         if (!response.ok && response.status !== 404) {
           throw new Error("Failed");
         }
+        await leave(cardRefs.current[rootId]);
         const removedIds = collectCommentThreadIds(comments, rootId);
         const clear = (current: string | null) => (current !== null && removedIds.has(current) ? null : current);
         setComments((current) => {

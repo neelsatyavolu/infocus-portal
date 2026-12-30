@@ -23,6 +23,7 @@ import {
   type RoleAssignment
 } from "./admin-types";
 import { NicknameField } from "./nickname-field";
+import { SmoothHeight } from "@/components/public-entry/motion";
 
 /** Phones show this many matches, then "Show N more" (search always covers everyone). */
 const PHONE_VISIBLE = 25;
@@ -157,10 +158,10 @@ export function PeopleSection({
   const hiddenOnPhone = Math.max(0, filteredUsers.length - PHONE_VISIBLE);
 
   return (
-    <section id="people" aria-labelledby="people-title" className="min-w-0 scroll-mt-24 rounded-md border border-border bg-card">
+    <section id="people" aria-labelledby="people-title" className="min-w-0 scroll-mt-24 rounded-xl bg-card">
       {/* Sticky to the page scroller (no inner scroll box), so there is one scrollbar. */}
-      <div className="sticky top-[var(--app-header-h,0px)] z-10 rounded-t-md border-b border-border bg-card">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 md:px-5">
+      <div className="sticky top-[var(--app-header-h,0px)] z-10 rounded-t-xl border-b border-border bg-card">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 md:px-6">
           {/* The kit panel header (same title and count as Producer Team); search sits beside it at touch size. */}
           <PanelHeader
             titleAs="h2"
@@ -169,7 +170,7 @@ export function PeopleSection({
             count={searching ? null : users.length}
             status={
               searching ? (
-                <span className="font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">
+                <span className="text-[13px] text-muted-foreground">
                   {`${filteredUsers.length} of ${users.length}`}
                 </span>
               ) : null
@@ -190,7 +191,7 @@ export function PeopleSection({
           />
         </div>
         {filteredUsers.length > 0 ? (
-          <div aria-hidden="true" className={cn(ROW_GRID, "hidden border-t border-border px-4 py-2 sm:grid md:px-5")}>
+          <div aria-hidden="true" className={cn(ROW_GRID, "hidden border-t border-border px-4 py-2 sm:grid md:px-6")}>
             <span className={cn(COLUMN_LABEL_CLASS, "col-span-2")}>Person</span>
             <span className={cn(COLUMN_LABEL_CLASS, "px-2.5")}>Nickname</span>
             <span />
@@ -200,13 +201,13 @@ export function PeopleSection({
 
       {filteredUsers.length === 0 ? (
         users.length === 0 ? (
-          <EmptyState size="inline" icon={Users} title="No people yet." description="Use Add person." className="md:px-5" />
+          <EmptyState size="inline" icon={Users} title="No people yet." description="Use Add person." className="md:px-6" />
         ) : (
           <EmptyState
             size="inline"
             icon={SearchX}
             title="No people match that search."
-            className="md:px-5"
+            className="md:px-6"
             action={
               <Button type="button" variant="ghost" size="sm" className={ROW_ACTION_CLASS} onClick={() => setQuery("")}>
                 Clear search
@@ -215,6 +216,7 @@ export function PeopleSection({
           />
         )
       ) : (
+        <SmoothHeight>
         <ul id={listId} aria-label="People">
           {filteredUsers.map((user, index) => {
             const label = personLabel(user);
@@ -230,7 +232,7 @@ export function PeopleSection({
                 className={cn(
                   ROW_GRID,
                   // Top lines (not divide-y), so rows hidden on phones never leave a doubled edge.
-                  "group/row border-t border-border px-4 py-2.5 transition-colors first:border-t-0 last:rounded-b-md hover:bg-[var(--ink-3)]/40 md:px-5",
+                  "group/row border-t border-border px-4 py-2.5 transition-colors first:border-t-0 last:rounded-b-xl hover:bg-well md:px-6",
                   index >= PHONE_VISIBLE && !showAllOnPhone && "max-sm:hidden"
                 )}
               >
@@ -238,7 +240,7 @@ export function PeopleSection({
                   <Avatar name={label} size={32} title="" />
                 </span>
                 <div className="col-start-2 row-start-1 min-w-0">
-                  <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
+                  <p className="flex min-w-0 items-center gap-x-3 text-sm font-medium text-foreground max-sm:flex-wrap">
                     <span className="truncate">{label}</span>
                     {role ? (
                       <StatusTag size="sm" tone="neutral">
@@ -249,11 +251,11 @@ export function PeopleSection({
                   <p className="truncate text-[13px] text-muted-foreground">
                     {user.email ?? "No email"}
                     {user.name && user.name !== label ? ` · Google: ${user.name}` : ""}
-                    {` · added ${addedOn(user.createdAt)}`}
+                    <span className="max-sm:hidden">{` · added ${addedOn(user.createdAt)}`}</span>
                   </p>
                 </div>
                 {/* Phones: pulled left by the field's padding, so a quiet nickname lines up with the name above. */}
-                <div className="col-start-2 row-start-2 min-w-0 max-sm:-ml-2.5 sm:col-start-3 sm:row-start-1">
+                <div className="col-start-2 row-start-2 min-w-0 max-sm:col-end-[-1] max-sm:-ml-2.5 sm:col-start-3 sm:row-start-1">
                   <NicknameField
                     personName={label}
                     value={draft ?? user.nickname ?? ""}
@@ -278,6 +280,7 @@ export function PeopleSection({
             );
           })}
         </ul>
+        </SmoothHeight>
       )}
 
       {hiddenOnPhone > 0 ? (
@@ -287,7 +290,7 @@ export function PeopleSection({
           controls={listId}
           closedLabel={`Show ${hiddenOnPhone} more`}
           openLabel="Show fewer"
-          className="rounded-b-md border-t border-border sm:hidden"
+          className="rounded-b-xl border-t border-border sm:hidden"
         />
       ) : null}
 

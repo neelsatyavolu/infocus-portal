@@ -170,11 +170,10 @@ export function useReviewSplitLayout({
     const availableHeight = Math.max(0, layoutBottom - cardRect.top);
     const controlsHeight = isImageReview ? 0 : (controlsRef.current?.getBoundingClientRect().height ?? 0);
     const mediaGap = isImageReview ? 0 : 12;
-    // The card's own padding and border (it fills the column, so its height can't be used).
+    // The card's own padding (it fills the column, so its height can't be used).
     const cardStyle = window.getComputedStyle(cardNode);
     const px = (value: string) => Number.parseFloat(value) || 0;
-    const leftChromeHeight =
-      px(cardStyle.paddingTop) + px(cardStyle.paddingBottom) + px(cardStyle.borderTopWidth) + px(cardStyle.borderBottomWidth);
+    const leftChromeHeight = px(cardStyle.paddingTop) + px(cardStyle.paddingBottom);
     const stageAvailableHeight = Math.max(0, availableHeight - leftChromeHeight);
     const targetVideoHeight = isImageReview ? stageAvailableHeight : Math.max(0, stageAvailableHeight - controlsHeight - mediaGap);
     const targetMediaWidth = Math.max(260, targetVideoHeight * (16 / 9));

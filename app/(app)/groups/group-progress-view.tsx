@@ -14,9 +14,9 @@ import { useClassPolicy } from "@/components/class-policy-provider";
 import { cn } from "@/src/lib/utils";
 import { STAGE_SHORT, type ExecutiveBucket, type GroupRowView } from "./group-row-model";
 
-// align-top: every caps label (these and the stage labels over the totals) shares the first line.
+// align-top: every label (these and the stage labels over the totals) shares the first line.
 const HEAD_CELL =
-  "px-3 pb-2 pt-3 align-top text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground";
+  "px-3 pb-2 pt-3 align-top text-[13px] font-medium leading-tight text-muted-foreground";
 
 function stageToggles(view: GroupRowView): StageToggle[] {
   return PACKAGE_STAGES.map((stage) => {
@@ -35,8 +35,8 @@ function stageToggles(view: GroupRowView): StageToggle[] {
 function TopicLink({ view, block = false }: { view: GroupRowView; block?: boolean }) {
   if (!view.href) {
     return block ? (
-      <span className="flex min-h-10 min-w-0 items-center">
-        <span className="min-w-0 truncate">{view.topic}</span>
+      <span className="flex min-h-11 min-w-0 items-center">
+        <span className="line-clamp-2 min-w-0">{view.topic}</span>
       </span>
     ) : (
       <>{view.topic}</>
@@ -47,11 +47,11 @@ function TopicLink({ view, block = false }: { view: GroupRowView; block?: boolea
       href={view.href as never}
       data-group-tile=""
       className={cn(
-        "rounded-sm hover:text-[var(--brand-green)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        block && "flex min-h-10 min-w-0 items-center"
+        "rounded-sm hover:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        block && "flex min-h-11 min-w-0 items-center"
       )}
     >
-      {block ? <span className="min-w-0 truncate">{view.topic}</span> : view.topic}
+      {block ? <span className="line-clamp-2 min-w-0">{view.topic}</span> : view.topic}
     </Link>
   );
 }
@@ -59,7 +59,7 @@ function TopicLink({ view, block = false }: { view: GroupRowView; block?: boolea
 function CheckIns({ value }: { value: number }) {
   const max = maxCheckInPointsPerCycle(useClassPolicy().grading);
   return (
-    <span className="font-mono-broadcast text-[13px] tabular-nums" title="Check-in points">
+    <span className="text-[13px] tabular-nums" title="Check-in points">
       <span className="text-foreground">{value}</span>
       <span className="text-muted-foreground">/{max}</span>
     </span>
@@ -67,8 +67,8 @@ function CheckIns({ value }: { value: number }) {
 }
 
 /**
- * The EP bucket header. `compact` (phone rows) shortens the caps label to "EP" and the count to
- * mono "5 · 2 done", so the name (the part that tells buckets apart) keeps the room.
+ * The EP bucket header. `compact` (phone rows) shortens the label to "EP" and the count to
+ * "5 · 2 done", so the name (the part that tells buckets apart) keeps the room.
  */
 function BucketLabel({ bucket, compact = false }: { bucket: ExecutiveBucket; compact?: boolean }) {
   const count = bucket.views.length;
@@ -78,7 +78,7 @@ function BucketLabel({ bucket, compact = false }: { bucket: ExecutiveBucket; com
   }`;
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <span className="shrink-0 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+      <span className="shrink-0 text-[13px] font-medium text-muted-foreground">
         {compact ? (
           <>
             <span aria-hidden>EP</span>
@@ -88,13 +88,13 @@ function BucketLabel({ bucket, compact = false }: { bucket: ExecutiveBucket; com
           "Executive producer"
         )}
       </span>
-      <span className="min-w-0 truncate text-[13px] font-semibold text-foreground" title={name}>
+      <span className="min-w-0 truncate text-[15px] font-semibold text-foreground" title={name}>
         {name}
       </span>
-      <span className="ml-auto shrink-0 text-xs text-muted-foreground" title={countText}>
+      <span className="ml-auto shrink-0 text-[13px] text-muted-foreground" title={countText}>
         {compact ? (
           <>
-            <span aria-hidden className="font-mono-broadcast tabular-nums">
+            <span aria-hidden>
               {count}
               {bucket.completeCount > 0 ? ` · ${bucket.completeCount} done` : ""}
             </span>
@@ -162,7 +162,7 @@ function ProgressTable({ buckets, totals, total, canEdit, locked, onToggle }: Pr
       </colgroup>
       <thead>
         <tr className="border-b border-border">
-          <th scope="col" className={`${HEAD_CELL} pl-4 md:pl-5`}>
+          <th scope="col" className={`${HEAD_CELL} pl-4 md:pl-6`}>
             Package
           </th>
           <th scope="col" className={HEAD_CELL}>
@@ -172,21 +172,21 @@ function ProgressTable({ buckets, totals, total, canEdit, locked, onToggle }: Pr
             <span className="sr-only">Stages</span>
             <StageTotals totals={totals} total={total} aria-hidden />
           </th>
-          <th scope="col" className={`${HEAD_CELL} whitespace-nowrap pr-4 text-right md:pr-5`}>
+          <th scope="col" className={`${HEAD_CELL} whitespace-nowrap pr-4 text-right md:pr-6`}>
             Check-ins
           </th>
         </tr>
       </thead>
       {buckets.map((bucket) => (
         <tbody key={bucket.key}>
-          <tr className="border-b border-border bg-muted/40">
-            <th colSpan={4} scope="rowgroup" className="h-10 px-4 text-left font-normal md:px-5">
+          <tr className="border-b border-border">
+            <th colSpan={4} scope="rowgroup" className="h-12 px-4 pt-2 text-left font-normal md:px-6">
               <BucketLabel bucket={bucket} />
             </th>
           </tr>
           {bucket.views.map((view) => (
-            <tr key={view.key} className="border-b border-border transition-colors hover:bg-[var(--ink-3)]/50">
-              <th scope="row" className="py-2.5 pl-4 pr-3 text-left align-middle font-normal md:pl-5">
+            <tr key={view.key} className="border-b border-border transition-colors hover:bg-well/50">
+              <th scope="row" className="py-2.5 pl-4 pr-3 text-left align-middle font-normal md:pl-6">
                 <div className="truncate text-sm font-medium text-foreground" title={view.topic}>
                   <TopicLink view={view} />
                 </div>
@@ -200,7 +200,7 @@ function ProgressTable({ buckets, totals, total, canEdit, locked, onToggle }: Pr
               <td className="px-3 py-2.5 align-middle">
                 <StageCells view={view} canEdit={canEdit} locked={locked} onToggle={onToggle} />
               </td>
-              <td className="pl-3 pr-4 text-right align-middle md:pr-5">
+              <td className="pl-3 pr-4 text-right align-middle md:pr-6">
                 <CheckIns value={view.checkIns} />
               </td>
             </tr>
@@ -221,7 +221,7 @@ function ProgressList({ buckets, totals, total, canEdit, locked, onToggle }: Pro
       </div>
       {buckets.map((bucket) => (
         <section key={bucket.key} aria-label={`Executive producer ${bucket.executiveName ?? "Unassigned"}`}>
-          <div className="flex h-10 items-center border-b border-border bg-muted/40 px-4">
+          <div className="flex h-12 items-center border-b border-border px-4">
             <BucketLabel bucket={bucket} compact />
           </div>
           <ul className="divide-y divide-border border-b border-border">
@@ -259,7 +259,7 @@ export function GroupProgressSkeleton({ canEdit }: { canEdit: boolean }) {
         <TableSkeleton
           rows={6}
           columns={["w-2/3", "w-1/2", "w-full", "w-1/3"]}
-          className="rounded-none border-0 bg-transparent [&>div]:px-4 md:[&>div]:px-5"
+          className="rounded-none bg-transparent [&>div]:px-4 md:[&>div]:px-6"
         />
       </LoadingRegion>
     </Panel>

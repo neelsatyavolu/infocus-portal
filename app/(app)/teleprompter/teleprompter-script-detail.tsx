@@ -8,6 +8,7 @@ import { IconButton } from "@/components/kit/icon-button";
 import { ActionMenu } from "@/components/kit/menu";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Unfold } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import {
   formatAge,
@@ -140,11 +141,11 @@ function DetailMeta({ doc, now, statusContext, docProgress }: { doc: Teleprompte
   const status = primaryDocStatus(doc, statusContext);
   const headerStatus = status && (status.kind === "today" || status.kind === "next-show") ? status : null;
   return (
-    <div className="mt-0.5 flex min-w-0 items-center gap-2 text-xs leading-5 text-muted-foreground">
+    <div className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] leading-5 text-muted-foreground">
       <p className="min-w-0 truncate">
         {date ? (
           <>
-            <span className="font-mono-broadcast tabular-nums">{date}</span>
+            {date}
             {" · "}
           </>
         ) : null}
@@ -152,7 +153,7 @@ function DetailMeta({ doc, now, statusContext, docProgress }: { doc: Teleprompte
         {age ? (
           <>
             {" · Updated "}
-            <span className="font-mono-broadcast tabular-nums">{age}</span>
+            {age}
           </>
         ) : null}
       </p>
@@ -273,7 +274,8 @@ export function ScriptDetail({ view, handlers }: { view: ScriptDetailView; handl
   ) : null;
 
   const detail = (
-    <div className="min-w-0">
+    // overflow-clip (not hidden) rounds the corners without breaking the sticky toolbar.
+    <div className="min-w-0 self-start overflow-clip rounded-xl bg-card">
       {narrow ? (
         <ScriptSwitcherCard
           doc={doc}
@@ -284,7 +286,7 @@ export function ScriptDetail({ view, handlers }: { view: ScriptDetailView; handl
         />
       ) : null}
 
-      <div ref={bandRef} className={cn("sticky z-10 border-b border-border bg-card", STICKY_TOP)}>
+      <div ref={bandRef} className={cn("sticky z-10 bg-card", STICKY_TOP)}>
         {narrow ? (
           <RundownStrip
             touch
@@ -304,7 +306,7 @@ export function ScriptDetail({ view, handlers }: { view: ScriptDetailView; handl
                 <IconButton label="Show scripts" icon={PanelLeftOpen} className="-ml-2 pointer-coarse:h-10" onClick={handlers.onShowRail} />
               ) : null}
               <div className="min-w-0 flex-1">
-                <h2 title={doc.title} className="truncate text-lg font-semibold leading-6 tracking-[-0.01em] text-foreground">
+                <h2 title={doc.title} className="truncate text-lg font-semibold leading-6 text-foreground">
                   {doc.title}
                 </h2>
                 <DetailMeta doc={doc} now={now} statusContext={view.statusContext} docProgress={docProgress} />
@@ -316,16 +318,14 @@ export function ScriptDetail({ view, handlers }: { view: ScriptDetailView; handl
               </ActionBar>
             </div>
             {!layout.rundownColumn && hasSections ? (
-              <div className="border-t border-border">
-                <RundownStrip items={items} onJump={jumpTo} trailing={expandToggle} />
-              </div>
+              <RundownStrip items={items} onJump={jumpTo} trailing={expandToggle} />
             ) : null}
           </>
         )}
         {docProgress !== null ? <ProgressEdge value={docProgress} label="Reformatting script" /> : null}
       </div>
 
-      <div>
+      <div className="pb-2">
         {!hasSections && !newEditorOpen ? (
           <EmptyState
             icon={ListPlus}
@@ -365,7 +365,9 @@ export function ScriptDetail({ view, handlers }: { view: ScriptDetailView; handl
             onDelete={() => handlers.onDeleteSection(section.id)}
           />
         ))}
-        {newEditorOpen ? <NewSectionBlock {...editorProps()} /> : null}
+        <Unfold open={newEditorOpen}>
+          <NewSectionBlock {...editorProps()} />
+        </Unfold>
       </div>
     </div>
   );

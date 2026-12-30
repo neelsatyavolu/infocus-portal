@@ -144,7 +144,7 @@ export default function LivestreamsClient({ initialData }: { initialData: Payloa
   const openEditor = useCallback(
     (event: EventRow | null, complete: boolean) => {
       session.current += 1;
-      setEditor({ key: session.current, event, complete });
+      setEditor({ key: session.current, open: true, event, complete });
       void ensureMembers();
     },
     [ensureMembers]
@@ -152,7 +152,7 @@ export default function LivestreamsClient({ initialData }: { initialData: Payloa
   const openCreate = useCallback(() => openEditor(null, false), [openEditor]);
 
   /** Closes only the editor that asked: a save that finishes late never closes a newer one. */
-  const closeEditor = (key: number) => setEditor((current) => (current?.key === key ? null : current));
+  const closeEditor = (key: number) => setEditor((current) => (current?.key === key ? { ...current, open: false } : current));
 
   const openRequest = (event: EventRow) => {
     session.current += 1;
@@ -182,9 +182,9 @@ export default function LivestreamsClient({ initialData }: { initialData: Payloa
   if (!data) {
     if (live.initialLoading) return <LivestreamsSkeleton />;
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         <LivestreamsHeader data={null} view="schedule" refreshing={live.refreshing} onRefresh={refresh} onManagers={openManagers} onAddEvent={openCreate} />
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <ErrorState
             title="Couldn't load livestreams"
             message={live.loadError ?? "Failed to load"}
@@ -207,7 +207,7 @@ export default function LivestreamsClient({ initialData }: { initialData: Payloa
   };
 
   const schedule = (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <ScheduleStrip
         payload={data}
         now={now}

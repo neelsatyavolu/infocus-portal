@@ -2,7 +2,7 @@
 
 import { pointerSafeAutoFocus } from "@/components/meetings/focus-modality";
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { toast } from "sonner";
 import { ListSkeleton, LoadingRegion } from "@/components/kit/skeleton";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,12 @@ export function InviteesDialog({
   const [selected, setSelected] = useState<string[] | null>(null);
   const [saving, setSaving] = useState(false);
 
-  if (!open && selected !== null) setSelected(null);
+  // Cleared as it opens, not as it closes, so the list doesn't blank on its way out.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setSelected(null);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -89,7 +94,7 @@ export function InviteesDialog({
         {selected ? (
           <PeoplePicker people={people} error={error} selected={selected} onChange={setSelected} />
         ) : (
-          <LoadingRegion label="Loading the invite list">
+          <LoadingRegion label="Loading the invite list" className="min-h-64">
             <ListSkeleton rows={4} leading={false} lines={1} />
           </LoadingRegion>
         )}
@@ -98,7 +103,7 @@ export function InviteesDialog({
             Cancel
           </Button>
           <Button onClick={() => void save()} disabled={!selected || saving}>
-            {saving ? <Loader2 className="animate-spin" aria-hidden /> : null}
+            {saving ? <LensSpinner className="" aria-hidden /> : null}
             Save
           </Button>
         </DialogFooter>

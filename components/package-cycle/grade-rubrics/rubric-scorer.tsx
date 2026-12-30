@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { InlineError } from "@/components/kit/alert";
 import { Disclosure } from "@/components/kit/disclosure";
 import { useRememberedState } from "@/components/kit/remembered-state";
+import { RevealValue } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
@@ -48,8 +49,9 @@ export function RubricScorer({
   const rubrics = useRubrics(true);
   const [rubricId, setRubricId] = useRememberedState("package-stages:rubric:v1", BALANCED_PRESET.id, isString);
   const [drafts, setDrafts] = useState<Record<string, ScoreDraft>>({});
-  const [editing, setEditing] = useState<{ source: Rubric | null } | null>(null);
+  const [editing, setEditing] = useState<{ source: Rubric | null; open: boolean; opening: number }>({ source: null, open: false, opening: 0 });
   const [deleting, setDeleting] = useState(false);
+  const [deletingName, setDeletingName] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const rubric = rubrics.all.find((candidate) => candidate.id === rubricId) ?? BALANCED_PRESET;
@@ -69,6 +71,10 @@ export function RubricScorer({
 
   function setScore(criterionId: string, value: string) {
     setDrafts((current) => ({ ...current, [draftKey]: { ...(current[draftKey] ?? {}), [criterionId]: value } }));
+  }
+
+  function edit(source: Rubric | null) {
+    setEditing((current) => ({ source, open: true, opening: current.opening + 1 }));
   }
 
   function apply() {
@@ -118,13 +124,13 @@ export function RubricScorer({
           </label>
           <div className="flex gap-1">
             {rubric.preset ? (
-              <Button type="button" variant="ghost" onClick={() => setEditing({ source: rubric })}>
+              <Button type="button" variant="ghost" onClick={() => edit(rubric)}>
                 <Copy aria-hidden />
                 Copy and edit
               </Button>
             ) : (
               <>
-                <Button type="button" variant="ghost" onClick={() => setEditing({ source: rubric })}>
+                <Button type="button" variant="ghost" onClick={() => edit(rubric)}>
                   <Pencil aria-hidden />
                   Edit
                 </Button>
@@ -133,24 +139,27 @@ export function RubricScorer({
                   variant="ghost"
                   size="icon"
                   aria-label={`Delete ${rubric.name}`}
-                  onClick={() => setDeleting(true)}
+                  onClick={() => {
+                    setDeletingName(rubric.name);
+                    setDeleting(true);
+                  }}
                 >
                   <Trash2 aria-hidden />
                 </Button>
               </>
             )}
-            <Button type="button" variant="ghost" onClick={() => setEditing({ source: null })}>
+            <Button type="button" variant="ghost" onClick={() => edit(null)}>
               <Plus aria-hidden />
               New
             </Button>
           </div>
         </div>
 
-        {rubrics.loadError ? <InlineError>{rubrics.loadError}</InlineError> : null}
+        <RevealValue value={rubrics.loadError}>{(message) => <InlineError>{message}</InlineError>}</RevealValue>
 
-        <ul className="divide-y divide-border rounded-md border border-border">
+        <ul className="rounded-lg bg-well py-1.5">
           {rubric.criteria.map((criterion) => (
-            <li key={criterion.id} className="flex items-start gap-3 px-3 py-2.5">
+            <li key={criterion.id} className="flex items-start gap-3 px-4 py-2">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-foreground">{criterion.label}</p>
                 {criterion.description ? (
@@ -162,7 +171,7 @@ export function RubricScorer({
                   inputMode="decimal"
                   aria-label={`${criterion.label} score out of ${criterion.maxPoints}`}
                   value={draft[criterion.id] ?? ""}
-                  className="h-8 w-16 text-right font-mono-broadcast tabular-nums"
+                  className="h-control-sm w-16 text-right font-mono-broadcast tabular-nums"
                   onChange={(event) => setScore(criterion.id, event.target.value)}
                 />
                 <span className="font-mono-broadcast tabular-nums">/ {criterion.maxPoints}</span>
@@ -171,12 +180,14 @@ export function RubricScorer({
           ))}
         </ul>
 
-        {invalid ? <InlineError>{`${invalid.label} must be between 0 and ${invalid.maxPoints}.`}</InlineError> : null}
+        <RevealValue value={invalid}>
+          {(criterion) => <InlineError>{`${criterion.label} must be between 0 and ${criterion.maxPoints}.`}</InlineError>}
+        </RevealValue>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             Quality{" "}
-            <span className="font-mono-broadcast tabular-nums text-foreground">
+            <span className="tabular-nums text-foreground">
               {quality ?? "—"} / {partMax}
             </span>
             {rubricTotal(rubric.criteria) !== partMax ? ` (scaled from ${rubricTotal(rubric.criteria)} points)` : null}
@@ -187,28 +198,26 @@ export function RubricScorer({
         </div>
       </div>
 
-      {editing ? (
-        <RubricEditorDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setEditing(null);
-          }}
-          source={editing.source}
-          partMax={partMax}
-          onSave={async (input, id) => {
-            const saved = await rubrics.save(input, id);
-            setRubricId(saved.id);
-            return saved;
-          }}
-        />
-      ) : null}
+      {/* Kept while it closes; each opening starts a fresh draft. */}
+      <RubricEditorDialog
+        key={editing.opening}
+        open={editing.open}
+        onOpenChange={(open) => setEditing((current) => ({ ...current, open }))}
+        source={editing.source}
+        partMax={partMax}
+        onSave={async (input, id) => {
+          const saved = await rubrics.save(input, id);
+          setRubricId(saved.id);
+          return saved;
+        }}
+      />
       <ConfirmDialog
         open={deleting}
         onOpenChange={(open) => {
           setDeleting(open);
           if (!open) setDeleteError(null);
         }}
-        title={`Delete ${rubric.name}?`}
+        title={`Delete ${deletingName}?`}
         description="Scores you already saved stay as they are."
         confirmLabel="Delete rubric"
         busyLabel="Deleting…"

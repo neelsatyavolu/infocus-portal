@@ -78,18 +78,18 @@ export function ManagersDialog({
           {/* min-w-0: DialogContent is a grid, and a native <select> is as wide as its longest option. */}
           <div className="min-w-0 space-y-4">
             {managers.length ? (
-              <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-md border border-border">
+              <ul className="-mr-3 max-h-72 overflow-y-auto">
                 {managers.map((manager) => (
-                  <li key={manager.id} className="flex min-h-14 items-center justify-between gap-3 px-3 py-2">
+                  <li key={manager.id} className="flex min-h-[52px] items-center justify-between gap-3 py-1.5">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-foreground">{personLabel(manager)}</p>
-                      {manager.email ? <p className="truncate text-xs text-muted-foreground">{manager.email}</p> : null}
+                      {manager.email ? <p className="truncate text-[13px] text-muted-foreground">{manager.email}</p> : null}
                     </div>
                     <Button
                       type="button"
                       size="sm"
                       variant="destructive-quiet"
-                      className="shrink-0 max-sm:h-10"
+                      className="shrink-0 max-sm:h-11"
                       aria-label={`Remove ${personLabel(manager)} as livestream manager`}
                       onClick={() => setRemoving(manager)}
                     >
@@ -99,7 +99,7 @@ export function ManagersDialog({
                 ))}
               </ul>
             ) : (
-              <p className="rounded-md border border-border px-3 py-4 text-center text-sm text-muted-foreground">No managers yet.</p>
+              <p className="text-sm text-muted-foreground">No managers yet.</p>
             )}
             {membersError && !members ? (
               <Alert

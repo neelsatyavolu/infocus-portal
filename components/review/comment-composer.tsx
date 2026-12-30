@@ -26,7 +26,7 @@ const DOCKED_CLASS =
 const LAUNCHER_GUTTER_CLASS = "max-lg:portrait:pr-[3.75rem]";
 const LAUNCHER_ROW_GUTTER_CLASS = "lg:pr-12";
 const TAG_CLASS =
-  "inline-flex h-6 min-w-0 shrink-0 items-center gap-1 rounded-sm bg-[var(--brand-green)]/12 px-1.5 font-mono-broadcast text-[11px] font-medium tabular-nums text-[var(--brand-green)]";
+  "inline-flex h-6 min-w-0 shrink-0 items-center gap-1.5 text-[13px] text-muted-foreground";
 /** "Enter Send · Shift Enter New line" needs about this much room beside the tag and Send. */
 const HINTS_CLASS = "hidden min-w-0 flex-nowrap overflow-hidden @min-[29rem]:group-focus-within/composer:flex";
 const DESKTOP_MAX_HEIGHT_PX = 160;
@@ -54,13 +54,13 @@ function ContextTag({ isImageReview, pin, playhead }: Pick<ComposerProps, "isIma
       <span className={cn(TAG_CLASS, "shrink")}>
         <MapPin className="h-3 w-3 shrink-0" aria-hidden />
         <span className="truncate">
-          {pin ? formatPinLabel(pin.xPct, pin.yPct).replace("Point", "Pin") : "Click the image to place a pin"}
+          {pin ? formatPinLabel(pin.xPct, pin.yPct).replace("Point", "Pin") : "Click to pin"}
         </span>
       </span>
     );
   }
   return (
-    <span className={TAG_CLASS}>
+    <span className={cn(TAG_CLASS, "font-mono-broadcast tabular-nums")}>
       @ <PlayheadTimecode playhead={playhead} frameAccurate />
     </span>
   );
@@ -83,10 +83,14 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
       ? pin
         ? "Comment on this pin…"
         : touch
-          ? "Tap the image to place a pin"
+          ? "Tap the image to pin"
           : "Comment on this pin…"
-      : "Comment at this moment…"
-    : "Leave a general comment…";
+      : touch
+        ? "Comment at this time"
+        : "Comment at this moment…"
+    : touch
+      ? "General comment"
+      : "Leave a general comment…";
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (!shouldEnterSend({ key: event.key, shiftKey: event.shiftKey, isComposing: event.nativeEvent.isComposing }, isCoarsePointer())) {
@@ -111,8 +115,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
       aria-label={timeline ? (isImageReview ? "Comment on the image" : "Comment at the playhead") : "General comment"}
       className={cn(
         "resize-none",
-        touch ? "min-h-10 py-2" : "min-h-14",
-        timeline && "border-[var(--brand-green)]/60 focus-visible:border-[var(--brand-green)]"
+        touch ? "min-h-11 py-2" : "min-h-14"
       )}
     />
   );
@@ -120,8 +123,8 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
   return (
     <div
       className={cn(
-        "group/composer shrink-0 border-t border-border bg-card",
-        touch ? "px-4 py-2" : "space-y-2 px-4 py-3",
+        "group/composer shrink-0 rounded-b-xl bg-card",
+        touch ? "px-4 py-2" : "space-y-2 px-4 pb-4 pt-3",
         DOCKED_CLASS,
         avoidLauncher && LAUNCHER_GUTTER_CLASS
       )}
@@ -138,7 +141,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
             type="button"
             size="icon"
             variant={primary ? "default" : "secondary"}
-            className="h-10 w-10 shrink-0"
+            className="size-11 shrink-0"
             onClick={onSend}
             disabled={!canSend}
             aria-label={timeline ? "Send comment" : "Send general comment"}
@@ -168,7 +171,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
             <Button
               type="button"
               variant={primary ? "default" : "secondary"}
-              className="ml-auto h-9 shrink-0"
+              className="ml-auto h-control shrink-0"
               onClick={onSend}
               disabled={!canSend}
               title="Send (Enter). Shift+Enter adds a new line."
@@ -186,7 +189,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
 /** Shown instead of the composer when this viewer can't comment. Not docked. */
 export function ComposerClosed({ isGuest }: { isGuest: boolean }) {
   return (
-    <p className="flex shrink-0 items-center gap-2 border-t border-border bg-card px-4 py-3 text-[13px] text-muted-foreground">
+    <p className={cn("flex shrink-0 items-center gap-2 px-4 pb-4 pt-3 text-[13px] text-muted-foreground", !isGuest && "lg:pr-16")}>
       <Lock className="h-4 w-4 shrink-0" aria-hidden />
       {isGuest ? "This link is view-only." : "Associate review closes after Stage 1."}
     </p>

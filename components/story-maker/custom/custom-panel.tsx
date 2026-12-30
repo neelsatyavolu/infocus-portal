@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { Disclosure } from "@/components/kit/disclosure";
 import { IconButton } from "@/components/kit/icon-button";
+import { Reveal } from "@/components/kit/motion";
 import { CountBadge, StatusTag } from "@/components/kit/status-tag";
 import { PAIR_GRID, PAIR_ROWS } from "@/components/social-story/canvas-fields";
 import { CustomShortcuts, useShortcutTitles } from "@/components/social-story/custom-shortcuts";
@@ -82,8 +83,8 @@ const KIND_LABEL: Record<CustomElement["kind"], string> = {
   footer: "Footer",
   follow: "Follow panel"
 };
-/** Every icon button in the Selected block (header and Arrange): 32px from md, 40px on phones. */
-const ICON_ACTION = "max-md:h-10";
+/** Every icon button in the Selected block (header and Arrange): 32px from md, 44px on phones. */
+const ICON_ACTION = "max-md:size-11";
 /** Open/closed for the shortcut list at the end of the fields, remembered per browser (kit prefix `infocus:ui:`). */
 const SHORTCUTS_KEY = "story-maker:custom-shortcuts:v1";
 /** In a paired row, both fields share label / control / hint rows (see StoryField). */
@@ -108,16 +109,17 @@ function Swatches<T extends string>({ label, value, options, onChange }: {
               aria-pressed={selected}
               onClick={() => onChange(option.id)}
               className={cn(
-                "flex items-center gap-2 rounded-md border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex items-center gap-2 rounded-md px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 TOUCH_HEIGHT,
                 selected
-                  ? "border-[var(--brand-green)] bg-[var(--ink-3)] font-medium text-foreground"
-                  : "border-input text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+                  ? "bg-selected text-foreground"
+                  : "bg-fill text-muted-foreground hover:bg-fill-hover hover:text-foreground"
               )}
             >
-              <span className="h-4 w-4 rounded-[4px] border border-border" style={{ background: option.hex }} />
+              <span className="h-4 w-4 rounded-full border border-border" style={{ background: option.hex }} />
               {option.name}
-              {selected ? <Check aria-hidden className="h-4 w-4 text-[var(--brand-green)]" /> : null}
+              {/* Its room is always kept, so picking a color moves nothing. */}
+              <Check aria-hidden className={cn("-mr-1 h-4 w-4 text-accent transition-opacity", !selected && "opacity-0")} />
             </button>
           );
         })}
@@ -149,7 +151,7 @@ function TextProperties({ el, set, theme }: { el: Extract<CustomElement, { kind:
             value={Math.round(el.scale * 100)}
             aria-label="Text size"
             onChange={(event) => set({ scale: Number(event.target.value) / 100 }, `scale:${el.id}`)}
-            className={cn("w-full accent-[var(--brand-green)]", TOUCH_HEIGHT)}
+            className={cn("w-full accent-accent", TOUCH_HEIGHT)}
           />
         </StoryField>
       </div>
@@ -216,9 +218,9 @@ function Properties({ api, el, theme }: { api: CustomLayoutApi; el: CustomElemen
         </StoryField>
       );
     case "icon":
-      return <p className="text-xs leading-snug text-muted-foreground">The InFocus icon on an Ink tile. Drag the corner to resize; it stays square.</p>;
+      return <p className="text-[13px] leading-snug text-muted-foreground">The InFocus icon on an Ink tile. Drag the corner to resize; it stays square.</p>;
     case "wordmark":
-      return <p className="text-xs leading-snug text-muted-foreground">The InFocus wordmark: the color one on white, the white one on dark. Drag the corner to resize; it keeps its shape.</p>;
+      return <p className="text-[13px] leading-snug text-muted-foreground">The InFocus wordmark: the color one on white, the white one on dark. Drag the corner to resize; it keeps its shape.</p>;
     case "footer":
       return (
         <StoryField id="custom-source" label="Source" hint="Bottom left, e.g. “Santa Clara County”. Leave it empty to show infocusnews.tv.">
@@ -255,7 +257,7 @@ function Arrange({ api, el }: { api: CustomLayoutApi; el: CustomElement }) {
  */
 function ShortcutsDisclosure({ className }: { className?: string }) {
   return (
-    <Disclosure summary="Shortcuts" storageKey={SHORTCUTS_KEY} defaultOpen className={className} bodyClassName="pb-1">
+    <Disclosure variant="section" summary="Shortcuts" storageKey={SHORTCUTS_KEY} defaultOpen className={className} bodyClassName="pb-1">
       <CustomShortcuts />
     </Disclosure>
   );
@@ -285,7 +287,7 @@ function SelectedSection({ api, theme }: { api: CustomLayoutApi; theme: StoryThe
         </div>
       ) : (
         <div className="grid gap-3">
-          <p className="text-sm text-[var(--ink-text)]">
+          <p className="text-sm text-subtle">
             <span className="pointer-coarse:hidden">Click a piece on the story to edit it.</span>
             <span className="hidden pointer-coarse:inline">Tap a piece on the story to edit it.</span>
           </p>
@@ -334,21 +336,23 @@ export function CustomPanel({ api, issues, theme }: { api: CustomLayoutApi; issu
       </InspectorSection>
 
       <InspectorSection title="Background">
-        <Segmented
-          label="Fill"
-          value={layout.background.kind}
-          options={[{ value: "ink", label: "Plain" }, { value: "photo", label: "Photo" }]}
-          onChange={(kind) => api.setBackground(kind === "photo" ? { kind: "photo", photo: layout.background.kind === "photo" ? layout.background.photo : null } : { kind: "ink" })}
-        />
-        {layout.background.kind === "photo" ? (
-          <PhotoInput
-            label="Background photo"
-            photo={layout.background.photo}
-            onFile={(file) => void api.readPhoto(file).then((photo) => photo && api.setBackground({ kind: "photo", photo }))}
-            onChange={(photo) => api.setBackground({ kind: "photo", photo })}
-            onRemove={() => api.setBackground({ kind: "photo", photo: null })}
+        <div>
+          <Segmented
+            label="Fill"
+            value={layout.background.kind}
+            options={[{ value: "ink", label: "Plain" }, { value: "photo", label: "Photo" }]}
+            onChange={(kind) => api.setBackground(kind === "photo" ? { kind: "photo", photo: layout.background.kind === "photo" ? layout.background.photo : null } : { kind: "ink" })}
           />
-        ) : null}
+          <Reveal open={layout.background.kind === "photo"} className="pt-4">
+            <PhotoInput
+              label="Background photo"
+              photo={layout.background.kind === "photo" ? layout.background.photo : null}
+              onFile={(file) => void api.readPhoto(file).then((photo) => photo && api.setBackground({ kind: "photo", photo }))}
+              onChange={(photo) => api.setBackground({ kind: "photo", photo })}
+              onRemove={() => api.setBackground({ kind: "photo", photo: null })}
+            />
+          </Reveal>
+        </div>
       </InspectorSection>
 
       <InspectorSection
@@ -357,8 +361,8 @@ export function CustomPanel({ api, issues, theme }: { api: CustomLayoutApi; issu
         tag={<CountBadge count={issues.length} tone="warning" srLabel={`${issues.length} to check`} />}
       >
         {issues.length === 0 ? (
-          <p className="flex items-center gap-2 text-sm text-[var(--brand-green)]">
-            <CircleCheck className="h-4 w-4" />
+          <p className="flex items-center gap-2 text-sm text-foreground">
+            <CircleCheck className="h-4 w-4 text-accent" />
             On brand
           </p>
         ) : (
@@ -373,9 +377,9 @@ export function CustomPanel({ api, issues, theme }: { api: CustomLayoutApi; issu
                     api.select(issue.elementId);
                     scrollToSection(SELECTED_ID);
                   }}
-                  className="flex min-h-10 w-full items-start gap-2 rounded-md border border-brand-amber/40 bg-brand-amber/10 px-3 py-2 text-left text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:hover:bg-brand-amber/15"
+                  className="flex min-h-11 w-full items-start gap-2 rounded-lg bg-well px-3 py-2.5 text-left text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:hover:bg-fill-hover"
                 >
-                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-brand-amber" />
+                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                   <span>{issue.message}</span>
                 </button>
               </li>
@@ -384,7 +388,7 @@ export function CustomPanel({ api, issues, theme }: { api: CustomLayoutApi; issu
         )}
       </InspectorSection>
 
-      {api.selected ? <ShortcutsDisclosure className="pt-4" /> : null}
+      {api.selected ? <ShortcutsDisclosure /> : null}
     </div>
   );
 }

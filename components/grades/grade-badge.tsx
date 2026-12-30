@@ -4,7 +4,7 @@ import { cn } from "@/src/lib/utils";
 
 /**
  * A letter grade with its percent. Never a box of its own (status is not a button-sized block):
- * - full: the Overview band cell. Caps label, a big letter, the mono percent. On phones it is one
+ * - full: the Overview band cell. Label, a big letter, the percent. On phones it is one
  *   row (letter left, label and percent stacked on the right).
  * - compact: one h-8 inline readout for a toolbar: a tag with the label, the letter, the percent.
  */
@@ -20,17 +20,17 @@ export function GradeBadge({
   percentage: number | null | undefined;
   label: string;
   compact?: boolean;
-  /** compact only: the label tag's tone ("success" for a what-if). */
+  /** compact only: the label tag's tone ("review" for a what-if). */
   tone?: StatusToneInput;
   className?: string;
 }) {
   const gradeable = percentage !== null && percentage !== undefined;
   const pct = gradeable ? (
-    <span className="font-mono-broadcast tabular-nums text-foreground">{percentage.toFixed(1)}%</span>
+    <span className="text-foreground">{percentage.toFixed(1)}%</span>
   ) : (
     <span className="text-muted-foreground">Not gradeable yet</span>
   );
-  const letterClass = letter ? "text-[var(--brand-green)]" : "text-muted-foreground";
+  const letterClass = letter ? "text-foreground" : "text-muted-foreground";
 
   if (compact) {
     return (
@@ -49,7 +49,7 @@ export function GradeBadge({
         className
       )}
     >
-      <p className="col-start-2 row-start-1 self-end text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground sm:col-start-1">
+      <p className="col-start-2 row-start-1 self-end text-[13px] font-medium leading-tight text-muted-foreground sm:col-start-1">
         {label}
       </p>
       <p
@@ -60,7 +60,7 @@ export function GradeBadge({
       >
         {letter ?? "—"}
       </p>
-      <p className="col-start-2 row-start-2 self-start text-sm sm:col-start-1 sm:row-start-3">{pct}</p>
+      <p className="col-start-2 row-start-2 self-start text-[15px] sm:col-start-1 sm:row-start-3">{pct}</p>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatFileSize } from "./queue-view-model";
 
 /**
- * An outline h-9 "Choose video" button (same height as the Title input) that opens a hidden
+ * A "Choose video" button that opens a hidden
  * file input, with the chosen file's name and size beside it. With an `id`, the button's name is
  * its own words ("Choose video" / "Change video", even under a Field label) and the file name and
  * size are its description.
@@ -47,7 +47,7 @@ export function FilePickerButton({
         {file ? file.name : <span className="text-muted-foreground">No video chosen</span>}
       </span>
       {file ? (
-        <span id={sizeId} className="shrink-0 font-mono-broadcast text-xs tabular-nums text-muted-foreground">
+        <span id={sizeId} className="shrink-0 text-[13px] text-muted-foreground">
           {formatFileSize(file.size)}
         </span>
       ) : null}

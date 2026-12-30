@@ -12,21 +12,30 @@ import { cn } from "@/src/lib/utils";
 const WIDE = {
   grid: "@min-[86rem]/cycles:grid-cols-[minmax(0,1fr)_20rem]",
   bothRows: "@min-[86rem]/cycles:grid-rows-[auto_1fr]",
-  dates: "@min-[86rem]/cycles:col-start-1 @min-[86rem]/cycles:row-start-1",
-  datesBothRows: "@min-[86rem]/cycles:col-start-1 @min-[86rem]/cycles:row-[1/span_2]",
+  dates: "@min-[86rem]/cycles:col-start-1 @min-[86rem]/cycles:row-[1/span_2]",
   railTop: "@min-[86rem]/cycles:col-start-2 @min-[86rem]/cycles:row-start-1",
-  railSecond: "@min-[86rem]/cycles:col-start-2 @min-[86rem]/cycles:row-start-2"
+  railSecond: "@min-[86rem]/cycles:col-start-2 @min-[86rem]/cycles:row-start-2 @min-[86rem]/cycles:pt-0"
 } as const;
 
-export function CycleDatesColumns({ strip, dates, winners }: { strip: ReactNode; dates: ReactNode; winners: ReactNode }) {
-  const both = Boolean(strip) && Boolean(winners);
-  const rail = Boolean(strip) || Boolean(winners);
+export function CycleDatesColumns({
+  strip,
+  stripShown,
+  dates,
+  winners
+}: {
+  /** Unfolds in edit mode; brings its own space below. */
+  strip: ReactNode;
+  stripShown: boolean;
+  dates: ReactNode;
+  winners: ReactNode;
+}) {
+  const rail = stripShown || Boolean(winners);
   return (
     <div className="@container/cycles">
-      <div className={cn("grid min-w-0 items-start gap-5", rail && WIDE.grid, both && WIDE.bothRows)}>
-        {strip ? <div className={cn("min-w-0", WIDE.railTop)}>{strip}</div> : null}
-        <div className={cn("min-w-0", rail && (both ? WIDE.datesBothRows : WIDE.dates))}>{dates}</div>
-        {winners ? <div className={cn("min-w-0", strip ? WIDE.railSecond : WIDE.railTop)}>{winners}</div> : null}
+      <div className={cn("grid min-w-0 items-start gap-x-4", rail && WIDE.grid, rail && WIDE.bothRows)}>
+        <div className={cn("min-w-0", rail && WIDE.railTop)}>{strip}</div>
+        <div className={cn("min-w-0", rail && WIDE.dates)}>{dates}</div>
+        {winners ? <div className={cn("min-w-0 pt-8", WIDE.railSecond)}>{winners}</div> : null}
       </div>
     </div>
   );

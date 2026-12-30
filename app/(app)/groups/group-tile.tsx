@@ -8,7 +8,6 @@ import type { StatusToneInput } from "@/components/kit/tone";
 import { StageTrack } from "@/components/groups/stage-track";
 import { maxCheckInPointsPerCycle } from "@/src/lib/package-stages";
 import { useClassPolicy } from "@/components/class-policy-provider";
-import { cn } from "@/src/lib/utils";
 import ApprovePitchButton from "./approve-pitch-button";
 import GroupNotesButton from "./group-notes-button";
 import type { GroupRowView } from "./group-row-model";
@@ -26,7 +25,7 @@ export function tileTags(view: GroupRowView): Tag[] {
     : [status, ...schedule, ...grades];
 }
 
-/** "Initial Cut Version 3 Needs Revisions" → "Initial Cut V3 Needs Revisions". */
+/** "Initial Cut Version 3 needs revisions" → "Initial Cut V3 needs revisions". */
 export function shortVersionLabel(label: string) {
   return label.replace(/\bVersion (\d+)\b/, "V$1");
 }
@@ -59,31 +58,27 @@ function GroupTileBase({
   const canApprovePitch = Boolean(rowId && view.canApprovePitch);
   return (
     <article
-      className={cn(
-        "relative flex h-full min-w-0 flex-col gap-4 border border-border p-4 transition-colors hover:bg-[var(--ink-3)] sm:p-5",
-        view.attention === "waiting" ? "bg-transparent" : "bg-card",
-        view.attention === "needed" && "border-brand-green/60"
-      )}
+      className="relative flex h-full min-w-0 flex-col gap-4 rounded-xl bg-card p-4 transition-colors hover:bg-well md:px-6 md:py-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="break-words text-lg font-semibold leading-tight tracking-[-0.01em]">
+          <h3 className="break-words text-[17px] font-semibold leading-tight">
             {view.href ? (
               <Link
                 href={view.href as never}
                 data-group-tile=""
-                className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
               >
                 {view.topic}
               </Link>
             ) : view.topic}
           </h3>
-          <p className="mt-1 break-words text-sm text-[var(--ink-text)]">{view.memberNames}</p>
+          <p className="mt-1 break-words text-sm text-subtle">{view.memberNames}</p>
           <p className="mt-1 break-words text-[13px] text-muted-foreground">
             AP {view.apName} <span className="mx-1" aria-hidden>·</span> EP {view.epName}
           </p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-brand-green">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-muted-foreground">
           <span className="sr-only">Stage </span>
           {view.pendingLabel}
           {view.href ? <ChevronRight className="size-4" aria-hidden /> : null}
@@ -92,16 +87,16 @@ function GroupTileBase({
 
       <StageTrack segments={view.segments} className="mt-auto" />
 
-      <div className="@container flex min-w-0 flex-wrap items-center gap-2">
+      <div className="@container flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
         {tileTags(view).map((tag) => (
           <StatusTag key={tag.key} tone={tag.tone} title={tag.label} wrap>
             <TagLabel label={tag.label} />
           </StatusTag>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3 text-[13px] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
         <span>
-          Check-ins <span className="font-mono-broadcast tabular-nums text-foreground">{view.checkIns}/{checkInMax}</span>
+          Check-ins <span className="text-foreground">{view.checkIns}/{checkInMax}</span>
         </span>
         {view.extensionLabel ? (
           <span className="inline-flex items-center gap-1">

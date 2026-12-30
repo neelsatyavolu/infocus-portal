@@ -97,7 +97,7 @@ A producer who denies a request or grant must write a reason (⌘↵ / Ctrl+Ente
   click it to show them. The Denied chip shows them all.
 - **How it works** (beside the filters, an **i** button on phones) shows these rules in
   four steps. It remembers whether you left it open, and stays open while you have no requests.
-- A small **green dot** on a request means someone else changed it since your last visit. Your own
+- A small **dot** on a request means someone else changed it since your last visit. Your own
   agreement, votes and decisions don't count.
 
 Late penalties still apply after each student's own extended deadline (20%, then 30% after 14 more days).

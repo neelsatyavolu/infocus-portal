@@ -65,7 +65,7 @@ export async function getMediaReviewData({
   }
 
   // The package-row lookup only needs the id from the URL, so it runs alongside the media query.
-  const [media, initialCutRow] = await Promise.all([
+  const [media, initialCutRow, finalCutRow] = await Promise.all([
     prisma.mediaItem.findFirst({
       where: projectId ? { id: mediaId, projectId } : { id: mediaId },
       include: {
@@ -127,13 +127,26 @@ export async function getMediaReviewData({
           select: { versions: { select: { id: true, versionNumber: true, createdAt: true } } }
         }
       }
-    })
+    }),
+    // Cuts turned in from Groups belong to the group, not to assigned people. Graders only.
+    canManageQuickGrades
+      ? prisma.packageProgressRow.findFirst({
+          where: { finalCutMediaItemId: mediaId },
+          select: {
+            members: {
+              select: { user: { select: { id: true, name: true, nickname: true, email: true } } },
+              orderBy: { createdAt: "asc" }
+            }
+          }
+        })
+      : null
   ]);
 
   if (!media) {
     return null;
   }
 
+  const assigned = media.memberAssignments.length > 0 ? media.memberAssignments : (finalCutRow?.members ?? []);
   const selectedVersion = requestedVersion
     ? media.versions.find((version) =>
         "id" in requestedVersion ? version.id === requestedVersion.id : version.versionNumber === requestedVersion.number
@@ -184,7 +197,7 @@ export async function getMediaReviewData({
       canManageQuickGrades,
       currentUserId,
       packageReview,
-      assignedPeople: media.memberAssignments.map((assignment) => ({
+      assignedPeople: assigned.map((assignment) => ({
         userId: assignment.user.id,
         ...labeledUser(assignment.user)
       })),

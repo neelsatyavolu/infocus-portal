@@ -9,6 +9,7 @@ import { Panel } from "@/components/kit/panel";
 import { useRememberedState } from "@/components/kit/remembered-state";
 import type { SaveStateValue } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
+import { RevealValue } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import { mergeAssignableProducerOptions } from "@/src/lib/package-producer-assignment";
 import type { RosterCellContext } from "./roster-cells";
@@ -110,7 +111,7 @@ export default function PackageProgressClient({
     if (storedMode === "view") void restore();
   }, [modeLoaded, canEdit, storedMode, roster]);
 
-  // One clock per load, so time-based statuses ("Pending Review for 3h") hold still between refreshes.
+  // One clock per load, so time-based statuses ("pending review for 3h") hold still between refreshes.
   // The first render uses the server's time, then this device's once hydrated.
   const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
   const [clock, setClock] = useState(() => ({
@@ -283,7 +284,7 @@ export default function PackageProgressClient({
       {cycles.length > 1 && (
         <RosterCycles cycles={cycles} selected={activeCycleNumber} current={currentCycle} onChange={requestCycle} />
       )}
-      <div className="min-w-0 space-y-5">
+      <div className="min-w-0 space-y-6">
         <RosterHeader
           cycle={activeCycle}
           status={activeStatus}
@@ -328,22 +329,24 @@ export default function PackageProgressClient({
           }}
         />
 
-        {roster.notice ? (
-          <Alert
-            tone="danger"
-            title={roster.notice.title}
-            onDismiss={roster.dismissNotice}
-            action={
-              roster.notice.retrySave ? (
-                <Button type="button" variant="outline" size="sm" onClick={roster.retrySave}>
-                  Try again
-                </Button>
-              ) : undefined
-            }
-          >
-            {roster.notice.text}
-          </Alert>
-        ) : null}
+        <RevealValue value={roster.notice}>
+          {(notice) => (
+            <Alert
+              tone="danger"
+              title={notice.title}
+              onDismiss={roster.dismissNotice}
+              action={
+                notice.retrySave ? (
+                  <Button type="button" variant="outline" size="sm" onClick={roster.retrySave}>
+                    Try again
+                  </Button>
+                ) : undefined
+              }
+            >
+              {notice.text}
+            </Alert>
+          )}
+        </RevealValue>
 
         <Panel padding="none" aria-label={`Cycle ${cycleNumberInSemester(activeCycleNumber)} roster`} className="h-auto overflow-hidden">
           <RosterList
@@ -373,7 +376,6 @@ export default function PackageProgressClient({
             onMenuOpenChange={(entry, open) => menus.onButtonOpenChange(menuTarget(entry), open)}
           />
         </Panel>
-
       </div>
 
       {menus.pointMenu}

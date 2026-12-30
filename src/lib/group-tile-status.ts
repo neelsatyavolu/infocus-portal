@@ -64,7 +64,7 @@ export function groupTileStatus(input: GroupTileStatusInput, now = Date.now()): 
     const suffix = Number.isFinite(timestamp)
       ? ` for ${Math.max(0, Math.floor((now - timestamp) / 3_600_000))}h`
       : "";
-    return { label: `${label} Pending Review${suffix}`, tone: "warn" };
+    return { label: `${label} pending review${suffix}`, tone: "warn" };
   }
 
   if (input.rejected) {
@@ -72,13 +72,13 @@ export function groupTileStatus(input: GroupTileStatusInput, now = Date.now()): 
   }
 
   if (!input.pitching) {
-    return { label: "Pitch Pending", tone: "neutral" };
+    return { label: "Pitch pending", tone: "neutral" };
   }
 
   if (!input.proofOfContact) {
     if (brainstormMaterialsReady(input.proofCount, input.brainstormDocUrl)) {
       if (input.brainstormNeedsChanges) {
-        return { label: "Brainstorm Needs Revisions", tone: "danger" };
+        return { label: "Brainstorm needs revisions", tone: "danger" };
       }
       return pendingReview("brainstorming", "Brainstorm");
     }
@@ -87,21 +87,21 @@ export function groupTileStatus(input: GroupTileStatusInput, now = Date.now()): 
 
   if (!input.aRollBRoll) {
     if (input.aRollNeedsChanges && input.aRollHasMedia) {
-      return { label: "A-roll/B-roll Needs Revisions", tone: "danger" };
+      return { label: "A-roll/B-roll needs revisions", tone: "danger" };
     }
     if (input.aRollHasMedia) {
       return pendingReview("a-roll", "A-roll/B-roll");
     }
-    return { label: "A-roll/B-roll Pending", tone: "neutral" };
+    return { label: "A-roll/B-roll pending", tone: "neutral" };
   }
 
   if (input.approvalStage !== "APPROVED") {
     const version = cutLabel(input.initialCutVersionNumber);
     if (!input.initialCutHasMedia) {
-      return { label: "Initial Cut Pending", tone: "neutral" };
+      return { label: "Initial Cut pending", tone: "neutral" };
     }
     if (input.initialCutNeedsRevisions || input.approvalStage === "DRAFT") {
-      return { label: `${version} Needs Revisions`, tone: "danger" };
+      return { label: `${version} needs revisions`, tone: "danger" };
     }
     if (input.awaitingRevisedInitialCut && input.approvalStage === "ASSOCIATE_REVIEW") {
       return { label: "Approved in Stage 1 · Awaiting revised upload", tone: "approved" };
@@ -122,18 +122,18 @@ export function groupTileStatus(input: GroupTileStatusInput, now = Date.now()): 
   }
 
   if (input.finalCutGraded) {
-    return { label: "Final Cut Graded", tone: "approved" };
+    return { label: "Final Cut graded", tone: "approved" };
   }
   if (input.queuedForAir) {
-    return { label: "Final Cut Queued", tone: "approved" };
+    return { label: "Final Cut queued", tone: "approved" };
   }
   if (input.notForAir && input.finalCutHasMedia) {
-    return { label: "Final Cut Not Queued", tone: "approved" };
+    return { label: "Final Cut not queued", tone: "approved" };
   }
   if (input.finalCutHasMedia) {
-    return { label: "Final Cut Submitted", tone: "warn" };
+    return { label: "Final Cut submitted", tone: "warn" };
   }
-  return { label: "Final Cut Pending", tone: "neutral" };
+  return { label: "Final Cut pending", tone: "neutral" };
 }
 
 export type GroupViewerAttentionInput = {
@@ -240,11 +240,11 @@ export function finalCutGradesPill(
   pendingFromViewer: boolean,
   input: { finalCutHasMedia: boolean; gradesPublished: boolean }
 ): GroupTileStatus | null {
-  if (pendingFromViewer) return { label: "Pending Grade From You", tone: "warn" };
+  if (pendingFromViewer) return { label: "Needs your grade", tone: "warn" };
   if (!input.finalCutHasMedia) return null;
   return input.gradesPublished
-    ? { label: "Grades Published", tone: "approved" }
-    : { label: "Grades Pending", tone: "neutral" };
+    ? { label: "Grades published", tone: "approved" }
+    : { label: "Grades pending", tone: "neutral" };
 }
 
 /** Groups tile shortcut: executives, the adviser, and super admin can approve a pending pitch without opening the group. */

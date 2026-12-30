@@ -20,9 +20,8 @@ export const BOARD_SCALE = [
   "[--b-h1:calc(var(--b)*1.6)] lg:[--b-h1:calc(var(--b)*1.75)]",
   "[--b-clock:calc(var(--b)*1.4)] lg:[--b-clock:calc(var(--b)*2)]",
   "[--b-countdown:calc(var(--b)*1.6)] lg:[--b-countdown:calc(var(--b)*2.25)]",
-  // The cards' px-4 plus their 1px border. The nameplate has no side border, so it pads by this
-  // much and its text lines up with the text in the cards below.
-  "[--b-inset:calc(1rem_+_1px)]",
+  // The cards' px-4: the nameplate pads by this much, so its text lines up with the cards below.
+  "[--b-inset:1rem]",
   // The leading column every rail section shares, so first columns line up down the rail.
   "[--b-lead:4.5rem] lg:[--b-lead:calc(var(--b)*5.5)]",
   // Section header heights. The race header and the rail's first header share --b-head-tall on
@@ -39,19 +38,21 @@ export const BOARD_SCALE = [
 ].join(" ");
 
 export const BOARD_TEXT = {
-  /** ALL CAPS Medium label: column heads, section titles, eyebrows, the date. */
-  label: "text-[length:var(--b-label)] font-medium uppercase leading-[1.2] tracking-[0.12em]",
-  /** Small Mist/muted lines: names, crew, places. */
+  /** Small label: column heads, section meta, the date. */
+  label: "text-[length:var(--b-label)] font-medium leading-[1.2]",
+  /** A rail section's title. */
+  title: "text-[length:var(--b)] font-semibold leading-[1.2] tracking-[-0.01em]",
+  /** Small quiet lines: names, crew, places. */
   meta: "text-[length:var(--b-meta)] leading-[1.35]",
   body: "text-[length:var(--b)] leading-[1.3]",
-  /** Geist Mono data (dates, times), about 0.9× the Lexend beside it. */
-  mono: "font-mono-broadcast text-[length:var(--b-mono)] tabular-nums leading-[1.25]",
+  /** Short data (dates, times, points) with even digits. */
+  data: "text-[length:var(--b-mono)] tabular-nums leading-[1.25]",
   focus: "text-[length:var(--b-focus)] font-semibold leading-[1.2]",
   h1: "text-[length:var(--b-h1)] font-semibold leading-[1.1] tracking-[-0.02em]",
   clock: "font-mono-broadcast text-[length:var(--b-clock)] font-medium leading-none tabular-nums",
   countdown: "font-mono-broadcast text-[length:var(--b-countdown)] font-medium leading-none tabular-nums",
-  /** A role name inside a line of names ("ANCHORS Sage · Otto"). */
-  role: "mr-[0.45em] text-[length:var(--b-label)] font-medium uppercase tracking-[0.1em] text-muted-foreground"
+  /** A role name inside a line of names ("Anchors Sage · Otto"). */
+  role: "mr-[0.45em] whitespace-nowrap text-[length:var(--b-label)] font-medium text-muted-foreground"
 } as const;
 
 /**
@@ -61,6 +62,6 @@ export const BOARD_TEXT = {
  */
 export const PLATE_GRID = "lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.15fr)_auto_calc((100%_-_1rem)/3)]";
 
-/** The nameplate's wordmark cell on lg: the three plate rows tall, with a rule on its right. */
+/** The nameplate's wordmark cell on lg: the three plate rows tall. */
 export const PLATE_MARK =
-  "flex shrink-0 items-center lg:self-stretch lg:border-r lg:border-[var(--ink-4)] lg:pl-[var(--b-inset)] lg:pr-4 lg:[grid-area:1/1/4/2]";
+  "flex shrink-0 items-center lg:self-stretch lg:pl-[var(--b-inset)] lg:pr-6 lg:[grid-area:1/1/4/2]";

@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
 
 /**
- * Joined outline buttons that share their borders (‹ Today ›, Previous / Next). The group has the
+ * Joined outline buttons that touch (‹ Today ›, Previous / Next). The group has the
  * size's height and every child fills it, so inside an ActionBar/Toolbar it follows that row's
  * height. Give children `variant="outline"`.
  */
@@ -28,7 +28,7 @@ export function ButtonGroup({
       className={cn(
         "inline-flex shrink-0 items-stretch",
         CONTROL_HEIGHT[size],
-        "*:relative *:h-full *:rounded-none *:focus-visible:z-10 [&>*:first-child]:rounded-l-md [&>*:last-child]:rounded-r-md [&>*:not(:first-child)]:-ml-px",
+        "*:relative *:h-full *:rounded-none *:focus-visible:z-10 [&>*:first-child]:rounded-l-md [&>*:last-child]:rounded-r-md gap-px",
         className
       )}
     >
@@ -85,7 +85,7 @@ export function DateStepper({
           <span
             aria-live="polite"
             className={cn(
-              "inline-flex min-w-[9rem] items-center justify-center border border-input px-3 text-sm font-medium text-foreground tabular-nums",
+              "inline-flex min-w-[9rem] items-center justify-center bg-fill px-3 text-sm font-medium text-foreground tabular-nums",
               labelClassName
             )}
           >
@@ -150,7 +150,7 @@ export function PrevNextNav({
   const middle =
     children ??
     (position ? (
-      <span className="inline-flex items-center border border-input px-3 font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">
+      <span className="inline-flex items-center bg-fill px-3 font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">
         {position.index} / {position.total}
       </span>
     ) : null);

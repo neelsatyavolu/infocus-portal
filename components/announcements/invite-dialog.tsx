@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, Check } from "lucide-react";
 import { InlineError } from "@/components/kit/alert";
 import { Field, fieldLabelClass } from "@/components/kit/field";
+import { Reveal } from "@/components/kit/motion";
 import { SegmentedControl } from "@/components/kit/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -27,7 +28,7 @@ function NoteLine({ note }: { note: InviteNote }) {
       role="status"
       className={cn(
         "flex items-start gap-2 text-[13px] leading-snug",
-        note.tone === "success" ? "text-[var(--brand-green)]" : "text-[var(--brand-amber)]"
+        note.tone === "success" ? "text-accent" : "text-warning"
       )}
     >
       <Icon className="mt-px h-4 w-4 shrink-0" aria-hidden />
@@ -116,7 +117,6 @@ export function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               options={INVITE_DURATIONS.map((option) => ({ value: option.value, label: option.label }))}
               size="touch"
               fullWidth
-              className="pointer-coarse:h-10"
             />
           </div>
           <Field label="Email addresses" htmlFor="invite-emails" hint="Separate with commas or spaces. Only the first 20 are used.">
@@ -129,18 +129,20 @@ export function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               placeholder="name@pausd.org, another@pausd.org"
             />
           </Field>
-          {url ? (
+          <div>
+          <Reveal open={url !== null} className="pb-4">
             <Field label="Share link" htmlFor="invite-url">
               <Input
                 id="invite-url"
                 readOnly
-                value={url}
+                value={url ?? ""}
                 onFocus={(event) => event.currentTarget.select()}
-                className="font-mono-broadcast text-base tabular-nums md:text-[13px]"
+                className="text-base md:text-[13px]"
               />
             </Field>
-          ) : null}
+          </Reveal>
           {note ? <NoteLine note={note} /> : null}
+          </div>
         </div>
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" disabled={busy} onClick={() => void copyLink()}>

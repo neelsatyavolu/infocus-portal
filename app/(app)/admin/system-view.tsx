@@ -34,7 +34,7 @@ export function SystemView({
   onReset: () => Promise<void>;
 }) {
   return (
-    <div id="system" className="scroll-mt-24 space-y-6">
+    <div id="system" className="scroll-mt-24 space-y-12">
       <SettingsSection
         id="integrations"
         title="Integrations"

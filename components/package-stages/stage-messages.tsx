@@ -18,7 +18,7 @@ type MessageKind = "error" | "empty" | "locked";
 /**
  * A stage page with nothing to work on yet: a failed first load (Try again), not on a package
  * this cycle, or a stage that is still locked. The header stays so the page always has its title:
- * with a package (locked) it reads like the stage page ("Cycle 03 · Initial Cut" over the topic),
+ * with a package (locked) it reads like the stage page ("Cycle 3 · Initial Cut" over the topic),
  * without one the stage name is the title.
  */
 export function StageMessage({
@@ -60,7 +60,7 @@ export function StageMessage({
       onRefresh={!producerChrome && kind === "locked" ? onRetry : undefined}
       actions={
         PRODUCER_FEEDBACK_ENABLED && !producerChrome && kind === "empty" ? (
-          <ProducerFeedbackDialog triggerClassName="max-sm:h-10" />
+          <ProducerFeedbackDialog triggerClassName="max-sm:h-11" />
         ) : null
       }
     />
@@ -90,9 +90,9 @@ export function StageMessage({
   }
 
   return (
-    <div className={cn("space-y-5", !embedded && "route-enter")}>
+    <div className={cn("space-y-4", !embedded && "route-enter")}>
       {header}
-      <section aria-label={title} className="rounded-md border border-border bg-card">
+      <section aria-label={title} className="rounded-xl bg-card">
         {body}
       </section>
     </div>

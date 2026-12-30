@@ -38,11 +38,11 @@ function useMacAudience(): MacAppAudience | null {
 /** The three things the app does, shown only on a Mac browser, where it can be installed. */
 function Benefits() {
   return (
-    <ul className="grid gap-x-8 gap-y-4 px-4 py-4 md:px-5 @2xl:grid-cols-3">
+    <ul className="grid gap-x-8 gap-y-4 px-4 py-4 md:px-6 @2xl:grid-cols-3">
       {BENEFITS.map(({ Icon, title, text }) => (
         <li key={title} className="min-w-0">
           <p className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
-            <Icon className="h-4 w-4 shrink-0 text-brand-green" aria-hidden="true" /> {title}
+            <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /> {title}
           </p>
           <p className="mt-1 text-[13px] leading-snug text-muted-foreground">{text}</p>
         </li>
@@ -51,7 +51,7 @@ function Benefits() {
   );
 }
 
-const FOOTER_CLASS = "px-4 py-3 md:px-5";
+const FOOTER_CLASS = "px-4 py-3 md:px-6";
 
 /** On a Mac: the install steps on the left, Download for Mac on the right. */
 function DownloadFooter() {
@@ -114,7 +114,7 @@ export function MacAppSection() {
           <NoteRow title="Available for Mac." text="Open Settings on a Mac to download it." detail={BENEFITS_LINE} />
         ) : (
           <div className={`${FOOTER_CLASS} flex min-h-15 items-center`}>
-            <Skeleton className="h-9 w-48 rounded-md" />
+            <Skeleton className="h-control w-48 rounded-md" />
           </div>
         )}
       </SettingsPanel>

@@ -12,16 +12,14 @@ import { SidePanel } from "../call/side-panel";
 import { LiveFeedbackCard } from "./live-feedback-card";
 import type { GradingSession } from "./use-grading-session";
 
-const CAPS = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
-
 function PanelSkeleton() {
   return (
     <LoadingRegion label="Loading the grades">
       <div aria-hidden className="space-y-4 p-4">
         <Skeleton className="h-3 w-1/3" />
         <Skeleton className="h-5 w-2/3" />
-        <Skeleton className="h-36 w-full rounded-md" />
-        <Skeleton className="h-64 w-full rounded-md" />
+        <Skeleton className="h-36 w-full rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     </LoadingRegion>
   );
@@ -61,7 +59,7 @@ function QueueNav({
       <button
         type="button"
         onClick={onOpenQueue}
-        className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 font-mono text-xs tabular-nums text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
+        className="inline-flex h-control items-center gap-1.5 rounded-md px-2 text-[13px] text-muted-foreground transition-colors hover:bg-fill hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={`${place}. Open the grading queue`}
       >
         <ListOrdered className="h-3.5 w-3.5" aria-hidden />
@@ -87,12 +85,14 @@ function QueueNav({
  * the Final Cut window. Save my scores, Save feedback and Publish grades use that window's routes.
  */
 export function GradingPanel({
+  open,
   session,
   mobile,
   onClose,
   onGo,
   onOpenQueue
 }: {
+  open: boolean;
   session: GradingSession;
   mobile: boolean;
   onClose: () => void;
@@ -107,6 +107,7 @@ export function GradingPanel({
   return (
     <SidePanel
       title="Grading"
+      open={open}
       mobile={mobile}
       wide
       onClose={onClose}
@@ -119,9 +120,9 @@ export function GradingPanel({
           <PanelSkeleton />
         )
       ) : (
-        <div className="space-y-4 p-4">
-          <header className="min-w-0 space-y-1">
-            <p className={CAPS}>Cycle {pkg.cycleNumber} · Final Cut</p>
+        <div className="space-y-2 py-4">
+          <header className="min-w-0 space-y-1 px-4">
+            <p className="text-[13px] text-muted-foreground">Cycle {pkg.cycleNumber} · Final Cut</p>
             <div className="flex min-w-0 items-start justify-between gap-3">
               <h2 className="min-w-0 text-base font-semibold leading-snug text-foreground">{pkg.topic}</h2>
               {pkg.grade.canGrade ? (

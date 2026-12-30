@@ -7,7 +7,7 @@ import { Check, GripVertical, Trash2 } from "lucide-react";
 import { AGENDA_TEXT_MAX, cleanAgendaText, type MeetingAgendaItemView } from "@/src/lib/meetings/agenda";
 import { cn } from "@/src/lib/utils";
 
-const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]";
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Radix closes its sheet or dialog on Escape from a document capture listener, before the edit
@@ -57,12 +57,12 @@ export function AgendaRow({
   };
 
   return (
-    <li
+    <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "flex min-h-11 items-center gap-1 rounded-md bg-card pr-1 outline outline-1 outline-border",
-        isDragging && "relative z-10 outline-2 outline-[var(--brand-green)]"
+        "flex min-h-11 items-center gap-1 rounded-lg bg-well pr-1",
+        isDragging && "relative z-10 bg-selected"
       )}
     >
       <button
@@ -74,13 +74,13 @@ export function AgendaRow({
         aria-label={`Move item ${index + 1}: ${item.text}`}
         title={readOnly ? undefined : "Drag to reorder"}
         className={cn(
-          "flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40",
+          "flex h-11 w-control shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40",
           FOCUS
         )}
       >
         <GripVertical className="h-4 w-4" aria-hidden />
       </button>
-      <span className="w-5 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{index + 1}</span>
+      <span className="w-5 shrink-0 text-[13px] text-muted-foreground">{index + 1}</span>
       {editing ? (
         <form onSubmit={save} className="min-w-0 flex-1">
           <input
@@ -97,7 +97,7 @@ export function AgendaRow({
               }
             }}
             aria-label="Agenda item"
-            className={cn("h-10 w-full rounded-md border border-input bg-transparent px-2 text-base text-foreground md:h-9 md:text-sm", FOCUS)}
+            className={cn("h-control w-full rounded-md border border-input bg-card px-2 text-base text-foreground md:text-sm", FOCUS)}
           />
         </form>
       ) : (
@@ -110,14 +110,14 @@ export function AgendaRow({
           }}
           className={cn(
             "min-w-0 flex-1 rounded-md px-2 py-2 text-left text-sm break-words disabled:cursor-default",
-            item.done ? "text-muted-foreground line-through" : "text-foreground",
-            !readOnly && "hover:bg-[var(--ink-3)]",
+            item.done ? "text-muted-foreground" : "text-foreground",
+            !readOnly && "hover:bg-selected",
             FOCUS
           )}
         >
-          {item.text}
+          <span className={cn(item.done && "line-through")}>{item.text}</span>
           {item.done ? (
-            <span className="ml-2 inline-flex items-center gap-0.5 text-xs no-underline">
+            <span className="mt-0.5 flex items-center gap-1 text-[13px]">
               <Check className="h-3 w-3" aria-hidden /> {item.doneByName ?? "Done"}
             </span>
           ) : null}
@@ -133,6 +133,6 @@ export function AgendaRow({
           <Trash2 className="h-4 w-4" aria-hidden />
         </button>
       ) : null}
-    </li>
+    </div>
   );
 }

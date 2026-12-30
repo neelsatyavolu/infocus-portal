@@ -62,7 +62,7 @@ export function useGroupOrder(rowId: string): GroupOrder {
 
 const STEP_CLASS = cn(
   buttonVariants({ variant: "outline" }),
-  "h-full gap-1.5 px-3 max-sm:aspect-square max-sm:w-10 max-sm:px-0"
+  "h-full gap-1.5 px-3 max-sm:w-11 max-sm:px-0"
 );
 
 function StepLink({ id, direction }: { id: string | null; direction: "previous" | "next" }) {
@@ -106,12 +106,12 @@ export function GroupStepper({ order }: { order: GroupOrder }) {
       role={placeholder ? undefined : "group"}
       aria-label={placeholder ? undefined : "Previous and next group"}
       aria-hidden={placeholder || undefined}
-      className={cn("flex items-center gap-2 max-sm:h-10!", placeholder && "invisible max-sm:hidden")}
+      className={cn("flex items-center gap-2", placeholder && "invisible max-sm:hidden")}
     >
       <StepLink id={order.ready ? order.previous : null} direction="previous" />
       <span
         title="Position in your Groups list order"
-        className="inline-flex h-full items-center justify-center px-1 font-mono-broadcast text-[13px] tabular-nums text-muted-foreground max-sm:flex-1"
+        className="inline-flex h-full items-center justify-center px-1 text-[13px] tabular-nums text-muted-foreground max-sm:flex-1"
       >
         <span aria-hidden>{position}</span>
         {order.ready ? (

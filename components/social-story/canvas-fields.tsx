@@ -17,7 +17,7 @@ type TextDef = Extract<StoryFieldDef, { type: "text" | "textarea" }>;
 type PhotoDef = Extract<StoryFieldDef, { type: "photo" }>;
 type SelectDef = Extract<StoryFieldDef, { type: "select" }>;
 
-/** The story's header nameplate: Section label and the green strip under it. */
+/** The story's header nameplate: section label and the line under it. */
 const HEADER_KEYS = new Set(["kicker", "meta"]);
 
 /**

@@ -29,13 +29,13 @@ export function TotalsGradesList({
           <button
             type="button"
             onClick={() => onOpenRow(row.userId)}
-            className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <LetterGradeTag percent={summary.totalPct} letter={summary.totalPct === null ? null : letterGrade(summary.totalPct)} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-foreground">{personLabel(row)}</span>
-              <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="truncate font-mono-broadcast">{emailLocalPart(row.email)}</span>
+              <span className="block truncate text-[15px] font-medium text-foreground">{personLabel(row)}</span>
+              <span className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
+                <span className="truncate">{emailLocalPart(row.email)}</span>
                 {edited ? (
                   <StatusTag tone="warning" size="sm" title="Temporary: changes this page and the CSV only">
                     Edited

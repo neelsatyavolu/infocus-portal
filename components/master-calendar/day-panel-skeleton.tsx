@@ -8,8 +8,8 @@ export function DaySectionsSkeleton() {
       {[0, 1].map((index) => (
         <div key={index} className="space-y-2">
           <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-9 w-full rounded-md" />
-          <Skeleton className="h-9 w-full rounded-md" />
+          <Skeleton className="h-control w-full rounded-md" />
+          <Skeleton className="h-control w-full rounded-md" />
         </div>
       ))}
     </div>
@@ -19,12 +19,12 @@ export function DaySectionsSkeleton() {
 /** The docked Day panel's shape: a header bar (date and tags), then its sections. */
 export function DayPanelSkeleton({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("flex-col overflow-hidden rounded-md border border-border bg-card", className)}>
-      <div className="space-y-2 border-b border-border p-4">
+    <div aria-hidden className={cn("flex-col overflow-hidden rounded-xl bg-card", className)}>
+      <div className="space-y-2 p-4 pb-2 md:p-5 md:pb-2">
         <Skeleton className="h-5 w-44" />
         <Skeleton className="h-5 w-20" />
       </div>
-      <div className="p-4">
+      <div className="p-4 md:p-5 md:pt-3">
         <DaySectionsSkeleton />
       </div>
     </div>

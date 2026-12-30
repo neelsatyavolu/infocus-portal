@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { useMediaQuery } from "@/components/kit/remembered-state";
+import { useGlide } from "@/components/kit/motion";
 import { centerInStrip, rovingIndex } from "@/components/kit/roving";
 import { CountBadge, StatusDot, type CountBadgeTone, type StatusDotTone } from "@/components/kit/status-tag";
 import { SECTION_RAIL, TAB_LIST_CLASS, tabItemClass, type TabSize } from "@/components/kit/tab-styles";
@@ -56,7 +57,7 @@ export function ViewTabs<T extends string>({
   const vertical = size === "rail" && desktop;
   const generated = useId();
   const prefix = idPrefix ?? generated;
-  const strip = useRef<HTMLDivElement>(null);
+  const strip = useGlide<HTMLDivElement>();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const selectedIndex = items.findIndex((item) => item.value === value);
@@ -66,7 +67,7 @@ export function ViewTabs<T extends string>({
   // Only re-center after selection or orientation changes.
   useEffect(() => {
     if (!vertical) centerInStrip(strip.current, refs.current[selectedIndex] ?? null);
-  }, [selectedIndex, vertical]);
+  }, [selectedIndex, vertical, strip]);
 
   // A sticky rail can switch pages from far down a list. Only reset on an accepted
   // tab change, so in-page jumps and cancelled grade edits keep their position.
@@ -74,7 +75,7 @@ export function ViewTabs<T extends string>({
   useEffect(() => {
     if (requested.current === value) strip.current?.closest("main")?.scrollIntoView({ block: "start" });
     requested.current = null;
-  }, [value]);
+  }, [value, strip]);
 
   function select(next: T) {
     requested.current = vertical && next !== value ? next : null;
@@ -111,6 +112,7 @@ export function ViewTabs<T extends string>({
             type="button"
             role="tab"
             aria-selected={active}
+            data-on={active ? "" : undefined}
             aria-controls={idPrefix ? ids.panel : undefined}
             tabIndex={index === tabStop ? 0 : -1}
             disabled={item.disabled}
@@ -122,7 +124,7 @@ export function ViewTabs<T extends string>({
             {Icon && <Icon aria-hidden className="hidden size-4 shrink-0 xl:block" />}
             {item.label}
             {item.count ? (
-              <CountBadge count={item.count} tone={active && size === "rail" ? "onBrand" : item.countTone ?? "neutral"} srLabel={item.countLabel} />
+              <CountBadge count={item.count} tone={item.countTone ?? "neutral"} srLabel={item.countLabel} />
             ) : item.dot ? (
               <StatusDot tone={item.dot} size={6} label={item.dotLabel} />
             ) : null}

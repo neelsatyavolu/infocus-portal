@@ -11,6 +11,7 @@ import { ViewTabPanel, ViewTabs } from "@/components/kit/view-tabs";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { graphicDefinition, type LiveImageState } from "@/src/lib/live/graphics";
 import { applyScoreboardAction, type ScoreboardAction, type ScoreboardState } from "@/src/lib/live/scoreboard";
+import { Unfold } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import type { LiveEventSummary, LiveGraphicsPayload } from "@/src/server/live-graphics";
 import { useServerOffset } from "@/components/live/live-stage";
@@ -93,7 +94,7 @@ function SaveNotice({ message, retrying }: { message: string; retrying: boolean 
   return (
     <p
       role="alert"
-      className={cn("flex min-w-0 items-start gap-1.5 text-[13px] leading-snug", retrying ? "text-[var(--brand-amber)]" : "text-danger")}
+      className={cn("flex min-w-0 items-start gap-1.5 text-[13px] leading-snug", retrying ? "text-warning" : "text-danger")}
     >
       <Icon aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
       <span className="min-w-0">{message}</span>
@@ -430,7 +431,8 @@ export function LiveDashboard({ canRotateKey, signedIn }: { canRotateKey: boolea
       style={{ "--live-dock-h": hasDock ? "3.875rem" : "0px" } as CSSProperties}
       className={cn("group/live min-h-dvh touch-manipulation bg-background text-foreground", showTabs && PHONE_TABBAR_ROOT_CLASS.md)}
     >
-      <div className="mx-auto flex w-full max-w-[95.5rem] flex-col gap-5 px-4 pb-[calc(var(--phone-tabbar-h,0px)+var(--live-dock-h,0px)+env(safe-area-inset-bottom)+1rem)] pt-3 md:px-6 md:pb-10 md:pt-5">
+      <div className="mx-auto flex w-full max-w-[95.5rem] flex-col gap-6 px-4 pb-[calc(var(--phone-tabbar-h,0px)+var(--live-dock-h,0px)+env(safe-area-inset-bottom)+1rem)] pt-3 md:px-6 md:pb-10 md:pt-5">
+        <div>
         <LiveHeader
           event={selectedEvent}
           loading={eventsLoading}
@@ -443,8 +445,10 @@ export function LiveDashboard({ canRotateKey, signedIn }: { canRotateKey: boolea
         />
 
         {/* Load errors offer Try again; image and new-link errors (after your own tap) can be dismissed. */}
-        {bannerError ? (
+        <Unfold open={bannerError !== null}>
+          {bannerError ? (
           <Alert
+            className="mt-5"
             tone={bannerError.retrying ? "warning" : "danger"}
             role="alert"
             onDismiss={dismissable ? () => setError(null) : undefined}
@@ -459,10 +463,12 @@ export function LiveDashboard({ canRotateKey, signedIn }: { canRotateKey: boolea
           >
             {bannerError.message}
           </Alert>
-        ) : null}
+          ) : null}
+        </Unfold>
+        </div>
 
         {events?.length === 0 && !eventId ? (
-          <div className="rounded-md border border-border bg-card">
+          <div className="rounded-xl bg-card">
             <EmptyState
               size="page"
               icon={Radio}

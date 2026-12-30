@@ -9,9 +9,10 @@ import { CountBadge, StatusTag } from "@/components/kit/status-tag";
 import { SECTION_RAIL, tabItemClass } from "@/components/kit/tab-styles";
 import { PageHeader } from "@/components/page-header";
 import { cn } from "@/src/lib/utils";
+import { SmoothHeight } from "@/components/public-entry/motion";
 
 /**
- * Shared layout for Settings and Admin: a section nav, titled sections, and bordered panels of rows.
+ * Shared layout for Settings and Admin: a section nav, titled sections, and cards of rows.
  * The app shell owns the page width, so this fills the content column (no outer max-width).
  */
 
@@ -32,11 +33,11 @@ const ACTIVE_LINE_PX = 156;
 /** After a nav click, ignore scroll updates this long so the clicked item stays highlighted. */
 const CLICK_HOLD_MS = 600;
 
-/** True when the page's scroller (not an inner list) is scrolled to the end. */
+/** True when the page's scroller (not an inner list) has been scrolled to its end. A page that fits, or a scroller at the top, is not. */
 function pageAtBottom(target: EventTarget | null, firstSection: HTMLElement) {
   const element = target instanceof Element ? target : document.scrollingElement;
   if (!element || !element.contains(firstSection)) return false;
-  return element.scrollTop + element.clientHeight >= element.scrollHeight - 2;
+  return element.scrollTop > 0 && element.scrollTop + element.clientHeight >= element.scrollHeight - 2;
 }
 
 /** The section whose top last passed the header, or the last section once scrolled to the bottom. */
@@ -77,19 +78,19 @@ function useActiveSection(key: string) {
   return [active, select] as const;
 }
 
-function NavStatus({ status, active }: { status: SettingsNavStatus; active: boolean }) {
+function NavStatus({ status }: { status: SettingsNavStatus }) {
   const alert = status.tone === "warn" || status.tone === "danger";
   return (
     <>
       <span className="hidden max-w-full xl:inline-flex">
-        <StatusTag size="sm" tone={active ? "neutral" : status.tone} wrap>
+        <StatusTag size="sm" tone={status.tone} wrap>
           {status.label}
         </StatusTag>
       </span>
       {alert ? (
         <AlertTriangle
           aria-hidden
-          className={cn("size-4 shrink-0 xl:hidden", !active && (status.tone === "danger" ? "text-danger" : "text-[var(--brand-amber)]"))}
+          className={cn("size-4 shrink-0 xl:hidden", status.tone === "danger" ? "text-danger" : "text-warning")}
         />
       ) : null}
       <span className="sr-only xl:hidden">{status.label}</span>
@@ -110,11 +111,12 @@ export function SectionLinks({ nav, label }: { nav: SettingsNavItem[]; label: st
             href={`#${item.id}`}
             onClick={() => setActive(item.id)}
             aria-current={current ? "location" : undefined}
+            data-on={current ? "" : undefined}
             className={cn(tabItemClass(current, "rail"), item.tone === "danger" && !current && "text-danger")}
           >
             {Icon && <Icon className="hidden size-4 shrink-0 xl:block" aria-hidden />}
             <span className="min-w-0 xl:flex-1">{item.label}</span>
-            {item.status ? <NavStatus status={item.status} active={current} /> : null}
+            {item.status ? <NavStatus status={item.status} /> : null}
             {item.badge ? <CountBadge count={item.badge} tone={current ? "onBrand" : "neutral"} /> : null}
           </a>
         );
@@ -135,7 +137,7 @@ export function SettingsLayout({
   return (
     <div className="route-enter grid w-full items-start gap-6 xl:grid-cols-[15rem_minmax(0,1fr)]">
       <SectionLinks nav={nav} label="Settings sections" />
-      <div className="@container min-w-0 space-y-8">
+      <div className="@container min-w-0 space-y-12">
         {header}
         {children}
       </div>
@@ -144,8 +146,8 @@ export function SettingsLayout({
 }
 
 /**
- * The page nameplate for Settings and Admin: the shared PageHeader. `status` holds tags (role,
- * "3 pending") in the eyebrow row; `actions` holds controls. `meta` is the older name for status
+ * The page title for Settings: the shared PageHeader. `status` holds tags ("3 pending") beside the
+ * title; `actions` holds controls. `meta` is the older name for status
  * and goes to the same place, so tags are never stretched into button-sized blocks.
  */
 export function SettingsHeader({
@@ -156,7 +158,7 @@ export function SettingsHeader({
   meta,
   actions
 }: {
-  eyebrow: ReactNode;
+  eyebrow?: ReactNode;
   title: string;
   description?: ReactNode;
   status?: ReactNode;
@@ -182,27 +184,25 @@ export function SettingsSection({
   description,
   status,
   actions,
-  tone,
   children
 }: {
   id: string;
   title: string;
   description?: ReactNode;
-  /** StatusTags right after the title (OK, WAITING 2, FAILED). Never in `actions`. */
+  /** StatusTags right after the title ("2 waiting", "Failed"). Never in `actions`. */
   status?: ReactNode;
-  /** h-8 controls or a SaveStatus, on the right. */
+  /** Small controls or a SaveStatus, on the right. */
   actions?: ReactNode;
-  tone?: "danger";
   children: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <div className="flex min-h-8 flex-wrap items-center gap-2">
+          <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
             <h2
               id={`${id}-title`}
-              className={cn("text-xl font-semibold tracking-[-0.01em] text-foreground md:text-2xl", tone === "danger" && "text-danger")}
+              className="text-xl font-semibold leading-snug tracking-[-0.01em] text-foreground"
             >
               {title}
             </h2>
@@ -217,37 +217,31 @@ export function SettingsSection({
   );
 }
 
-/** A card whose children are separated by hairlines. */
+/** A card whose children are separated by hairlines. It glides when its content changes height. */
 export function SettingsPanel({
-  tone,
   className,
   children
 }: {
-  tone?: "danger";
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "divide-y divide-border overflow-hidden rounded-md border border-border bg-card",
-        tone === "danger" && "border-danger/40",
-        className
-      )}
-    >
-      {children}
+    <div className="overflow-hidden rounded-xl bg-card">
+      <SmoothHeight>
+        <div className={cn("divide-y divide-border", className)}>{children}</div>
+      </SmoothHeight>
     </div>
   );
 }
 
 /** Free-form content inside a panel, with the same padding as a row. */
 export function SettingsPanelBody({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("px-4 py-4 md:px-5", className)}>{children}</div>;
+  return <div className={cn("px-4 py-4 md:px-6", className)}>{children}</div>;
 }
 
 /** A panel's header row (title, status tags, h-8 actions) with the row padding. */
 export function SettingsPanelHeader(props: Omit<Parameters<typeof PanelHeader>[0], "className">) {
-  return <PanelHeader {...props} className="px-4 py-3 md:px-5" />;
+  return <PanelHeader {...props} className="px-4 py-3 md:px-6" />;
 }
 
 /**
@@ -274,14 +268,14 @@ export function SettingsRow({
   return (
     <div
       className={cn(
-        "flex px-4 py-4 md:px-5",
+        "flex px-4 py-4 md:px-6",
         inline
           ? "flex-row items-center justify-between gap-4 sm:gap-6"
           : "flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6",
         className
       )}
     >
-      <div className="min-w-0 sm:max-w-md">
+      <div className="min-w-0 sm:max-w-xl">
         {htmlFor ? (
           <label htmlFor={htmlFor} className={titleClass}>
             {title}
@@ -301,7 +295,7 @@ export function SettingsRow({
 }
 
 /**
- * Equal-height cells with hairlines in both directions, inside a SettingsPanel (Appearance 2×2,
+ * Equal-height cells in columns inside a SettingsPanel, with a hairline between rows (Appearance,
  * link cells, benefit lists). Columns follow the content column's width (container queries).
  */
 export function SettingsGrid({ columns = 2, className, children }: { columns?: 2 | 3; className?: string; children: ReactNode }) {
@@ -309,7 +303,7 @@ export function SettingsGrid({ columns = 2, className, children }: { columns?: 2
     <div className="overflow-hidden">
       <div
         className={cn(
-          "-mb-px -mr-px grid *:border-b *:border-r *:border-border",
+          "-mb-px grid *:border-b *:border-border",
           columns === 3 ? "@2xl:grid-cols-2 @4xl:grid-cols-3" : "@2xl:grid-cols-2",
           className
         )}
@@ -343,7 +337,7 @@ export function SettingsCell({
     <div
       id={id}
       className={cn(
-        "flex h-full min-w-0 gap-3 px-4 py-4 md:px-5",
+        "flex h-full min-w-0 gap-3 px-4 py-4 md:px-6",
         inline ? "flex-row items-center justify-between" : "flex-col",
         className
       )}
@@ -365,7 +359,7 @@ export function SettingsCell({
 
 /**
  * A small set of mutually exclusive options (the kit SegmentedControl with this file's older
- * props). The outer box is exactly h-9 (h-8 with size="sm"), so it lines up with buttons.
+ * props). The outer box is as tall as a button, so they line up in a row.
  */
 export function SegmentedControl<T extends string>({
   label,
@@ -391,7 +385,7 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-/** Banner for a save result: tint, matching line, icon, and words (the kit Alert). */
+/** Banner for a save result: an icon and words (the kit Alert). */
 export function SettingsNotice({
   tone,
   onDismiss,
@@ -412,7 +406,7 @@ export function SettingsNotice({
 export function SaveStatus({ text, pending = false }: { text: string; pending?: boolean }) {
   return (
     <span aria-live="polite" className="inline-flex min-h-5 items-center gap-1.5 text-xs text-muted-foreground">
-      {text && !pending ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--brand-green)]" aria-hidden="true" /> : null}
+      {text && !pending ? <CheckCircle2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" /> : null}
       {text}
     </span>
   );

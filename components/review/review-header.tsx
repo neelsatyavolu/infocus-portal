@@ -9,13 +9,12 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
 
 /**
- * The review's header plate: PageHeader's compact plate (square Ink 2 nameplate with the green
- * strip, same padding and rhythm) with two extras the review needs, the version picker beside
- * the title and the approval strip. Desktop, three rows so the video keeps its height: eyebrow +
- * status tags, title + picker, then the approval strip (or, without one, the line of context),
- * and the actions on the right (tools, a hairline, then the decisions with the one primary last;
- * the instruction is a short line under them). Below the split it keeps only the eyebrow,
- * tags, a wrapping title and the line; the rest moves under the player.
+ * The review's title: PageHeader's compact form with two extras, the version picker beside the
+ * title and the approval path. On a desktop the title row carries the status and the picker, the
+ * approval path (or, without one, the line of context) sits under it, and the actions are on the
+ * right (tools, then the decisions with the one primary last; the instruction is a short line
+ * under them). Below the split it keeps the title, status and the line; the rest moves under the
+ * player.
  */
 export function ReviewHeader({
   eyebrow,
@@ -29,7 +28,7 @@ export function ReviewHeader({
   decisions,
   decisionsHint
 }: {
-  eyebrow: ReactNode;
+  eyebrow?: ReactNode;
   status?: ReactNode;
   title: string;
   /** Version picker and "Go to latest" (desktop only). */
@@ -50,20 +49,18 @@ export function ReviewHeader({
   // On a desktop the approval strip takes the line's place; below the split the line can be off.
   const showDescription = Boolean(description) && (descriptionOnPhone || !approval);
   return (
-    <section className="brand-hero-panel flex flex-wrap items-end gap-x-6 gap-y-4 px-4 py-4 md:px-6">
+    <section className="flex flex-wrap items-start gap-x-6 gap-y-3">
       <div className="min-w-0 flex-[1_1_22rem]">
-        <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
-          <div className="eyebrow min-w-0 break-words">{eyebrow}</div>
-          {status ? <div className="flex flex-wrap items-center gap-1.5">{status}</div> : null}
-        </div>
-        <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="min-w-0 break-words text-xl font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">{title}</h1>
+        {eyebrow ? <div className="eyebrow mb-1 min-w-0 break-words">{eyebrow}</div> : null}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
+          <h1 className="display-sm min-w-0 break-words">{title}</h1>
+          {status ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{status}</div> : null}
           {versionControls ? <div className="hidden flex-wrap items-center gap-2 lg:flex">{versionControls}</div> : null}
         </div>
         {showDescription ? (
           <p
             className={cn(
-              "mt-1.5 max-w-3xl text-sm text-[var(--ink-text)]",
+              "mt-1 max-w-3xl text-[15px] text-subtle",
               !descriptionOnPhone && "max-lg:hidden",
               approval ? "lg:hidden" : null
             )}
@@ -71,7 +68,7 @@ export function ReviewHeader({
             {description}
           </p>
         ) : null}
-        {approval ? <div className="mt-3 hidden max-w-3xl lg:block">{approval}</div> : null}
+        {approval ? <div className="mt-2 hidden lg:block">{approval}</div> : null}
       </div>
       {hasTools || hasDecisions ? (
         <div className="ml-auto hidden min-w-0 max-w-full flex-col items-end gap-1.5 lg:flex">
@@ -104,10 +101,6 @@ export type ReviewToolsProps = {
   onRefresh: () => void;
 };
 
-/** The same green "on" tint as a pressed IconButton. */
-const GRADES_ON_CLASS =
-  "border-[var(--brand-green)]/40 bg-[rgb(43_179_110/0.12)] text-[var(--brand-green)] hover:bg-[rgb(43_179_110/0.18)] hover:text-[var(--brand-green)]";
-
 /** Download · Grades · Refresh as matched outline controls (desktop header, tablet toolbar). */
 export function reviewToolButtons({ downloadHref, showGrades, gradesOpen, onToggleGrades, onRefresh }: ReviewToolsProps): ReactNode[] {
   const tools: ReactNode[] = [];
@@ -132,7 +125,7 @@ export function reviewToolButtons({ downloadHref, showGrades, gradesOpen, onTogg
         type="button"
         variant="outline"
         aria-pressed={gradesOpen}
-        className={cn(gradesOpen && GRADES_ON_CLASS)}
+        className={cn(gradesOpen && "bg-selected")}
         onClick={onToggleGrades}
         title="Quick grades"
       >
@@ -194,7 +187,7 @@ export function ReviewPhoneToolbar({
           label="More review tools"
           variant="outline"
           triggerIcon={MoreHorizontal}
-          className="h-10 sm:hidden"
+          className="h-control sm:hidden"
           items={menuItems}
         />
       )}
@@ -204,7 +197,7 @@ export function ReviewPhoneToolbar({
 
 /**
  * Below the split: the approval path, the instruction line, and the decision buttons (two per
- * row, 40px), under the player, so people watch first and decide after.
+ * row), under the player, so people watch first and decide after.
  */
 export function ReviewDecisionCard({
   approval,
@@ -220,11 +213,11 @@ export function ReviewDecisionCard({
     return null;
   }
   return (
-    <section aria-label="Review decision" className="space-y-3 rounded-md border border-border bg-card p-4 lg:hidden">
+    <section aria-label="Review decision" className="space-y-3 rounded-xl bg-card p-4 lg:hidden">
       {approval}
-      {helper ? <p className="text-sm text-[var(--ink-text)]">{helper}</p> : null}
+      {helper ? <p className="text-sm text-subtle">{helper}</p> : null}
       {hasDecisions ? (
-        <div className="grid grid-cols-2 gap-2 *:h-auto *:min-h-10 *:w-full *:min-w-0 *:whitespace-normal *:py-2 *:leading-tight md:*:min-h-9 [&>*:last-child:nth-child(odd)]:col-span-2">
+        <div className="grid grid-cols-2 gap-2 *:h-auto *:min-h-control *:w-full *:min-w-0 *:whitespace-normal *:py-2 *:leading-tight [&>*:last-child:nth-child(odd)]:col-span-2">
           {decisions}
         </div>
       ) : null}

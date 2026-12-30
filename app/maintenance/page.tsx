@@ -16,14 +16,14 @@ export default async function MaintenancePage() {
 
   return (
     <PublicFrame width="narrow" intro={
-      <EntryHeading eyebrow="Temporary outage" title={HUB_MAINTENANCE_TITLE} description={HUB_MAINTENANCE_BODY} />
+      <EntryHeading title={HUB_MAINTENANCE_TITLE} description={HUB_MAINTENANCE_BODY} />
     }>
       <EntryPanel
         footer={
           session ? (
             <>
               <span>Signed in</span>
-              <form action="/api/auth/sign-out?returnTo=/" method="post" className="ml-auto">
+              <form action="/api/auth/sign-out?returnTo=/" method="post">
                 <button type="submit" className={ENTRY_FOOTER_CONTROL}>
                   Sign out
                 </button>

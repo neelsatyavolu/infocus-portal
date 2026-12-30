@@ -5,6 +5,9 @@ import { toast } from "sonner";
 import { QUEUE_SHOW_FULL_MESSAGE, UNASSIGNED_SHOW_KEY, canManuallyPlaceOnShow } from "@/src/lib/publishing-queue";
 import type { OccupiedOn, QueueRow } from "./queue-types";
 
+/** Where the dragged package's top left corner was when it was let go (viewport px). */
+export type DropPoint = { left: number; top: number };
+
 export type RowDragProps = {
   draggable: boolean;
   onDragStart: (event: DragEvent<HTMLElement>) => void;
@@ -79,12 +82,14 @@ export function useQueueDrag({
   occupiedOn: OccupiedOn;
   /** Dates of the upcoming shows the page lists; only packages on these are drop targets. */
   upcomingDates: ReadonlySet<string>;
-  onMove: (rowId: string, showDate: string) => void;
+  onMove: (rowId: string, showDate: string, droppedAt: DropPoint) => void;
   onDropOnPackage: (rowId: string, targetRowId: string) => void;
 }) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [overDate, setOverDate] = useState<string | null>(null);
   const [overRowId, setOverRowId] = useState<string | null>(null);
+  /** The pointer's place inside the package it picked up. */
+  const grip = useRef<DropPoint>({ left: 0, top: 0 });
   const scroller = useRef<HTMLElement | null>(null);
   useEdgeAutoScroll(draggingId !== null, scroller);
 
@@ -110,6 +115,8 @@ export function useQueueDrag({
       onDragStart: (event) => {
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData("text/plain", row.id);
+        const box = (event.currentTarget.closest("[data-settle]") ?? event.currentTarget).getBoundingClientRect();
+        grip.current = { left: event.clientX - box.left, top: event.clientY - box.top };
         scroller.current = scrollParentOf(event.currentTarget);
         setDraggingId(row.id);
       },
@@ -145,7 +152,7 @@ export function useQueueDrag({
           toast.error(QUEUE_SHOW_FULL_MESSAGE);
           return;
         }
-        onMove(rowId, date);
+        onMove(rowId, date, { left: event.clientX - grip.current.left, top: event.clientY - grip.current.top });
       }
     };
   }

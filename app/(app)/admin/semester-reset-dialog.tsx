@@ -110,16 +110,16 @@ function DeleteRow({
   const info = SEMESTER_RESET_CATEGORY_INFO[category];
   const id = `reset-s${term}-${category}`;
   return (
-    <li className="flex gap-3 py-2.5">
-      <Checkbox id={id} checked={checked} disabled={disabled || Boolean(lockedBy)} onCheckedChange={onChange} className="mt-0.5" />
+    <li className="flex gap-3 py-3">
+      <Checkbox id={id} checked={checked} disabled={disabled || Boolean(lockedBy)} onCheckedChange={onChange} className="mt-px self-start" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <label htmlFor={id} className="text-sm font-medium text-foreground">
             {info.label}
           </label>
-          <span className="font-mono text-xs text-muted-foreground">{count ?? "…"}</span>
+          <span className="text-[13px] text-muted-foreground">{count ?? "…"}</span>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] leading-snug text-muted-foreground">
           {info.detail}
           {lockedBy ? ` Goes with ${SEMESTER_RESET_CATEGORY_INFO[lockedBy].label.toLowerCase()}.` : null}
         </p>
@@ -146,7 +146,7 @@ export function SemesterResetDialog({
         if (!next && !resetting) onClose();
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="md:max-w-2xl">
         {/* Keyed per semester and mounted per opening, so picks, typed text and counts start fresh. */}
         {term ? (
           <SemesterResetBody key={term} term={term} resetting={resetting} setResetting={setResetting} onClose={onClose} onReset={onReset} />
@@ -236,7 +236,7 @@ function SemesterResetBody({
         {previewError ? <InlineError>{previewError}</InlineError> : null}
 
         <section aria-labelledby={`reset-s${term}-lost`}>
-          <h3 id={`reset-s${term}-lost`} className="text-sm font-semibold text-destructive">
+          <h3 id={`reset-s${term}-lost`} className="text-sm font-semibold text-danger">
             Deleted
           </h3>
           <ul className="divide-y divide-border">
@@ -267,8 +267,8 @@ function SemesterResetBody({
               `Each student's final grade, saved for 14 days (Grade Editor → S${term} grades; students see theirs on Home)`,
               "Members, general producer notes, the calendar and upcoming livestreams"
             ].map((item) => (
-              <li key={item} className="flex gap-2 text-xs text-muted-foreground">
-                <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-primary" />
+              <li key={item} className="flex gap-2 text-[13px] leading-snug text-muted-foreground">
+                <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-accent" />
                 {item}
               </li>
             ))}
@@ -291,7 +291,7 @@ function SemesterResetBody({
         {error ? <InlineError>{error}</InlineError> : null}
       </div>
 
-      <DialogFooter>
+      <DialogFooter sticky>
         <Button variant="outline" onClick={onClose} disabled={resetting}>
           Cancel
         </Button>

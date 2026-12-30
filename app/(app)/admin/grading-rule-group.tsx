@@ -37,7 +37,7 @@ function WeightsTotalRow({ draft, error }: { draft: NumberDraft; error: string |
       <span className="w-20">
         {total === null ? null : ok ? (
           <StatusTag tone="success" icon={CheckCircle2} size="sm">
-            100%
+            Adds up
           </StatusTag>
         ) : (
           <StatusTag tone="danger" icon={AlertTriangle} size="sm">

@@ -50,8 +50,7 @@ export function ReviewVersionSelect({
   return (
     <Select value={current?.id ?? ""} onValueChange={onChange}>
       <SelectTrigger aria-label="Review version" className={cn("w-auto min-w-[9.5rem] gap-2", CONTROL_HEIGHT[size], className)}>
-        {/* flex! beats the trigger's [&>span]:line-clamp-1, which otherwise drops the gap before the dot. */}
-        <span className="flex! min-w-0 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-2">
           <span className="truncate">{current ? versionLabel(current, latestId) : "No versions"}</span>
           {otherNew ? <StatusDot tone="new" size={6} label="Another version has something new" /> : null}
         </span>
@@ -70,7 +69,7 @@ export function ReviewVersionSelect({
                       New
                     </StatusTag>
                   ) : fresh > 0 ? (
-                    <span className="text-xs text-[var(--brand-green)]">{fresh} new</span>
+                    <span className="text-xs text-accent">{fresh} new</span>
                   ) : null}
                 </span>
                 <span className="text-xs text-muted-foreground">

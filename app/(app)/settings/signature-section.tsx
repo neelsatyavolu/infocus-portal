@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SaveStatus, SettingsNotice, SettingsPanel, SettingsPanelBody, SettingsSection } from "@/components/settings-layout";
 import { cachedValue, rememberValue } from "@/src/lib/client-cache";
-import { PAD_HEIGHT, SIGNATURE_WIDTH_CLASS, SignatureActions, SignaturePad } from "./signature-pad";
+import { PAD_HEIGHT, SignatureActions, SignaturePad } from "./signature-pad";
 import { useSavedFlash } from "./use-saved-flash";
+import { Appear } from "@/components/public-entry/motion";
 
 const ENDPOINT = "/api/profile/signature";
 /**
@@ -134,17 +135,19 @@ export function SignatureSection({ state }: { state: SignatureState }) {
     <SettingsSection
       id="signature"
       title="Signature"
-      description="Prints above your name on Package of the Cycle certificates."
+      description="Prints above your name on Package of the Cycle certificates. It's cropped to your ink, so the space around it doesn't matter. Until you draw one, your line stays blank."
       status={state.signature ? null : <StatusTag tone="warning">Not set</StatusTag>}
       actions={<SaveStatus text={savedLabel} />}
     >
-      {state.error ? (
-        <SettingsNotice tone="error" onDismiss={state.clearError}>
-          {state.error}
-        </SettingsNotice>
-      ) : null}
+      <Appear gap={4}>
+        {state.error ? (
+          <SettingsNotice tone="error" onDismiss={state.clearError}>
+            {state.error}
+          </SettingsNotice>
+        ) : null}
+      </Appear>
       <SettingsPanel>
-        <SettingsPanelBody className="grid gap-x-8 gap-y-4 @4xl:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]">
+        <SettingsPanelBody>
           {drawing ? (
             <SignaturePad
               busy={state.busy}
@@ -154,7 +157,7 @@ export function SignatureSection({ state }: { state: SignatureState }) {
           ) : (
             <div className="space-y-3">
               <div
-                className={`${SIGNATURE_WIDTH_CLASS} flex items-center justify-center rounded-md border border-border bg-white p-6`}
+                className="flex items-center justify-center rounded-lg border border-border bg-white p-6"
                 style={{ height: PAD_HEIGHT }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from this account, not a remote image. */}
@@ -170,13 +173,6 @@ export function SignatureSection({ state }: { state: SignatureState }) {
               </SignatureActions>
             </div>
           )}
-          <div className="hidden min-w-0 border-l border-border pl-8 @4xl:block">
-            <p className="text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground">On the certificate</p>
-            <p className="mt-2 text-[13px] leading-snug text-muted-foreground">
-              It&apos;s cropped to your ink, so the space around it doesn&apos;t matter. Until you draw one, your line stays
-              blank.
-            </p>
-          </div>
         </SettingsPanelBody>
       </SettingsPanel>
       <ConfirmDialog

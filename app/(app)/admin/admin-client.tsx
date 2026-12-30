@@ -31,6 +31,7 @@ import { useAdminData, type AdminInitialData } from "./use-admin-data";
 import { useAdminIntegrations } from "./use-admin-integrations";
 import { useAdminNavigation } from "./use-admin-navigation";
 import { useDirectoryReturn } from "./use-directory-return";
+import { Appear } from "@/components/public-entry/motion";
 
 const TABS_ID = "admin";
 const ROOT_CLASS = "route-enter space-y-6";
@@ -58,7 +59,7 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 /**
- * Admin Dashboard: four views (Overview, People, School year, System) beside the menu. Every view stays mounted (hidden when inactive), so all
+ * Admin: four views (Overview, People, School year, System) beside the menu. Every view stays mounted (hidden when inactive), so all
  * loads start at once and the tab warnings are live.
  */
 export default function AdminClient({ initialData }: { initialData: AdminInitialData | null }) {
@@ -149,7 +150,7 @@ export default function AdminClient({ initialData }: { initialData: AdminInitial
           size="rail"
         />
 
-        <div className="@container min-w-0 space-y-6">
+        <div className="@container min-w-0 space-y-8">
           {/* Overview already shows every status and the queue, so its header just says what Admin is for.
               Add person belongs to the views about people (access requests, People); School year and
               System have no header action, so their main control is their own work. */}
@@ -168,11 +169,13 @@ export default function AdminClient({ initialData }: { initialData: AdminInitial
             }
           />
 
-          {data.message ? (
-            <SettingsNotice tone="error" onDismiss={() => data.setMessage(null)}>
-              {data.message}
-            </SettingsNotice>
-          ) : null}
+          <Appear gap={8}>
+            {data.message ? (
+              <SettingsNotice tone="error" onDismiss={() => data.setMessage(null)}>
+                {data.message}
+              </SettingsNotice>
+            ) : null}
+          </Appear>
 
           {/* One wrapper, so the hidden views never add spacing after the visible one. */}
           <div>
@@ -185,11 +188,12 @@ export default function AdminClient({ initialData }: { initialData: AdminInitial
                 onMessage={data.setMessage}
                 stats={data.stats}
                 statsError={data.statsError}
+                canReopenTurnIn={canSystem}
               />
             </ViewTabPanel>
 
             <ViewTabPanel idPrefix={TABS_ID} value="people" active={view === "people"}>
-              <div className="space-y-5">
+              <div className="space-y-4">
                 <SlackInviteSetting configuration={configuration} />
                 <PeopleView
                   active={view === "people"}

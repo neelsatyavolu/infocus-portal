@@ -17,15 +17,15 @@ export function ChannelGrid({ children }: { children: ReactNode }) {
 export const HEADER_SWITCH_CLASS = "relative after:absolute after:-inset-3";
 
 const CARD_CLASS =
-  "flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card @2xl:row-span-4 @2xl:grid @2xl:grid-rows-subgrid @2xl:gap-y-0";
-const HEADER_CLASS = "flex min-h-14 items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-5";
+  "flex min-w-0 flex-col overflow-hidden rounded-xl bg-card @2xl:row-span-4 @2xl:grid @2xl:grid-rows-subgrid @2xl:gap-y-0";
+const HEADER_CLASS = "flex min-h-14 items-center justify-between gap-3 px-4 pt-3 md:px-6";
 const FOOTER_CLASS =
-  "mt-auto flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border px-4 py-2.5 md:px-5";
+  "mt-auto flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pb-4 md:px-6 md:pb-5";
 
 /**
  * One channel (Email, Browser, {Mac|iPhone} app): title, an exception tag and the master switch
  * (or the app's Turn on); then where it goes; then what it sends; then a footer with its test and
- * setup buttons (all h-9).
+ * setup buttons (one height).
  */
 export function ChannelCard({
   id,
@@ -55,7 +55,7 @@ export function ChannelCard({
     <section id={id} aria-labelledby={titleId} className={CARD_CLASS}>
       <div className={HEADER_CLASS}>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 id={titleId} className="text-base font-semibold leading-snug tracking-[-0.01em] text-foreground">
+          <h3 id={titleId} className="text-[17px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
             {controlId ? (
               <label htmlFor={controlId} className="cursor-pointer">
                 {title}
@@ -68,8 +68,8 @@ export function ChannelCard({
         </div>
         {control ? <div className="flex shrink-0 items-center">{control}</div> : null}
       </div>
-      <div className="min-w-0 px-4 pt-4 md:px-5">{children}</div>
-      <div className="min-w-0 px-4 pb-4 pt-4 md:px-5">{sendMe}</div>
+      <div className="min-w-0 px-4 pt-2 md:px-6">{children}</div>
+      <div className="min-w-0 px-4 pb-3 pt-5 md:px-6">{sendMe}</div>
       <div className={FOOTER_CLASS}>
         <div className="min-w-0 flex-1 text-[13px] leading-snug text-muted-foreground">{footerStart}</div>
         {footerActions ? (
@@ -81,7 +81,7 @@ export function ChannelCard({
 }
 
 /**
- * The SEND ME caption over a card's three category rows. `note` ("when Email is on") stays on the
+ * The "Send me" caption over a card's three category rows. `note` ("when Email is on") stays on the
  * same line and truncates rather than wraps, so a card whose channel is off keeps its rows level
  * with the other card.
  */
@@ -89,7 +89,7 @@ export function SendMeLabel({ id, note }: { id: string; note?: string | null }) 
   return (
     <p
       id={id}
-      className="flex min-w-0 gap-1.5 text-[11px] font-medium uppercase leading-tight tracking-[0.11em] text-muted-foreground"
+      className="flex min-w-0 gap-1.5 text-[13px] font-medium leading-tight text-muted-foreground"
     >
       <span className="shrink-0">Send me</span>
       {note ? <span className="min-w-0 truncate">· {note}</span> : null}
@@ -109,12 +109,12 @@ export function ChannelCardSkeleton({ still = false }: { still?: boolean }) {
         {block("h-4 w-24")}
         {block("h-5 w-9 rounded-full")}
       </div>
-      <div className="space-y-2 px-4 pt-4 md:px-5">
+      <div className="space-y-2 px-4 pt-2 md:px-6">
         {block("h-3.5 w-16")}
-        {block("h-9 w-full rounded-md")}
+        {block("h-control w-full rounded-md")}
         {block("h-3 w-2/3")}
       </div>
-      <div className="space-y-1 px-4 pb-4 pt-4 md:px-5">
+      <div className="space-y-1 px-4 pb-3 pt-5 md:px-6">
         {block("h-3 w-14")}
         {Array.from({ length: 3 }, (_, index) => (
           <div key={index} className="flex min-h-11 items-center justify-between gap-4">
@@ -125,7 +125,7 @@ export function ChannelCardSkeleton({ still = false }: { still?: boolean }) {
       </div>
       <div className={FOOTER_CLASS}>
         {block("h-3 w-40")}
-        {block("h-9 w-24 rounded-md")}
+        {block("h-control w-24 rounded-md")}
       </div>
     </div>
   );

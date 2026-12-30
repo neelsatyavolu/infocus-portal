@@ -16,14 +16,13 @@ export default function NotFound() {
           size="page"
           align="start"
           icon={FileQuestion}
-          eyebrow="Error 404"
           title={
             <span role="heading" aria-level={1}>
-              Not found
+              Page not found
             </span>
           }
           description="The resource could not be located or you may not have access."
-          className="md:px-5"
+          className="p-4 py-4 md:p-6 md:py-6"
           action={
             <Link href="/dashboard" className={buttonVariants()}>
               Back to Home

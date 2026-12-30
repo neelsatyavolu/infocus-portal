@@ -13,6 +13,7 @@ import { SiteIcon, hostLabel } from "./site-icon";
 import { useVaultReveal } from "./use-vault-reveal";
 import { VaultActivity } from "./vault-activity";
 import { VaultEntryFields } from "./vault-entry-fields";
+import { Appear } from "@/components/public-entry/motion";
 
 type VaultDetailVariant = "pane" | "inline" | "card";
 
@@ -23,7 +24,7 @@ function SiteLink({ url }: { url: string | null }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-0"
+      className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-0"
     >
       <span className="truncate">{hostLabel(url)}</span>
       <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
@@ -33,8 +34,8 @@ function SiteLink({ url }: { url: string | null }) {
 }
 
 /**
- * Share and Edit for one login (execs share; anyone with full access edits). Same heights as the
- * field rows' copy buttons: 40px on touch, 32px with a mouse from lg.
+ * Share and Edit for one login (execs share; anyone with full access edits). Compact
+ * controls.
  */
 function EntryActions({
   entry,
@@ -49,7 +50,7 @@ function EntryActions({
   const edit = entry.canEdit && onEdit;
   if (!share && !edit) return null;
   return (
-    <ActionBar size="sm" className="shrink-0 *:h-10 lg:pointer-fine:*:h-8">
+    <ActionBar size="sm" className="shrink-0">
       {share ? (
         <Button type="button" variant="outline" size="sm" onClick={onShare} aria-label={`Share ${entry.name}`}>
           <Users aria-hidden />
@@ -82,7 +83,7 @@ function SharedTag({ entry }: { entry: VaultEntrySummary }) {
 function SavedLine({ entry }: { entry: VaultEntrySummary }) {
   const when = new Date(entry.updatedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   return (
-    <p className="border-t border-border pt-3 text-xs text-muted-foreground" title={when}>
+    <p className="border-t border-border pt-3 text-[13px] text-muted-foreground" title={when}>
       Last saved
       <RelativeAge iso={entry.updatedAt} prefix=" " suffix=" ago" />
       {entry.updatedBy ? <> by {entry.updatedBy}</> : null}
@@ -93,10 +94,10 @@ function SavedLine({ entry }: { entry: VaultEntrySummary }) {
 /** The login's name, website and status tags, with Share / Edit on the right (pane only). */
 function DetailHeader({ entry, actions, className }: { entry: VaultEntrySummary; actions: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 items-start gap-4 border-b border-border p-4 md:p-5", className)}>
+    <div className={cn("flex min-w-0 gap-4 items-center border-b border-border p-4 md:px-6 md:py-5", className)}>
       <SiteIcon name={entry.name} url={entry.url} size={40} />
       <div className="min-w-0 flex-1">
-        <h2 className="break-words text-xl font-semibold leading-tight tracking-tight text-foreground">{entry.name}</h2>
+        <h2 className="break-words text-xl font-semibold leading-tight text-foreground">{entry.name}</h2>
         <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <SiteLink url={entry.url} />
           <SharedTag entry={entry} />
@@ -111,7 +112,7 @@ function DetailHeader({ entry, actions, className }: { entry: VaultEntrySummary;
  * One login's details: username, password, 2FA code and (full access) notes, each with the
  * same [reveal][copy] slots. The caller keys it by entry id, so every revealed value, timer and
  * inline error resets when the selection changes; saving an edit hides revealed values too.
- * Everything inside shares one right edge: the copy slots end under Share / Edit.
+ * Everything inside shares one right edge: the copy icons end under Share / Edit.
  * - `pane`: the right side of the list/detail panel (header, fields, meta, activity).
  * - `inline`: the body of an expanded row on narrow screens (the row is the header).
  * - `card`: a shared viewer's card (header and fields only).
@@ -145,11 +146,13 @@ export function VaultEntryDetail({
 
   const body = (
     <>
-      {error ? (
-        <Alert tone="danger" compact onDismiss={() => setError(null)} className="mt-3">
-          {error}
-        </Alert>
-      ) : null}
+      <Appear>
+        {error ? (
+          <Alert tone="danger" compact onDismiss={() => setError(null)} className="mt-3">
+            {error}
+          </Alert>
+        ) : null}
+      </Appear>
       <VaultEntryFields entry={entry} full={full} reveal={reveal} />
       {full ? <SavedLine entry={entry} /> : null}
       {showActivity && !rail ? (
@@ -163,7 +166,7 @@ export function VaultEntryDetail({
   if (variant === "inline") {
     return (
       <div className="min-w-0">
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <SiteLink url={entry.url} />
           <EntryActions entry={entry} onShare={onShare} onEdit={onEdit} />
         </div>
@@ -179,12 +182,12 @@ export function VaultEntryDetail({
         actions={variant === "pane" ? <EntryActions entry={entry} onShare={onShare} onEdit={onEdit} /> : null}
         // In the pane it is as tall as the list's search-and-chips header beside it, so the two
         // bottom rules form one line across the card (--vault-toolbar-h, set by the browser).
-        className={variant === "pane" ? "min-h-[var(--vault-toolbar-h)] items-center" : undefined}
+        className={variant === "pane" ? "min-h-[var(--vault-toolbar-h)]" : undefined}
       />
-      <div className={cn("px-4 pb-4 md:px-5 md:pb-5", rail && "grid grid-cols-[minmax(0,40rem)_minmax(16rem,1fr)] gap-6")}>
+      <div className={cn("px-4 pb-4 md:px-6 md:pb-5", rail && "grid grid-cols-[minmax(0,40rem)_minmax(16rem,1fr)] gap-10")}>
         <div className="min-w-0">{body}</div>
         {rail ? (
-          <div className="min-w-0 border-l border-border pl-6 pt-4">
+          <div className="min-w-0 pt-4">
             <VaultActivity entryId={entry.id} layout="rail" refreshKey={activityKey} />
           </div>
         ) : null}

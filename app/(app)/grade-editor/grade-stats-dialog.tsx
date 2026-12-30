@@ -13,16 +13,16 @@ import { classGradeStats, type ClassGradeStats, type StudentPercent } from "./gr
 function Figure({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="space-y-0.5" title={hint}>
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="text-lg font-semibold tabular-nums">{value}</div>
+      <div className="text-[13px] text-muted-foreground">{label}</div>
+      <div className="text-lg font-semibold">{value}</div>
     </div>
   );
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-2 border-t pt-3">
-      <h3 className="text-sm font-medium">{title}</h3>
+    <section className="space-y-3">
+      <h3 className="text-[15px] font-semibold">{title}</h3>
       {children}
     </section>
   );
@@ -31,8 +31,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Bar({ percent }: { percent: number | null }) {
   const width = percent === null ? 0 : Math.max(0, Math.min(100, percent));
   return (
-    <div className="h-1.5 w-full rounded-full bg-muted" aria-hidden>
-      <div className="h-full rounded-full bg-primary" style={{ width: `${width}%` }} />
+    <div className="h-1.5 w-full rounded-full bg-selected" aria-hidden>
+      <div className="h-full rounded-full bg-chart-1" style={{ width: `${width}%` }} />
     </div>
   );
 }
@@ -44,7 +44,7 @@ function StudentList({ people, empty }: { people: StudentPercent[]; empty: strin
       {people.map((person) => (
         <li key={person.userId} className="flex justify-between gap-3">
           <span className="truncate">{person.name}</span>
-          <span className="shrink-0 tabular-nums text-muted-foreground">
+          <span className="shrink-0 font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">
             {formatPercent(person.percent)} {letterGrade(person.percent)}
           </span>
         </li>
@@ -56,7 +56,7 @@ function StudentList({ people, empty }: { people: StudentPercent[]; empty: strin
 function StatsBody({ stats, finalCutPoints }: { stats: ClassGradeStats; finalCutPoints: number }) {
   const { total } = stats;
   return (
-    <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
+    <div className="max-h-[65vh] space-y-7 overflow-y-auto pr-1">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         <Figure label="Reporters" value={String(stats.reporterCount)} hint={`${total.count} with a grade so far`} />
         <Figure label="Class average" value={formatPercent(total.average)} />
@@ -73,7 +73,7 @@ function StatsBody({ stats, finalCutPoints }: { stats: ClassGradeStats; finalCut
               <div key={letter} className="grid grid-cols-[1.5rem_1fr_4.5rem] items-center gap-3 text-sm">
                 <span className="font-medium">{letter}</span>
                 <Bar percent={share} />
-                <span className="text-right tabular-nums text-muted-foreground">
+                <span className="text-right font-mono-broadcast text-[13px] tabular-nums text-muted-foreground">
                   {count} · {Math.round(share)}%
                 </span>
               </div>
@@ -88,7 +88,7 @@ function StatsBody({ stats, finalCutPoints }: { stats: ClassGradeStats; finalCut
             <div key={category.label} className="grid grid-cols-[7rem_1fr_6.5rem] items-center gap-3 text-sm">
               <span>{category.label}</span>
               <Bar percent={category.average} />
-              <span className="text-right tabular-nums text-muted-foreground" title={`${category.count} reporters graded`}>
+              <span className="text-right font-mono-broadcast text-[13px] tabular-nums text-muted-foreground" title={`${category.count} reporters graded`}>
                 {formatPercent(category.average)}
               </span>
             </div>
@@ -101,7 +101,7 @@ function StatsBody({ stats, finalCutPoints }: { stats: ClassGradeStats; finalCut
           <p className="text-sm text-muted-foreground">No cycles yet.</p>
         ) : (
           <table className="w-full text-sm">
-            <thead className="text-left text-xs text-muted-foreground">
+            <thead className="text-left text-[13px] text-muted-foreground">
               <tr>
                 <th className="py-1 font-medium">Cycle</th>
                 <th className="py-1 text-right font-medium">Average</th>
@@ -109,20 +109,20 @@ function StatsBody({ stats, finalCutPoints }: { stats: ClassGradeStats; finalCut
                 <th className="py-1 text-right font-medium">Missed</th>
               </tr>
             </thead>
-            <tbody className="tabular-nums">
+            <tbody>
               {stats.cycles.map((cycle) => (
                 <tr key={cycle.cycleNumber} className="border-t">
-                  <td className="py-1.5">
+                  <td className="py-2">
                     {`Cycle ${cycleNumberInSemester(cycle.cycleNumber)}`}
                     {cycle.focus ? <span className="text-muted-foreground"> · {cycle.focus}</span> : null}
                   </td>
-                  <td className="py-1.5 text-right">
+                  <td className="py-2 text-right font-mono-broadcast text-[13px] tabular-nums">
                     {cycle.averagePoints === null
                       ? "—"
                       : `${cycle.averagePoints.toFixed(1)}/${finalCutPoints} (${formatPercent(cycle.averagePercent)})`}
                   </td>
-                  <td className="py-1.5 text-right">{cycle.scoredCount}</td>
-                  <td className="py-1.5 text-right">{cycle.missedCount}</td>
+                  <td className="py-2 text-right font-mono-broadcast text-[13px] tabular-nums">{cycle.scoredCount}</td>
+                  <td className="py-2 text-right font-mono-broadcast text-[13px] tabular-nums">{cycle.missedCount}</td>
                 </tr>
               ))}
             </tbody>
@@ -130,7 +130,7 @@ function StatsBody({ stats, finalCutPoints }: { stats: ClassGradeStats; finalCut
         )}
       </Section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-7 sm:grid-cols-2">
         <Section title="Below 70%">
           <StudentList people={stats.belowC} empty="Nobody is below 70%." />
         </Section>

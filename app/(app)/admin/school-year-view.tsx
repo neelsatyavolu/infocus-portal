@@ -44,9 +44,8 @@ export function SchoolYearView({
   const stepProps = { cycleCounts, onCycleCountsChange, configuration, calendarHealth };
 
   return (
-    <div id="school-year" className="scroll-mt-24 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-        <span className="text-sm font-medium">Setup view</span>
+    <div id="school-year" className="scroll-mt-24 space-y-8">
+      <div className="flex">
         <SegmentedControl
           ariaLabel="How to show the school year settings"
           size="touch"
@@ -58,11 +57,11 @@ export function SchoolYearView({
       {layout === "guided" ? (
         <SchoolYearGuide scrollTarget={scrollTarget} {...stepProps} />
       ) : (
-        <>
+        <div className="route-enter space-y-12">
           <PackageCyclesSection cycleCounts={cycleCounts} onCycleCountsChange={onCycleCountsChange} />
           <ConfigurationSection configuration={configuration} calendarHealth={calendarHealth} />
           <ClassRulesSection configuration={configuration} />
-        </>
+        </div>
       )}
     </div>
   );

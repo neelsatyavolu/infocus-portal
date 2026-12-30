@@ -5,12 +5,13 @@ import { cn } from "@/src/lib/utils";
 
 /**
  * One row recipe for the call's menus (Share, More, React live in the same family): 44px rows,
- * 16px icons, a title and an optional 12px detail line, Ink 3 on hover and keyboard focus.
+ * 16px icons, a title and an optional 13px detail line, a quiet fill on hover and keyboard focus.
  */
 const MENU_ROW =
-  "flex min-h-11 w-full gap-3 rounded-md px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-[var(--ink-3)] focus-visible:bg-[var(--ink-3)] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex min-h-11 w-full gap-3 rounded-md px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-fill focus-visible:bg-fill focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
-export const MENU_SURFACE = "z-50 rounded-md border border-[var(--ink-4)] bg-[var(--ink-2)] p-1.5 text-sm outline-none";
+export const MENU_SURFACE = 
+  "pop-motion z-50 rounded-lg bg-popover p-1.5 text-sm shadow-float outline-none [--pop-origin:var(--radix-popover-content-transform-origin)]";
 
 export function MenuRow({
   icon,
@@ -28,21 +29,21 @@ export function MenuRow({
       {icon}
       <span className="min-w-0 flex-1">
         <span className="block">{title}</span>
-        {detail ? <span className="block text-xs text-muted-foreground">{detail}</span> : null}
+        {detail ? <span className="block text-[13px] text-muted-foreground">{detail}</span> : null}
       </span>
     </button>
   );
 }
 
-/** Caps label above a group of menu rows (LAYOUT, SHORTCUTS). */
+/** Label above a group of menu rows (Layout, Shortcuts). */
 export function MenuLabel({ children, id }: { children: ReactNode; id?: string }) {
   return (
-    <p id={id} className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase leading-none tracking-[0.11em] text-muted-foreground">
+    <p id={id} className="px-3 pb-1 pt-2 text-[13px] font-medium leading-none text-muted-foreground">
       {children}
     </p>
   );
 }
 
 export function MenuDivider() {
-  return <div aria-hidden className="my-1.5 h-px bg-[var(--ink-4)]" />;
+  return <div aria-hidden className="mx-3 my-1.5 h-px bg-border" />;
 }

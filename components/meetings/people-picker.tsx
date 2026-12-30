@@ -1,5 +1,6 @@
 "use client";
 
+import { Reveal } from "@/components/kit/motion";
 import { useEffect, useMemo, useState } from "react";
 import { Check, X } from "lucide-react";
 import { Alert } from "@/components/kit/alert";
@@ -66,7 +67,8 @@ export function PeoplePicker({
   }
   if (!people) {
     return (
-      <div role="status" aria-label={`Loading ${noun}`}>
+      // The height of the search field and a full list, so nothing moves when they load.
+      <div role="status" aria-label={`Loading ${noun}`} className="min-h-64">
         <ListSkeleton rows={3} leading={false} lines={1} />
       </div>
     );
@@ -74,7 +76,7 @@ export function PeoplePicker({
 
   return (
     <div className="space-y-2">
-      {selected.length > 0 ? (
+      <Reveal open={selected.length > 0}>
         <ul className="flex flex-wrap gap-1.5" aria-label="Chosen people">
           {selected.map((id) => (
             <li key={id}>
@@ -82,17 +84,17 @@ export function PeoplePicker({
                 type="button"
                 onClick={() => toggle(id)}
                 aria-label={`Remove ${byId.get(id)?.name ?? "person"}`}
-                className="inline-flex h-7 items-center gap-1 rounded-sm bg-[var(--brand-green)]/15 px-2 text-xs text-[var(--brand-green)] hover:bg-[var(--brand-green)]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
+                className="inline-flex h-control-sm items-center gap-1.5 rounded-full bg-fill pl-3 pr-2.5 text-[13px] text-foreground transition-colors hover:bg-fill-hover md:h-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {byId.get(id)?.name ?? "Unknown"}
-                <X className="h-3 w-3" aria-hidden />
+                <X className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
               </button>
             </li>
           ))}
         </ul>
-      ) : null}
+      </Reveal>
       <SearchField value={query} onChange={setQuery} placeholder={`Search ${noun}`} />
-      <ul className="max-h-48 divide-y divide-border overflow-y-auto rounded-md border border-border" role="listbox" aria-multiselectable>
+      <ul className="max-h-52 overflow-y-auto rounded-lg bg-well p-1.5" role="listbox" aria-multiselectable>
         {matches.map((p) => {
           const on = selected.includes(p.id);
           return (
@@ -101,17 +103,17 @@ export function PeoplePicker({
                 type="button"
                 onClick={() => toggle(p.id)}
                 className={cn(
-                  "flex min-h-10 w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-[var(--ink-3)] focus-visible:bg-[var(--ink-3)] focus-visible:outline-none",
-                  on ? "text-foreground" : "text-[var(--ink-text)]"
+                  "flex min-h-control w-full items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-selected focus-visible:bg-selected focus-visible:outline-none",
+                  on ? "text-foreground" : "text-subtle"
                 )}
               >
                 {p.name}
-                {on ? <Check className="h-4 w-4 text-[var(--brand-green)]" aria-hidden /> : null}
+                {on ? <Check className="h-4 w-4 text-accent" aria-hidden /> : null}
               </button>
             </li>
           );
         })}
-        {matches.length === 0 ? <li className="px-3 py-2 text-sm text-muted-foreground">No one matches.</li> : null}
+        {matches.length === 0 ? <li className="px-2.5 py-2 text-sm text-muted-foreground">No one matches.</li> : null}
       </ul>
     </div>
   );

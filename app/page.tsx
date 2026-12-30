@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <MarketingPage active="home">
-      <div className="space-y-8 md:space-y-10">
+      <div className="space-y-12 md:space-y-16">
         <HomeHero />
         <GetAroundSection />
         <NewsroomSection />

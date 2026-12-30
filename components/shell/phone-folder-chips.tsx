@@ -13,7 +13,7 @@ import type { ShellLinkClick } from "@/components/shell/use-shell-link";
 type Chip = { place: ProjectDestination; label: string; Icon: typeof Folder };
 
 /**
- * Below 1024px the assets panel is hidden; the same destinations render as one row of 40px chips
+ * Below 1024px the assets panel is hidden; the same destinations render as one row of chips
  * at the top of the column (full folder paths, counts), with the open one scrolled into view.
  * While the project's data loads, placeholder chips hold the folders' place and Videos shows no count.
  */
@@ -51,7 +51,7 @@ export function PhoneFolderChips({
     label: folderPathSegments(place.folder?.name ?? "").join(" / "),
     Icon: Folder
   }));
-  const trailing: Chip[] = [{ place: places.deleted, label: "Recently Deleted", Icon: Trash2 }];
+  const trailing: Chip[] = [{ place: places.deleted, label: "Recently deleted", Icon: Trash2 }];
   const folderCount = data?.folders.length ?? 0;
 
   useEffect(() => {
@@ -71,16 +71,16 @@ export function PhoneFolderChips({
           aria-current={place.active ? "page" : undefined}
           title={label}
           className={cn(
-            "inline-flex h-10 max-w-[220px] items-center gap-2 rounded-md border px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "inline-flex h-control max-w-[220px] items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             place.active
-              ? "border-[var(--brand-green)]/30 bg-[var(--brand-green)]/10 font-medium text-foreground"
-              : "border-border text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+              ? "bg-primary font-medium text-primary-foreground"
+              : "bg-fill text-subtle hover:bg-fill-hover hover:text-foreground"
           )}
         >
-          <Icon className={cn("h-4 w-4 shrink-0", place.active && "text-[var(--brand-green)]")} aria-hidden />
+          <Icon className="h-4 w-4 shrink-0" aria-hidden />
           <span className="truncate">{label}</span>
           {place.count === null ? null : (
-            <span className="font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">{place.count}</span>
+            <span className={cn("text-xs", !place.active && "text-muted-foreground")}>{place.count}</span>
           )}
         </Link>
       </li>
@@ -94,12 +94,12 @@ export function PhoneFolderChips({
         aria-busy={loading || undefined}
         className="relative flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {/* The assets panel's order: project, Videos, folders, Recently Deleted. */}
+        {/* The assets panel's order: project, Videos, folders, Recently deleted. */}
         {leading.map((chip) => renderChip(chip))}
         {loading
           ? ["w-24", "w-28"].map((width) => (
               <li key={width} aria-hidden className="shrink-0">
-                <Skeleton className={cn("h-10 rounded-md", width)} />
+                <Skeleton className={cn("h-control rounded-full", width)} />
               </li>
             ))
           : folderChips.map((chip) => renderChip(chip))}
@@ -108,7 +108,7 @@ export function PhoneFolderChips({
       <button
         type="button"
         onClick={onCreateFolder}
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-input text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="grid h-control w-control shrink-0 place-items-center rounded-full bg-fill text-subtle transition-colors hover:bg-fill-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title="Create folder"
         aria-label="Create folder"
       >

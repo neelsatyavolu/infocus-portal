@@ -12,42 +12,42 @@ import type { IdeaCardWide } from "./idea-grid";
 const WIDE: Record<Exclude<IdeaCardWide, "never">, { card: string; side: string }> = {
   always: {
     card: "@2xl:row-span-1 @2xl:grid-cols-2 @2xl:grid-rows-[auto_1fr] @2xl:gap-x-6",
-    side: "@2xl:col-start-2 @2xl:row-[1/span_2] @2xl:flex @2xl:flex-col @2xl:gap-3"
+    side: "@2xl:col-start-2 @2xl:row-[1/span_2] @2xl:flex @2xl:flex-col @2xl:gap-3 @2xl:*:self-stretch"
   },
   "two-across": {
     card: "@2xl:@max-6xl:row-span-1 @2xl:@max-6xl:grid-cols-2 @2xl:@max-6xl:grid-rows-[auto_1fr] @2xl:@max-6xl:gap-x-6",
-    side: "@2xl:@max-6xl:col-start-2 @2xl:@max-6xl:row-[1/span_2] @2xl:@max-6xl:flex @2xl:@max-6xl:flex-col @2xl:@max-6xl:gap-3"
+    side: "@2xl:@max-6xl:col-start-2 @2xl:@max-6xl:row-[1/span_2] @2xl:@max-6xl:flex @2xl:@max-6xl:flex-col @2xl:@max-6xl:gap-3 @2xl:@max-6xl:*:self-stretch"
   }
 };
 
 /**
  * One idea. The card is a 4-row subgrid of its section grid (title / pitch / Paly angle / sources),
- * so in a row of cards the pitches, the angle blocks and the "Based on" rules all start on one line.
+ * so in a row of cards the pitches, the angle blocks and the "Based on" labels all start on one line.
  */
 export function IdeaCard({ idea, wide = "never", className }: { idea: IdeaSuggestion; wide?: IdeaCardWide; className?: string }) {
   const layout = wide === "never" ? null : WIDE[wide];
   return (
     <article
       className={cn(
-        "row-span-4 grid min-w-0 grid-rows-subgrid gap-y-4 break-words border border-border bg-card p-4 sm:p-5",
+        "row-span-4 grid min-w-0 grid-rows-subgrid gap-y-4 break-words rounded-xl bg-card p-4 sm:p-6",
         layout?.card,
         className
       )}
     >
-      <h3 className="text-balance text-lg font-semibold leading-snug tracking-tight text-foreground">{idea.title}</h3>
-      <p className="max-w-[68ch] text-[15px] leading-relaxed text-[var(--ink-text)]">{idea.pitch}</p>
+      <h3 className="text-balance text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground">{idea.title}</h3>
+      <p className="max-w-[68ch] text-[15px] leading-relaxed text-subtle">{idea.pitch}</p>
       {/* Not a box of its own in a normal card (its two blocks are rows of the subgrid). */}
       <div className={cn("contents", layout?.side)}>
-        <div className="self-start bg-brand-green/10 p-3">
-          <p className={cn(fieldLabelClass, "text-[var(--brand-green)]")}>Paly angle</p>
+        <div className="self-start rounded-lg bg-well p-3.5">
+          <p className={fieldLabelClass}>Paly angle</p>
           <p className="mt-1 max-w-[68ch] text-sm leading-relaxed text-foreground">{idea.angle}</p>
         </div>
-        <div className="border-t border-border pt-3">
+        <div className="pt-1">
           {idea.balance ? (
             <div className={cn((idea.gap || idea.sources.length > 0) && "mb-3")}>
               <p className={fieldLabelClass}>Balance</p>
-              <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-[var(--ink-text)]">
-                <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden />
+              <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-subtle">
+                <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="min-w-0">Brings in concerns more often raised on the {idea.balance.side}, which recent political stories have left out. Report it straight.</span>
               </p>
             </div>
@@ -55,8 +55,8 @@ export function IdeaCard({ idea, wide = "never", className }: { idea: IdeaSugges
           {idea.gap ? (
             <div className={cn(idea.sources.length > 0 && "mb-3")}>
               <p className={fieldLabelClass}>Coverage gap</p>
-              <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-[var(--ink-text)]">
-                <MapPinned className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden />
+              <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-subtle">
+                <MapPinned className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="min-w-0">InFocus hasn&rsquo;t covered {idea.gap.label} in a while.</span>
               </p>
             </div>
@@ -71,9 +71,9 @@ export function IdeaCard({ idea, wide = "never", className }: { idea: IdeaSugges
                       href={source.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex min-h-10 items-start gap-1.5 rounded-sm py-2.5 text-sm leading-snug text-[var(--ink-text)] hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-green)] md:min-h-8 md:py-1.5"
+                      className="group flex min-h-11 items-start gap-1.5 rounded-sm py-2.5 text-sm leading-snug text-subtle hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-8 md:py-1.5"
                     >
-                      <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" aria-hidden />
+                      <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
                       <span className="min-w-0">
                         <span className="underline-offset-2 group-hover:underline">{source.title}</span>
                         <span className="text-muted-foreground"> · {source.outlet}</span>

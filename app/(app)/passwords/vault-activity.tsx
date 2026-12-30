@@ -92,7 +92,7 @@ function ActivityRows({ state, layout }: { state: ActivityState; layout: Activit
             </span>
             <span
               className={cn(
-                "whitespace-nowrap font-mono-broadcast text-xs tabular-nums text-muted-foreground",
+                "whitespace-nowrap text-[13px] text-muted-foreground",
                 rail && "mt-0.5 block"
               )}
             >

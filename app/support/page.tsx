@@ -66,7 +66,6 @@ export default function SupportPage() {
       <InfoPage
         header={
           <PageHeader
-            eyebrow="Support"
             title="How can we help?"
             description="Help with the InFocus app, InFocus Portal, and InFocus for Mac, made by InFocus at Palo Alto High School."
             actions={

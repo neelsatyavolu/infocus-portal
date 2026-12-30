@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Loader2, RotateCw, UserCog } from "lucide-react";
+import { AlertTriangle, RotateCw, UserCog } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { toast } from "sonner";
 import { Alert } from "@/components/kit/alert";
 import { Avatar } from "@/components/kit/avatar";
@@ -122,7 +123,7 @@ export function ViewAsMenu({
             compact
             action={
               <Button type="button" size="sm" variant="outline" disabled={savingId !== null} onClick={() => void choose(null)}>
-                {savingId === "self" ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                {savingId === "self" ? <LensSpinner className="" aria-hidden /> : null}
                 Stop
               </Button>
             }
@@ -131,7 +132,7 @@ export function ViewAsMenu({
           </Alert>
         ) : null}
         <SearchField value={query} onChange={setQuery} placeholder="Search name or email" />
-        <div className="max-h-72 overflow-y-auto rounded-md border border-border">
+        <div className="h-72 max-h-[50dvh] overflow-y-auto rounded-lg bg-well p-1">
           {users == null && loadError ? (
             <div role="alert" className="flex flex-col items-center gap-3 px-3 py-8 text-center text-sm">
               <p className="flex items-center gap-1.5 text-danger">
@@ -145,27 +146,27 @@ export function ViewAsMenu({
             </div>
           ) : users == null ? (
             <div className="flex items-center justify-center gap-2 px-3 py-8 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              <LensSpinner className="h-4 w-4" aria-hidden />
               Loading users…
             </div>
           ) : filtered.length === 0 ? (
             <p className="px-3 py-8 text-center text-sm text-muted-foreground">No matching users.</p>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="space-y-0.5">
               {filtered.map((user) => (
                 <li key={user.id}>
                   <button
                     type="button"
                     disabled={savingId !== null}
                     onClick={() => void choose(user.id)}
-                    className="flex min-h-11 w-full items-center gap-2.5 px-3 py-1.5 text-left text-sm transition-colors hover:bg-[var(--ink-3)] focus-visible:bg-[var(--ink-3)] focus-visible:outline-none disabled:opacity-60"
+                    className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-selected focus-visible:bg-selected focus-visible:outline-none disabled:opacity-60"
                   >
                     <Avatar name={user.name} email={user.email} imageUrl={user.imageUrl} size={24} title="" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-foreground">{user.name ?? "Unnamed"}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{user.email ?? "no-email"}</span>
+                      <span className="block truncate text-[13px] text-muted-foreground">{user.email ?? "no-email"}</span>
                     </span>
-                    {savingId === user.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                    {savingId === user.id ? <LensSpinner className="h-4 w-4" aria-hidden /> : null}
                   </button>
                 </li>
               ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronRight, Expand, FastForward, Minimize2, Minus, Pause, Play, Plus, Rewind, Settings2, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Expand, FastForward, Minimize2, Minus, Pause, Play, Plus, Rewind, Settings2, X } from "lucide-react";
 import {
   TELEPROMPTER_PLAYHEAD_TOP_PX,
   advanceTeleprompterPosition,
@@ -21,7 +21,9 @@ import {
   type ScriptLinePart,
   type ScriptWordMap
 } from "@/src/lib/teleprompter-script-words";
+import { Unfold } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
+import { BarStatus } from "./teleprompter-run-status";
 import { followTargetY } from "./follow-target-y";
 import { AutoFollowButton, AutoFollowOverlay, AutoFollowSettingsSection, AutoFollowTag } from "./teleprompter-auto-follow-panel";
 import { RecordingTag } from "./teleprompter-recording-panel";
@@ -93,7 +95,7 @@ function saveRunModeSettings(settings: RunModeSettings) {
 function CueHighlight({ text, settings }: { text: string; settings: RunModeSettings }) {
   return (
     <span
-      className="inline-block bg-[#fff200] px-[0.22em] py-[0.04em] font-semibold uppercase leading-[1.05] text-[#ff0000]"
+      className="inline-block bg-[#fff200] px-[0.22em] py-[0.04em] font-semibold leading-[1.05] text-[#ff0000]"
       style={{
         fontSize: buildClamp(2.35, 5.1, 5.8, settings.cueScale)
       }}
@@ -122,7 +124,7 @@ function SpokenLine({
   return (
     <p
       key={`line-${lineIndex}`}
-      className={cn("text-soft-white", LINE_FADE_CLASS, dimmed && READ_LINE_CLASS)}
+      className={cn("break-words text-soft-white", LINE_FADE_CLASS, dimmed && READ_LINE_CLASS)}
       style={{
         fontSize: buildClamp(2.5, 5.4, 6.2, settings.bodyScale),
         lineHeight: 1.12
@@ -161,7 +163,7 @@ function renderScriptLine(
     return (
       <p
         key={`line-camera-${lineIndex}`}
-        className={cn("uppercase text-soft-white", LINE_FADE_CLASS, dimmed && READ_LINE_CLASS)}
+        className={cn("break-words text-soft-white", LINE_FADE_CLASS, dimmed && READ_LINE_CLASS)}
         style={{
           fontSize: buildClamp(2.5, 5.4, 6.2, settings.bodyScale),
           lineHeight: 1.08
@@ -232,8 +234,23 @@ const RUN_MODE_KEY_CONTROLS: Record<string, RunModeControl | undefined> = {
   ArrowRight: "right"
 };
 
+const BAR_PICKER_SELECT_CLASS = "absolute inset-0 size-full cursor-pointer text-base opacity-0 disabled:cursor-default";
+
+/** A picker on the bar: the native select laid over its own label, so a long name can take two lines on phones. */
+function BarPicker({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <span className={cn(BAR_SELECT_CLASS, className)}>
+      <span aria-hidden className="line-clamp-1 min-w-0 flex-1 break-words max-sm:line-clamp-2">
+        {label}
+      </span>
+      <ChevronDown aria-hidden className="size-3.5 shrink-0 text-[#A3ABA6]" />
+      {children}
+    </span>
+  );
+}
+
 const RUN_MODE_TOUCH_BUTTON_CLASS =
-  "inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-md text-[#0F110F] hover:bg-black/10 active:bg-black/10";
+  "inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-md text-soft-white hover:bg-[#2D322D] active:bg-[#2D322D]";
 
 /** Positive px/s scrolls forward; reverse reads "REV 36" so direction never relies on a minus sign. */
 function formatRunSpeed(speed: number) {
@@ -252,7 +269,7 @@ const KEY_LEGEND: Array<{ keys: string; label: string }> = [
 
 function DarkKbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm border border-[#2B302B] bg-[#252925] px-1 font-mono-broadcast text-[11px] font-medium leading-none text-[#DCE2DE]">
+    <kbd className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-[#2D322D] px-1 font-mono-broadcast text-[11px] font-medium leading-none text-[#ECEFEA]">
       {children}
     </kbd>
   );
@@ -273,9 +290,9 @@ function ScaleSlider({
 }) {
   return (
     <label className="block">
-      <span className="flex items-center justify-between gap-3 text-[11px] font-medium uppercase tracking-[0.11em] text-[#DCE2DE]">
+      <span className="flex items-center justify-between gap-3 text-[13px] font-medium text-[#C3CAC5]">
         {label}
-        <span className="font-mono-broadcast text-xs normal-case tracking-normal tabular-nums text-[#ECEFEA]">
+        <span className="font-mono-broadcast text-xs tabular-nums text-[#ECEFEA]">
           {Math.round(value * 100)}%
         </span>
       </span>
@@ -332,7 +349,7 @@ export default function FullscreenRunMode({
     () =>
       doc.sections.map((section) => ({
         id: section.id,
-        label: getSectionDisplayParts(section).badgeLabel.toUpperCase()
+        label: getSectionDisplayParts(section).badgeLabel
       })),
     [doc.sections]
   );
@@ -561,62 +578,67 @@ export default function FullscreenRunMode({
       ref={containerRef}
       className={RUN_MODE_ROOT_CLASS}
     >
-      {/* One 36px row on every device: the playhead is measured from the stage below it. */}
+      {/* The playhead is measured from the stage below it. */}
       <header className={BAR_CLASS}>
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <select
-            aria-label="Show"
-            className={cn(BAR_SELECT_CLASS, "max-w-[40%] flex-1 sm:max-w-[280px] sm:flex-none")}
-            value={doc.id}
-            onChange={(event) => onSelectDoc(event.target.value)}
+        <div className="flex h-control min-w-0 flex-1 items-center gap-1.5 max-sm:order-last max-sm:basis-full">
+          <BarPicker label={doc.title} className="flex-[1.7] sm:max-w-[280px] sm:flex-none">
+            <select
+              aria-label="Show"
+              className={BAR_PICKER_SELECT_CLASS}
+              value={doc.id}
+              onChange={(event) => onSelectDoc(event.target.value)}
+            >
+              {docs.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.title}
+                </option>
+              ))}
+            </select>
+          </BarPicker>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#A3ABA6]" aria-hidden />
+          <BarPicker
+            label={sectionOptions.find((section) => section.id === activeSectionId)?.label ?? "No sections"}
+            className="flex-1 sm:max-w-[220px] sm:flex-none"
           >
-            {docs.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.title}
-              </option>
-            ))}
-          </select>
-          <ChevronRight className="h-4 w-4 shrink-0 text-[#6b736e]" aria-hidden />
-          <select
-            aria-label="Section"
-            className={cn(BAR_SELECT_CLASS, "flex-1 tracking-[0.11em] sm:max-w-[220px] sm:flex-none")}
-            value={activeSectionId}
-            disabled={sectionOptions.length === 0}
-            onMouseDown={(event) => {
-              event.currentTarget.value = "";
-            }}
-            onBlur={(event) => {
-              event.currentTarget.value = activeSectionId;
-            }}
-            onChange={(event) => {
-              if (event.target.value) {
-                jumpToSection(event.target.value);
-              }
-            }}
-          >
-            <option value="" disabled hidden />
-            {sectionOptions.map((section) => (
-              <option key={section.id} value={section.id}>
-                {section.label}
-              </option>
-            ))}
-          </select>
+            <select
+              aria-label="Section"
+              className={BAR_PICKER_SELECT_CLASS}
+              value={activeSectionId}
+              disabled={sectionOptions.length === 0}
+              onMouseDown={(event) => {
+                event.currentTarget.value = "";
+              }}
+              onBlur={(event) => {
+                event.currentTarget.value = activeSectionId;
+              }}
+              onChange={(event) => {
+                if (event.target.value) {
+                  jumpToSection(event.target.value);
+                }
+              }}
+            >
+              <option value="" disabled hidden />
+              {sectionOptions.map((section) => (
+                <option key={section.id} value={section.id}>
+                  {section.label}
+                </option>
+              ))}
+            </select>
+          </BarPicker>
         </div>
 
         {/* Status slot: following or paused, and how fast, readable from the operator's seat. */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex h-control min-w-0 items-center gap-3 max-sm:flex-1 max-sm:pl-1 sm:shrink-0">
           <RecordingTag state={recording.state} />
-          <span role="status" className="flex">
+          <span role="status" className="flex min-w-0">
             {auto ? (
               <AutoFollowTag status={followStatus} mode={followMode} command={followCommand} />
             ) : paused ? (
-              <span className="inline-flex h-5 items-center rounded-sm bg-[#F2A516]/35 px-2 text-[11px] font-medium uppercase leading-none tracking-[0.11em] text-[#4A2F00]">
-                Paused
-              </span>
+              <BarStatus tone="warning">Paused</BarStatus>
             ) : null}
           </span>
           {auto ? null : (
-            <span className="hidden font-mono-broadcast text-xs tabular-nums text-[#3a413c] sm:inline" title="Scroll speed">
+            <span className="whitespace-nowrap font-mono-broadcast text-xs tabular-nums text-[#A3ABA6]" title="Scroll speed">
               {formatRunSpeed(speed)} px/s
             </span>
           )}
@@ -626,7 +648,7 @@ export default function FullscreenRunMode({
           <AutoFollowButton on={auto} onToggle={toggleAuto} />
           <button
             type="button"
-            className={cn(BAR_BUTTON_CLASS, settingsOpen && "bg-black/10")}
+            className={cn(BAR_BUTTON_CLASS, settingsOpen && "bg-[#2D322D] text-soft-white")}
             onClick={() => setSettingsOpen((current) => !current)}
             aria-label="Settings"
             aria-expanded={settingsOpen}
@@ -648,19 +670,22 @@ export default function FullscreenRunMode({
       </header>
 
       {auto ? <AutoFollowOverlay status={followStatus} onCancel={toggleAuto} /> : null}
-      {settingsOpen ? (
-        <div className={cn("absolute right-2 z-30 w-72 rounded-md border border-[#2B302B] bg-[#1A1D1A] text-soft-white", BAR_PANEL_TOP_CLASS)}>
-          <div className="flex h-11 items-center justify-between gap-3 border-b border-[#2B302B] pl-3 pr-1.5 pointer-coarse:h-12">
+      <div className={cn("absolute right-2 z-30 w-72", BAR_PANEL_TOP_CLASS)}>
+        <Unfold
+          open={settingsOpen}
+          className="max-h-[calc(100dvh-var(--run-bar-h)-16px)] overflow-y-auto overscroll-contain rounded-xl bg-[#1F231F] text-soft-white"
+        >
+          <div className="flex h-11 items-center justify-between gap-3 pl-4 pr-2 pt-1 pointer-coarse:h-12">
             <p className="text-sm font-semibold">Settings</p>
             <button
               type="button"
-              className="inline-flex h-7 items-center rounded-md px-2 text-xs font-medium text-[#DCE2DE] transition-colors hover:bg-[#252925] hover:text-soft-white pointer-coarse:h-10 pointer-coarse:px-3"
+              className="inline-flex h-7 items-center rounded-md px-2 text-[13px] font-medium text-[#C3CAC5] transition-colors hover:bg-[#2D322D] hover:text-soft-white pointer-coarse:h-10 pointer-coarse:px-3"
               onClick={() => setSettings(DEFAULT_RUN_MODE_SETTINGS)}
             >
               Reset
             </button>
           </div>
-          <div className="space-y-4 p-3">
+          <div className="space-y-4 px-4 pb-4 pt-2">
             <ScaleSlider
               label="Script size"
               value={settings.bodyScale}
@@ -684,14 +709,14 @@ export default function FullscreenRunMode({
             levelRef={followLevelRef}
             recording={recording}
           />
-          <div className="border-t border-[#2B302B] p-3">
-            <div className="mb-2 flex items-center justify-between gap-3 text-[11px] font-medium uppercase tracking-[0.11em] text-[#DCE2DE]">
+          <div className="px-4 pb-4 pt-2">
+            <div className="mb-2 flex items-center justify-between gap-3 text-[13px] font-medium text-[#C3CAC5]">
               Keys
-              <span className="font-mono-broadcast text-xs normal-case tracking-normal tabular-nums text-[#ECEFEA]">
+              <span className="font-mono-broadcast text-xs tabular-nums text-[#ECEFEA]">
                 {formatRunSpeed(speed)} px/s
               </span>
             </div>
-            <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-[#DCE2DE]">
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-[#C3CAC5]">
               {KEY_LEGEND.map((entry) => (
                 <div key={entry.keys} className="flex min-w-0 items-center gap-2">
                   <dt>
@@ -702,8 +727,8 @@ export default function FullscreenRunMode({
               ))}
             </dl>
           </div>
-        </div>
-      ) : null}
+        </Unfold>
+      </div>
 
       <div className="relative min-h-0 flex-1 overflow-hidden bg-[#0F110F]">
         <div
@@ -725,7 +750,7 @@ export default function FullscreenRunMode({
         </div>
         <div
           ref={contentRef}
-          className={cn("absolute left-0 right-0 pl-28 pr-16 pt-2 md:pl-32 md:pr-20", auto && "cursor-pointer")}
+          className={cn("absolute left-0 right-0 pl-28 pr-16 pt-2 max-sm:pr-4 md:pl-32 md:pr-20", auto && "cursor-pointer")}
           style={{
             transform: teleprompterContentTransform(0),
             willChange: "transform",
@@ -757,7 +782,7 @@ export default function FullscreenRunMode({
 
       {/* Touch devices only: a bar under the script, so nothing covers it and
           mouse/keyboard displays look exactly as before. */}
-      <footer className="relative z-20 hidden shrink-0 items-center justify-center gap-2 border-t border-[#c5ccc8] bg-[#DCE2DE] px-2 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-[#0F110F] pointer-coarse:flex">
+      <footer className="relative z-20 hidden shrink-0 items-center justify-center gap-2 bg-[#191C19] px-2 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] pointer-coarse:flex">
         <button
           type="button"
           className={RUN_MODE_TOUCH_BUTTON_CLASS}

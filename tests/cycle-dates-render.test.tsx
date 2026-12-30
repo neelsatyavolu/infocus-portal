@@ -130,12 +130,12 @@ describe("Cycle Dates editor", () => {
 
 describe("Cycle Dates page columns", () => {
   it("stays one column when there is nothing for the side rail", () => {
-    const html = renderToStaticMarkup(<CycleDatesColumns strip={null} dates={<p>dates</p>} winners={null} />);
+    const html = renderToStaticMarkup(<CycleDatesColumns strip={null} stripShown={false} dates={<p>dates</p>} winners={null} />);
     expect(html).not.toContain("grid-cols-");
   });
 
   it("puts the winners beside the dates on very wide screens, after them in reading order", () => {
-    const html = renderToStaticMarkup(<CycleDatesColumns strip={null} dates={<p>DATES-BODY</p>} winners={<p>WINNERS-BODY</p>} />);
+    const html = renderToStaticMarkup(<CycleDatesColumns strip={null} stripShown={false} dates={<p>DATES-BODY</p>} winners={<p>WINNERS-BODY</p>} />);
     expect(html).toContain("@min-[86rem]/cycles:grid-cols-[minmax(0,1fr)_20rem]");
     expect(html.indexOf("DATES-BODY")).toBeGreaterThan(-1);
     expect(html.indexOf("DATES-BODY")).toBeLessThan(html.indexOf("WINNERS-BODY"));

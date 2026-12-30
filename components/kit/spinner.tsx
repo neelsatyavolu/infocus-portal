@@ -1,7 +1,7 @@
-import { Loader2 } from "lucide-react";
+import { LensSpinner } from "@/components/kit/lens-ring";
 import { cn } from "@/src/lib/utils";
 
-/** Busy indicator for buttons, rows and tags. Stops spinning under reduced motion. */
+/** Busy indicator for buttons, rows and tags. The lens ring; still under reduced motion. */
 export function Spinner({
   size = "md",
   label,
@@ -15,9 +15,8 @@ export function Spinner({
 }) {
   return (
     <>
-      <Loader2
-        className={cn("shrink-0 motion-safe:animate-spin", size === "sm" ? "h-3 w-3" : "h-4 w-4", className)}
-        aria-hidden
+      <LensSpinner
+        className={cn(size === "sm" ? "h-3 w-3" : "h-4 w-4", className)}
       />
       {label ? <span className="sr-only">{label}</span> : null}
     </>

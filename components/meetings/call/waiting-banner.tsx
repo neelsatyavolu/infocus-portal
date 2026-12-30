@@ -1,16 +1,17 @@
 "use client";
 
+import { CountBadge } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import type { MeetingWaitingView } from "@/src/lib/meetings/protocol";
 import { cn } from "@/src/lib/utils";
 import { Avatar } from "./avatar";
-import { CallCount } from "./call-count";
 import { admitAll, admitOne, denyOne } from "./host-actions";
 
 /**
  * Hosts only, while People is closed: someone is waiting to be let in. One person gets
  * Deny / Admit; several get View (opens People) / Admit all. Same calls and toasts as the People
  * panel. Admit stays clickable after a press: pressing it again re-sends the "come in".
+ * CallNotice animates it in and out.
  */
 export function WaitingBanner({
   meetingId,
@@ -25,24 +26,24 @@ export function WaitingBanner({
   onView: () => void;
   className?: string;
 }) {
-  if (waiting.length === 0) return null;
-  const control = mobile ? "h-11" : "h-8";
+  const control = mobile ? "h-11" : undefined;
   const one = waiting.length === 1 ? waiting[0] : null;
   return (
     <div
       role="status"
       aria-live="polite"
       className={cn(
-        "flex shrink-0 items-center gap-3 border-b border-l-[3px] border-[var(--ink-4)] border-l-[#F2A516] bg-[var(--ink-2)] pl-3 pr-2",
-        mobile ? "min-h-14 py-1.5" : "min-h-11 py-1.5",
+        "flex min-h-12 shrink-0 items-center gap-3 rounded-xl bg-card py-2 pl-3 pr-2",
         className
       )}
     >
-      {one ? <Avatar name={one.name} size="sm" /> : <CallCount count={waiting.length} tone="warn" />}
-      <p className="min-w-0 flex-1 truncate text-sm text-foreground">
+      {one ? <Avatar name={one.name} size="sm" /> : <CountBadge count={waiting.length} tone="brand" />}
+      <p className="min-w-0 flex-1 text-sm text-foreground sm:truncate">
         {one ? (
           <>
-            <span className="font-medium">{one.name}</span> wants to join
+            {/* Two lines on a narrow phone, so neither the name nor the request is cut. */}
+            <span className="break-words font-medium max-sm:block">{one.name}</span>{" "}
+            <span className="max-sm:block max-sm:text-[13px] max-sm:text-muted-foreground">wants to join</span>
           </>
         ) : (
           `${waiting.length} people want to join`

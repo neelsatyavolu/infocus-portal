@@ -7,7 +7,7 @@ const LANE_ROWS = 8;
 const LABEL_LINE = "h-[calc(var(--b-label)*1.2)]";
 /** The plate's right column on lg, over the rail. */
 const TIME_CELL = "lg:col-[5/6] lg:mr-[var(--b-inset)] lg:justify-self-end";
-const RAIL_HEADS = ["h-[var(--b-head-tall)]", "h-[var(--b-head)] border-t", "h-[var(--b-head)] border-t"];
+const RAIL_HEADS = ["h-[var(--b-head-tall)]", "h-[var(--b-head)]", "h-[var(--b-head)]"];
 
 /**
  * Board-shaped (nameplate, race, rail) on the board's own grids, line heights and header heights,
@@ -24,7 +24,7 @@ export default function ClassBoardLoading() {
       <div
         aria-hidden="true"
         className={cn(
-          "brand-hero-panel flex shrink-0 flex-col gap-3 px-[var(--b-inset)] py-3",
+          "flex shrink-0 flex-col gap-3 px-[var(--b-inset)] py-3",
           "lg:grid lg:items-center lg:gap-x-4 lg:gap-y-[calc(var(--b)*0.2)] lg:px-0 lg:py-[calc(var(--b)*0.7)]",
           PLATE_GRID
         )}
@@ -46,7 +46,7 @@ export default function ClassBoardLoading() {
       </div>
 
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div aria-hidden="true" className="flex min-h-0 flex-col overflow-hidden rounded-md border border-border bg-card">
+        <div aria-hidden="true" className="flex min-h-0 flex-col overflow-hidden rounded-xl bg-card">
           <div className="flex shrink-0 items-center border-b border-border px-4 py-2.5 lg:h-[var(--b-head-tall)] lg:py-0">
             <Skeleton className="h-[var(--b-label)] w-full" />
           </div>
@@ -59,9 +59,9 @@ export default function ClassBoardLoading() {
             </div>
           ))}
         </div>
-        <div aria-hidden="true" className="hidden min-h-0 flex-col overflow-hidden rounded-md border border-border bg-card lg:flex">
+        <div aria-hidden="true" className="hidden min-h-0 flex-col gap-4 lg:flex">
           {RAIL_HEADS.map((head, index) => (
-            <div key={index} className={cn("flex flex-col", index === RAIL_HEADS.length - 1 && "flex-1")}>
+            <div key={index} className={cn("flex flex-col overflow-hidden rounded-xl bg-card", index === RAIL_HEADS.length - 1 && "flex-1")}>
               <div className={cn("flex shrink-0 items-center border-b border-border px-4", head)}>
                 <Skeleton className="h-[var(--b-label)] w-28" />
               </div>

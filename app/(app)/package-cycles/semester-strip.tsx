@@ -5,9 +5,11 @@ import { Check, Save } from "lucide-react";
 import { ActionBar } from "@/components/kit/action-bar";
 import { InlineError } from "@/components/kit/alert";
 import { fieldLabelClass } from "@/components/kit/field";
+import { RevealValue } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CycleCounts } from "@/src/lib/cycle-counts";
+import { cn } from "@/src/lib/utils";
 import { MAX_CYCLES, MIN_CYCLES, clampCycleCount, errorMessage, parseCycleCount, pluralCycles } from "./cycle-dates-utils";
 import { postData } from "./post-data";
 
@@ -86,9 +88,9 @@ export function SemesterStrip({
       noValidate
       aria-labelledby="cycles-per-semester-label"
       onSubmit={(event) => void submit(event)}
-      className="@container/strip space-y-2 rounded-md border border-border bg-card p-4"
+      className="@container/strip rounded-xl bg-card p-4 md:px-6 md:py-5"
     >
-      <p id="cycles-per-semester-label" className={fieldLabelClass}>
+      <p id="cycles-per-semester-label" className={cn(fieldLabelClass, "mb-2")}>
         Cycles per semester
       </p>
       <div className="flex flex-col gap-3 @min-[36rem]/strip:flex-row @min-[36rem]/strip:items-center @min-[36rem]/strip:gap-5">
@@ -119,7 +121,7 @@ export function SemesterStrip({
                 }}
                 onBlur={() => setText(countsText(draft ?? savedCounts))}
                 aria-describedby="cycles-per-semester-hint"
-                className="w-16 font-mono-broadcast tabular-nums"
+                className="w-14 tabular-nums sm:w-16"
               />
             </label>
           ))}
@@ -129,13 +131,17 @@ export function SemesterStrip({
           </Button>
         </ActionBar>
       </div>
-      {error ? <InlineError>Couldn&apos;t update the cycle counts. {error}</InlineError> : null}
-      {!error && savedMessage && !dirty ? (
-        <p role="status" className="flex items-center gap-1.5 text-[13px] leading-snug text-muted-foreground">
-          <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" />
-          {savedMessage}
-        </p>
-      ) : null}
+      <RevealValue value={error} className="pt-2">
+        {(message) => <InlineError>Couldn&apos;t update the cycle counts. {message}</InlineError>}
+      </RevealValue>
+      <RevealValue value={!error && !dirty && savedMessage} className="pt-2">
+        {(message) => (
+          <p role="status" className="flex items-center gap-1.5 text-[13px] leading-snug text-muted-foreground">
+            <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-accent" />
+            {message}
+          </p>
+        )}
+      </RevealValue>
     </form>
   );
 }

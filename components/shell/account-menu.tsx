@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/src/lib/utils";
 
 const ITEM_CLASS =
-  "flex min-h-10 w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-[13px] text-foreground outline-none transition-colors md:min-h-9 hover:bg-[var(--ink-3)] focus-visible:bg-[var(--ink-3)] [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground";
+  "flex min-h-10 w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] text-foreground outline-none transition-colors md:min-h-9 hover:bg-well focus-visible:bg-well [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground";
 
 /** "Abby Lane" → "AL"; the email's name when there is no name; "IF" when there is nothing. */
 export function accountInitials(name: string | null, email: string | null) {
@@ -85,7 +85,7 @@ export function AccountMenu({
           type="button"
           aria-label={`Account: ${name}${viewingAs ? " (viewing as)" : ""}`}
           aria-haspopup="menu"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-md transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:w-9"
+          className="grid h-control w-control shrink-0 place-items-center rounded-md transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Avatar
             name={currentUser.name}
@@ -94,7 +94,7 @@ export function AccountMenu({
             initials={accountInitials(currentUser.name, currentUser.email)}
             size={32}
             title=""
-            className={cn(viewingAs && "ring-2 ring-[var(--brand-amber)] ring-offset-2 ring-offset-background")}
+            className={cn(viewingAs && "ring-2 ring-warning ring-offset-2 ring-offset-background")}
           />
         </button>
       </PopoverTrigger>
@@ -113,7 +113,7 @@ export function AccountMenu({
         }}
         className="w-64"
       >
-        <div role="presentation" className="flex items-center gap-2.5 px-2 pb-2 pt-1.5">
+        <div role="presentation" className="flex items-center gap-2.5 px-2.5 pb-2 pt-2">
           <Avatar
             name={currentUser.name}
             email={currentUser.email}
@@ -129,7 +129,7 @@ export function AccountMenu({
             </p>
           </div>
         </div>
-        <div role="separator" className="-mx-1 my-1 h-px bg-border" />
+        <div role="separator" className="mx-2.5 my-1.5 h-px bg-border" />
         {canViewAs ? (
           <button
             type="button"
@@ -150,7 +150,7 @@ export function AccountMenu({
             Passwords
           </MenuLink>
         ) : null}
-        {canViewAs || showPasswords ? <div role="separator" className="-mx-1 my-1 h-px bg-border" /> : null}
+        {canViewAs || showPasswords ? <div role="separator" className="mx-2.5 my-1.5 h-px bg-border" /> : null}
         <form action="/api/auth/sign-out?returnTo=/" method="post">
           <button type="submit" role="menuitem" tabIndex={-1} className={ITEM_CLASS}>
             <LogOut aria-hidden />

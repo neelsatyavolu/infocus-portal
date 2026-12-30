@@ -28,7 +28,6 @@ export default async function ManageRoundsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Reviewers"
         title="Application rounds"
         description="Each round is one application window. Drafts stay hidden from students until you publish them."
         actions={viewer.canManage ? <CreateRoundButton /> : null}
@@ -41,7 +40,7 @@ export default async function ManageRoundsPage() {
           description={viewer.canManage ? "Create one from this year's 3-section template." : "Executive producers create rounds."}
         />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {rounds.map((round) => (
             <RoundRow
               key={round.id}

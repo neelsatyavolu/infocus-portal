@@ -14,7 +14,7 @@ The visual language of InFocus, Palo Alto High School's student broadcast networ
 
 On-air files live in `Show Resources/InFocus 2026 Package`. Their design source is `_Working Files/Graphics Source/graphics.html`.
 
-> **Status (Dec 30, 2026):** this document describes the new look for software, social, email, documents, and the lower and dual thirds. **The other show graphics and the slides keep the 2026 look**: announcements, TV standby, Follow InFocus, intro, outro, virtual sets, and every deck theme. The lower and dual third templates (Premiere, Resolve, the automatic editor and the staff clips) were rebuilt to match on Dec 30, 2026. The Portal, Drive and Post Maker still use the previous look until each is rebuilt. The previous version is in this file's git history.
+> **Status (Dec 30, 2026):** this document describes the new look for software, social, email, documents, and the lower and dual thirds. **The other show graphics and the slides keep the 2026 look**: announcements, TV standby, Follow InFocus, intro, outro, virtual sets, and every deck theme. The lower and dual third templates (Premiere, Resolve, the automatic editor and the staff clips) were rebuilt to match on Dec 30, 2026. The Portal, its emails and Equipment moved to this look on Dec 30, 2026. Drive and Post Maker still use the previous look until each is rebuilt. The previous version is in this file's git history.
 
 **Which rules apply**
 
@@ -601,42 +601,38 @@ This is for software, social, email, documents and nameplates. Slides and the ot
 
 ---
 
-## 14. Moving the Portal over
+## 14. How the Portal uses this
 
-The Portal still runs the previous system: the theme follows the device by default (System), Settings → Appearance can pin Light or Dark (`<html class="light">` / `dark`), and page swaps (`.route-fade`) are a 150ms opacity-only fade. This maps its code to the new one. Tokens live in `app/globals.css`, fonts load in `app/layout.tsx`, and shared components are in `components/ui/`. Work in this order: tokens, motion helpers, shared components, then screens.
+The theme follows the device by default (System), and Settings → Appearance can pin Light or Dark (`<html class="light">` / `dark`). Tokens live in `app/globals.css`, fonts load in `app/layout.tsx`, shared components are in `components/ui/` and `components/kit/` (read `components/kit/README.md` before building a screen).
 
 ### Color tokens
 
-| CSS token today | Today | New |
-|---|---|---|
-| `--background` | Ink / light Mist | `--page` values |
-| `--card`, `--ink-2…4` | Raised Ink surfaces with lines | `--card`, `--well`, `--selected`; card borders removed |
-| `--primary` | InFocus Green, Soft White text | `--action`: Ink on light, Soft White on dark |
-| `--primary-foreground` | Soft White | `--on-action` |
-| `--brand-fill` | Active nav, header bands, buttons | Kept for on-air previews only. Active nav uses `--selected`. |
-| `--brand-green` | Text, links, icons, marks, focus | `--accent`, limited to the list in section 2 |
-| `--brand-red` | Rec dot | Unchanged |
-| `--foreground`, `--on-brand`, `--soft-white` | Soft White | Unchanged |
-| `--mist`, `--ink-text` | Secondary text | `--text-2` |
-| `--danger`, `--danger-text`, `--danger-tint` | Danger set | Unchanged values; tints only on hover |
+| CSS token | Meaning |
+|---|---|
+| `--background`, `--card`, `--well`, `--selected` | The planes, page to selected. Cards have no border. |
+| `--fill`, `--fill-hover` | Quiet buttons, chips and tab strips. Translucent, so they read on any plane. |
+| `--raised` | The gliding highlight inside a tab strip or segmented control |
+| `--popover` | Menus, dialogs, sheets and toasts, with `--shadow-float` |
+| `--primary`, `--primary-foreground` | The main action: Ink on light, Soft White on dark |
+| `--accent`, `--accent-foreground` | InFocus Green, limited to the list in section 2 |
+| `--foreground`, `--subtle`, `--muted-foreground` | Text, text 2, muted text |
+| `--border`, `--input` | Row dividers; field and checkbox borders (3:1) |
+| `--warning`, `--danger`, `--danger-text`, `--danger-tint` | State. The tint is hover only. |
+| `--brand-red` | The one live dot |
+| `--brand-fill` | On-air previews and seasonal art only |
 
-`bg-primary` changes meaning from green to ink, so check each use. Links, checked controls and progress bars that used `primary` need `accent` instead.
+Seasonal themes change only `--accent`, `--brand-fill` and `--brand-red`.
 
-### Type and shape
+### Sizes
 
-- `font-sans` and `font-display` stay **Lexend**; drop the 700 weight. `font-mono` and `.timecode` stay **Geist Mono**. Move static dates and counts from mono to Lexend.
-- `.eyebrow`, labels and badges: remove `uppercase` and the +11% / +18% tracking.
-- Radius: replace the single 6px override with the scale in section 13.
-- `.brand-hero-panel` / `.brand-hero-gradient` become a plain page title. Delete the classes once nothing uses them.
-- Filled badges become a dot or icon plus a word.
-- Shadows stay flattened, except `--shadow-float` on menus and dialogs.
+`h-control` (38px, 44 on phones), `h-control-sm` (32, 36 on phones) and `h-field` (40, 44 on phones) are the only control heights. Radii are `rounded-md` 8, `rounded-lg` 12, `rounded-xl` 14 and `rounded-2xl` 20.
 
 ### Buttons
 
-| Variant | New look |
+| Variant | Look |
 |---|---|
-| `default` | Ink on light, Soft White on dark |
-| `secondary`, `outline` | Well fill, no border. The two become the same button. |
+| `default` | Ink on light, Soft White on dark. One per view. |
+| `secondary`, `outline` | The same quiet fill, no border |
 | `ghost` | No fill until hover |
 | `link` | Accent text |
 | `destructive` | Solid Danger. Only for the final "are you sure?" confirm |
@@ -644,13 +640,9 @@ The Portal still runs the previous system: the theme follows the device by defau
 
 ### Motion
 
-Replace the default timing function with `--spring` at 420ms for transforms and size, and a 150ms ease for color. The sidebar and tabs get one gliding highlight. Page changes slide from the side they are on instead of the current fade. The rec dot fades in and out and never glows. Reduced motion turns all of it off.
+`--spring` at 420ms for transforms and size, 150ms ease for color. `components/kit/motion.tsx` has the gliding highlight, the one-time list cascade and unfolding disclosures, and `components/kit/lens-ring.tsx` the progress ring. Pages slide in from their side (`components/shell/page-slide.tsx`). Below 1024px they only fade, because pages there have fixed bottom bars. Reduced motion turns all of it off.
 
 ### Emails and livestream graphics
 
-- `src/lib/email-layout.ts` uses literal hexes (email clients don't support CSS variables). Change it to the email recipe in section 12.
-- `components/live/live.css` draws the OBS overlays and livestream graphics on a 1920 × 1080 stage. Only its lower thirds change, together with the on-air templates so the stream and the show match. Its other graphics stay as they are. The wordmark and icon in `public/live/` stay.
-
-### Not covered
-
-The Show Roles Vite app (`src/show-roles/`) and the Mac app wrapper still use their older styles.
+- `src/lib/email-layout.ts` holds the email recipe from section 12 as literal hexes (email clients don't support CSS variables). Build every email with `renderBrandedEmail`.
+- `components/live/live.css` draws the OBS overlays and livestream graphics on a 1920 × 1080 stage. Only its lower thirds follow this system; its other graphics keep the 2026 look, as do the wordmark and icon in `public/live/`.

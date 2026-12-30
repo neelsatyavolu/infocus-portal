@@ -1,17 +1,18 @@
 "use client";
 
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { ImagePlus } from "lucide-react";
 import { fieldLabelClass } from "@/components/kit/field";
+import { Reveal, useGlide } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import type { StoryPhoto } from "./story-templates";
 
-/** 11px caps field label (DESIGN.md §10): the kit's field label. */
+/** The kit's field label. */
 export const STORY_LABEL_CLASS = fieldLabelClass;
-/** Control heights: 40px touch targets on phones, 36px (default) or 32px (small) from md. */
-export const TOUCH_HEIGHT = "h-10 md:h-9";
-export const TOUCH_HEIGHT_SM = "h-10 md:h-8";
+/** Control heights: 44px touch targets on phones, 38px (default) or 32px (small) from md. */
+export const TOUCH_HEIGHT = "h-control";
+export const TOUCH_HEIGHT_SM = "h-11 md:h-8";
 
 /**
  * Label, control and hint. `trailing` sits at the right end of the label row (a counter or tag).
@@ -56,9 +57,9 @@ export function StoryField({
 
 /**
  * One-of-N choice made of plain toggle buttons (Tab moves between them; no arrow keys, so the
- * Custom template's arrow-key nudge never fires twice). The outer box is exactly the row height:
- * 36px (`default`) or 32px (`sm`) from md, 40px on phones. In a narrow column the options shrink
- * and end in "…" (full label on hover) rather than scrolling out of sight.
+ * Custom template's arrow-key nudge never fires twice). Looks like the kit's SegmentedControl: the
+ * highlight glides, and the outer box is exactly the row height. In a narrow column the options
+ * shrink and end in "…" (full label on hover) rather than scrolling out of sight.
  */
 export function Segmented({
   label,
@@ -78,12 +79,14 @@ export function Segmented({
   hideLabel?: boolean;
   fullWidth?: boolean;
 }) {
+  const track = useGlide<HTMLDivElement>();
   const group = (
     <div
+      ref={track}
       role="group"
       aria-label={label}
       className={cn(
-        "flex min-w-0 max-w-full gap-0.5 rounded-md border border-input p-0.5",
+        "glide flex min-w-0 max-w-full rounded-md bg-fill p-[3px] [--glide-bg:var(--raised)]",
         fullWidth ? "w-full" : "w-fit",
         size === "sm" ? TOUCH_HEIGHT_SM : TOUCH_HEIGHT
       )}
@@ -94,18 +97,19 @@ export function Segmented({
           <button
             key={option.value}
             type="button"
+            data-on={active ? "" : undefined}
             aria-pressed={active}
             title={option.label}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-full min-w-0 truncate whitespace-nowrap rounded-[4px] px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              "h-full min-w-0 whitespace-nowrap rounded-[6px] px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               fullWidth && "flex-1",
               active
-                ? "bg-[var(--brand-fill)] font-medium text-[var(--on-brand)]"
-                : "text-muted-foreground hover:bg-[var(--ink-3)] hover:text-foreground"
+                ? "font-medium text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {option.label}
+            <span className="block truncate">{option.label}</span>
           </button>
         );
       })}
@@ -116,7 +120,7 @@ export function Segmented({
 
 function Slider({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
   return (
-    <label className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-3 text-xs text-[var(--ink-text)]">
+    <label className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-3 text-[13px] text-subtle">
       {label}
       <input
         type="range"
@@ -124,7 +128,7 @@ function Slider({ label, value, min, max, onChange }: { label: string; value: nu
         max={max}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-10 w-full accent-[var(--brand-green)] md:h-8"
+        className="h-11 w-full accent-accent md:h-8"
       />
     </label>
   );
@@ -147,7 +151,7 @@ function CropThumb({ photo }: { photo: StoryPhoto }) {
 /**
  * One aligned row: a 48px crop thumbnail, the label and its state, then Choose / Replace and
  * Remove (named for the slot, so three "Remove" buttons can be told apart). With a photo, the crop
- * sliders sit right under the row. Photos are read in the browser by `onFile` and never uploaded.
+ * sliders unfold right under the row. Photos are read in the browser by `onFile` and never uploaded.
  */
 export function PhotoInput({
   label,
@@ -164,16 +168,16 @@ export function PhotoInput({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const labelId = useId();
+  // The last crop stays in the sliders while they fold away.
+  const [crop, setCrop] = useState(photo);
+  if (photo && photo !== crop) setCrop(photo);
 
   return (
-    <div role="group" aria-labelledby={labelId} className="grid min-w-0 gap-2">
+    <div role="group" aria-labelledby={labelId} className="min-w-0">
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <span
           aria-hidden
-          className={cn(
-            "grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-sm border text-muted-foreground",
-            photo ? "border-border bg-[var(--ink-3)]" : "border-dashed border-input"
-          )}
+          className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-md bg-fill text-muted-foreground"
         >
           {photo ? <CropThumb photo={photo} /> : <ImagePlus className="h-4 w-4" />}
         </span>
@@ -215,13 +219,15 @@ export function PhotoInput({
           }}
         />
       </div>
-      {photo ? (
-        <div role="group" aria-label={`Crop ${label}`} className="grid gap-1 rounded-md border border-border bg-[var(--ink-2)] px-3 py-2">
-          <Slider label="Left / right" value={photo.x} min={0} max={100} onChange={(x) => onChange({ ...photo, x })} />
-          <Slider label="Up / down" value={photo.y} min={0} max={100} onChange={(y) => onChange({ ...photo, y })} />
-          <Slider label="Zoom" value={photo.zoom} min={100} max={250} onChange={(zoom) => onChange({ ...photo, zoom })} />
-        </div>
-      ) : null}
+      <Reveal open={Boolean(photo)} className="pt-3">
+        {crop ? (
+          <div role="group" aria-label={`Crop ${label}`} className="grid gap-1 rounded-lg bg-well px-4 py-3">
+            <Slider label="Left / right" value={crop.x} min={0} max={100} onChange={(x) => onChange({ ...crop, x })} />
+            <Slider label="Up / down" value={crop.y} min={0} max={100} onChange={(y) => onChange({ ...crop, y })} />
+            <Slider label="Zoom" value={crop.zoom} min={100} max={250} onChange={(zoom) => onChange({ ...crop, zoom })} />
+          </div>
+        ) : null}
+      </Reveal>
     </div>
   );
 }

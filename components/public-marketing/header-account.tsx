@@ -47,7 +47,7 @@ function SessionAvatar({
         title={decorative ? undefined : label}
         width={36}
         height={36}
-        className={cn("h-9 w-9 shrink-0 rounded-full border border-border object-cover", className)}
+        className={cn("h-control w-control shrink-0 rounded-full object-cover", className)}
         referrerPolicy="no-referrer"
       />
     );
@@ -58,7 +58,7 @@ function SessionAvatar({
       title={decorative ? undefined : label}
       aria-hidden={decorative || undefined}
       className={cn(
-        "h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-card text-[13px] font-semibold text-muted-foreground",
+        "h-control w-control shrink-0 place-items-center rounded-full bg-selected text-[13px] font-semibold text-muted-foreground",
         className ?? "grid"
       )}
     >
@@ -79,12 +79,11 @@ function SignOutForm({ className, buttonClassName }: { className?: string; butto
   );
 }
 
-/** Outline header button: 40px touch target on phones (with the menu toggle), 36px from sm. */
-const HEADER_BUTTON = cn(buttonVariants({ variant: "outline" }), "max-sm:h-10");
+const HEADER_BUTTON = buttonVariants({ variant: "outline" });
 
 /**
  * The session part of the header row, streamed inside a Suspense boundary so the page never
- * waits on the session read. Every control is h-9 (h-10 on phones); the header button is outline
+ * waits on the session read. The header button is outline
  * so each page's own primary stays the only filled button in view.
  */
 export async function HeaderAccount() {
@@ -126,7 +125,7 @@ export async function MenuAccount() {
   const secondary = session.name && session.email ? session.email : null;
 
   return (
-    <div className="mt-2 space-y-3 border-t border-border pt-4 sm:hidden">
+    <div className="mt-2 space-y-3 rounded-lg bg-well p-3 sm:hidden">
       <div className="flex min-w-0 items-center gap-3">
         <SessionAvatar person={session} decorative />
         <div className="min-w-0">
@@ -135,7 +134,7 @@ export async function MenuAccount() {
         </div>
       </div>
       {/* Phones only (sm:hidden above), so the 40px touch height. */}
-      <SignOutForm buttonClassName={cn(buttonVariants({ variant: "outline" }), "h-10 w-full")} />
+      <SignOutForm buttonClassName={cn(buttonVariants({ variant: "outline" }), "h-control w-full")} />
     </div>
   );
 }

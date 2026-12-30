@@ -12,12 +12,8 @@ const STROKE_WIDTH = 2.5;
 /** Saved PNGs are drawn at 2x and trimmed to the strokes, so they print sharp at any screen density. */
 const EXPORT_SCALE = 2;
 const EXPORT_PADDING = 6;
-
-/**
- * The pad and the saved preview never grow past 40rem. At 2x that keeps every export well under
- * the server's 2400px side limit (SIGNATURE_MAX_SIDE), and it matches the certificate's line.
- */
-export const SIGNATURE_WIDTH_CLASS = "w-full max-w-[40rem]";
+/** Keeps every export under the server's 2400px side limit (SIGNATURE_MAX_SIDE) at 2x. */
+const PAD_MAX_WIDTH = "max-w-[70rem]";
 
 type Point = { x: number; y: number };
 type Stroke = Point[];
@@ -67,7 +63,7 @@ function exportStrokes(strokes: Stroke[]) {
 /** The hint (or error) on the left and the buttons on the right, under the pad or the preview. */
 export function SignatureActions({ start, children }: { start?: ReactNode; children: ReactNode }) {
   return (
-    <div className={`${SIGNATURE_WIDTH_CLASS} flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="min-w-0 flex-1 basis-56 text-[13px] leading-snug text-muted-foreground">{start}</div>
       <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{children}</div>
     </div>
@@ -174,7 +170,7 @@ export function SignaturePad({
 
   return (
     <div className="space-y-3">
-      <div className={`${SIGNATURE_WIDTH_CLASS} relative overflow-hidden rounded-md border border-border bg-white`}>
+      <div className={`${PAD_MAX_WIDTH} relative overflow-hidden rounded-lg border border-border bg-white`}>
         <canvas
           ref={canvasRef}
           aria-label="Signature pad. Draw your signature with a mouse, trackpad, pen, or finger."
@@ -189,7 +185,7 @@ export function SignaturePad({
         {!hasInk ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-6 text-xs uppercase tracking-[0.14em] text-neutral-500"
+            className="pointer-events-none absolute bottom-3 left-6 text-xs text-neutral-500"
           >
             Sign above the line
           </span>

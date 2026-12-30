@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, ClipboardList, LogIn, ScanBarcode, Wrench, type LucideIcon } from "lucide-react";
 import { BrandWordmark } from "@/components/brand-wordmark";
+import { useGlide } from "@/components/kit/motion";
 import { PHONE_TABBAR_ROOT_CLASS, PhoneTabBar } from "@/components/kit/phone-tab-bar";
 import { Skeleton } from "@/components/kit/skeleton";
 import { buttonVariants } from "@/components/ui/button";
@@ -51,10 +52,10 @@ function useToastOffset() {
 }
 
 /**
- * Focused chrome for equipment.infocuspaly.com (and /equipment on the main host): no Portal
- * sidebar. The top bar's row and the page share one container (padded, then max 80rem), so the
- * wordmark, the page header and the content all start on the same left edge. From lg the nav is
- * underline tabs in the top bar; below lg it is the Portal's phone tab bar at the bottom.
+ * Focused chrome for equipment.infocuspaly.com (and /equipment on the main host): the Portal's
+ * top bar with Equipment's own tabs. The bar's row and the page share one container (padded, then
+ * max 80rem), so the wordmark, the page header and the content all start on the same left edge.
+ * Below lg the tabs move to the Portal's phone tab bar at the bottom.
  * The third tab is Manage for people who can manage, and Dashboard sign-in for everyone else.
  */
 export function EquipmentShell({ children, dashboardUrl }: EquipmentShellProps) {
@@ -79,6 +80,8 @@ export function EquipmentShell({ children, dashboardUrl }: EquipmentShellProps) 
     };
   }, []);
 
+  const tabsRef = useGlide<HTMLElement>();
+
   const pending = canManage === null;
   const items = [CHECKOUT, REQUEST, ...(pending ? [] : [canManage ? MANAGE : SIGN_IN])];
   const isActive = (item: NavItem) => item !== SIGN_IN && navActive(pathname, item.href);
@@ -89,7 +92,7 @@ export function EquipmentShell({ children, dashboardUrl }: EquipmentShellProps) 
         "flex min-h-dvh flex-col bg-background text-foreground",
         PHONE_TABBAR_ROOT_CLASS.lg,
         // Sticky panes (batch rail, request panel, list columns) sit below the top bar.
-        "[--app-header-h:calc(3.5rem+env(safe-area-inset-top,0px))]"
+        "[--app-header-h:calc(3.5rem+env(safe-area-inset-top,0px))] lg:[--app-header-h:calc(4rem+env(safe-area-inset-top,0px))]"
       )}
     >
       <a
@@ -98,22 +101,22 @@ export function EquipmentShell({ children, dashboardUrl }: EquipmentShellProps) 
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 shrink-0 border-b border-border bg-[var(--ink)] pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-40 shrink-0 bg-background pt-[env(safe-area-inset-top)]">
         <div className="px-4 md:px-6">
-          <div className="mx-auto flex h-14 w-full min-w-0 max-w-[80rem] items-center gap-3">
+          <div className="mx-auto flex h-14 w-full min-w-0 max-w-[80rem] items-center gap-3 lg:h-16">
             <div className="flex min-w-0 shrink-0 items-center gap-3">
-              <BrandWordmark className="h-6 w-auto object-contain" width={140} height={48} priority />
-              <span aria-hidden className="h-5 w-px bg-border" />
-              <span className="text-[13px] font-semibold text-foreground">Equipment</span>
+              <BrandWordmark className="h-auto w-[124px]" width={124} height={34} priority />
+              <span className="text-[15px] font-medium text-subtle">Equipment</span>
             </div>
 
-            <nav aria-label="Equipment" className="ml-6 hidden h-14 items-stretch gap-6 lg:flex">
+            <nav ref={tabsRef} aria-label="Equipment" className="glide ml-5 hidden items-center gap-1 lg:flex">
               {items.map((item) => (
                 <TopTab key={item.href} item={item} active={isActive(item)} />
               ))}
               {pending ? (
                 // Holds the slot's width until access is known, so nothing shifts or flickers.
-                <span aria-hidden className="invisible inline-flex items-center px-0.5 text-sm">
+                <span aria-hidden className={cn(TOP_TAB, "invisible")}>
+                  <SIGN_IN.icon className="size-[17px]" />
                   {SIGN_IN.label}
                 </span>
               ) : null}
@@ -123,8 +126,8 @@ export function EquipmentShell({ children, dashboardUrl }: EquipmentShellProps) 
             <a
               href={dashboardUrl}
               className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "ml-auto shrink-0 text-[13px] max-sm:h-10 max-sm:w-10 max-sm:px-0"
+                buttonVariants({ variant: "outline" }),
+                "ml-auto shrink-0 max-sm:w-control max-sm:px-0"
               )}
             >
               <ArrowLeft aria-hidden />
@@ -137,7 +140,7 @@ export function EquipmentShell({ children, dashboardUrl }: EquipmentShellProps) 
       <main
         id="main"
         tabIndex={-1}
-        className="min-w-0 flex-1 px-4 pb-[calc(1.5rem+var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] pt-4 outline-none md:px-6 md:pt-6 lg:pb-8"
+        className="min-w-0 flex-1 px-4 pb-[calc(1.5rem+var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] pt-5 outline-none md:px-6 md:pt-6 lg:pb-12"
       >
         <div className="mx-auto w-full min-w-0 max-w-[80rem]">{children}</div>
       </main>
@@ -160,27 +163,26 @@ export function EquipmentShell({ children, dashboardUrl }: EquipmentShellProps) 
           className="fixed bottom-[env(safe-area-inset-bottom)] right-0 z-40 flex h-[3.75rem] w-1/3 flex-col items-center justify-center gap-1 lg:hidden"
         >
           <Skeleton className="h-5 w-5" />
-          <Skeleton className="h-2.5 w-12" />
-          <span className="h-0.5 w-4" />
+          <Skeleton className="h-3 w-12" />
         </span>
       ) : null}
     </div>
   );
 }
 
+const TOP_TAB =
+  "flex h-9 shrink-0 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
 function TopTab({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link
       href={item.href as never}
       aria-current={active ? "page" : undefined}
-      className={cn(
-        "relative inline-flex items-center px-0.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-        active ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
-      )}
+      data-on={active ? "" : undefined}
+      className={cn(TOP_TAB, active ? "text-foreground" : "text-muted-foreground hover:bg-well hover:text-foreground")}
     >
+      <item.icon className="size-[17px]" aria-hidden />
       {item.label}
-      {/* The 2px underline sits on the bar's bottom hairline, like HubTabs. */}
-      {active ? <span aria-hidden className="absolute inset-x-0 -bottom-px h-0.5 bg-[var(--brand-green)]" /> : null}
     </Link>
   );
 }

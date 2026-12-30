@@ -15,6 +15,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ROSTER_FILTER_LABELS, ROSTER_FILTERS, type AssignedUser, type CycleTab, type RosterFilter } from "./roster-model";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
+import { useGlide } from "@/components/kit/motion";
 
 export type RosterMode = "view" | "edit";
 
@@ -27,14 +28,16 @@ export function RosterCycles({
   current: number | null;
   onChange: (cycle: number) => void;
 }) {
+  const rail = useGlide<HTMLDivElement>();
   return (
-    <div role="group" aria-label="Roster cycle" className={`${SECTION_RAIL} max-xl:hidden`}>
+    <div ref={rail} role="group" aria-label="Roster cycle" className={`${SECTION_RAIL} max-xl:hidden`}>
       {cycles.map(({ cycleNumber, focus }) => {
         const active = cycleNumber === selected;
         return (
           <button
             key={cycleNumber}
             type="button"
+            data-on={active ? "" : undefined}
             className={tabItemClass(active, "rail")}
             aria-pressed={active}
             onClick={() => onChange(cycleNumber)}
@@ -53,7 +56,7 @@ export function RosterCycles({
 /**
  * The one row under the header (the same shape as the Groups toolbar): filter chips and the
  * roster counts at the start; View | Edit (editors), the cycle and Refresh at the end. One control
- * height: 40px on phones, 36px from md. On phones the controls come first and the chips scroll
+ * height: 44px on phones, 36px from md. On phones the controls come first and the chips scroll
  * sideways under them, edge to edge.
  */
 export function RosterToolbar({
@@ -108,18 +111,17 @@ export function RosterToolbar({
               { value: "view", icon: Eye, label: <span className="max-sm:sr-only">View</span>, disabled: modeDisabled },
               { value: "edit", icon: Pencil, label: <span className="max-sm:sr-only">Edit</span>, disabled: modeDisabled }
             ]}
-            className="max-sm:mr-auto"
           />
         ) : null}
         {cycles.length > 1 ? (
           // The wrapper carries the hint for the [ and ] keys (the picker takes the row height from it).
-          <span title="Switch cycles: [ and ]" className={canEdit ? "inline-flex min-w-0 xl:hidden" : "inline-flex min-w-0 max-sm:mr-auto xl:hidden"}>
+          <span title="Switch cycles: [ and ]" className={canEdit ? "inline-flex min-w-0 max-sm:flex-1 xl:hidden" : "inline-flex min-w-0 max-sm:flex-1 xl:hidden"}>
             <CyclePicker
               cycles={cycles}
               value={activeCycleNumber}
               currentCycle={currentCycleNumber}
               onChange={onCycleChange}
-              className="h-full max-sm:min-w-0 max-sm:max-w-[10.5rem]"
+              className="h-full max-sm:min-w-0"
             />
           </span>
         ) : null}
@@ -166,12 +168,13 @@ export function RosterFilters({
   if (loading) {
     return (
       <div aria-hidden className="flex gap-2">
-        <Skeleton className="h-10 w-20 rounded-md md:h-9" />
-        <Skeleton className="h-10 w-28 rounded-md md:h-9" />
-        <Skeleton className="h-10 w-28 rounded-md md:h-9" />
+        <Skeleton className="h-control w-20 rounded-md" />
+        <Skeleton className="h-control w-28 rounded-md" />
+        <Skeleton className="h-control w-28 rounded-md" />
       </div>
     );
   }
+  const onlyAll = ROSTER_FILTERS.every((id) => id === "all" || counts[id] === 0 || (id === "mine" && !showMine));
   return (
     <>
       <FilterChips<RosterFilter>
@@ -187,14 +190,15 @@ export function RosterFilters({
           hidden: id === "mine" && !showMine,
           tone: id === "all" || id === "mine" ? undefined : "warning"
         }))}
-        // Phones: one row that scrolls sideways edge to edge (the shell gutter is 16px).
-        className="-mx-4 w-[calc(100%+2rem)] max-w-none px-4 sm:mx-0 sm:w-auto sm:max-w-full sm:px-0"
+        // Phones: one row that scrolls sideways edge to edge (the shell gutter is 16px), unless
+        // "All" is the only chip: then the next button shares its row.
+        className={onlyAll ? undefined : "-mx-4 w-[calc(100%+2rem)] max-w-none px-4 sm:mx-0 sm:w-auto sm:max-w-full sm:px-0"}
       />
       <p className="text-sm text-muted-foreground max-sm:hidden">
-        <span className="font-mono-broadcast tabular-nums text-foreground">{withMembers}</span> with members
+        <span className="text-foreground">{withMembers}</span> with members
         <span aria-hidden> · </span>
         <span className="sr-only">, </span>
-        <span className="font-mono-broadcast tabular-nums text-foreground">{withProducer}</span> with a producer
+        <span className="text-foreground">{withProducer}</span> with a producer
       </p>
       {withoutGroup.length > 0 ? <WithoutGroupList people={withoutGroup} /> : null}
     </>
@@ -206,18 +210,18 @@ function WithoutGroupList({ people }: { people: AssignedUser[] }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-10 md:h-9">
+        <Button type="button" variant="outline" size="sm" className="h-control">
           {/* One flex item, so the button's gap doesn't widen the space after the number. */}
           <span>
-            <span className="font-mono-broadcast tabular-nums">{people.length}</span> not in a group
+            {people.length} not in a group
           </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64 p-0">
-        <p className="border-b border-border px-3 py-2 text-xs text-muted-foreground">
+        <p className="px-3 pb-1 pt-3 text-[13px] text-muted-foreground">
           Reporters who aren&apos;t in any group this cycle
         </p>
-        <ul aria-label="Not in a group" className="py-1">
+        <ul aria-label="Not in a group" className="pb-2">
           {people.map((person) => (
             <li key={person.userId} className="truncate px-3 py-1.5">
               {person.name?.trim() || person.email?.split("@")[0] || "Unnamed"}

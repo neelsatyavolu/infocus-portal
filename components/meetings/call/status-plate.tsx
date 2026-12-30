@@ -7,13 +7,12 @@ import { cn } from "@/src/lib/utils";
  * Every whole-screen state around a call (joining, opens-at, lobby, denied, the end screens, the
  * crash screen, "no producer meeting", the link-preview page) is the kit StatusPlate, so it
  * matches the Portal's other standalone screens (access denied, errors). This wrapper adds only
- * what the call needs around it: the call's Ink background, the safe areas (the iPhone app runs
- * edge to edge), an optional muted context line, and the kit's touch-size action row (40px on
- * phones, full width; 36px from md), primary last.
+ * what the call needs around it: the page background, the safe areas (the iPhone app runs
+ * edge to edge), an optional muted context line, and the kit's touch-size action row (full width
+ * on phones), primary last.
  * Server-safe: no hooks, so route files (page.tsx, error.tsx, the preview page) use it too.
  */
 export function CallPlate({
-  eyebrow,
   tag,
   title,
   body,
@@ -22,8 +21,7 @@ export function CallPlate({
   actions,
   ariaLive = false
 }: {
-  eyebrow: ReactNode;
-  /** A StatusTag beside the eyebrow (never in the actions). */
+  /** A StatusTag above the title, when it says more than the title does. */
   tag?: ReactNode;
   title: ReactNode;
   body?: ReactNode;
@@ -55,19 +53,19 @@ export function CallPlate({
       </>
     ) : undefined;
   return (
-    <main className="flex min-h-dvh flex-col bg-[var(--ink)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
-      <StatusPlate eyebrow={eyebrow} tag={tag} title={title} body={words} ariaLive={ariaLive} fullHeight={false} className="flex-1">
+    <main className="flex min-h-dvh flex-col bg-background pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
+      <StatusPlate tag={tag} title={title} body={words} ariaLive={ariaLive} fullHeight={false} className="flex-1">
         {block}
       </StatusPlate>
     </main>
   );
 }
 
-/** The plate's data block: an Ink 3 box with a caps label (OPENS IN, DETAILS). */
+/** The plate's data block: a well with an optional label (Opens in). */
 export function PlateData({ label, children, className }: { label?: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("bg-[var(--ink-3)] p-4", className)}>
-      {label ? <p className="text-[11px] font-medium uppercase leading-none tracking-[0.11em] text-muted-foreground">{label}</p> : null}
+    <div className={cn("rounded-lg bg-well p-4", className)}>
+      {label ? <p className="text-[13px] font-medium leading-none text-muted-foreground">{label}</p> : null}
       <div className={cn(label && "mt-2")}>{children}</div>
     </div>
   );

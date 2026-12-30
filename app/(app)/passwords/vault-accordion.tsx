@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import type { VaultEntrySummary } from "@/src/lib/password-vault";
 import { cn } from "@/src/lib/utils";
 import { VaultEntryRow } from "./vault-entry-row";
+import { Appear } from "@/components/public-entry/motion";
 
 function rowId(entryId: string) {
   return `vault-row-${entryId}`;
@@ -84,8 +85,7 @@ export function VaultAccordion({
             key={entry.id}
             className={cn(
               "relative",
-              SCROLL_MARGINS,
-              open && "before:absolute before:inset-y-0 before:left-0 before:z-[1] before:w-[3px] before:bg-[var(--brand-green)]"
+              SCROLL_MARGINS
             )}
           >
             <button
@@ -97,31 +97,32 @@ export function VaultAccordion({
               onClick={() => toggle(entry.id, open)}
               className={cn(
                 SCROLL_MARGINS,
-                "grid min-h-16 w-full grid-cols-[2.25rem_minmax(0,1fr)_auto_1rem] items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:pointer-fine:min-h-14",
-                open && "bg-[var(--ink-3)]"
+                "grid min-h-16 w-full grid-cols-[2.25rem_minmax(0,1fr)_auto_1rem] items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:pointer-fine:min-h-14"
               )}
             >
               <VaultEntryRow entry={entry} />
               <ChevronDown
                 aria-hidden
-                className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")}
+                className={cn("h-4 w-4 text-muted-foreground transition-transform duration-[420ms] ease-spring", open && "rotate-180")}
               />
             </button>
-            {open ? (
-              <div
-                id={bodyId}
-                role="region"
-                aria-labelledby={rowId(entry.id)}
-                className="border-t border-border px-3 pb-3"
-                onKeyDown={(event) => {
-                  if (event.key !== "Escape" || event.defaultPrevented) return;
-                  event.preventDefault();
-                  collapse(entry.id);
-                }}
-              >
-                {renderDetail(entry)}
-              </div>
-            ) : null}
+            <Appear>
+              {open ? (
+                <div
+                  id={bodyId}
+                  role="region"
+                  aria-labelledby={rowId(entry.id)}
+                  className="px-4 pb-4"
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape" || event.defaultPrevented) return;
+                    event.preventDefault();
+                    collapse(entry.id);
+                  }}
+                >
+                  {renderDetail(entry)}
+                </div>
+              ) : null}
+            </Appear>
           </li>
         );
       })}

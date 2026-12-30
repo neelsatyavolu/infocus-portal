@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useWelcomeOpen } from "@/components/season-notice";
+import { Kbd } from "@/components/kit/kbd";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { needsChristmasWelcome } from "@/src/lib/christmas";
@@ -37,7 +38,7 @@ function markWelcomed() {
  * that there are secrets to find, and where to turn things off (Settings → Appearance).
  */
 export function ChristmasWelcome({ onClosed }: { onClosed?: () => void }) {
-  const [open, setOpen] = useState(needsWelcome);
+  const [open, setOpen] = useWelcomeOpen(needsWelcome);
 
   function close() {
     markWelcomed();
@@ -53,11 +54,11 @@ export function ChristmasWelcome({ onClosed }: { onClosed?: () => void }) {
           <GingerbreadSprite />
           <CocoaSprite />
         </div>
-        <DialogHeader>
+        <DialogHeader className="pr-0">
           <DialogTitle className="text-xl">Merry Christmas from InFocus</DialogTitle>
           <DialogDescription>Through December 31, InFocus Portal is dressed for the holidays.</DialogDescription>
         </DialogHeader>
-        <ul className="space-y-3 text-sm">
+        <ul className="space-y-3 text-sm leading-normal">
           {WHAT_HAPPENS.map(([title, detail]) => (
             <li key={title}>
               <span className="font-semibold text-foreground">{title}</span>{" "}
@@ -65,18 +66,18 @@ export function ChristmasWelcome({ onClosed }: { onClosed?: () => void }) {
             </li>
           ))}
         </ul>
-        <p className="xm-welcome-secret text-sm">
-          Secrets are hidden all over the Portal. Try typing <kbd>s</kbd> <kbd>n</kbd> <kbd>o</kbd> <kbd>w</kbd> anywhere outside a
+        <p className="rounded-lg bg-fill p-4 text-sm leading-6 text-foreground">
+          Secrets are hidden all over the Portal. Try typing <Kbd className="bg-popover">s</Kbd> <Kbd className="bg-popover">n</Kbd> <Kbd className="bg-popover">o</Kbd> <Kbd className="bg-popover">w</Kbd> anywhere outside a
           text box. That&apos;s one. There are more, and not all of them are typed.
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           Too much? Turn the colors, snow or sounds off in{" "}
           <Link href="/settings#appearance" className="underline underline-offset-2" onClick={close}>
             Settings → Appearance
           </Link>
           .
         </p>
-        <DialogFooter>
+        <DialogFooter sticky>
           <Button onClick={close} className="w-full sm:w-auto">
             Deck the halls
           </Button>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Alert } from "@/components/kit/alert";
+import { Disclosure } from "@/components/kit/disclosure";
 import { EmptyState } from "@/components/kit/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { HarvestBoard } from "@/components/thanksgiving/harvest-board";
@@ -53,19 +54,16 @@ export default async function ThanksgivingLeaderboardPage() {
   const gapLine = flagged || hidden ? null : viewerGapLine(board.rows, userId);
 
   return (
-    <div className="route-enter mx-auto max-w-[68rem] space-y-6">
+    <div className="route-enter space-y-6">
       <PageHeader
-        eyebrow={`Thanksgiving ${board.year}`}
-        title="Leaderboard"
-        size="display"
+        title="Thanksgiving leaderboard"
         description={gapLine ?? undefined}
       />
-      <details className="border border-border bg-card px-5">
-        <summary className="cursor-pointer py-4 text-sm font-medium">How to earn points</summary>
-        <p className="max-w-[70ch] pb-5 text-sm leading-relaxed text-[var(--ink-text)]">
+      <Disclosure summary="How to earn points" className="rounded-xl bg-card px-4 py-1 md:px-6 md:py-2">
+        <p className="max-w-[70ch] pb-3 text-sm leading-relaxed text-subtle">
           Catch leaves, eat pies, snap wishbones, spot the giant turkey and pardon the ones that strut by (five clicks each). Every catch counts one, a rare golden leaf counts five, and during harvest hour everything counts double.
         </p>
-      </details>
+      </Disclosure>
       <PrizePanel choosers={choosers} options={options} viewerId={userId} />
       {flagged ? (
         <Alert tone="warning" title="You're disqualified for now">
@@ -79,12 +77,12 @@ export default async function ThanksgivingLeaderboardPage() {
         </Alert>
       ) : null}
       {hidden ? (
-        <section aria-label="Your points" className="rounded-lg border border-border bg-card p-4 sm:p-5">
+        <section aria-label="Your points" className="rounded-xl bg-card p-4 md:p-6">
           <p className="text-sm text-muted-foreground">Your points</p>
-          <p className="font-mono-broadcast text-[40px] font-medium leading-none tabular-nums text-foreground">
+          <p className="mt-1 text-[40px] font-semibold leading-none tabular-nums text-foreground">
             {viewerPoints(board, userId)}
           </p>
-          <p className="mt-3 text-sm text-[var(--ink-text)]">
+          <p className="mt-3 text-sm text-subtle">
             The standings are hidden until the winner is revealed at {contest.revealLabel}.
           </p>
         </section>
@@ -120,8 +118,8 @@ async function PrizeOnlyPage({
   if (choosers.length === 0) redirect("/dashboard");
   const options = await loadPrizeOptions(contest);
   return (
-    <div className="route-enter mx-auto max-w-[68rem] space-y-6">
-      <PageHeader eyebrow={`Thanksgiving ${contest.year}`} title="Leaderboard prize" />
+    <div className="route-enter space-y-6">
+      <PageHeader title="Thanksgiving leaderboard prize" />
       <PrizePanel choosers={choosers} options={options} viewerId={userId} />
     </div>
   );

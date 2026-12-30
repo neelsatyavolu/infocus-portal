@@ -5,6 +5,7 @@ import { errorMessage, send } from "@/components/applications/api";
 import { SaveState, type SaveStateValue } from "@/components/kit/status-tag";
 import { Textarea } from "@/components/ui/textarea";
 import { OVERVIEW_NOTE_MAX } from "@/src/lib/applications/desk";
+import { Appear } from "@/components/public-entry/motion";
 
 const AUTOSAVE_MS = 800;
 
@@ -35,7 +36,7 @@ export function OverviewNote({ applicationId, initial }: { applicationId: string
   }, [applicationId, text]);
 
   return (
-    <section className="rounded-md border border-border bg-card px-4 py-3 md:px-5">
+    <section className="rounded-xl bg-card p-4 md:px-6 md:py-5">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={`overview-${applicationId}`} className="text-sm font-semibold">
           Your quick take <span className="font-normal text-muted-foreground">· only you see this</span>
@@ -51,7 +52,7 @@ export function OverviewNote({ applicationId, initial }: { applicationId: string
         onChange={(event) => setText(event.target.value)}
         className="min-h-0 resize-y"
       />
-      {error ? <p className="mt-1 text-[13px] text-danger">{error}</p> : null}
+      <Appear>{error ? <p className="pt-1 text-[13px] text-danger">{error}</p> : null}</Appear>
     </section>
   );
 }

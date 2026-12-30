@@ -32,8 +32,8 @@ function addNew(base: NewNotes, result: { threadIds: string[]; onClips: number; 
  * read (same API call and STAGE_FEEDBACK_READ_EVENT as opening the old dialog), and the new marks
  * stay for the rest of the visit. Each change of `refreshSignal` (the page's Refresh, an upload,
  * a closed clip) re-fetches the thread quietly and marks any newer notes the same way.
- * - `highlightNew` (students, who never write notes): the unread notes get a New tag and a green
- *   edge, with "N new" beside the title and "N new on clips" when clip notes are unread too.
+ * - `highlightNew` (students, who never write notes): the unread notes get a New tag,
+ *   with "N new" beside the title and "N new on clips" when clip notes are unread too.
  * - Otherwise (producers, whose own notes the server leaves out of the count): one "N unread"
  *   tag for the stage, as the old Add Feedback button showed.
  */
@@ -189,7 +189,7 @@ export function StageFeedbackPanel({
               foldFrom={expanded ? undefined : FOLDED_LIMIT}
               onToggleResolved={(id, resolved) => void setResolved(id, resolved)}
               resolvingId={resolvingId}
-              className={scrollNotes ? "xl:max-h-[min(60vh,36rem)] xl:overflow-y-auto xl:pr-1" : undefined}
+              className={scrollNotes ? "xl:max-h-[min(60vh,36rem)] xl:overflow-y-auto" : undefined}
             />
             {foldable ? (
               <DisclosureToggle

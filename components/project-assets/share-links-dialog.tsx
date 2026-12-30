@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AlertTriangle, Copy, Send } from "lucide-react";
 import { Field, fieldClass } from "@/components/kit/field";
-import { StatusTag } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { GuestPermissionValue, ShareLink } from "@/components/project-assets/types";
+import { cn } from "@/src/lib/utils";
 
 type ShareMessage = { tone: "ok" | "error"; text: string } | null;
 
@@ -157,7 +157,7 @@ export default function ShareLinksDialog({
               value={sharePermission}
               onChange={(event) => setSharePermission(event.target.value as GuestPermissionValue)}
             >
-              <option value="COMMENT">View + Comment</option>
+              <option value="COMMENT">View and comment</option>
               <option value="VIEW">View only</option>
             </NativeSelect>
           </Field>
@@ -184,29 +184,29 @@ export default function ShareLinksDialog({
           <div className="flex items-end">
             <Button type="submit" className="w-full" disabled={creating}>
               <Send aria-hidden />
-              {creating ? "Creating..." : "Create"}
+              {creating ? "Creating…" : "Create"}
             </Button>
           </div>
         </form>
 
         <div className="min-w-0">
           {shareLoading ? (
-            <p className="py-3 text-sm text-muted-foreground">Loading links...</p>
+            <p className="py-3 text-sm text-muted-foreground">Loading links…</p>
           ) : shareLinks.length === 0 ? (
             <p className="py-3 text-sm text-muted-foreground">No share links yet.</p>
           ) : (
-            <ul className="max-h-[44vh] divide-y divide-border overflow-y-auto rounded-md border border-border">
+            <ul className="max-h-[44vh] divide-y divide-border overflow-y-auto">
               {shareLinks.map((link) => (
-                <li key={link.id} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
-                  <span className="flex min-w-0 flex-1 items-center gap-2">
-                    <StatusTag tone={link.revokedAt ? "muted" : "neutral"}>
+                <li key={link.id} className="flex min-h-14 items-center gap-x-3 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block text-sm font-medium", link.revokedAt ? "text-muted-foreground" : "text-foreground")}>
                       {link.permission === "COMMENT" ? "Can comment" : "View only"}
-                    </StatusTag>
-                    <span className="min-w-0 truncate text-[13px] text-muted-foreground">
+                    </span>
+                    <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
                       {link.revokedAt
                         ? "Revoked"
                         : link.expiresAt
-                          ? `Expires ${new Date(link.expiresAt).toLocaleString()}`
+                          ? `Expires ${new Date(link.expiresAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`
                           : "No expiry"}
                     </span>
                   </span>
@@ -233,7 +233,7 @@ export default function ShareLinksDialog({
           )}
         </div>
 
-        <div aria-live="polite" className="min-h-5">
+        <div aria-live="polite">
           {/* Not InlineError: its role="alert" would announce twice inside this live region. */}
           {shareMessage?.tone === "error" ? (
             <p className="flex items-start gap-1.5 text-[13px] leading-snug text-danger">

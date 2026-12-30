@@ -17,7 +17,7 @@ import { memberLabel, memberMatches, personLabel, type EventRow, type Member } f
 const MAX_MATCHES = 8;
 
 /** The remove button's square (IconButton size "touch"), so the header lines up with the rows. */
-const REMOVE_SLOT = "w-10 shrink-0 md:w-9";
+const REMOVE_SLOT = "w-control shrink-0";
 
 /**
  * Search-to-add: matching members (nickname, legal name or email) show only while there is a
@@ -78,9 +78,9 @@ function MemberSearch({
         }}
       />
       {q ? (
-        <ul aria-label="Matching members" className="divide-y divide-border rounded-md border border-border">
+        <ul aria-label="Matching members" className="rounded-lg bg-well p-1">
           {!members ? (
-            <li className="flex h-10 items-center gap-2 px-3 text-sm text-muted-foreground">
+            <li className="flex h-10 items-center gap-2 px-2.5 text-sm text-muted-foreground">
               <Spinner />
               Loading members…
             </li>
@@ -93,12 +93,12 @@ function MemberSearch({
                     type="button"
                     disabled={onCrew}
                     onClick={() => add(member)}
-                    className="flex min-h-10 w-full items-center gap-3 px-3 text-left text-sm text-foreground transition-colors hover:bg-[var(--ink-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:hover:bg-transparent md:min-h-9"
+                    className="flex min-h-11 w-full items-center gap-3 rounded-md px-2.5 text-left text-sm text-foreground transition-colors hover:bg-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:hover:bg-transparent md:min-h-9"
                   >
                     <Plus aria-hidden className={cn("h-4 w-4 shrink-0 text-muted-foreground", onCrew && "invisible")} />
                     <span className={cn("min-w-0 flex-1 truncate", onCrew && "text-muted-foreground")}>{memberLabel(member)}</span>
                     {member.email ? (
-                      <span className="min-w-0 max-w-[45%] truncate text-xs text-muted-foreground max-sm:hidden">{member.email}</span>
+                      <span className="min-w-0 max-w-[45%] truncate text-[13px] text-muted-foreground max-sm:hidden">{member.email}</span>
                     ) : null}
                     {onCrew ? <StatusTag tone="success">On crew</StatusTag> : null}
                   </button>
@@ -106,10 +106,10 @@ function MemberSearch({
               );
             })
           ) : (
-            <li className="flex h-10 items-center px-3 text-sm text-muted-foreground">No matches.</li>
+            <li className="flex h-10 items-center px-2.5 text-sm text-muted-foreground">No matches.</li>
           )}
           {matches.length > shown.length ? (
-            <li className="flex h-9 items-center px-3 text-xs text-muted-foreground">
+            <li className="flex h-control items-center px-2.5 text-[13px] text-muted-foreground">
               {matches.length - shown.length} more. Keep typing to narrow it down.
             </li>
           ) : null}
@@ -173,9 +173,9 @@ export function CrewField({
         <span id={labelId} className={fieldLabelClass}>
           Crew
         </span>
-        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
           {over ? <StatusTag tone="warning">Over capacity</StatusTag> : null}
-          <span className="font-mono-broadcast tabular-nums">
+          <span className="tabular-nums">
             {attendeeIds.length} / {capacity || "—"}
           </span>
           selected
@@ -190,18 +190,18 @@ export function CrewField({
       />
       {attendeeIds.length ? (
         <div className="space-y-2">
-          <div className="overflow-hidden rounded-md border border-border">
-            <div aria-hidden className="flex h-8 items-center gap-3 border-b border-border px-3">
+          <div>
+            <div aria-hidden className="flex h-8 items-center gap-3">
               <span className={cn(fieldLabelClass, "min-w-0 flex-1")}>Name</span>
               <span className={cn(fieldLabelClass, "w-28 shrink-0")}>Credit hours</span>
               <span className={REMOVE_SLOT} />
             </div>
-            <ul aria-label="Crew members" className="divide-y divide-border">
+            <ul aria-label="Crew members">
               {attendeeIds.map((userId) => {
                 const name = nameFor(userId);
                 const bad = invalid.has(userId);
                 return (
-                  <li key={userId} className="flex min-h-12 items-center gap-3 px-3 py-2">
+                  <li key={userId} className="flex items-center gap-3 py-1">
                     <span className="min-w-0 flex-1 truncate text-sm text-foreground" title={name}>
                       {name}
                     </span>
@@ -214,7 +214,7 @@ export function CrewField({
                       aria-label={`Credit hours for ${name}`}
                       aria-invalid={bad || undefined}
                       aria-describedby={bad ? creditErrorId : undefined}
-                      className={cn(fieldClass, "h-10 w-28 shrink-0 font-mono-broadcast tabular-nums md:h-9")}
+                      className={cn(fieldClass, "h-control w-28 shrink-0 tabular-nums")}
                       value={credits[userId] ?? ""}
                       placeholder={`Default (${defaultHours || "0"})`}
                       onChange={(e) => onCreditChange(userId, e.target.value)}

@@ -17,8 +17,8 @@ describe("Class workspace navigation", () => {
     const html = renderToStaticMarkup(
       <RosterCycles selected={2} current={3} cycles={[{ cycleNumber: 2, focus: "Campus" }, { cycleNumber: 3, focus: "Community" }]} onChange={() => {}} />
     );
-    expect(html).toMatch(/aria-pressed="true"[^>]*><span[^>]*>Cycle 02</);
-    expect(html).toContain("Cycle 03 (now)");
+    expect(html).toMatch(/aria-pressed="true"[^>]*><span[^>]*>Cycle 2</);
+    expect(html).toContain("Cycle 3 (now)");
     expect(html).toContain("Campus");
     expect(html).toContain("Community");
   });

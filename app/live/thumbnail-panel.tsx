@@ -43,10 +43,10 @@ const FORMAT_OPTIONS: Array<{ value: ThumbnailFormat; label: ReactNode; ariaLabe
 
 const PREVIEW_DEBOUNCE_MS = 400;
 
-/** A caps label over one control; `wide` spans both columns of the form grid. */
+/** A label over one control; `wide` spans both columns of the form grid. */
 function FormField({ id, label, wide = false, children }: { id: string; label: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div className={cn("grid min-w-0 gap-1.5", wide && "col-span-2")}>
+    <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5", wide && "col-span-2")}>
       <label htmlFor={id} className={CARD_LABEL_CLASS}>
         {label}
       </label>
@@ -55,9 +55,14 @@ function FormField({ id, label, wide = false, children }: { id: string; label: s
   );
 }
 
-const INPUT_CLASS = "h-11 md:h-9";
+const INPUT_CLASS = "h-11 min-w-0 md:h-control";
+/** Half a phone row has no room for the picker icon, so there the whole field opens the picker. */
+const DATE_CLASS = cn(
+  INPUT_CLASS,
+  "relative max-md:[&::-webkit-calendar-picker-indicator]:absolute max-md:[&::-webkit-calendar-picker-indicator]:inset-0 max-md:[&::-webkit-calendar-picker-indicator]:m-0 max-md:[&::-webkit-calendar-picker-indicator]:size-full max-md:[&::-webkit-calendar-picker-indicator]:opacity-0"
+);
 
-/** A caps label over one full-width control (Template, Format), so both cards start with the same row. */
+/** A label over one full-width control (Template, Format), so both cards start with the same row. */
 function ControlRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-1.5">
@@ -127,12 +132,12 @@ export function ThumbnailPanel({ event, scoreboard }: { event: LiveEventSummary;
   );
   const date = (
     <FormField id="thumb-date" label="Date">
-      <Input id="thumb-date" type="date" value={fields.date} onChange={(changeEvent) => set("date")(changeEvent.target.value)} className={INPUT_CLASS} />
+      <Input id="thumb-date" type="date" value={fields.date} onChange={(changeEvent) => set("date")(changeEvent.target.value)} className={DATE_CLASS} />
     </FormField>
   );
   const time = (
     <FormField id="thumb-time" label="Start time">
-      <Input id="thumb-time" type="time" value={fields.time} onChange={(changeEvent) => set("time")(changeEvent.target.value)} className={INPUT_CLASS} />
+      <Input id="thumb-time" type="time" value={fields.time} onChange={(changeEvent) => set("time")(changeEvent.target.value)} className={DATE_CLASS} />
     </FormField>
   );
 
@@ -177,8 +182,8 @@ export function ThumbnailPanel({ event, scoreboard }: { event: LiveEventSummary;
             ) : null}
           </div>
 
-          <ActionDock aria-label="Thumbnail download" className="md:mt-auto md:border-t md:border-border md:pt-4">
-            <a href={`/api/live/thumbnail?${params}&download=1`} className={cn(buttonVariants(), "h-11 w-full md:h-9")}>
+          <ActionDock aria-label="Thumbnail download" className="md:mt-auto">
+            <a href={`/api/live/thumbnail?${params}&download=1`} className={cn(buttonVariants(), "h-11 w-full md:h-control")}>
               <Download aria-hidden />
               Download PNG
               <span className="font-mono-broadcast text-xs font-normal tabular-nums opacity-80">{sizeText}</span>
@@ -196,7 +201,7 @@ export function ThumbnailPanel({ event, scoreboard }: { event: LiveEventSummary;
           <div className="flex flex-1 items-center justify-center">
             <div
               className={cn(
-                "relative max-w-full overflow-hidden rounded-md bg-[var(--ink-3)]",
+                "relative max-w-full overflow-hidden rounded-md bg-well",
                 portrait ? "w-full md:h-[min(36rem,70dvh)] md:w-auto" : "w-full"
               )}
               style={{ aspectRatio: `${size.width} / ${size.height}` }}

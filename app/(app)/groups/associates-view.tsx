@@ -39,11 +39,11 @@ function TeamList({
   onSelect: (userId: string) => void;
 }) {
   return (
-    <nav aria-label="Associates" className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-border md:flex">
-      <p className="px-4 pb-2 pt-4 text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
-        Team · <span className="font-mono-broadcast tabular-nums">{associates.length}</span>
+    <nav aria-label="Associates" className="hidden w-64 shrink-0 self-start rounded-xl bg-card p-2 md:block">
+      <p className="px-3 pb-2 pt-2 text-[13px] font-medium text-muted-foreground">
+        Team · {associates.length}
       </p>
-      <ul className="pb-2">
+      <ul className="space-y-0.5">
         {associates.map((associate) => {
           const selected = associate.userId === selectedId;
           return (
@@ -53,15 +53,13 @@ function TeamList({
                 aria-pressed={selected}
                 onClick={() => onSelect(associate.userId)}
                 className={cn(
-                  "relative flex h-14 w-full items-center justify-between gap-3 px-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                  selected
-                    ? "bg-[var(--ink-3)] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[var(--brand-green)]"
-                    : "hover:bg-[var(--ink-3)]"
+                  "relative flex h-14 w-full items-center justify-between gap-3 rounded-md px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  selected ? "bg-selected" : "hover:bg-well"
                 )}
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium text-foreground">{associate.name}</span>
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block text-[13px] text-muted-foreground">
                     {associate.assignedGroups} assigned {associate.assignedGroups === 1 ? "group" : "groups"}
                   </span>
                 </span>
@@ -146,7 +144,7 @@ export default function AssociatesView({ cycles, activeCycleNumber, open }: {
   let body: ReactNode;
   if (error) {
     body = (
-      <div className="flex-1 overflow-y-auto p-5">
+      <div className="min-w-0 flex-1">
         <Alert
           tone="danger"
           action={
@@ -161,14 +159,14 @@ export default function AssociatesView({ cycles, activeCycleNumber, open }: {
     );
   } else if (!data) {
     body = (
-      <div role="status" className="flex-1 space-y-4 overflow-y-auto p-5">
-        <p className="text-sm text-muted-foreground">Loading associate performance…</p>
+      <div role="status" className="min-w-0 flex-1">
+        <p className="sr-only">Loading associate performance…</p>
         <ListDetailSkeleton rows={5} />
       </div>
     );
   } else if (!associate || !metrics) {
     body = (
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-w-0 flex-1 rounded-xl bg-card">
         <EmptyState icon={Users} title="No associate producers are registered yet." />
       </div>
     );
@@ -176,14 +174,13 @@ export default function AssociatesView({ cycles, activeCycleNumber, open }: {
     body = (
       <>
         <TeamList associates={data.associates} selectedId={associate.userId} onSelect={setSelected} />
-        <div className="min-w-0 flex-1 overflow-y-auto">
-          <div className="space-y-6 p-5">
+        <div className="min-w-0 flex-1 space-y-4">
             <NativeSelect
               aria-label="Associate"
               value={associate.userId}
               onChange={(event) => setSelected(event.target.value)}
               wrapperClassName="md:hidden"
-              className="h-10"
+              className="h-control"
             >
               {data.associates.map((a) => (
                 <option key={a.userId} value={a.userId}>
@@ -194,24 +191,23 @@ export default function AssociatesView({ cycles, activeCycleNumber, open }: {
 
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
-                <h2 className="text-2xl font-semibold tracking-[-0.01em] text-foreground">{associate.name}</h2>
+                <h2 className="text-xl font-semibold text-foreground">{associate.name}</h2>
                 <p className="mt-1 text-[13px] text-muted-foreground">
                   {metrics.eligible} eligible stage {metrics.eligible === 1 ? "review" : "reviews"} · {associate.assignedGroups} assigned groups
                 </p>
               </div>
-              <StatTile label={scoreCaption(metrics)} value={metrics.score ?? "—"} unit="/100" className="w-44 shrink-0 p-3" />
+              <StatTile label={scoreCaption(metrics)} value={metrics.score ?? "—"} unit="/100" className="h-auto w-44 shrink-0 max-sm:w-full" />
             </div>
 
-            <div className="flex flex-wrap items-end justify-between gap-x-3 border-b border-border">
+            <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
               <ViewTabs
                 ariaLabel="Associate detail views"
                 idPrefix={TAB_PREFIX}
                 items={TAB_ITEMS}
                 value={tab}
                 onChange={setTab}
-                className="border-b-0"
               />
-              <span className="pb-3 text-xs text-muted-foreground">{metrics.availableWeight}% of score weight available</span>
+              <span className="text-[13px] text-muted-foreground">{metrics.availableWeight}% of score weight available</span>
             </div>
 
             <ViewTabPanel idPrefix={TAB_PREFIX} value="overview" active={tab === "overview"}>
@@ -220,7 +216,6 @@ export default function AssociatesView({ cycles, activeCycleNumber, open }: {
             <ViewTabPanel idPrefix={TAB_PREFIX} value="feedback" active={tab === "feedback"}>
               <AssociatesFeedback key={`${cycle}:${associate.userId}`} associate={associate} evaluate={evaluateQuality} />
             </ViewTabPanel>
-          </div>
         </div>
       </>
     );
@@ -230,12 +225,11 @@ export default function AssociatesView({ cycles, activeCycleNumber, open }: {
     <div className="space-y-6">
       <PageHeader
         eyebrow={
-          <Link href="/groups" className="inline-flex min-h-10 items-center gap-2 hover:text-foreground">
+          <Link href="/groups" className="inline-flex items-center gap-2 hover:text-foreground">
             <ArrowLeft aria-hidden className="size-4" /> Groups
           </Link>
         }
         title="Associates"
-        size="display"
         description="Review habits, workload and feedback by cycle."
         actions={
           <label className="flex items-center gap-3 text-sm text-muted-foreground">
@@ -245,7 +239,7 @@ export default function AssociatesView({ cycles, activeCycleNumber, open }: {
               value={cycle}
               onChange={(event) => setCycle(Number(event.target.value))}
               wrapperClassName="w-56 max-w-[60vw] max-sm:flex-1 max-sm:max-w-none"
-              className="h-10 md:h-9"
+              className="h-control"
             >
               {cycles.map((c) => (
                 <option key={c.cycleNumber} value={c.cycleNumber}>
@@ -256,7 +250,7 @@ export default function AssociatesView({ cycles, activeCycleNumber, open }: {
           </label>
         }
       />
-      <div className="flex min-w-0 border border-border bg-card">{body}</div>
+      <div className="flex min-w-0 gap-4">{body}</div>
     </div>
   );
 }

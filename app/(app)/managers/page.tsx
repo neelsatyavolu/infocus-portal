@@ -11,7 +11,6 @@ import {
   type ManagerAreaId
 } from "@/src/lib/managers";
 import { getPlatformAccess } from "@/src/lib/platform-admin";
-import { cn } from "@/src/lib/utils";
 import { loadManagerRosters } from "@/src/server/manager-rosters";
 import { ManagerAreaColumns, ManagerAreaRow, orderManagerAreas } from "./manager-area-row";
 
@@ -41,17 +40,17 @@ function roleSummary(isProducer: boolean, roles: ManagerAreaId[]) {
 /** Always open for everyone: a plain section with a real h2, under the areas list. */
 function HowManagerRolesWork() {
   return (
-    <section aria-labelledby="how-managers-work" className="border border-border bg-card p-5 xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)]">
-      <h2 id="how-managers-work" className="text-lg font-semibold tracking-tight">
+    <section aria-labelledby="how-managers-work" className="rounded-xl bg-card p-4 md:p-6 xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)]">
+      <h2 id="how-managers-work" className="text-[17px] font-semibold tracking-[-0.01em]">
         How manager roles work
       </h2>
-      <ol className="mt-4 grid gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-1">
-        {HOW_IT_WORKS.map(({ icon: Icon, title, text }, index) => (
-          <li key={title} className={cn("flex gap-3", index > 0 && "md:max-xl:border-l md:max-xl:border-border md:max-xl:pl-5")}>
-            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-green)]" aria-hidden />
+      <ol className="mt-4 grid gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-1 xl:gap-5">
+        {HOW_IT_WORKS.map(({ icon: Icon, title, text }) => (
+          <li key={title} className="flex gap-3">
+            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <div>
-              <p className="text-sm font-semibold text-foreground">{title}</p>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--ink-text)]">{text}</p>
+              <p className="text-sm font-medium text-foreground">{title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-subtle">{text}</p>
             </div>
           </li>
         ))}
@@ -72,15 +71,14 @@ export default async function ManagersPage() {
   return (
     <div className="route-enter space-y-6">
       <PageHeader
-        eyebrow="Managers"
         status={
           isProducer ? (
-            <StatusTag tone="success" srLabel="Your role: ">
+            <StatusTag tone="neutral" srLabel="Your role: ">
               Producer
             </StatusTag>
           ) : roles.length ? (
             roles.map((id) => (
-              <StatusTag key={id} tone="success" srLabel="Your role: ">
+              <StatusTag key={id} tone="neutral" srLabel="Your role: ">
                 {ROLE_NAMES[id]}
               </StatusTag>
             ))
@@ -90,12 +88,12 @@ export default async function ManagersPage() {
         description={roleSummary(isProducer, roles)}
       />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <section aria-labelledby="manager-areas" className="@container">
           <h2 id="manager-areas" className="sr-only">
             Areas
           </h2>
-          <div className="overflow-hidden rounded-md border border-border bg-card">
+          <div className="overflow-hidden rounded-xl bg-card">
             <ManagerAreaColumns />
             <ul className="divide-y divide-border">
               {ordered.map((area) => (

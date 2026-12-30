@@ -9,7 +9,7 @@ import { saveDevicePref } from "@/src/lib/meetings/client/device-prefs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 /** Select triggers ring on any focus by default; Meetings shows rings for keyboard focus only. */
-export const TRIGGER_FOCUS = "focus:ring-0 focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]";
+export const TRIGGER_FOCUS = "focus:ring-0 focus-visible:ring-2 focus-visible:ring-ring";
 
 export function DevicePicker({ label, kind, device }: { label: string; kind: "mic" | "camera"; device: MediaDevice }) {
   const devices = useObservableAsValue(device.devices$, [] as MediaDeviceInfo[]);
@@ -101,7 +101,7 @@ export function SettingSwitch({
         <Label htmlFor={id} className="text-sm text-foreground">
           {label}
         </Label>
-        {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+        {hint ? <p className="mt-0.5 text-[13px] text-muted-foreground">{hint}</p> : null}
       </div>
       <Switch id={id} checked={checked} onCheckedChange={onChange} />
     </div>

@@ -3,21 +3,18 @@ import { cn } from "@/src/lib/utils";
 
 export type ControlSize = "sm" | "md" | "touch";
 
-/** One control's own height for each size (buttons, inputs, IconButton, SearchField, chips). */
+/** One control's own height (buttons, fields, chips in a row). sm 32px, md 38px; 36 and 44 on phones. */
 export const CONTROL_HEIGHT: Record<ControlSize, string> = {
-  sm: "h-8",
-  md: "h-9",
-  touch: "h-10 md:h-9"
+  sm: "h-control-sm",
+  md: "h-control",
+  touch: "h-control"
 };
 
-/**
- * Height every direct child of a control row is held to. sm = 32px (h-8), md = 36px (h-9, the
- * default for buttons, inputs and selects), touch = 40px on phones and 36px from md.
- */
+/** Height every direct child of a control row is held to, so fields and buttons line up. */
 export const CONTROL_ROW_HEIGHT: Record<ControlSize, string> = {
-  sm: "*:h-8",
-  md: "*:h-9",
-  touch: "*:h-10 md:*:h-9"
+  sm: "*:h-control-sm",
+  md: "*:h-control",
+  touch: "*:h-control"
 };
 
 /**
@@ -83,7 +80,7 @@ export function Toolbar({
 }: {
   start?: ReactNode;
   end?: ReactNode;
-  /** Muted text after the start controls ("12 groups"). Use Geist Mono for the number. */
+  /** Muted text after the start controls ("12 groups"). */
   meta?: ReactNode;
   size?: ControlSize;
   busy?: boolean;
@@ -98,7 +95,7 @@ export function Toolbar({
       className={cn("relative flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2", className)}
     >
       {start ? (
-        <ActionBar size={size} className="min-w-0 max-w-full">
+        <ActionBar size={size} className="min-w-0 max-w-full max-sm:has-[>.w-full]:w-full">
           {start}
         </ActionBar>
       ) : null}
@@ -109,8 +106,8 @@ export function Toolbar({
         </ActionBar>
       ) : null}
       {busy ? (
-        <span aria-hidden className="absolute inset-x-0 -bottom-1 h-0.5 overflow-hidden rounded-full bg-[var(--ink-3)]">
-          <span className="block h-full w-1/3 bg-[var(--brand-fill)] motion-safe:animate-[loading-bar_1s_ease-in-out_infinite]" />
+        <span aria-hidden className="absolute inset-x-0 -bottom-1 h-0.5 overflow-hidden rounded-full bg-well">
+          <span className="block h-full w-1/3 bg-accent motion-safe:animate-[loading-bar_1s_ease-in-out_infinite]" />
         </span>
       ) : null}
     </div>

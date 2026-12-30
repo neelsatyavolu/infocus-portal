@@ -147,7 +147,7 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
     ? {
         videos: {
           title: "Videos",
-          description: "This collection contains all video files in this project."
+          description: "Every video in this project"
         }
       }[collectionValue]
     : null;
@@ -167,7 +167,6 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
       <ProjectMediaTiles
         projectId={projectId}
         projectName={shellData.projectName}
-        workspaceName={shellData.workspace.name}
         projectAssetCount={shellData.assetCount}
         collection={collectionValue}
         collectionDescription={collectionMeta?.description ?? null}

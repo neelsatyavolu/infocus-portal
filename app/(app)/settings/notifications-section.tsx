@@ -10,6 +10,7 @@ import { ChannelCard, ChannelCardSkeleton, ChannelGrid, HEADER_SWITCH_CLASS, Sen
 import { MacNotificationsCard, type AppNotificationsState } from "./mac-notifications-card";
 import { browserDeviceTag, type BrowserDeviceState } from "./settings-status";
 import { CATEGORIES, categoryLabels, preferenceKeyMap, type ChannelKey, type NotificationsState } from "./use-notifications";
+import { Appear } from "@/components/public-entry/motion";
 
 const CHANNEL_WORDS: Record<ChannelKey, string> = { email: "Email", browser: "Browser" };
 
@@ -97,7 +98,7 @@ function EmailCard({ state, accountEmail }: { state: NotificationsState; account
             aria-describedby={fieldError ? "notification-email-error" : "notification-email-hint"}
             className="min-w-0 flex-1"
           />
-          <Button type="submit" variant="outline" disabled={state.busy}>
+          <Button type="submit" variant="outline" className="h-field" disabled={state.busy}>
             Save
           </Button>
         </div>
@@ -141,7 +142,7 @@ function BrowserCard({ state }: { state: NotificationsState }) {
       }
     >
       <div className="space-y-2">
-        <p className="text-sm leading-snug text-[var(--ink-text)]">
+        <p className="text-sm leading-snug text-subtle">
           Pop-up notifications on this device. Turn it on for each device you use.
         </p>
         {note ? <p className="text-[13px] leading-snug text-muted-foreground">{note}</p> : null}
@@ -201,6 +202,7 @@ export function NotificationsSection({
       description="Where Portal reaches you, and what it sends."
       actions={<SaveStatus text={firstLoad ? "Loading…" : state.savedLabel} pending={firstLoad} />}
     >
+      <Appear gap={4}>
       {state.error || loadFailed ? (
         <Alert
           tone="danger"
@@ -217,6 +219,7 @@ export function NotificationsSection({
           {state.error ?? "Couldn't load your notification settings."}
         </Alert>
       ) : null}
+      </Appear>
 
       <ChannelGrid>
         {showPrefs ? <EmailCard state={state} accountEmail={accountEmail} /> : <ChannelCardSkeleton still={loadFailed} />}

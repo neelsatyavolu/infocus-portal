@@ -24,7 +24,7 @@ export function CommentCount({ count, className }: { count: number; className?: 
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-sm text-muted-foreground", className)}>
       <MessageSquare aria-hidden className="h-4 w-4" />
-      <span className="font-mono-broadcast tabular-nums">{count}</span>
+      <span>{count}</span>
       <span className="sr-only">{count === 1 ? "comment" : "comments"}</span>
     </span>
   );
@@ -61,7 +61,7 @@ export function StageVideo({
   // The local transcript decodes a progressive file; legacy Bunny HLS (.m3u8) can't be read that way.
   return (
     <div className="min-w-0 space-y-3">
-      <div className="overflow-hidden rounded-md border border-border bg-black">
+      <div className="overflow-hidden rounded-lg bg-black">
         <div className="mx-auto w-full max-w-[calc(min(62dvh,36rem)*16/9)]">
           {item.playbackUrl ? (
             <VideoPlayer
@@ -93,7 +93,7 @@ export function StageVideo({
           <div className="ml-auto flex items-center gap-2">
             {downloadRowId ? <CutDownloadButton rowId={downloadRowId} item={item} /> : null}
             {reviewHref ? (
-              <Link href={reviewHref as never} className={cn(buttonVariants({ variant: "outline" }), "max-sm:h-10")}>
+              <Link href={reviewHref as never} className={cn(buttonVariants({ variant: "outline" }), "max-sm:h-11")}>
                 <Play aria-hidden />
                 Open review
               </Link>

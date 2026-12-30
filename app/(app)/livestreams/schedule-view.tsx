@@ -40,7 +40,7 @@ const FILTER_EMPTY: Record<Exclude<ScheduleFilter, "all">, string> = {
 };
 
 function Num({ value }: { value: number | string }) {
-  return <span className="font-mono-broadcast tabular-nums text-foreground">{value}</span>;
+  return <span className="tabular-nums text-foreground">{value}</span>;
 }
 
 type MetaBit = { key: string; title?: string; node: ReactNode };
@@ -84,7 +84,7 @@ export function ScheduleView({
 
   if (!payload.events.length) {
     return (
-      <div className="rounded-md border border-border bg-card">
+      <div className="rounded-xl bg-card">
         <EmptyState
           size="page"
           icon={Radio}
@@ -127,7 +127,7 @@ export function ScheduleView({
   ];
 
   return (
-    <section aria-label="Schedule" className="space-y-3">
+    <section aria-label="Schedule" className="space-y-4">
       <Toolbar
         aria-label="Schedule filters"
         start={
@@ -146,7 +146,7 @@ export function ScheduleView({
         meta={<MetaLine bits={bits} />}
       />
       {shown.length === 0 && filter !== "all" ? (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-xl bg-card">
           <EmptyState
             size="inline"
             title={FILTER_EMPTY[filter]}

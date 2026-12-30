@@ -9,7 +9,7 @@ export function WordCount({ value, max, softMin = 0, id }: { value: string; max:
   return (
     <p id={id} aria-live="polite" className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted-foreground">
       <span>{over ? `${words - max} over the limit` : short ? `A bit short. Most strong answers use at least ${softMin} words.` : " "}</span>
-      <span className={cn("font-mono tabular-nums", over ? "font-medium text-danger" : short ? "text-[var(--brand-amber)]" : undefined)}>
+      <span className={cn(over ? "font-medium text-danger" : short ? "text-warning" : undefined)}>
         {words} / {max}
       </span>
     </p>

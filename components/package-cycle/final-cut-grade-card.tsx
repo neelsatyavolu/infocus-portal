@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Alert, InlineError } from "@/components/kit/alert";
+import { RevealValue } from "@/components/kit/motion";
 import { Disclosure } from "@/components/kit/disclosure";
 import { Panel } from "@/components/kit/panel";
 import { useMediaQuery } from "@/components/kit/remembered-state";
@@ -82,9 +83,9 @@ export type FinalCutGradeCardData = {
 
 export type FinalCutScoreInput = { memberUserId: string; qualityPoints: number; effortPoints: number };
 
-const CAPS = "text-[11px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
+const LABEL = "text-[13px] font-medium text-muted-foreground";
 
-/** Deadline / Submitted / Deduction as three equal cells in one card. */
+/** Deadline / Submitted / Deduction as three equal cells in one box. */
 function TimingStrip({ grade, compact }: { grade: FinalCutGradeCardData; compact: boolean }) {
   const severePenaltyPercent = useClassPolicy().grading.late.severePenaltyPercent;
   const cells = [
@@ -112,10 +113,10 @@ function TimingStrip({ grade, compact }: { grade: FinalCutGradeCardData; compact
     }
   ];
   return (
-    <dl className="grid grid-cols-1 divide-y divide-border rounded-md border border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <dl className="grid grid-cols-1 rounded-lg bg-well py-1 sm:grid-cols-3">
       {cells.map((cell) => (
-        <div key={cell.label} className={cn("min-w-0", compact ? "px-3 py-2" : "px-4 py-3")}>
-          <dt className={CAPS}>{cell.label}</dt>
+        <div key={cell.label} className={cn("min-w-0", compact ? "px-4 py-2" : "px-4 py-3")}>
+          <dt className={LABEL}>{cell.label}</dt>
           <dd className="mt-1 text-sm font-medium text-foreground">{cell.value}</dd>
           <dd className={cn("text-muted-foreground", compact ? "text-xs leading-snug" : "text-[13px]")}>{cell.detail}</dd>
         </div>
@@ -124,15 +125,15 @@ function TimingStrip({ grade, compact }: { grade: FinalCutGradeCardData; compact
   );
 }
 
-/** Each executive producer's progress through the members, as tags after a GRADERS label. */
+/** Each executive producer's progress through the members, as tags after a Graders label. */
 function GraderProgress({ grade, scoringMembers }: { grade: FinalCutGradeCardData; scoringMembers: number }) {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-      <span className={CAPS}>Graders</span>
+      <span className={LABEL}>Graders</span>
       {grade.graders.length === 0 ? (
         <p className="text-[13px] text-muted-foreground">No executive producers are assigned yet.</p>
       ) : (
-        <ul className="flex min-w-0 flex-wrap gap-1.5" aria-label="Executive producer progress">
+        <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1" aria-label="Executive producer progress">
           {grade.graders.map((grader) => {
             const done = scoringMembers > 0 && grader.scoredCount >= scoringMembers;
             return (
@@ -317,11 +318,13 @@ export function FinalCutGradeCard({
         />
       ) : null}
 
-      {error ? (
-        <div ref={errorRef}>
-          <InlineError>{error}</InlineError>
-        </div>
-      ) : null}
+      <RevealValue value={error}>
+        {(text) => (
+          <div ref={errorRef}>
+            <InlineError>{text}</InlineError>
+          </div>
+        )}
+      </RevealValue>
 
       {canSave && dirty && stickySave ? (
         <StickyActionBar status={footerStatus} inlineFrom="lg">

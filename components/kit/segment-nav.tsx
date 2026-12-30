@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
+import { LensRing } from "@/components/kit/lens-ring";
 import { CountBadge } from "@/components/kit/status-tag";
 import { cn } from "@/src/lib/utils";
 
@@ -8,7 +9,7 @@ export type SegmentState = "done" | "current" | "upcoming" | "locked";
 
 export type SegmentItem = {
   key: string;
-  /** Small mono number before the label (1, 2, 3…). */
+  /** Number before the label (1, 2, 3…). */
   index?: number | string;
   label: ReactNode;
   state: SegmentState;
@@ -27,11 +28,12 @@ export type SegmentItem = {
   title?: string;
 };
 
-const STRIP: Record<SegmentState, string> = {
-  done: "border-t-[var(--brand-fill)]",
-  current: "border-t-[var(--brand-green)]",
-  upcoming: "border-t-[var(--ink-4)]",
-  locked: "border-t-[var(--ink-4)]"
+/** How far the stage's lens ring has closed. */
+const RING: Record<SegmentState, { value: number; className: string }> = {
+  done: { value: 1, className: "text-accent" },
+  current: { value: 0.5, className: "text-accent" },
+  upcoming: { value: 0, className: "text-muted-foreground" },
+  locked: { value: 0, className: "text-muted-foreground" }
 };
 
 const COLS: Record<number, string> = {
@@ -49,27 +51,24 @@ function Cell({ item, anyActive }: { item: SegmentItem; anyActive: boolean }) {
   // is a "step" (Home's strip links to stages without being on them).
   const ariaCurrent = item.active === true ? (item.href ? "page" : "true") : item.state === "current" ? "step" : undefined;
   const className = cn(
-    "flex h-full min-h-[3.75rem] min-w-0 flex-col justify-between gap-1.5 border-t-4 px-3 pb-2 pt-2 text-left transition-colors",
-    STRIP[item.state],
-    active ? "bg-[rgb(43_179_110/0.08)]" : !locked && (item.href || item.onSelect) && "hover:bg-[var(--ink-3)]",
-    locked && "cursor-not-allowed opacity-50"
+    "flex h-full min-h-[3.75rem] min-w-0 flex-col justify-center gap-1 rounded-xl px-4 py-3 text-left transition-colors",
+    active ? "bg-selected" : "bg-card",
+    !active && !locked && (item.href || item.onSelect) && "hover:bg-well",
+    locked && "cursor-not-allowed"
   );
   const body = (
     <>
       <span className="flex min-w-0 items-center gap-2">
-        {item.index !== undefined ? (
-          <span className="font-mono-broadcast text-[11px] tabular-nums text-muted-foreground">{item.index}</span>
-        ) : null}
-        <span className={cn("min-w-0 flex-1 truncate text-sm", active ? "font-semibold text-foreground" : item.state === "upcoming" || locked ? "text-muted-foreground" : "text-foreground")}>
+        <LensRing value={RING[item.state].value} className={RING[item.state].className} />
+        <span className={cn("min-w-0 flex-1 truncate text-sm font-medium", item.state === "upcoming" || locked ? "text-muted-foreground" : "text-foreground")}>
+          {item.index !== undefined ? `${item.index}. ` : null}
           {item.label}
         </span>
-        {item.state === "done" && !item.tag ? (
-          <Check role="img" aria-label="Done" className="h-3.5 w-3.5 shrink-0 text-[var(--brand-green)]" />
-        ) : null}
+        {item.state === "done" && !item.tag ? <span className="sr-only">Done</span> : null}
         {item.count ? <CountBadge count={item.count} srLabel={item.countLabel} /> : null}
       </span>
       {item.tag || item.meta ? (
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 pl-6">
           {item.tag}
           {item.meta ? <span className="min-w-0 truncate text-xs text-muted-foreground">{item.meta}</span> : null}
         </span>
@@ -106,7 +105,7 @@ function Cell({ item, anyActive }: { item: SegmentItem; anyActive: boolean }) {
 }
 
 /**
- * The flat stage strip (4px top rule per cell, DESIGN.md's lower-third strip): the package stage
+ * The stage strip (a card per stage, its lens ring closing as the stage is done): the package stage
  * bar, the Home stage timeline, a group's stage tabs, and — without hrefs — the read-only
  * approval path (Stage 1 producer → Stage 2 adviser → Stage 3 executives). One look for all.
  * Two cells per row on phones (or one scrolling row with `scrollOnPhone`), all in a row from sm.
@@ -160,16 +159,16 @@ export function SegmentNav({
 export type StepState = "done" | "current" | "upcoming" | "blocked" | "skipped";
 
 const MARKER: Record<StepState, string> = {
-  done: "border-[var(--brand-fill)] bg-[var(--brand-fill)] text-[var(--on-brand)]",
-  current: "border-[var(--brand-green)] text-[var(--brand-green)]",
-  upcoming: "border-[var(--ink-4)] text-muted-foreground",
-  blocked: "border-danger/60 text-danger",
-  skipped: "border-dashed border-[var(--ink-4)] text-muted-foreground"
+  done: "bg-selected text-accent",
+  current: "bg-primary text-primary-foreground",
+  upcoming: "bg-well text-muted-foreground",
+  blocked: "bg-well text-danger",
+  skipped: "bg-well text-muted-foreground"
 };
 
 /**
  * Numbered steps down the page (the cycle guide, an approval chain with details, agreement →
- * approvals). A square mono marker per step on a connecting line, the title with a tag and a
+ * approvals). A round marker per step on a connecting line, the title with a tag and a
  * mono tally, then the body.
  */
 export function StepList({
@@ -199,7 +198,7 @@ export function StepList({
             <span
               aria-hidden
               className={cn(
-                "relative mt-0.5 grid h-6 w-6 place-items-center rounded-sm border font-mono-broadcast text-[11px] font-medium tabular-nums",
+                "relative mt-0.5 grid h-6 w-6 place-items-center rounded-full text-xs font-medium",
                 MARKER[state]
               )}
             >
@@ -207,7 +206,7 @@ export function StepList({
             </span>
             <div className={cn("min-w-0", !last && "pb-5")}>
               <div className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <p className={cn("text-sm font-semibold", state === "upcoming" || state === "skipped" ? "text-[var(--ink-text)]" : "text-foreground")}>
+                <p className={cn("text-sm font-semibold", state === "upcoming" || state === "skipped" ? "text-subtle" : "text-foreground")}>
                   <span className="sr-only">{`Step ${index + 1}${state === "done" ? ", done" : state === "current" ? ", current" : ""}: `}</span>
                   {step.title}
                 </p>

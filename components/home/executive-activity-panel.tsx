@@ -1,6 +1,6 @@
 import { ListRow } from "@/components/kit/list-row";
 import { Panel } from "@/components/kit/panel";
-import { EmptyLine, PanelError } from "@/components/home/executive-list";
+import { EmptyLine, HOME_LIST_CLASS, PanelError, RowTitle } from "@/components/home/executive-list";
 import type { ActivityEntry } from "@/components/home/executive-groups";
 import { waitingAge } from "@/components/home/executive-needs";
 
@@ -13,14 +13,14 @@ export function ExecutiveActivityPanel({ entries, now, className }: { entries: A
       ) : entries.length === 0 ? (
         <EmptyLine>Nothing yet this cycle.</EmptyLine>
       ) : (
-        <ul aria-label="Recent class activity" className="divide-y divide-border">
+        <ul aria-label="Recent class activity" className={HOME_LIST_CLASS}>
           {entries.map((entry) => (
             <ListRow
               key={entry.key}
               href={entry.href}
-              title={entry.text}
+              title={<RowTitle>{entry.text}</RowTitle>}
               subtitle={entry.topic}
-              meta={<span className="font-mono-broadcast tabular-nums">{`${waitingAge(new Date(entry.at), now)} ago`}</span>}
+              meta={`${waitingAge(new Date(entry.at), now)} ago`}
             />
           ))}
         </ul>

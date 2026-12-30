@@ -4,10 +4,10 @@ import { cn } from "@/src/lib/utils";
 export type ProgressTone = "brand" | "success" | "warning" | "danger" | "neutral" | "auto";
 
 const FILL: Record<Exclude<ProgressTone, "auto">, string> = {
-  brand: "bg-[var(--brand-fill)]",
-  success: "bg-[var(--brand-green)]",
-  warning: "bg-[var(--brand-amber)]",
-  danger: "bg-[var(--danger-text)]",
+  brand: "bg-accent",
+  success: "bg-accent",
+  warning: "bg-warning",
+  danger: "bg-danger",
   neutral: "bg-muted-foreground"
 };
 
@@ -63,10 +63,10 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent === null ? undefined : Math.round(percent)}
-        className={cn("block w-full overflow-hidden rounded-full bg-[var(--ink-3)]", size === "xs" ? "h-1" : "h-1.5")}
+        className={cn("block w-full overflow-hidden rounded-full bg-well", size === "xs" ? "h-1" : "h-1.5")}
       >
         {percent !== null ? (
-          <span className={cn("block h-full rounded-full transition-[width] duration-200", fill)} style={{ width: `${percent}%` }} />
+          <span className={cn("block h-full rounded-full transition-[width] duration-[420ms] ease-spring", fill)} style={{ width: `${percent}%` }} />
         ) : null}
       </span>
       {caption || showValue ? (
@@ -84,8 +84,7 @@ export function ProgressBar({
 export type ProgressSegmentState = "done" | "current" | "later";
 
 /**
- * The mockups' tiny N-segment stage bar (done = InFocus Green, current = Green on Dark,
- * later = Ink 4). For stage progress at a glance in rows, cards and the Home rail.
+ * The mockups' tiny N-segment stage bar (done, current, later). For stage progress at a glance in rows, cards and the Home rail.
  */
 export function ProgressSegments({
   segments,
@@ -105,9 +104,9 @@ export function ProgressSegments({
         <span
           key={index}
           className={cn(
-            "flex-1 rounded-[1px]",
+            "flex-1 rounded-full",
             size === "xs" ? "h-[3px]" : "h-1",
-            state === "done" ? "bg-[var(--brand-fill)]" : state === "current" ? "bg-[var(--brand-green)]" : "bg-[var(--ink-4)]"
+            state === "done" ? "bg-accent" : state === "current" ? "bg-accent/45" : "bg-selected"
           )}
         />
       ))}

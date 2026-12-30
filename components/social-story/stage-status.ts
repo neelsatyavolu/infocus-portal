@@ -15,7 +15,7 @@ export function sizeStatus(format: StoryFormat): StageStatusItem {
 }
 
 /**
- * The tags above the preview for the open template (StoryStage sorts them by severity):
+ * The tags under the preview for the open template (StoryStage sorts them by severity):
  * the Show's load error, loading, summarizing and slide position (a link to the slide tabs, which
  * sit below the preview on phones); text that doesn't fit (only while a canvas is on screen,
  * since that's what reports it; the tag is the only place it shows); the Custom brand check.

@@ -348,6 +348,9 @@
 
 /* The first-visit welcome (thanksgiving-welcome.tsx). */
 .tg-welcome-art {
+  padding: 20px 16px;
+  border-radius: 12px;
+  background: var(--fill);
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -355,17 +358,6 @@
 }
 .tg-welcome-art > svg { width: 44px; height: 44px; }
 .tg-welcome-art > svg:nth-child(2) { width: 72px; height: 72px; animation: tg-bob 1.2s ease-in-out infinite; transform-origin: 50% 100%; }
-.tg-welcome-secret {
-  border-left: 2px solid var(--brand-green);
-  padding-left: 10px;
-  color: hsl(var(--foreground));
-}
-.tg-welcome-secret kbd {
-  font: 600 12px/1 var(--font-mono-broadcast);
-  padding: 2px 5px;
-  border: 1px solid hsl(var(--border));
-  border-radius: 3px;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .tg-welcome-art > svg,

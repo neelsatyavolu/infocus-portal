@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { FormStatus } from "@/components/equipment/equipment-api";
 import { formatShortDate } from "@/components/equipment/equipment-status";
+import { HeldReveal } from "@/components/equipment/held-reveal";
 import { StatusAlert } from "@/components/equipment/status-alert";
 import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/browser";
 
@@ -31,7 +32,7 @@ function errorMessage(error: unknown) {
 
 /**
  * "Sign in with Touch ID / passkey" for the manager dashboard sign-in page. `className` sizes the
- * button to match the page's other sign-in buttons (optional; h-9 outline by default).
+ * button to match the page's other sign-in buttons (optional; the normal secondary button by default).
  */
 export function EquipmentPasskeyButton({
   purpose,
@@ -67,7 +68,9 @@ export function EquipmentPasskeyButton({
         <Fingerprint className="h-4 w-4" />
         {busy ? "Waiting for device…" : "Sign in with Touch ID / passkey"}
       </Button>
-      {error ? <InlineError>{error}</InlineError> : null}
+      <HeldReveal open={Boolean(error)}>
+        <InlineError>{error}</InlineError>
+      </HeldReveal>
     </div>
   );
 }
@@ -164,7 +167,7 @@ export function EquipmentPasskeySettings() {
         ) : (
           <ul aria-label="Your passkeys" className="-my-2 divide-y divide-border">
             {passkeys.map((passkey) => (
-              <li key={passkey.id} className="flex min-h-12 items-center gap-3 py-2">
+              <li key={passkey.id} className="flex min-h-14 items-center gap-3 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-sm text-foreground">{passkey.label}</p>
                   <p className="text-xs text-muted-foreground">Added {formatShortDate(passkey.createdAt)}</p>
@@ -173,7 +176,7 @@ export function EquipmentPasskeySettings() {
                   type="button"
                   variant="destructive-quiet"
                   size="sm"
-                  className="max-md:h-10"
+                  className="-mr-3 max-md:h-control"
                   aria-label={`Remove ${passkey.label}`}
                   disabled={busy}
                   onClick={() => void remove(passkey.id)}
@@ -198,9 +201,9 @@ export function EquipmentPasskeySettings() {
                 placeholder="My MacBook"
                 disabled={busy}
                 aria-describedby="passkey-help"
-                className="h-10 sm:flex-1 md:h-9"
+                className="sm:flex-1"
               />
-              <Button type="button" disabled={busy} onClick={() => void register()} className="h-10 md:h-9">
+              <Button type="button" disabled={busy} onClick={() => void register()} className="h-field">
                 <Fingerprint className="h-4 w-4" />
                 {busy ? "Please wait…" : "Register Touch ID / passkey"}
               </Button>

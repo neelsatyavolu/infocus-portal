@@ -36,7 +36,6 @@ export default function PortalError({ error, reset }: { error: Error & { digest?
         tone="danger"
         role="alert"
         icon={AlertTriangle}
-        eyebrow="Something went wrong"
         title={
           <span role="heading" aria-level={1}>
             This page didn&rsquo;t load
@@ -44,7 +43,7 @@ export default function PortalError({ error, reset }: { error: Error & { digest?
         }
         description="Try again. If it keeps happening, send the reference below to a producer."
         meta={error.digest ? `Ref ${error.digest}` : null}
-        className="md:px-5"
+        className="p-4 py-4 md:p-6 md:py-6"
         action={
           <>
             <Button onClick={retry} disabled={retrying}>

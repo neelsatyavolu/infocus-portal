@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Radio } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { StatusTag } from "@/components/kit/status-tag";
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -59,13 +59,6 @@ export default async function PublicationPage({ params }: { params: Promise<{ ro
   return (
     <div className="@container route-enter space-y-6">
       <PageHeader
-        className="items-center py-6 md:px-8"
-        eyebrow={
-          <>
-            <Radio className="h-3 w-3" aria-hidden />
-            Publishing Queue
-          </>
-        }
         status={<StatusTag tone={status.tone} srLabel="YouTube: ">{status.label}</StatusTag>}
         title={publication?.title || row.groupTopic || "Untitled package"}
         description={airs ?? "Show date not assigned"}
@@ -78,8 +71,8 @@ export default async function PublicationPage({ params }: { params: Promise<{ ro
         }
       />
       {videoId ? (
-        <div className="grid items-start gap-6 @min-[52rem]:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="overflow-hidden rounded-md border border-border bg-[var(--ink-2)]">
+        <div className="grid items-start gap-4 @min-[52rem]:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="overflow-hidden rounded-xl bg-card">
             <iframe
               src={`https://www.youtube.com/embed/${videoId}`}
               title={publication?.title || "Published package"}

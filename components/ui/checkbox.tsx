@@ -18,7 +18,7 @@ type CheckboxProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | 
 
 /**
  * Brand checkbox on a real <input type="checkbox"> (keeps `required` and form validation):
- * 16px, 4px radius, 3:1 control border, InFocus Green when checked, a focus ring, and a
+ * 16px, 5px radius, 3:1 control border, accent when checked, a focus ring, and a
  * tri-state "indeterminate" look.
  */
 const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
@@ -54,11 +54,11 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
             onChange?.(event);
             onCheckedChange?.(event.target.checked);
           }}
-          className="peer h-4 w-4 cursor-pointer appearance-none rounded-sm border border-input bg-transparent transition-colors checked:border-[var(--brand-fill)] checked:bg-[var(--brand-fill)] indeterminate:border-[var(--brand-fill)] indeterminate:bg-[var(--brand-fill)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
+          className="peer h-4 w-4 cursor-pointer appearance-none rounded-[5px] border border-input bg-card transition-colors checked:border-accent checked:bg-accent indeterminate:border-accent indeterminate:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
           {...props}
         />
-        <Check aria-hidden className="pointer-events-none absolute hidden h-3 w-3 text-[var(--on-brand)] peer-checked:block" strokeWidth={3} />
-        <Minus aria-hidden className="pointer-events-none absolute hidden h-3 w-3 text-[var(--on-brand)] peer-indeterminate:block" strokeWidth={3} />
+        <Check aria-hidden className="pointer-events-none absolute hidden h-3 w-3 text-accent-foreground peer-checked:block" strokeWidth={3} />
+        <Minus aria-hidden className="pointer-events-none absolute hidden h-3 w-3 text-accent-foreground peer-indeterminate:block" strokeWidth={3} />
       </Box>
     );
 

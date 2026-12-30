@@ -70,8 +70,8 @@ export function GradedCyclesPicker({
           aria-label={`Choose graded cycles for ${name}. ${summary}`}
           title={summary}
           className={cn(
-            "grid size-5 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-[var(--ink-3)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
-            custom && "text-[var(--brand-green)]"
+            "grid size-5 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-well hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
+            custom && "text-foreground"
           )}
         >
           <ListChecks aria-hidden />

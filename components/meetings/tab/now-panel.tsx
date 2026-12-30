@@ -5,14 +5,15 @@ import { Panel } from "@/components/kit/panel";
 import { StatusTag } from "@/components/kit/status-tag";
 import type { MeetingSummary } from "@/src/lib/meetings/types";
 import { formatDuration, pacificTimeLabel } from "@/src/lib/meetings/client/time";
+import { FoldList } from "../fold-list";
 import { MeetingRowActions } from "./meeting-row-actions";
-import { MEETING_ROW_GRID, RowLead, RowTitle, durationAndCreator } from "./meeting-row-parts";
+import { LIST_BODY, MEETING_ROW_GRID, ROW_LIST, RowLead, RowTitle, durationAndCreator } from "./meeting-row-parts";
 import { LiveTag } from "./meeting-rows";
 
 /**
  * "Join now": every meeting you can join right now, at the top in every layout. Live meetings,
  * plus scheduled ones inside their 5-minute early window ("Starting"). Rows use the Upcoming
- * grid: the tag over the mono start time, then the title, then the actions. The first Join is
+ * grid: the state over the start time, then the title, then the actions. The first Join is
  * the page's one primary.
  */
 export const NowPanel = memo(function NowPanel({
@@ -32,7 +33,6 @@ export const NowPanel = memo(function NowPanel({
   onMove: (meeting: MeetingSummary) => void;
   onCancel: (meeting: MeetingSummary) => void;
 }) {
-  if (meetings.length === 0) return null;
   return (
     <Panel
       id="meetings-now"
@@ -40,14 +40,13 @@ export const NowPanel = memo(function NowPanel({
       titleAs="h2"
       count={meetings.length}
       padding="none"
-      tone="brand"
-      className="bg-[var(--brand-green)]/[0.06]"
+      bodyClassName={LIST_BODY}
     >
-      <ul className="divide-y divide-border">
-        {meetings.map((meeting, index) => {
+      <FoldList items={meetings} keyOf={(meeting) => meeting.id} className={ROW_LIST} rowClassName={MEETING_ROW_GRID}>
+        {(meeting, index) => {
           const live = meeting.status === "LIVE";
           return (
-            <li key={meeting.id} className={MEETING_ROW_GRID}>
+            <>
               <RowLead
                 label={live ? <LiveTag /> : <StatusTag tone="success">Starting</StatusTag>}
                 time={pacificTimeLabel(meeting.startsAt)}
@@ -66,10 +65,10 @@ export const NowPanel = memo(function NowPanel({
                 onMove={onMove}
                 onCancel={onCancel}
               />
-            </li>
+            </>
           );
-        })}
-      </ul>
+        }}
+      </FoldList>
     </Panel>
   );
 });

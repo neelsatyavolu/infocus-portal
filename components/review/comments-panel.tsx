@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useRef, type ReactNode } from "react";
 import { Download, MessageSquare, Upload } from "lucide-react";
 import { EmptyState } from "@/components/kit/empty-state";
 import { ActionMenu } from "@/components/kit/menu";
-import { SegmentedControl } from "@/components/kit/segmented-control";
+import { FilterChips } from "@/components/kit/filter-chips";
 import { Spinner } from "@/components/kit/spinner";
 import { StatusDot } from "@/components/kit/status-tag";
 import { ViewTabs, viewTabIds } from "@/components/kit/view-tabs";
@@ -198,41 +198,42 @@ export function CommentsPanel({
   };
 
   return (
-    <aside id={id} aria-label="Comments" className={cn("flex min-w-0 flex-col border border-border bg-card", className)}>
-      <ViewTabs<CommentsTab>
-        ariaLabel="Comment views"
-        idPrefix={TABS_ID}
-        className="shrink-0 bg-[var(--ink-2)] px-4"
-        value={tab}
-        onChange={onTabChange}
-        items={[
-          { value: "TIMELINE", label: isImageReview ? "Pins" : "Timeline", count: timeline.length, countLabel: `${timeline.length} threads` },
-          { value: "GENERAL", label: "General", count: general.length, countLabel: `${general.length} threads` },
-          ...(showTranscriptTab
-            ? [
-                {
-                  value: "TRANSCRIPT" as const,
-                  label: (
-                    <span className="inline-flex items-center gap-1.5">
-                      Transcript
-                      {transcribing ? <Spinner size="sm" label="Transcribing" /> : null}
-                    </span>
-                  ),
-                  dot: transcriptReady ? ("new" as const) : undefined,
-                  dotLabel: transcriptReady ? "Transcript ready" : undefined
-                }
-              ]
-            : [])
-        ]}
-      />
+    <aside id={id} aria-label="Comments" className={cn("flex min-w-0 flex-col rounded-xl bg-card", className)}>
+      <div className="shrink-0 px-4 pt-4">
+        <ViewTabs<CommentsTab>
+          ariaLabel="Comment views"
+          idPrefix={TABS_ID}
+          value={tab}
+          onChange={onTabChange}
+          items={[
+            { value: "TIMELINE", label: isImageReview ? "Pins" : "Timeline", count: timeline.length, countLabel: `${timeline.length} threads` },
+            { value: "GENERAL", label: "General", count: general.length, countLabel: `${general.length} threads` },
+            ...(showTranscriptTab
+              ? [
+                  {
+                    value: "TRANSCRIPT" as const,
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        Transcript
+                        {transcribing ? <Spinner size="sm" label="Transcribing" /> : null}
+                      </span>
+                    ),
+                    dot: transcriptReady ? ("new" as const) : undefined,
+                    dotLabel: transcriptReady ? "Transcript ready" : undefined
+                  }
+                ]
+              : [])
+          ]}
+        />
+      </div>
 
       {tab !== "TRANSCRIPT" ? (
         // The ⋯ menu (and "N new") wrap to their own line, right-aligned, when the panel is narrow.
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-4 py-2">
-          <SegmentedControl<CommentFilter>
+        <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 pt-3">
+          <FilterChips<CommentFilter>
             ariaLabel="Filter comments"
+            className="gap-1.5 *:px-2.5"
             size="sm"
-            className="pointer-coarse:h-10"
             value={filter}
             onChange={onFilterChange}
             options={COMMENT_FILTERS.map((value) => ({ value, label: FILTER_LABELS[value], count: counts[value] }))}
@@ -243,7 +244,7 @@ export function CommentsPanel({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-8 px-2 pointer-coarse:h-10"
+                className="px-2"
                 onClick={onJumpToNew}
                 title="Since your last visit to this version"
               >
@@ -254,7 +255,6 @@ export function CommentsPanel({
             <ActionMenu
               label="More comment actions"
               size="sm"
-              className="pointer-coarse:h-10"
               busy={state.importing}
               items={[
                 {
@@ -293,6 +293,7 @@ export function CommentsPanel({
       ) : null}
 
       <div
+        key={tab}
         role="tabpanel"
         id={ids.panel}
         aria-labelledby={ids.tab}

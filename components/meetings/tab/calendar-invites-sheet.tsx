@@ -14,7 +14,7 @@ export function CalendarInvitesSheet({ open, onOpenChange }: { open: boolean; on
       open={open}
       onOpenChange={onOpenChange}
       title="Calendar invites"
-      description="Who gets Google Calendar invites for scheduled meetings. Invites go out automatically for every scheduled meeting; private meetings only go to linked people. Moves and cancellations update calendars automatically."
+      description="Every scheduled meeting sends these people a Google Calendar invite, and moves and cancellations update it. Private meetings only go to linked people."
       width="lg"
     >
       <InvitesPanel />

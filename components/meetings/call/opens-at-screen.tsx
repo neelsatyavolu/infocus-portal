@@ -35,7 +35,6 @@ export function OpensAtScreen({
   return (
     <CallPlate
       ariaLive
-      eyebrow="Meeting"
       tag={
         open ? (
           <StatusTag tone="success" icon={Clock}>

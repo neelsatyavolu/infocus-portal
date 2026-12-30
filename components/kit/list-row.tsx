@@ -102,7 +102,8 @@ export function ListRow({
   const rowClass = cn(
     "flex w-full min-w-0 items-center gap-3 rounded-md px-3 text-left",
     size === "lg" ? "min-h-[60px] py-2.5" : "min-h-[52px] py-2",
-    interactive && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    // The outline is drawn around the whole row, trailing slot included.
+    interactive && "focus-visible:outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring",
     disabled && "opacity-50"
   );
 

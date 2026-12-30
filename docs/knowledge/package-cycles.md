@@ -5,7 +5,7 @@ Two different pages:
 | Page | Route | Open it from | What it is |
 |---|---|---|---|
 | Cycle Dates (formerly Package Cycles) | `/package-cycles` | **Calendar**, then the **Cycle Dates** tab | Stage dates for each cycle, plus Package of the Cycle winners |
-| Package Cycle | `/package-progress` | **More → Producing → Package Cycle** | Roster: topic, members, assigned producer |
+| Package Cycle | `/package-progress` | Sidebar → **Producing** → **Package Cycle** | Roster: topic, members, assigned producer |
 
 Each semester's cycle count is set in Admin or under **Edit cycles** on `/package-cycles` (default 3 each, max 3, since semester 1's cycles are stored as 1–3 and semester 2's as 4–6). Semester 2's cycles turn on across the Portal (tabs, rosters, grades) when semester 1 is reset (Admin → Danger zone → Reset S1), and semester 1's cycles go away then. Until that reset, semester 2's cycles stay hidden everywhere except Cycle Dates. Each semester numbers its cycles from 1, so semester 2's show as Cycle 1–3.
 

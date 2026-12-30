@@ -53,13 +53,15 @@ export function PanelHeader({
         ) : null}
         {title || status || count != null ? (
           <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            {title ? (
-              <Title id={titleId} className="min-w-0 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
-                {title}
-              </Title>
-            ) : null}
-            {count != null ? (
-              <span className="text-sm text-muted-foreground">{count}</span>
+            {title || count != null ? (
+              <div className="flex min-w-0 items-baseline gap-2">
+                {title ? (
+                  <Title id={titleId} className="min-w-0 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
+                    {title}
+                  </Title>
+                ) : null}
+                {count != null ? <span className="shrink-0 text-sm text-muted-foreground">{count}</span> : null}
+              </div>
             ) : null}
             {status}
           </div>

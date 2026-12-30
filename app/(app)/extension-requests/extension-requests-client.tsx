@@ -169,10 +169,9 @@ export default function ExtensionRequestsClient({ viewer }: { viewer: Viewer }) 
         }
       />
 
-      <div className={cn("grid min-w-0 grid-cols-1 gap-4", viewer.isProducer && showToolbar && "xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6")}>
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         {showToolbar ? (
           <RequestToolbar
-            rail={viewer.isProducer}
             counts={views === null ? null : queue.counts}
             filter={queue.filter}
             onFilterChange={queue.setFilter}

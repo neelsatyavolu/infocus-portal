@@ -29,7 +29,7 @@ function isCycleNumber(value: unknown): value is number | null {
 export function useGroupsPrefs() {
   const [viewMode, setViewModeState] = useState<ViewMode>("cards");
   const [viewModeRead, setViewModeRead] = useState(false);
-  const [otherOpen, setOtherOpen] = useRememberedState<boolean>("groups:other-open:v1", false, isBoolean);
+  const [otherOpen, setOtherOpen] = useRememberedState<boolean>("groups:other-open:v1", true, isBoolean);
   const [lastCycle, setLastCycle, lastCycleLoaded] = useRememberedState<number | null>(
     "groups:last-cycle:v1",
     null,

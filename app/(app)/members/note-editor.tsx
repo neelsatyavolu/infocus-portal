@@ -92,7 +92,7 @@ export function NoteField({
       onChange={(event) => handlers.onChange(noteKey, event.target.value)}
       onBlur={() => handlers.onFlush(noteKey)}
       onKeyDown={onKeyDown}
-      className={size === "lg" ? "min-h-40 max-h-[60dvh]" : "min-h-[4.5rem] max-h-[40dvh]"}
+      className={size === "lg" ? "min-h-40 grow max-lg:max-h-[60dvh]" : "min-h-[4.5rem] max-h-[40dvh]"}
     />
   );
 }
@@ -123,7 +123,7 @@ export function NoteEditor({
 }) {
   const fieldId = `member-note-${noteKey.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
   return (
-    <div className="min-w-0 space-y-2">
+    <div className={cn("flex min-w-0 flex-col gap-2", size === "lg" && "grow")}>
       <div className="flex min-h-6 min-w-0 items-center gap-2">
         <label htmlFor={fieldId} className="shrink-0 text-[13px] font-medium leading-tight text-muted-foreground">
           <span aria-hidden>{label}</span>

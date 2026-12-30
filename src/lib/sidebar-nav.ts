@@ -227,24 +227,11 @@ export function buildPhoneTabs(context: SidebarNavContext): SidebarNavItem[] {
   return buildMainTabs(context).slice(0, 4);
 }
 
-/** On desktop a producer working on a package has space for Calendar alongside My package. */
+/** The person's everyday pages: fetched ahead on desktop, the first four in the phone tab bar. */
 export function buildMainTabs(context: SidebarNavContext): SidebarNavItem[] {
   if (context.sampleOnly) return [];
   const items = buildSidebarNav(context).flatMap((section) => section.items);
   return TAB_ORDER.flatMap((id) => items.filter((item) => item.id === id)).slice(0, 5);
-}
-
-/**
- * Desktop extras after the main tabs, in sidebar order: every in-app page except Admin and
- * Settings. The top bar shows as many as fit and leaves the rest under More (AppTopBar).
- */
-export function buildOverflowTabs(context: SidebarNavContext, mainTabs: SidebarNavItem[]): SidebarNavItem[] {
-  if (context.sampleOnly) return [];
-  const shown = new Set(mainTabs.map((tab) => tab.id));
-  return buildSidebarNav(context)
-    .filter((section) => section.label !== "footer")
-    .flatMap((section) => section.items)
-    .filter((item) => !item.external && !shown.has(item.id));
 }
 
 function pathSegments(pathname: string) {
@@ -258,24 +245,6 @@ export function moreSections(sections: SidebarNavSection[], tabs: SidebarNavItem
     const remaining = items.filter((item) => !visible.has(item.id));
     return remaining.length ? [{ label, items: remaining }] : [];
   });
-}
-
-/** Pull shortcuts from the same permission-filtered navigation as More. */
-export function sectionShortcuts(pathname: string, sections: SidebarNavSection[]): SidebarNavItem[] {
-  let ids: SidebarNavItemId[];
-  if (isInHub("show", pathname)) {
-    ids = ["teleprompter", "livestreams", "announcements", "class-board", "drive"];
-  } else if (isInHub("calendar", pathname)) {
-    ids = ["livestreams", "announcements", "class-board", "extension-requests"];
-  } else if (isInHub("announcements", pathname)) {
-    ids = ["ideas", "class-board", "teleprompter", "livestreams"];
-  } else if (isPackageRoute(pathname, { includeExtensionRequests: false })) {
-    ids = ["ideas", "drive", "grades"];
-  } else {
-    return [];
-  }
-  const items = sections.flatMap((section) => section.items);
-  return ids.flatMap((id) => items.filter((item) => item.id === id));
 }
 
 /** Workspaces and tools that use the whole main width instead of the standard content column. */

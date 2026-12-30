@@ -20,7 +20,7 @@ import { useNotifications } from "./use-notifications";
 const SAVE_NOTE = "Most changes save as soon as you make them.";
 
 const SECTION_LANDING =
-  "[&_section]:scroll-mt-[calc(var(--app-header-h,0px)+5.5rem)] lg:[&_section]:scroll-mt-22 xl:[&_section]:scroll-mt-8";
+  "[&_section]:scroll-mt-[calc(var(--app-header-h,0px)+5.5rem)] lg:[&_section]:scroll-mt-22";
 
 /**
  * The header's one line: how saving works. On phones, where the section strip can hide a flagged

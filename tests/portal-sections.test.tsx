@@ -19,8 +19,7 @@ describe("Portal section navigation", () => {
       { href: "/editing", label: "Editing", active: true },
       { href: "/publishing-queue", label: "Publishing Queue", active: false }
     ]} />);
-    expect(html).toContain("xl:flex-col");
-    expect(html).toContain("xl:sticky");
+    expect(html).not.toContain("flex-col");
     expect(html).toContain('href="/show-roles"');
     expect(html).toContain('href="/publishing-queue"');
     expect(html).toMatch(/aria-current="page"[^>]*href="\/editing"/);
@@ -28,13 +27,12 @@ describe("Portal section navigation", () => {
     expect(html).not.toContain("truncate");
   });
 
-  it("labels vertical tablists and leaves ordinary inline tabs horizontal", () => {
+  it("links section tabs to their panels and leaves ordinary inline tabs compact", () => {
     const props = {
       ariaLabel: "Grade views", items: [{ value: "cycle", label: "Cycle 1", count: 3 }],
       value: "cycle", onChange: () => {}, idPrefix: "grades"
     };
-    const rail = renderToStaticMarkup(<ViewTabs {...props} size="rail" />);
-    expect(rail).toContain('aria-orientation="vertical"');
+    const rail = renderToStaticMarkup(<ViewTabs {...props} size="section" />);
     expect(rail).toContain('aria-controls="grades-panel-cycle"');
     expect(rail).toContain('aria-selected="true"');
     expect(renderToStaticMarkup(<ViewTabs {...props} />)).not.toContain('aria-orientation="vertical"');

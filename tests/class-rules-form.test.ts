@@ -80,10 +80,10 @@ describe("class rules form", () => {
 
 describe("policy errors", () => {
   it("words zod issues for people", () => {
-    expect(issueMessage({ code: "too_big", maximum: 100, inclusive: true, type: "number", path: [], message: "" })).toBe(
+    expect(issueMessage({ code: "too_big", maximum: 100, inclusive: true, origin: "number", path: [], message: "" })).toBe(
       "Must be 100 or less."
     );
-    expect(issueMessage({ code: "too_small", minimum: 1, inclusive: true, type: "array", path: [], message: "" })).toBe(
+    expect(issueMessage({ code: "too_small", minimum: 1, inclusive: true, origin: "array", path: [], message: "" })).toBe(
       "Add at least 1 item."
     );
     expect(issueMessage({ code: "custom", path: [], message: "Grade weights must add up to 100%." })).toBe(

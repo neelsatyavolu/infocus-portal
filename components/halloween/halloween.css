@@ -21,10 +21,10 @@
   outline-offset: 2px;
 }
 
-/* Music on/off, just left of the ✱ button (assistant-chat.tsx) and centered on it. */
+/* Music on/off, in the bottom-right corner. */
 .hw-music {
   position: absolute;
-  right: calc(max(1.25rem, env(safe-area-inset-right)) + 3.5rem);
+  right: max(1.25rem, env(safe-area-inset-right));
   bottom: calc(var(--phone-tabbar-h, 0px) + max(1.25rem, env(safe-area-inset-bottom)));
   display: grid;
   place-items: center;
@@ -39,9 +39,9 @@
 .hw-music[data-playing="true"] { color: var(--brand-green); }
 .hw-music:hover { background: var(--well); }
 @media (min-width: 1024px) {
-  .hw-music { width: 48px; height: 48px; right: calc(max(1.25rem, env(safe-area-inset-right)) + 3.75rem); }
+  .hw-music { width: 48px; height: 48px; }
 }
-/* Scrolling down slides it away with the ✱ (use-scroll-away.ts). */
+/* Scrolling down slides it away (use-scroll-away.ts). */
 @media (max-width: 1279px) {
   .hw-music[data-away="true"]:not(:focus-visible) { opacity: 0; transform: translateY(1.5rem); pointer-events: none; }
 }

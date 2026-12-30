@@ -32,7 +32,7 @@ import {
   type RosterFilter
 } from "./roster-model";
 import { DeleteGroupConfirm, rowMenuEntries, useRowMenus, type DeleteTarget, type RowMenuTarget } from "./roster-row-menu";
-import { CycleSwitchConfirm, RefreshConfirm, RosterCycles, RosterFilters, RosterToolbar, type RosterMode } from "./roster-toolbar";
+import { CycleSwitchConfirm, RefreshConfirm, RosterFilters, RosterToolbar, type RosterMode } from "./roster-toolbar";
 import { useRosterData } from "./use-roster-data";
 import { cycleNumberInSemester } from "@/src/lib/package-grades";
 
@@ -280,10 +280,7 @@ export default function PackageProgressClient({
   );
 
   return (
-    <div className={cn("route-enter grid w-full min-w-0 grid-cols-1 gap-6", cycles.length > 1 && "xl:grid-cols-[11rem_minmax(0,1fr)]")}>
-      {cycles.length > 1 && (
-        <RosterCycles cycles={cycles} selected={activeCycleNumber} current={currentCycle} onChange={requestCycle} />
-      )}
+    <div className="route-enter min-w-0">
       <div className="min-w-0 space-y-6">
         <RosterHeader
           cycle={activeCycle}

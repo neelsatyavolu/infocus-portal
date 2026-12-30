@@ -3,10 +3,10 @@ import { LoadingRegion, PageHeaderSkeleton, PanelSkeleton, Skeleton } from "@/co
 /** First load with nothing cached: tabs, the title, and an Overview-shaped page. */
 export function AdminSkeleton() {
   return (
-    <LoadingRegion label="Loading Admin" className="grid items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]">
-      <div aria-hidden="true" className="flex gap-2 overflow-hidden xl:flex-col">
+    <LoadingRegion label="Loading Admin" className="grid grid-cols-1 items-start gap-6">
+      <div aria-hidden="true" className="flex gap-2 overflow-hidden">
         {["w-20", "w-14", "w-20", "w-16"].map((width, index) => (
-          <Skeleton key={index} className={`h-10 ${width} xl:w-full`} />
+          <Skeleton key={index} className={`h-10 ${width}`} />
         ))}
       </div>
       <div className="@container min-w-0 space-y-8">

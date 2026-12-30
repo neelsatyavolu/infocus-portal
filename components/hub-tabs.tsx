@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/src/lib/utils";
 import { CountBadge, StatusDot, type CountBadgeTone, type StatusDotTone } from "@/components/kit/status-tag";
 import { CalendarDays, CalendarRange, Clapperboard, Inbox, ListVideo, MapPinned, Megaphone, Mic2, Scale, Scissors, type LucideIcon } from "lucide-react";
-import { useGlide } from "@/components/kit/motion";
-import { SECTION_RAIL, tabItemClass } from "@/components/kit/tab-styles";
+import { SECTION_TABS, tabItemClass } from "@/components/kit/tab-styles";
 import { PREFETCH_PAGE_ON_HOVER } from "@/components/shell/nav-link-prefetch";
 import { useWarmPages } from "@/components/shell/use-warm-pages";
 import type { HubTab } from "@/src/lib/sidebar-nav";
@@ -36,10 +35,9 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 export function HubTabs({ tabs }: { tabs: HubTabWithStatus[] }) {
-  const rail = useGlide<HTMLElement>();
   useWarmPages(tabs.map((tab) => tab.href), usePathname() ?? "");
   return (
-    <nav ref={rail} aria-label="Section" className={cn(SECTION_RAIL, "max-xl:flex-wrap")}>
+    <nav aria-label="Section" className={cn("settle", SECTION_TABS, "flex-wrap")}>
       {tabs.map((tab) => {
         const Icon = ICONS[tab.href];
         return (
@@ -49,7 +47,7 @@ export function HubTabs({ tabs }: { tabs: HubTabWithStatus[] }) {
             {...PREFETCH_PAGE_ON_HOVER}
             aria-current={tab.active ? "page" : undefined}
             data-on={tab.active ? "" : undefined}
-            className={tabItemClass(tab.active, "rail")}
+            className={tabItemClass(tab.active, "section")}
           >
             {Icon && <Icon className="hidden size-4 shrink-0 xl:block" aria-hidden />}
             {tab.label}

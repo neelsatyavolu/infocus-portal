@@ -352,7 +352,7 @@ Keep lines of body text under about 70 characters.
 - Card padding is 20–24px (16px on phones). Cards are 16px apart.
 - Page gutter: 20px on phones, 24px from 768px. Content is at most about 1240px wide (about 720px for reading pages).
 - Sections are as tall as their content. Cards in a row end together or don't share a row.
-- Breakpoints: 640, 768, 1024 (sidebar appears), 1280. Design at phone width first. Wide tables scroll inside their own container, never the whole page.
+- Breakpoints: 640, 768, 1024 (icon sidebar appears), 1280 (full sidebar). Design at phone width first. Wide tables scroll inside their own container, never the whole page.
 
 ### Components
 
@@ -369,7 +369,7 @@ Keep lines of body text under about 70 characters.
 | **Table** | Sentence-case muted headers, row dividers only, no zebra stripes. Compared numbers right-aligned in Geist Mono. |
 | **State** | A 7px dot or 16px icon in the state color, then a word in primary text: "Due Friday", "Approved", "Behind". No filled badges. |
 | **Tag / chip** | Round, well fill, 13px, 4px × 10px padding. For categories and filters. |
-| **Navigation** | Sidebar: the current item sits on the "selected" plane with primary text. One highlight glides between items. Icons are 17px outline with a 1.6 stroke. |
+| **Navigation** | Sidebar: the current item sits on the "selected" plane with primary text. The plane fades out of one item and into the next, in place; it never slides past other items. An icon rail from 1024 to 1280px. Icons are 17px outline with a 1.6 stroke. |
 | **Tabs / segments** | A well with a raised highlight that glides to the current one. |
 | **Switch / checkbox** | Accent when on. Off is the field border color. |
 | **Dialog** | 20px radius, scrim at 50% (no blur), section-title heading, main button at the right. Becomes a bottom sheet on phones. |
@@ -382,7 +382,7 @@ Menus and dialogs may use one soft shadow, `0 12px 40px rgb(0 0 0 / .18)`, becau
 
 ### Motion in software
 - Anything that travels or changes size takes the spring at 420ms. Color takes 150ms.
-- **One highlight glides** between nav items, tabs and segments.
+- **One highlight glides** between tabs and segments inside a page, with no overshoot (280ms). Navigation changes shade in place.
 - **Pages arrive from the side they are on.** Dialogs rise into place, and disclosures unfold while what is below slides.
 - **Lists cascade once:** a few pixels each, about 28ms apart, for the first 12 rows. A removed row leaves, then the rest close the gap. Re-sorted rows slide to their new places.
 - **The lens ring** is the only thing that moves while work runs: uploads, renders, exports and full-page loads.

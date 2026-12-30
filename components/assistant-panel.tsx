@@ -44,7 +44,7 @@ function browserStorage() {
 // The phone sheet covers everything, the phone tab bar included.
 const SHEET_CLASS = "fixed inset-x-0 top-0 z-[70] flex flex-col overflow-hidden bg-popover";
 
-// The corner card opens where the ✱ sits: same right edge, same bottom (above the phone tab bar),
+// The corner card sits bottom-right, above the phone tab bar,
 // and its top stays 1.25rem below the sticky top bar (--app-header-h) so it never hides it.
 // z-[51]: over the upload toast that shares this corner (z-50, portaled to <body>), the top bar
 // and the tab bar (z-40); under the phone nav drawer (z-60). While a modal layer is open (dialog,
@@ -119,7 +119,7 @@ export function AssistantPanel({
   // the tabs, so focus stays on the tablist and the next arrow press still switches tabs.
   const [focusPaneOnShow, setFocusPaneOnShow] = useState(true);
   const pinnedRef = useStickToBottom(scrollRef, open && mode === "assistant");
-  // Stays on screen until it has closed back into the ✱.
+  // Stays on screen until it has finished closing.
   const [leaving, setLeaving] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
@@ -198,7 +198,7 @@ export function AssistantPanel({
     }
   }, [open, mode, focusPaneOnShow]);
 
-  // The ✱ that had focus hides on open. On touch screens (where the composer and search don't
+  // On touch screens (where the composer and search don't
   // take focus, so no keyboard pops up) focus lands on the active tab instead of <body>.
   useEffect(() => {
     if (open && !window.matchMedia("(pointer: fine)").matches) {

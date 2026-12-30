@@ -57,7 +57,7 @@ const actionSchema = z.discriminatedUnion("action", [
   // Schedule the edit under review with Upload show's defaults, at the publish time the producer confirmed.
   z.object({
     action: z.literal("approve"), id: jobId,
-    publishAt: z.string({ required_error: "Reload the page and confirm the publish time." }).datetime()
+    publishAt: z.string({ error: "Reload the page and confirm the publish time." }).datetime()
   }),
   // A sign-in for one machine; without deviceId, the active one.
   z.object({ action: z.literal("pair"), backend: z.enum(SHOW_EDIT_BACKENDS), deviceId: deviceId.optional() }),

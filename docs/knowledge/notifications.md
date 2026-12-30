@@ -6,7 +6,7 @@ First sign-in sends you here before any other page. It is laid out like Settings
 
 ## Settings (`/settings`)
 
-Choose a section on the left on wide screens or in the horizontal strip above Settings on smaller screens. The highlighted section follows your position as you scroll. Most changes save at once; only the nickname and the notification address have a **Save** button.
+Choose a section in the strip above Settings. The highlighted section follows your position as you scroll. Most changes save at once; only the nickname and the notification address have a **Save** button.
 
 The list shows a tag beside a section when something needs a look. **Notifications** shows one once your settings load: **On**, **Off** (every channel is off), **Blocked**, **Not set up** or **Not registered** (this browser or the InFocus app can't show them yet), or **Error**. **PINs** and **Signature** show **Not set** or **Error**, and **Profile** shows **Error**, only when that applies. On phones, where the strip can hide a tag, the page header lists the warnings and errors as links to their sections.
 

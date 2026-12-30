@@ -545,9 +545,8 @@ Sticky panes sit below `--app-header-h` (falls back to 0).
 
 ## Bottom bars and standalone screens
 
-- **StickyActionBar** (`sticky-action-bar.tsx`): `{ status?; children; visible? = true; mode?: "inline" | "sticky" = "inline"; inlineFrom?: "md" | "lg" = "lg"; reserveLauncher? = true; className? }`.
-  On phones it is fixed above `--phone-tabbar-h` and the safe area, with a right gutter so the ✱
-  launcher never covers an action, plus a spacer so the end of the page stays reachable. From
+- **StickyActionBar** (`sticky-action-bar.tsx`): `{ status?; children; visible? = true; mode?: "inline" | "sticky" = "inline"; inlineFrom?: "md" | "lg" = "lg"; className? }`.
+  On phones it is fixed above `--phone-tabbar-h` and the safe area, plus a spacer so the end of the page stays reachable. From
   `inlineFrom` up it sits in the page (`inline`) or sticks to the bottom of its scroller
   (`sticky`). The `status` slot holds a SaveState or why the primary is disabled.
 - **PhoneTabBar** (`phone-tab-bar.tsx`): `{ items: { key; label; icon; active; href?; onSelect?; badge? }[]; ariaLabel; hideFrom?: "md" | "lg" = "lg"; className? }`.
@@ -558,7 +557,7 @@ Sticky panes sit below `--app-header-h` (falls back to 0).
 - **Toasts** (`ui/sonner.tsx`): brand-styled (Lexend, float plane, 12px radius). To lift them
   above a bottom bar, set `--toast-offset-bottom` or `--toast-offset-right` on `<html>`.
 - **UploadProgressToast** (`components/upload-progress-toast.tsx`): same props as before. It sits
-  above the ✱ launcher, uses kit tags, counts and bars, and announces only "N of M uploaded"
+  in the bottom-right corner, uses kit tags, counts and bars, and announces only "N of M uploaded"
   changes to screen readers (not every percent).
 
 ---
@@ -566,7 +565,9 @@ Sticky panes sit below `--app-header-h` (falls back to 0).
 ## Motion: `motion.tsx` and `lens-ring.tsx` (client)
 
 - `useGlide(ref?)`: put the returned ref on a strip with the `glide` class and `data-on` on its current
-  item; the highlight slides between items. `--glide-bg` sets its plane.
+  item; the highlight slides between items. `--glide-bg` sets its plane. For switches inside a page.
+- `settle` (class only, `app/globals.css`): for navigation. Put it on each item's parent and `data-on` on the
+  current item; the shade fades in place.
 - `useCascade(key)`: a list enters once, 28ms apart, for the first 12 rows.
 - `Reveal { open; id?; className?; children }`: a disclosure body that unfolds.
 - `LensRing { value; className? }` (0 to 1) and `LensSpinner { className? }`: the brand's progress mark.
@@ -633,7 +634,7 @@ export default function Loading() {
   such as the role or "3 pending") sits beside the title; `actions` holds controls. `meta` is
   the older name for `status` and renders in the same place.
 - `SettingsNavItem.status?: { label; tone: "ok" | "warn" | "danger" | "neutral" } | null`: a tag
-  on the rail. On the phone strip, warn and danger show an icon with screen-reader words.
+  on its tab. On the phone strip, warn and danger show an icon with screen-reader words.
 - `SettingsSection { id; title; description?; status?; actions?; tone?; children }`: tags right
   after the H2; actions (h-control-sm controls or a SaveStatus) stay on the right.
 - `SettingsRow { title; description?; htmlFor?; inline?; className?; children? }`: `inline`

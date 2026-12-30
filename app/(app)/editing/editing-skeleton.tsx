@@ -4,7 +4,7 @@ import { StripSkeleton } from "../show-roles/show-skeleton";
 /** The view's cards while this date's editing state loads. */
 export function EditingViewSkeleton() {
   return (
-    <LoadingRegion label="Loading automatic editing" className="grid items-start gap-4 @min-[55rem]:grid-cols-[minmax(0,1fr)_23rem]">
+    <LoadingRegion label="Loading automatic editing" className="grid gap-4 @min-[55rem]:grid-cols-[minmax(0,1fr)_23rem]">
       <PanelSkeleton rows={5} />
       <PanelSkeleton rows={3} />
     </LoadingRegion>

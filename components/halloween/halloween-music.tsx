@@ -31,7 +31,7 @@ export function mediaIsPlaying() {
 }
 
 /**
- * Background music for the Halloween season, with a mute button beside the ✱ button. It starts on
+ * Background music for the Halloween season, with a mute button in the bottom-right corner. It starts on
  * the first click or key press (browsers block sound before that), and pauses while the tab is
  * hidden, another player on the page is playing or teleprompter run mode is open, so it never
  * talks over a package video or an anchor reading.

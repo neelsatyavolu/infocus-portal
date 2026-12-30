@@ -238,12 +238,12 @@ export default function LivestreamsClient({ initialData }: { initialData: Payloa
   const pendingCount = data.pendingSignups.length;
 
   return (
-    <div className={cn("min-w-0", views.length > 1 && "grid items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]")}>
+    <div className={cn("min-w-0", views.length > 1 && "grid grid-cols-1 items-start gap-6")}>
       {views.length > 1 ? (
         <ViewTabs
           idPrefix={TABS_ID}
           ariaLabel="Livestream views"
-          size="rail"
+          size="section"
           value={view}
           onChange={setView}
           items={views.map((item) => ({

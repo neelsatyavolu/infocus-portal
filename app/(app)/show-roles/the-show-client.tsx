@@ -296,15 +296,16 @@ function OverviewBody({ initial }: { initial: View | null }) {
           />
         ) : null}
 
-        <div className="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)]">
-          <div className="min-w-0 space-y-4">
+        {/* The last card in each column grows, so both columns end on the same line. */}
+        <div className="grid gap-4 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)]">
+          <div className={COLUMN}>
             <ShowRolesPanel overview={overview} daysOut={daysOut} generatorLink={generatorLink} />
             <PackagesPanel
               packages={overview.packages}
               showSlots={daysOut >= 0 && showDay}
             />
           </div>
-          <div className="min-w-0 space-y-4">
+          <div className={COLUMN}>
             <CastPanel
               overview={overview}
               saving={saving}
@@ -339,6 +340,8 @@ function OverviewBody({ initial }: { initial: View | null }) {
     </div>
   );
 }
+
+const COLUMN = "flex min-w-0 flex-col gap-4 [&>*]:h-auto [&>:last-child]:grow";
 
 export default function TheShowClient({ initial }: { initial: View | null }) {
   const params = useSearchParams();

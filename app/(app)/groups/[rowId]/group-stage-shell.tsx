@@ -86,9 +86,8 @@ export function GroupStageShell({
     <GroupStageStateContext.Provider value={stageState}>
       <DecisionLeadProvider value={lead.value}>
         {/* No entrance transform here: it would pin the phone decision dock to this div (template.tsx fades the page). */}
-        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr]">
+        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6">
           <PageHeader
-            className="xl:col-start-2"
             eyebrow={
               <>
                 <Link href="/groups" className="inline-flex items-center gap-2 hover:text-foreground max-sm:min-h-11">
@@ -102,7 +101,7 @@ export function GroupStageShell({
             actions={showStepper ? <GroupStepper order={order} /> : undefined}
           />
           <GroupStageBar cells={cells} changed={changed} />
-          <div className="min-w-0 space-y-4 xl:col-start-2">
+          <div className="min-w-0 space-y-4">
             {steps && !lead.claimed ? <ApprovalPath steps={steps} /> : null}
             {/*
               The hosted StageWorkspace also draws a read-only approval path under the newest cut.

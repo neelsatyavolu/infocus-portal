@@ -1,6 +1,6 @@
 # Student cycle work
 
-**My package** opens your current stage as a full page. It appears for students and producers on a package roster. The stage list sits on the left on wide screens and above the work on smaller screens. It shows which stages are open, upcoming deadlines and unread feedback. A green underline marks the page you are reading. Use **Cycle guide** for instructions. Students can open **Extension requests** in the same menu.
+**My package** opens your current stage as a full page. It appears for students and producers on a package roster. The stage list sits above the work. It shows which stages are open, upcoming deadlines and unread feedback. A green underline marks the page you are reading. Use **Cycle guide** for instructions. Students can open **Extension requests** in the same menu.
 
 | Tab | Route | What to turn in |
 |---|---|---|

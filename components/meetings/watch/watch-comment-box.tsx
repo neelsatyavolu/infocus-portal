@@ -64,7 +64,6 @@ export function WatchCommentBox({ versionId, time }: { versionId: string; time: 
       sending={sending}
       primary={false}
       touch={touch}
-      avoidLauncher={false}
     />
   );
 }

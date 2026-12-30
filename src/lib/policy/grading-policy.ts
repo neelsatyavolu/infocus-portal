@@ -16,7 +16,7 @@ export const gradingPolicySchema = z
         participation: z.number().min(0).max(100).default(35),
         portfolio: z.number().min(0).max(100).default(10)
       })
-      .default({}),
+      .prefault({}),
     participation: z
       .object({
         /** Points for a PA day (Monday). */
@@ -24,7 +24,7 @@ export const gradingPolicySchema = z
         /** Points for a class day (Tuesday, Thursday). */
         classPoints: z.number().int().min(0).max(100).default(20)
       })
-      .default({}),
+      .prefault({}),
     packages: z
       .object({
         /** Points a final cut is graded out of. */
@@ -37,14 +37,14 @@ export const gradingPolicySchema = z
             s1: z.number().int().min(0).max(8).default(2),
             s2: z.number().int().min(0).max(8).default(3)
           })
-          .default({}),
+          .prefault({}),
         /** Percent of a final cut a second revision can earn at most. */
         revisionCapPercent: z.number().int().min(1).max(100).default(75),
         /** Exec approvals a package needs at the exec stage, and when marked controversial. */
         execSignoffs: z.number().int().min(1).max(10).default(2),
         controversialSignoffs: z.number().int().min(1).max(10).default(3)
       })
-      .default({}),
+      .prefault({}),
     late: z
       .object({
         /** Producer approvals an extension request needs. */
@@ -55,7 +55,7 @@ export const gradingPolicySchema = z
         severePenaltyPercent: z.number().min(0).max(100).default(30),
         severeAfterDays: z.number().int().min(1).max(60).default(14)
       })
-      .default({}),
+      .prefault({}),
     livestream: z
       .object({
         /** Hours of livestream work a semester for full credit. */
@@ -65,7 +65,7 @@ export const gradingPolicySchema = z
         /** Default number of people a livestream can take. */
         capacity: z.number().int().min(1).max(50).default(4)
       })
-      .default({}),
+      .prefault({}),
     /** Points the final portfolio is graded out of. */
     portfolioPoints: z.number().int().min(1).max(1000).default(100)
   })

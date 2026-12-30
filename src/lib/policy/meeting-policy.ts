@@ -17,7 +17,7 @@ export const meetingPolicySchema = z
     /** How long each meeting is planned to last, in minutes. */
     durationMinutes: z.number().int().min(15).max(240).default(60)
   })
-  .default({});
+  .prefault({});
 
 export type MeetingPolicy = z.infer<typeof meetingPolicySchema>;
 

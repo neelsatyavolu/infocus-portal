@@ -252,7 +252,7 @@ function RecordingsCard({ state, selected, busy, onChange }: {
     <Panel
       title="Recordings"
       titleAs="h2"
-      className="h-auto"
+      className="h-auto @min-[55rem]:h-full"
       description="From the Shows folder on Drive, newest first. This show's recordings are ticked already."
       bodyClassName="space-y-3"
     >
@@ -399,14 +399,14 @@ export function EditingShowView({ showDate, state, busyAction, send, onReview }:
   const selected = picked?.date === showDate ? picked.sources : defaultSourceSelection(state.recordings, showDate);
   const picking = canStart && !byHand;
   return (
-    <div className={cn("grid min-w-0 items-start gap-4", picking && "@min-[55rem]:grid-cols-[minmax(0,1fr)_23rem]")}>
+    <div className={cn("grid min-w-0 gap-4", picking && "@min-[55rem]:grid-cols-[minmax(0,1fr)_23rem]")}>
       {picking ? (
         <RecordingsCard state={state} selected={selected} busy={busy} onChange={(sources) => setPicked({ date: showDate, sources })} />
       ) : null}
       <Panel
         title="This show's edit"
         titleAs="h2"
-        className={cn("h-auto break-words", picking && "@min-[55rem]:sticky @min-[55rem]:top-[calc(var(--app-header-h,0px)+2rem)]")}
+        className={cn("break-words", !picking && "h-auto")}
         status={<StatusTag tone={summary.tone} wrap>{summary.label}</StatusTag>}
         bodyClassName="space-y-4"
       >

@@ -115,7 +115,7 @@ export function UploadProgressToast({ items }: UploadProgressToastProps) {
   const toast = (
     <section
       aria-label="Uploads"
-      className="card-enter fixed inset-x-4 bottom-[calc(var(--phone-tabbar-h,0px)+max(1.25rem,env(safe-area-inset-bottom))+3.5rem)] z-50 rounded-xl bg-popover p-4 shadow-float sm:left-auto sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:w-[360px]"
+      className="card-enter fixed inset-x-4 bottom-[calc(var(--phone-tabbar-h,0px)+max(1.25rem,env(safe-area-inset-bottom)))] z-50 rounded-xl bg-popover p-4 shadow-float sm:left-auto sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:w-[360px]"
     >
       <div className="mb-4 min-w-0">
           <p className="text-[15px] font-semibold text-foreground">Uploads in progress</p>

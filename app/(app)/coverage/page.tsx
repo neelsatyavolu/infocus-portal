@@ -22,7 +22,7 @@ const updatedFormat = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_
 /** Map for every producer; Political lean only for executive producers, the adviser and super admin. */
 function CoverageLayout({ active, children }: { active: "map" | "lean" | null; children: ReactNode }) {
   return (
-    <div className={active ? "route-enter grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]" : "route-enter"}>
+    <div className={active ? "route-enter grid min-w-0 grid-cols-1 gap-6" : "route-enter"}>
       {active && (
         <HubTabs tabs={[
           { href: "/coverage", label: "Map", active: active === "map" },

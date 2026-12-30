@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Eye, MessageSquare } from "lucide-react";
 import { isTypingTarget } from "@/components/kit/hotkeys";
@@ -115,9 +115,6 @@ function buildVersionActivity(
  */
 export function ReviewShell({ data, guestToken, isGuest = false, allowComment = true, isInitialCut = false }: ReviewShellProps) {
   const router = useRouter();
-  // The app shell drops its floating Assistant button on bare reviews; guest links have no shell.
-  const isBareReview = useSearchParams().get("bare") === "1";
-  const hasAssistantLauncher = !guestToken && !isBareReview;
   const signedIn = !guestToken;
   const touch = useMediaQuery("(pointer: coarse)", false);
 
@@ -454,7 +451,6 @@ export function ReviewShell({ data, guestToken, isGuest = false, allowComment = 
       sending={generalTab ? submittingGeneral : submittingComment}
       primary={!headerHasPrimary && !gradesInPanel}
       touch={touch}
-      avoidLauncher={hasAssistantLauncher}
     />
   ) : (
     <ComposerClosed isGuest={isGuest} />
@@ -521,7 +517,6 @@ export function ReviewShell({ data, guestToken, isGuest = false, allowComment = 
               version={currentVersion}
               title={title}
               isImageReview={isImageReview}
-              avoidLauncher={hasAssistantLauncher}
               playback={playback}
               timelineDuration={timelineDuration}
               timeline={timeline}

@@ -5,7 +5,7 @@ import { RosterSkeleton } from "./roster-list";
 /** Shaped like the roster: cycles, header, the toolbar (chips; mode, cycle, refresh), then the table rows. */
 export default function PackageProgressLoading() {
   return (
-    <LoadingRegion label="Loading the roster" className="grid w-full grid-cols-1 gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]">
+    <LoadingRegion label="Loading the roster" className="grid w-full grid-cols-1 gap-6">
       <div aria-hidden className="mt-2 hidden space-y-1 xl:block">
         {[0, 1, 2].map((cycle) => (
           <div key={cycle} className="space-y-2 px-3 py-2.5">

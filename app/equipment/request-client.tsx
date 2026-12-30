@@ -135,7 +135,6 @@ export default function EquipmentRequestClient() {
 
       {/* Phones: the result shows beside Submit, so it is never below the fold. */}
       <StickyActionBar
-        reserveLauncher={false}
         className={`lg:hidden ${ABOVE_PHONE_TABBAR}`}
         status={status ? <StatusLine status={status} /> : `${selectedBarcodes.length} selected`}
       >

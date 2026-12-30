@@ -60,8 +60,7 @@ const PIN_ACTIONS_HEAD = "lg:right-0 lg:z-30";
 const PIN_EDGE = "lg:max-[1439px]:border-l lg:max-[1439px]:border-border";
 
 /**
- * Column budget: 1,180px, which fits the work panel at 1440 with the full sidebar (and at 1280
- * once the shell collapses this route to the rail). The Final Cut columns sit right after the
+ * Column budget: 1,156px, which fits beside the sidebar at 1440. The Final Cut columns sit right after the
  * reporter and Status / Actions are pinned right, so on a narrower window only the check-ins and
  * participation (mostly automatic) scroll sideways.
  */
@@ -76,7 +75,7 @@ function cycleGroups(locked: boolean, grading: GradingPolicy): HeaderGroup[] {
           label: "Score",
           sub: `/${finalCutMax}`,
           title: `Final Cut score out of ${finalCutMax} and its percentage after any late penalty`,
-          width: 144
+          width: 128
         },
         {
           label: "Turned in",
@@ -112,7 +111,7 @@ function cycleGroups(locked: boolean, grading: GradingPolicy): HeaderGroup[] {
       label: "Publishing",
       className: cn(PIN_ACTIONS_HEAD, PIN_EDGE),
       columns: [
-        { label: "Status", width: 112, className: cn(PIN_STATUS_HEAD, PIN_EDGE) },
+        { label: "Status", width: 104, className: cn(PIN_STATUS_HEAD, PIN_EDGE) },
         { label: "Actions", title: "Feedback, publish and publish history", width: ACTIONS_WIDTH, className: PIN_ACTIONS_HEAD }
       ]
     }

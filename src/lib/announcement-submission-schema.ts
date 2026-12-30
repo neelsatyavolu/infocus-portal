@@ -25,7 +25,7 @@ export const announcementSubmitSchema = z
     startDate: z.string().regex(DATE_KEY_PATTERN, "Start date is required."),
     endDate: z.string().regex(DATE_KEY_PATTERN, "End date is required."),
     policyAgreed: z.literal(true, {
-      errorMap: () => ({ message: "You must agree to the InFocus announcement policy." })
+      error: "You must agree to the InFocus announcement policy."
     }),
     mediaLink: z
       .string()

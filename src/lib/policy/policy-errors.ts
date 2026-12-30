@@ -49,22 +49,23 @@ function plural(count: number, word: string) {
 export function issueMessage(issue: ZodIssue): string {
   switch (issue.code) {
     case "invalid_type":
-      if (issue.expected === "integer") return "Use a whole number.";
+      if (issue.expected === "int") return "Use a whole number.";
       if (issue.expected === "number") return "Enter a number.";
-      if (issue.received === "undefined" || issue.received === "null") return "Fill this in.";
+      // Zod says what it received only in the message.
+      if (/received (undefined|null)$/.test(issue.message)) return "Fill this in.";
       return "This value isn't valid.";
     case "too_small":
-      if (issue.type === "array") return `Add at least ${plural(Number(issue.minimum), "item")}.`;
-      if (issue.type === "string") return "Fill this in.";
+      if (issue.origin === "array") return `Add at least ${plural(Number(issue.minimum), "item")}.`;
+      if (issue.origin === "string") return "Fill this in.";
       return issue.inclusive ? `Must be ${issue.minimum} or more.` : `Must be more than ${issue.minimum}.`;
     case "too_big":
-      if (issue.type === "array") return `Keep it to ${plural(Number(issue.maximum), "item")} or fewer.`;
-      if (issue.type === "string") return `Keep it to ${issue.maximum} characters or fewer.`;
+      if (issue.origin === "array") return `Keep it to ${plural(Number(issue.maximum), "item")} or fewer.`;
+      if (issue.origin === "string") return `Keep it to ${issue.maximum} characters or fewer.`;
       return issue.inclusive ? `Must be ${issue.maximum} or less.` : `Must be less than ${issue.maximum}.`;
-    case "invalid_string":
+    case "invalid_format":
       return "Use the format shown (dates as YYYY-MM-DD, times as HH:MM).";
     case "not_multiple_of":
-      return `Must be a multiple of ${issue.multipleOf}.`;
+      return `Must be a multiple of ${issue.divisor}.`;
     default:
       return issue.message;
   }

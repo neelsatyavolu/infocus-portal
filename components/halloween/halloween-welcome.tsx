@@ -12,7 +12,7 @@ const WELCOMED_KEY = "infocus-halloween-welcomed";
 const WHAT_HAPPENS = [
   ["Visitors wander in.", "Pumpkins, candy, bats, a black cat, a witch and worse. Click them: smash pumpkins, catch candy."],
   ["Something will jump out.", "Every minute or so you'll get a BOO, and now and then the page itself does strange things for a few seconds."],
-  ["You'll hear it.", "Spooky music and sounds start after your first click. The music has a mute button next to ✱."],
+  ["You'll hear it.", "Spooky music and sounds start after your first click. The mute button is in the bottom-right corner."],
   ["Work still works.", "Everything stays clickable, and it all stays quiet during videos, teleprompter run mode, dialogs and typing."]
 ] as const;
 

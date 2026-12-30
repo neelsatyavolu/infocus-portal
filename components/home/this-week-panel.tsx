@@ -7,11 +7,10 @@ import type { StudentDashboardSnapshot } from "@/src/server/dashboard-data";
  * This week's participation: the points and the week, then one row per scored class day in the
  * same row style as Grade, and the scoring rule as a footnote on the bottom edge. The header is
  * one title row, like every Home panel, so the first lines of cards side by side line up.
- * `snapshot` is null when it couldn't be loaded.
+ * `snapshot` is null when it couldn't be loaded. Home leaves the card out until a day is scored.
  */
 export function ThisWeekPanel({ snapshot, className }: { snapshot: StudentDashboardSnapshot | null; className?: string }) {
   const week = snapshot?.thisWeek ?? null;
-  const scored = week !== null && week.possible > 0;
 
   return (
     <Panel
@@ -24,7 +23,7 @@ export function ThisWeekPanel({ snapshot, className }: { snapshot: StudentDashbo
     >
       {!snapshot ? (
         <InlineError>Couldn&apos;t load this week. Reload the page to try again.</InlineError>
-      ) : scored ? (
+      ) : week ? (
         <>
           <p className="flex min-w-0 items-baseline gap-3">
             <span className="shrink-0 text-[26px] font-semibold leading-none tracking-[-0.02em] text-foreground">
@@ -42,9 +41,7 @@ export function ThisWeekPanel({ snapshot, className }: { snapshot: StudentDashbo
           />
           <p className="mt-auto text-[13px] text-muted-foreground">Mon 10 · Tue/Thu 20 points</p>
         </>
-      ) : (
-        <p className="text-sm text-muted-foreground">No class days scored yet this week.</p>
-      )}
+      ) : null}
     </Panel>
   );
 }

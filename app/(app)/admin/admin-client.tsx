@@ -140,14 +140,14 @@ export default function AdminClient({ initialData }: { initialData: AdminInitial
 
   return (
     <Shell>
-      <div className="grid items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6">
         <ViewTabs
           items={tabs}
           value={view}
           onChange={navigation.selectView}
           ariaLabel="Admin views"
           idPrefix={TABS_ID}
-          size="rail"
+          size="section"
         />
 
         <div className="@container min-w-0 space-y-8">

@@ -1,6 +1,6 @@
 # Coverage Map
 
-Route: `/coverage` (More → Producing → **Coverage**). Associate producers, executive producers, the adviser and super admin can open it. Reporters can't; they see the gaps through the Ideas page instead (`ideas.md`).
+Route: `/coverage` (sidebar → Producing → **Coverage**). Associate producers, executive producers, the adviser and super admin can open it. Reporters can't; they see the gaps through the Ideas page instead (`ideas.md`).
 
 The Coverage Map answers "what are we missing?". It files every InFocus story under 78 groups Paly and its community actually have (each varsity team, Paly Theatre, Robotics, the district budget, Caltrain crossings, heritage months, and so on) and shows which haven't had a story in months, and which of those have something happening now.
 

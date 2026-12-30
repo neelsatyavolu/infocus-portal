@@ -10,7 +10,7 @@ import { PackageStageNav } from "@/components/package-cycle/package-stage-nav";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AccountMenu } from "@/components/shell/account-menu";
-import { SidebarNavLink } from "@/components/shell/sidebar-nav-link";
+import { AppSidebar } from "@/components/shell/app-sidebar";
 import { AppTopBar } from "@/components/shell/app-top-bar";
 import { PhoneTabBar } from "@/components/shell/phone-tab-bar";
 import { readProjectAssetView } from "@/components/shell/project-nav";
@@ -102,8 +102,8 @@ type AppShellProps = {
 };
 
 /**
- * Main navigation stays above the workspace. A section adds its own narrow column to the
- * standard 80rem content width. Only the project folder tree needs a wider sidebar.
+ * The sidebar holds every page from 1024px; below that, a top bar and the phone tab bar. A section's
+ * own pages sit in tabs above its content. Only the project folder tree is a second column.
  */
 export function AppShell({
   children,
@@ -159,8 +159,7 @@ export function AppShell({
 
   const audience = assistantAudienceFor(platformRole);
   const viewedName = currentUser.name ?? currentUser.email ?? "another user";
-  // The ✱ button floats over the bottom of the page; without it the page needs no extra room.
-  const hasFloatingButton = chrome && !sampleOnly;
+  const hasAssistant = chrome && !sampleOnly;
   const openViewAs = () => {
     setViewAsMounted(true);
     setViewAsOpen(true);
@@ -197,20 +196,17 @@ export function AppShell({
     <ProjectAssetsPanel {...projectPanelProps} />
   ) : null;
 
-  const sectionNav = nav.shortcuts.length ? (
-    <div className={cn(
-      "min-w-0 xl:space-y-4 xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-6rem)] xl:overflow-y-auto",
-      "xl:[&>nav]:static xl:[&>nav]:max-h-none",
-      !sectionTabs && "max-xl:hidden"
-    )}>
-      {sectionTabs}
-      <nav aria-label="Related pages" className="hidden border-t border-border pt-4 xl:block">
-        {nav.shortcuts.map((item) => (
-          <SidebarNavLink key={item.id} item={item} active={false} signal={nav.signals[item.id]} />
-        ))}
-      </nav>
-    </div>
-  ) : sectionTabs;
+  const accountMenu = (variant: "bar" | "sidebar") => (
+    <AccountMenu
+      variant={variant}
+      currentUser={currentUser}
+      viewingAs={viewingAs}
+      canViewAs={canViewAs}
+      showPasswords={isProducer || hasSharedPasswords}
+      pathname={pathname}
+      onViewAs={openViewAs}
+    />
+  );
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -219,12 +215,12 @@ export function AppShell({
           // `relative` makes this the containing block for absolutely positioned elements (sr-only
           // labels and the like) that would otherwise escape the inner scroller to the page and make
           // the page scroll too: a second scrollbar beside the main one.
-          route.hideChrome ? "relative h-dvh overflow-hidden" : "min-h-screen lg:relative lg:h-screen lg:overflow-hidden",
-          // Fixed bottom elements (page docks, the ✱ button, the upload toast) sit above the phone
-          // tab bar; sticky panes sit below the top bar.
+          route.hideChrome ? "relative h-dvh overflow-hidden" : "min-h-screen lg:relative lg:flex lg:h-screen lg:overflow-hidden",
+          // Fixed bottom elements (page docks, the upload toast) sit above the phone
+          // tab bar; sticky panes sit below the top bar (none from lg).
           phoneTabs.length > 0 ? "[--phone-tabbar-h:3.75rem] lg:[--phone-tabbar-h:0px]" : "",
           chrome
-            ? "[--app-header-h:calc(3.5rem+env(safe-area-inset-top,0px))] lg:[--app-header-h:calc(4rem+env(safe-area-inset-top,0px))]"
+            ? "[--app-header-h:calc(3.5rem+env(safe-area-inset-top,0px))] lg:[--app-header-h:0px]"
             : "[--app-header-h:0px]"
         )}
       >
@@ -234,16 +230,23 @@ export function AppShell({
         >
           Skip to content
         </a>
+        {chrome ? (
+          <AppSidebar
+            navigation={{ ...navigation, tabs: nav.mainTabs }}
+            onSearch={sampleOnly ? undefined : () => setPaletteOpen(true)}
+            account={accountMenu("sidebar")}
+          />
+        ) : null}
         <div
           className={cn(
-            route.hideChrome ? "h-full min-h-0 min-w-0" : "min-h-screen min-w-0 lg:h-screen lg:overflow-y-auto lg:overscroll-y-none lg:scroll-pt-16",
+            route.hideChrome ? "h-full min-h-0 min-w-0" : "min-h-screen min-w-0 lg:h-screen lg:flex-1 lg:overflow-y-auto lg:overscroll-y-none",
             route.isBareReview && "max-xl:overflow-y-auto"
           )}
         >
           <div className={cn("flex min-w-0 flex-col", route.hideChrome ? "h-full min-h-0" : "min-h-screen")}>
             {chrome ? (
               <AppTopBar
-                navigation={{ ...navigation, tabs: nav.mainTabs, overflowTabs: nav.overflowTabs }}
+                hasTabs={nav.mainTabs.length > 0}
                 crumbs={crumbs}
                 onLinkClick={onLinkClick}
                 pending={pending}
@@ -254,16 +257,7 @@ export function AppShell({
                 notice={
                   christmas && seasonalDecor ? <ChristmasCountdown /> : thanksgiving && seasonalDecor ? <ContestCountdown /> : undefined
                 }
-                account={
-                  <AccountMenu
-                    currentUser={currentUser}
-                    viewingAs={viewingAs}
-                    canViewAs={canViewAs}
-                    showPasswords={isProducer || hasSharedPasswords}
-                    pathname={pathname}
-                    onViewAs={openViewAs}
-                  />
-                }
+                account={accountMenu("bar")}
               />
             ) : route.isBareReview && (!embedded || viewingAs) ? (
               // The iPhone app brings its own back button, so it gets only the viewing-as notice.
@@ -288,9 +282,7 @@ export function AppShell({
                   : cn(
                       "px-4 md:px-6 lg:pb-6",
                       christmas && seasonalGoodies ? "pt-8" : "pt-4 md:pt-6",
-                      hasFloatingButton
-                        ? "pb-[calc(6rem+var(--phone-tabbar-h,0px))]"
-                        : "pb-[calc(1.5rem+var(--phone-tabbar-h,0px))]"
+                      "pb-[calc(1.5rem+var(--phone-tabbar-h,0px))]"
                     )
               )}
             >
@@ -301,16 +293,14 @@ export function AppShell({
                   {chrome && viewingAs ? (
                     <ViewAsNotice name={viewedName} canSwitch={canViewAs} onSwitch={openViewAs} className="mb-5" />
                   ) : null}
-                  {sectionNav ? (
+                  {sectionTabs ? (
                     <div
                       className={cn(
                         "grid min-w-0 grid-cols-1 items-start gap-5",
-                        route.isProjectAssetsRoute
-                          ? "lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8"
-                          : "xl:grid-cols-[13.5rem_minmax(0,1fr)] xl:gap-6"
+                        route.isProjectAssetsRoute && "lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8"
                       )}
                     >
-                      {sectionNav}
+                      {sectionTabs}
                       <div className="min-w-0">
                         {route.isProjectAssetsRoute && projectPanelProps ? <PhoneFolderChips {...projectPanelProps} /> : null}
                         {children}
@@ -327,7 +317,7 @@ export function AppShell({
         {phoneTabs.length > 0 ? (
           <PhoneTabBar navigation={{ ...navigation, tabs: phoneTabs }} />
         ) : null}
-        {hasFloatingButton ? (
+        {hasAssistant ? (
           <>
             <AssistantChat canMutate={platformRole === "SUPER_ADMIN" || platformRole === "ADVISER"} audience={audience} />
             <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} audience={audience} />

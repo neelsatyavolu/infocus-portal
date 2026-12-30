@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AlertTriangle, BookOpen, Check, Clock, Hourglass, Lock, type LucideIcon } from "lucide-react";
 import { CountBadge, StatusDot } from "@/components/kit/status-tag";
 import { LensRing } from "@/components/kit/lens-ring";
-import { RevealValue, useGlide } from "@/components/kit/motion";
+import { RevealValue } from "@/components/kit/motion";
 import { toneTextClass, type StatusTone } from "@/components/kit/tone";
 import { buttonVariants } from "@/components/ui/button";
 import type { CycleCard } from "@/src/lib/sidebar-nav";
@@ -59,13 +59,13 @@ function UtilityRowLink({ href, label, icon: Icon, active, count }: Utility) {
       aria-current={active ? "page" : undefined}
       className={cn(
         buttonVariants({ variant: "ghost", size: "sm" }),
-        "h-11 px-2 sm:px-3 xl:h-auto xl:min-h-10 xl:w-full xl:justify-start xl:gap-1.5 xl:px-1.5",
+        "h-11 px-2 sm:px-3",
         active ? cn(ACTIVE, "text-foreground") : "text-muted-foreground"
       )}
     >
       <Icon aria-hidden className="h-4 w-4" />
       {label}
-      {count ? <CountBadge count={count} tone="neutral" srLabel={`${count} awaiting`} className="xl:ml-auto" /> : null}
+      {count ? <CountBadge count={count} tone="neutral" srLabel={`${count} awaiting`} /> : null}
     </Link>
   );
 }
@@ -97,7 +97,6 @@ export function PackageStageNav({
 }) {
   const activeSlug = STAGES.find((stage) => pathname.startsWith(`/${stage.slug}`))?.slug ?? null;
   const changed = useStageChanges(statuses, activeSlug, viewer);
-  const strip = useGlide<HTMLOListElement>();
   const utilities: Utility[] = [
     { href: "/information", label: "Cycle guide", icon: BookOpen, active: pathname.startsWith("/information") },
     ...(showExtensionRequests
@@ -116,22 +115,22 @@ export function PackageStageNav({
   useWarmPages([...openStages.map(({ slug }) => `/${slug}`), ...utilities.map(({ href }) => href)], pathname);
 
   return (
-    <nav aria-label="Package stages" className="min-w-0 xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)] xl:flex xl:max-h-[calc(100dvh-var(--app-header-h,0px)-6rem)] xl:flex-col xl:overflow-y-auto">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 xl:contents">
-        <div className="flex flex-wrap items-center gap-x-3 xl:mb-4">
+    <nav aria-label="Package stages" className="min-w-0">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-3">
           <span className="text-xl font-semibold">My package</span>
-          {/* The cycle arrives after the page: unfold the switch so the stages glide down. */}
-          <div className="max-w-full xl:w-full">
-            <RevealValue value={cycle?.cycleChoices} className="max-xl:py-1 xl:pt-3">
+          {/* The cycle arrives after the page: unfold the switch so the stages move down smoothly. */}
+          <div className="max-w-full">
+            <RevealValue value={cycle?.cycleChoices} className="py-1">
               {(choices) => <CycleSwitch choices={choices} current={cycle?.cycleNumber ?? null} />}
             </RevealValue>
           </div>
         </div>
-        <div className="flex flex-wrap gap-1 xl:order-last xl:mt-3 xl:flex-col xl:items-start">
+        <div className="flex flex-wrap gap-1">
           {utilities.map((utility) => <UtilityRowLink key={utility.href} {...utility} />)}
         </div>
       </div>
-      <ol ref={strip} className="glide grid min-w-0 shrink-0 grid-cols-2 gap-1 rounded-xl bg-card p-1.5 sm:grid-cols-4 xl:grid-cols-1">
+      <ol className="settle grid min-w-0 grid-cols-2 gap-1 rounded-xl bg-card p-1.5 sm:grid-cols-4">
         {STAGES.map((stage, index) => {
           const locked = stage.slug !== "brainstorming" && !unlocked?.[stage.slug];
           const active = stage.slug === activeSlug;

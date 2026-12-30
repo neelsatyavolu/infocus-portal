@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { KeyRound, LogOut, UserCog } from "lucide-react";
+import { ChevronsUpDown, KeyRound, LogOut, UserCog } from "lucide-react";
 import { Avatar } from "@/components/kit/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/src/lib/utils";
@@ -32,11 +32,12 @@ function MenuLink({ href, icon, children, current }: { href: string; icon: React
 }
 
 /**
- * The account button at the right end of the top bar: the person's avatar, opening a menu with
- * who is signed in, View as (staff who may), Passwords and Sign out. Settings stays in More. While viewing as someone, the avatar has an amber ring (the column's notice
+ * The account button (right end of the phone top bar, foot of the sidebar): the person's avatar, opening a menu with
+ * who is signed in, View as (staff who may), Passwords and Sign out. Settings is in the sidebar and More. While viewing as someone, the avatar has an amber ring (the column's notice
  * says who, with Switch user and Stop viewing) and the View as item reads "Switch or stop".
  */
 export function AccountMenu({
+  variant = "bar",
   currentUser,
   viewingAs,
   canViewAs,
@@ -44,6 +45,8 @@ export function AccountMenu({
   pathname,
   onViewAs
 }: {
+  /** `sidebar`: a full row with the name, opening upward (just the avatar in the icon rail). */
+  variant?: "bar" | "sidebar";
   currentUser: { name: string | null; email: string | null; imageUrl: string | null };
   viewingAs: boolean;
   canViewAs: boolean;
@@ -53,6 +56,7 @@ export function AccountMenu({
 }) {
   const [open, setOpen] = useState(false);
   const content = useRef<HTMLDivElement>(null);
+  const sidebar = variant === "sidebar";
   const name = currentUser.name ?? "InFocus User";
 
   function items() {
@@ -85,7 +89,10 @@ export function AccountMenu({
           type="button"
           aria-label={`Account: ${name}${viewingAs ? " (viewing as)" : ""}`}
           aria-haspopup="menu"
-          className="grid h-control w-control shrink-0 place-items-center rounded-md transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn(
+            "shrink-0 rounded-md transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            sidebar ? "flex h-12 w-full items-center gap-2.5 max-xl:justify-center xl:px-1.5" : "grid h-control w-control place-items-center"
+          )}
         >
           <Avatar
             name={currentUser.name}
@@ -94,15 +101,22 @@ export function AccountMenu({
             initials={accountInitials(currentUser.name, currentUser.email)}
             size={32}
             title=""
-            className={cn(viewingAs && "ring-2 ring-warning ring-offset-2 ring-offset-background")}
+            className={cn(viewingAs && cn("ring-2 ring-warning ring-offset-2", sidebar ? "ring-offset-card" : "ring-offset-background"))}
           />
+          {sidebar ? (
+            <>
+              <span className="min-w-0 flex-1 truncate text-left text-sm font-medium max-xl:hidden">{name}</span>
+              <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground max-xl:hidden" aria-hidden />
+            </>
+          ) : null}
         </button>
       </PopoverTrigger>
       <PopoverContent
         ref={content}
         role="menu"
         aria-label="Account"
-        align="end"
+        align={sidebar ? "start" : "end"}
+        side={sidebar ? "top" : "bottom"}
         onKeyDown={onKeyDown}
         onOpenAutoFocus={(event) => {
           event.preventDefault();

@@ -86,8 +86,8 @@ function SaveShortcutHint() {
  * line (who can edit), the script filling the card edge to
  * edge (it grows with its text, so the page is the only scroller), and for editors a save bar that
  * stays at the bottom of the screen while the script is in view. A failed save shows in that bar,
- * beside Save. Until the rail takes the right side (xl) the bar leaves room for the ✱ button; on
- * phones it also sits above the tab bar and shortens its labels.
+ * beside Save. On
+ * phones it sits above the tab bar and shortens its labels.
  */
 export function PaEditorPanel({
   dateLabel,
@@ -159,7 +159,7 @@ export function PaEditorPanel({
       />
 
       {canEdit ? (
-        <div className="sticky bottom-[calc(var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-t border-border bg-card rounded-b-xl py-3 pl-4 pr-16 md:pl-6 lg:bottom-0 xl:pr-6">
+        <div className="sticky bottom-[calc(var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-t border-border bg-card rounded-b-xl px-4 py-3 md:px-6 lg:bottom-0">
           {failed ? (
             <InlineError className="min-w-0 flex-[1_1_14rem]">{failed.message}</InlineError>
           ) : (

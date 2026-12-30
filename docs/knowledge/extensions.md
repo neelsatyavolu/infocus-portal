@@ -76,7 +76,7 @@ A producer who denies a request or grant must write a reason (⌘↵ / Ctrl+Ente
 
 ## Finding your way around the page
 
-- **Status filters** show counts. Producers see them on the left on wide screens. Students and anyone on a smaller screen see them above the list. **Needs you** (only when something waits
+- **Status filters** show counts. They sit above the list. **Needs you** (only when something waits
   on you; the same number as the count on the Extension Requests link), **Pending**, **Approved**,
   **Denied** and **All**. The chips show once there is at least one request. The page opens on
   Needs you when anything waits on you, otherwise on the chip you picked last time (if it still
@@ -102,8 +102,8 @@ A producer who denies a request or grant must write a reason (⌘↵ / Ctrl+Ente
 
 Late penalties still apply after each student's own extended deadline (20%, then 30% after 14 more days).
 
-Producers reach this page from **Extension Requests** under **More → Producing**. Students
-reach it from **More → Extension Requests** or **My package → Extension requests**.
+Producers reach this page from **Extension Requests** in the sidebar, under **Producing**. Students
+reach it from **Extension Requests** in the sidebar or **My package → Extension requests**.
 They see only their own groups’ requests. Each link
 shows a count of pending requests waiting on you: members who have not agreed yet, and producers
 who can decide (after full group agreement, or right away on an exec grant) and have not voted.

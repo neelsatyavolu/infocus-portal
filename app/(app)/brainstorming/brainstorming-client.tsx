@@ -200,8 +200,7 @@ export default function BrainstormingClient({ initial }: { initial?: InitialBrai
   ) : null;
 
   return (
-    // lg:pb-18 keeps the last card clear of the ✱ launcher, as on the other stage pages.
-    <div className="route-enter space-y-6 lg:pb-18">
+    <div className="route-enter space-y-6">
       {/*
         The StudentStageHeader of the other stage pages, as one PageHeader in every state,
         so the picker is never remounted (it keeps focus through a cycle switch). While this

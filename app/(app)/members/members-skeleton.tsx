@@ -33,17 +33,17 @@ function RosterSkeleton() {
 /** Roster on the left, the selected person's note on the right (roster only on phones). */
 export function MembersBodySkeleton() {
   return (
-    <div aria-hidden className="grid min-w-0 items-start gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
+    <div aria-hidden className="grid min-w-0 gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <RosterSkeleton />
-      <div className="space-y-5 rounded-xl bg-card p-6 max-lg:hidden">
+      <div className="flex flex-col gap-5 rounded-xl bg-card p-6 max-lg:hidden">
         <div className="space-y-2">
           <Skeleton className="h-5 w-48" />
           <Skeleton className="h-3 w-40" />
         </div>
-        <div className="grid grid-cols-[2fr_1fr] gap-6">
-          <div className="space-y-3">
+        <div className="grid grow grid-cols-[2fr_1fr] gap-6">
+          <div className="flex flex-col gap-3">
             <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-40 w-full rounded-md" />
+            <Skeleton className="min-h-40 w-full grow rounded-md" />
           </div>
           <div className="space-y-4">
             <Skeleton className="h-3 w-16" />

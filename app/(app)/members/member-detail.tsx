@@ -84,7 +84,7 @@ export function MemberDetail({
   const empty = otherCycles.filter((cycle) => !noteFor(cycle.cycleNumber).trim());
 
   return (
-    <section aria-labelledby="member-detail-name" className="@container min-w-0 space-y-5 rounded-xl bg-card p-4 md:p-6">
+    <section aria-labelledby="member-detail-name" className="@container flex min-w-0 grow flex-col gap-5 rounded-xl bg-card p-4 md:p-6">
       <header className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="member-detail-name" className="break-words display-sm">
@@ -100,8 +100,8 @@ export function MemberDetail({
         </div>
       </header>
 
-      <div className="grid min-w-0 gap-6 @3xl:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="min-w-0 space-y-2">
+      <div className="flex min-w-0 grow flex-col gap-6 @2xl:grid @2xl:grid-cols-[minmax(0,1fr)_14rem] @3xl:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="flex min-w-0 grow flex-col gap-2">
           <NoteEditor
             key={`${member.id}:${activeTab}`}
             noteKey={memberNoteKey(member.id, activeTab)}

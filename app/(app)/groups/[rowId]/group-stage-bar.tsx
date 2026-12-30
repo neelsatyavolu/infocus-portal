@@ -3,7 +3,6 @@ import { AlertTriangle, Check, Circle, CircleDot, Clock, Lock, type LucideIcon }
 import { LensRing } from "@/components/kit/lens-ring";
 import { StatusDot } from "@/components/kit/status-tag";
 import { toneTextClass, type StatusTone } from "@/components/kit/tone";
-import { usePageGlide } from "@/components/package-stages/use-page-glide";
 import { stageStatusTone } from "@/components/package-stages/stage-status";
 import { CYCLE_STAGE_STATUS_LABELS, type CycleStageStatus } from "@/src/lib/package-stage-status";
 import { cn } from "@/src/lib/utils";
@@ -116,10 +115,9 @@ export function GroupStageBar({
   /** Stages that changed since this viewer last opened them. */
   changed: ReadonlySet<StageCellKey>;
 }) {
-  const strip = usePageGlide<HTMLOListElement>("group-stages");
   return (
-    <nav aria-label="Stages" className="min-w-0 xl:sticky xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:top-[calc(var(--app-header-h,0px)+2rem)] xl:max-h-[calc(100dvh-var(--app-header-h,0px)-6rem)] xl:overflow-y-auto">
-      <ol ref={strip} className="glide grid grid-cols-5 gap-1 rounded-xl bg-card p-1.5 xl:grid-cols-1">
+    <nav aria-label="Stages" className="min-w-0">
+      <ol className="settle grid grid-cols-5 gap-1 rounded-xl bg-card p-1.5">
         {cells.map((cell) => (
           <li key={cell.key} data-on={cell.active ? "" : undefined} className="min-w-0 rounded-md">
             <StageCellLink cell={cell} changed={changed.has(cell.key)} />
@@ -145,12 +143,11 @@ function StepMark({ step }: { step: ApprovalStep }) {
  * (the decision bar below names the status).
  */
 export function ApprovalPath({ steps }: { steps: ApprovalStep[] }) {
-  const strip = usePageGlide<HTMLOListElement>("approval-path");
   return (
     // Sized by its own width (container query): role names show from 40rem, dates from 54rem, so
     // the steps never squeeze into each other.
     <nav aria-label="Initial Cut approval stages" className="@container flex w-full min-w-0">
-      <ol ref={strip} className="glide flex h-control max-w-full items-stretch overflow-x-auto rounded-md bg-fill p-[3px] [--glide-bg:var(--raised)] [scrollbar-width:none] max-sm:w-full [&::-webkit-scrollbar]:hidden">
+      <ol className="settle flex h-control max-w-full items-stretch overflow-x-auto rounded-md bg-fill p-[3px] [--glide-bg:var(--raised)] [scrollbar-width:none] max-sm:w-full [&::-webkit-scrollbar]:hidden">
         {steps.map((step) => (
           <li key={step.key} data-on={step.active ? "" : undefined} className="flex shrink-0 rounded-[6px] max-sm:flex-1 max-sm:shrink">
             <Link

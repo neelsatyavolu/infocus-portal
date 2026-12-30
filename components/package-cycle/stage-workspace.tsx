@@ -524,8 +524,7 @@ export function StageWorkspace({
   ) : null;
 
   return (
-    // lg:pb-18 keeps the last card clear of the ✱ launcher and the upload progress card.
-    <div className="route-enter space-y-6 lg:pb-18">
+    <div className="route-enter space-y-6">
       <StudentStageHeader
         eyebrow={`${cycleLabel(row.cycleNumber)} · ${title}`}
         status={statusTag}

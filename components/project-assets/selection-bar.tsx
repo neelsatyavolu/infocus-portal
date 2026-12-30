@@ -28,7 +28,7 @@ function folderOptionElements({ folderOptions, commonFolder }: Pick<FolderPicker
 
 /**
  * "Move to…": a select from sm; on phones a folder button with the native select laid over
- * it (the phone's own picker opens), so the bar fits beside the ✱ launcher.
+ * it (the phone's own picker opens), so the bar fits.
  */
 function MoveToFolder({ folderOptions, commonFolder, moving, onMoveTo }: FolderPickerProps) {
   const onChange = (value: string) => {
@@ -89,8 +89,7 @@ const LIFT_TOASTS_CSS = `@media (max-width: 1023.98px) {
 /**
  * Bulk actions for the selected assets. From lg it takes the toolbar's place (same row, same
  * height, the select-all box in the same spot) and sticks under the top bar while the grid
- * scrolls. Below lg it is fixed above the phone tab bar, leaving a right gutter for the ✱
- * launcher. Below xl
+ * scrolls. Below lg it is fixed above the phone tab bar. Below xl
  * (where the shell's rail and Assets sidebar leave the page too narrow), "Upload new version"
  * and "Move into version" fold into a ⋯ menu. In List view the select-all box moves over the
  * rows' checkbox column, as the toolbar's does.
@@ -164,7 +163,7 @@ export function SelectionBar({
         // of both. With no tab bar (--phone-tabbar-h unset) the ×100 terms drop the lift and the
         // bar takes the safe area as bottom padding instead. m-0: the page's space-y margin
         // would otherwise lift the fixed bar off the tab bar.
-        "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(var(--phone-tabbar-h,0px)_+_min(env(safe-area-inset-bottom,0px),var(--phone-tabbar-h,0px)*100))] max-lg:z-30 max-lg:m-0 max-lg:animate-[from-bottom_420ms_var(--settle)] max-lg:bg-card max-lg:shadow-float max-lg:px-4 max-lg:py-3 max-lg:pb-[max(0.75rem,calc(env(safe-area-inset-bottom,0px)_-_var(--phone-tabbar-h,0px)*100))] max-lg:pr-[calc(max(1.25rem,env(safe-area-inset-right))+3.5rem)]",
+        "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(var(--phone-tabbar-h,0px)_+_min(env(safe-area-inset-bottom,0px),var(--phone-tabbar-h,0px)*100))] max-lg:z-30 max-lg:m-0 max-lg:animate-[from-bottom_420ms_var(--settle)] max-lg:bg-card max-lg:shadow-float max-lg:px-4 max-lg:py-3 max-lg:pb-[max(0.75rem,calc(env(safe-area-inset-bottom,0px)_-_var(--phone-tabbar-h,0px)*100))]",
         // From lg it stays in reach under the top bar. The 8px padding keeps scrolled cards off
         // its edges; the margins take it back out so it fills the toolbar's slot (the page
         // stacks with space-y-6: 1.5rem = 1rem margin + 0.5rem padding on each side).

@@ -39,6 +39,8 @@ export function StudentHome({
   const current = steps.find((step) => step.tone === "current") ?? null;
   const currentDue = current ? formatDueTagLabel(current.dueDate, now) : null;
   const stage = current ? shortStageLabel(current.key) : null;
+  // A week with nothing scored (a break, Monday morning) has no card, so Home has no near-empty box.
+  const showWeek = !snapshot || (snapshot.thisWeek?.possible ?? 0) > 0;
   return (
     <div className="space-y-8">
       <HomeHero
@@ -78,15 +80,14 @@ export function StudentHome({
             extension={snapshot ? snapshot.extension : null}
             className="md:col-span-2"
           />
-          <GradePanel snapshot={snapshot} />
-          {/* As tall as its content: an empty week must not stretch beside a long activity list. */}
-          <ThisWeekPanel snapshot={snapshot} className="h-auto self-start xl:col-start-3 xl:row-start-2" />
-          <ActivityPanel activity={activity} className="md:col-span-2 xl:col-start-1 xl:row-start-2" />
+          <GradePanel snapshot={snapshot} className={showWeek ? undefined : "md:col-span-2 xl:col-span-1"} />
+          {showWeek ? <ThisWeekPanel snapshot={snapshot} className="xl:col-start-3 xl:row-start-2" /> : null}
+          <ActivityPanel activity={activity} className={showWeek ? "md:col-span-2 xl:col-start-1 xl:row-start-2" : "md:col-span-2 xl:col-span-3"} />
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          <GradePanel snapshot={snapshot} />
-          <ThisWeekPanel snapshot={snapshot} className="h-auto self-start" />
+          <GradePanel snapshot={snapshot} className={showWeek ? undefined : "md:col-span-2"} />
+          {showWeek ? <ThisWeekPanel snapshot={snapshot} /> : null}
           <ActivityPanel activity={activity} className="md:col-span-2" />
         </div>
       )}

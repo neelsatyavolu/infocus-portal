@@ -1,6 +1,6 @@
 # Messages
 
-The green ✱ in the bottom-right opens a popup (full screen on phones). Switch from **Assistant** to **Messages** to chat with people in Portal; when you have new unread messages the popup opens on **Messages** by itself (unless an assistant reply or approval is still pending). Hidden on bare video review and the Class Board. Unread counts show on the ✱ and on the **Messages** tab.
+**Assistant** (✱), at the bottom of the sidebar (in the top bar on phones and tablets), opens a popup in the bottom-right corner (full screen on phones). Switch from **Assistant** to **Messages** to chat with people in Portal; when you have new unread messages the popup opens on **Messages** by itself (unless an assistant reply or approval is still pending). Hidden on bare video review and the Class Board. Unread counts show on the ✱ and on the **Messages** tab.
 
 ## Groups
 

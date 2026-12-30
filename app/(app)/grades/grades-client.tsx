@@ -224,13 +224,13 @@ export default function GradesClient({
   const description = showNew ? `New since your last visit: ${summary}` : copy.description;
 
   return (
-    <div className="route-enter grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+    <div className="route-enter grid min-w-0 grid-cols-1 gap-4">
       <ViewTabs
         idPrefix="grades"
         ariaLabel="Grade views"
         value={view}
         onChange={selectView}
-        size="rail"
+        size="section"
         items={[
           {
             value: "overview",

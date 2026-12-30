@@ -465,10 +465,11 @@ video {
 
 /* One highlight that travels between nav items, tabs and segments (useGlide). */
 /* Base layer: a strip that is `sticky` keeps its own position. */
-@layer base { .glide { position: relative; } }
-.glide { isolation: isolate; }
-.glide > * { position: relative; }
-.glide > [data-on]::before {
+@layer base { .glide, .settle { position: relative; } }
+.glide, .settle { isolation: isolate; }
+.glide > *, .settle > * { position: relative; }
+.glide > [data-on]::before,
+.settle > *::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -476,6 +477,9 @@ video {
   border-radius: inherit;
   background: var(--glide-bg, var(--selected));
 }
+/* Navigation: the old highlight fades out while the new one settles in where it is. */
+.settle > *::before { opacity: 0; scale: 0.96; transition: opacity 180ms ease-out, scale 280ms ease-out; }
+.settle > [data-on]::before { opacity: 1; scale: 1; }
 
 .card-enter,
 .route-enter { animation: rise-in var(--dur-spring) var(--spring) backwards; }

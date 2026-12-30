@@ -5,8 +5,7 @@ import { cn } from "@/src/lib/utils";
 /**
  * Save / submit actions that stay in reach on long pages.
  * - Phones and tablets: fixed to the bottom, above the phone tab bar (`--phone-tabbar-h`) and
- *   the safe area, leaving a 4.5rem right gutter so the 48px ✱ launcher never covers an action.
- *   A spacer of the same height keeps the end of the page reachable.
+ *   the safe area. A spacer of the same height keeps the end of the page reachable.
  * - From `inlineFrom` up: `mode="inline"` sits in the page flow; `mode="sticky"` sticks to the
  *   bottom of its scroll container.
  * The status slot (left) holds a SaveState or a short reason the primary is disabled.
@@ -17,7 +16,6 @@ export function StickyActionBar({
   visible = true,
   mode = "inline",
   inlineFrom = "lg",
-  reserveLauncher = true,
   className
 }: {
   status?: ReactNode;
@@ -27,7 +25,6 @@ export function StickyActionBar({
   visible?: boolean;
   mode?: "inline" | "sticky";
   inlineFrom?: "md" | "lg";
-  reserveLauncher?: boolean;
   className?: string;
 }) {
   if (!visible) return null;
@@ -38,7 +35,6 @@ export function StickyActionBar({
       <div
         className={cn(
           "fixed inset-x-0 bottom-[var(--phone-tabbar-h,0px)] z-30 border-t border-border bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
-          reserveLauncher && "pr-[calc(max(1.25rem,env(safe-area-inset-right))+3.5rem)]",
           md
             ? "md:static md:z-auto md:border-t-0 md:bg-transparent md:p-0"
             : "lg:static lg:z-auto lg:border-t-0 lg:bg-transparent lg:p-0",
@@ -46,7 +42,6 @@ export function StickyActionBar({
             (md
               ? "md:sticky md:bottom-4 md:rounded-xl md:bg-popover md:px-4 md:py-3 md:shadow-float"
               : "lg:sticky lg:bottom-4 lg:rounded-xl lg:bg-popover lg:px-4 lg:py-3 lg:shadow-float"),
-          mode === "sticky" && reserveLauncher && (md ? "md:pr-[4.5rem]" : "lg:pr-[4.5rem]"),
           className
         )}
       >

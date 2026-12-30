@@ -265,7 +265,6 @@ export default function EquipmentCheckoutClient() {
         </form>
         {/* Phones: the result shows beside Submit, so it is never below the fold. */}
         <StickyActionBar
-          reserveLauncher={false}
           className={`lg:hidden ${ABOVE_PHONE_TABBAR}`}
           status={status ? <StatusLine status={status} /> : `${itemCountLabel(barcodes.length)} listed · up to 50`}
         >

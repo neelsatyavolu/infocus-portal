@@ -1,6 +1,6 @@
 # Announcements
 
-Open **More → Announcements** to read the class feed, see **Submitted** requests or open the **PA** script. On wide screens these three links sit to the left of the page. On smaller screens they sit above the content.
+Open **Announcements** (sidebar, under **Class**) to read the class feed, see **Submitted** requests or open the **PA** script. These three links sit above the page.
 
 ## Class feed (`/announcements`)
 

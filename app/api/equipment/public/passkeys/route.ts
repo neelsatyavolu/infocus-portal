@@ -17,7 +17,7 @@ const purpose = z.literal("login");
 const response = z.object({
   id: z.string().min(1).max(2048), rawId: z.string().min(1).max(2048), type: z.literal("public-key"),
   response: z.object({ clientDataJSON: z.string().min(1).max(16384) }).passthrough(),
-  clientExtensionResults: z.record(z.unknown())
+  clientExtensionResults: z.record(z.string(), z.unknown())
 }).passthrough();
 const registrationResponse = response.extend({ response: response.shape.response.extend({
   attestationObject: z.string().min(1).max(49152)

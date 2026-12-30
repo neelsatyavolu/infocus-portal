@@ -599,7 +599,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
   const tableView = viewMode === "cycle" || viewMode === "total";
 
   return (
-    <div className="route-enter grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+    <div className="route-enter grid min-w-0 grid-cols-1 gap-4">
       <div className="min-w-0" onKeyDownCapture={moveViewTabFocus}>
         <ViewTabs
           ariaLabel="Grade Editor views"
@@ -607,7 +607,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
           value={tabValue}
           onChange={selectView}
           items={tabItems}
-          size="rail"
+          size="section"
         />
       </div>
 
@@ -617,7 +617,7 @@ export default function GradeEditorClient({ openParticipation = false }: { openP
         active
         className={cn(
           "flex min-w-0 flex-col gap-5",
-          tableView && "lg:h-[calc(100dvh-var(--app-header-h,4rem)-8rem)] lg:min-h-[36rem] xl:h-[calc(100dvh-var(--app-header-h,4rem)-4rem)]"
+          tableView && "lg:h-[calc(100dvh-var(--app-header-h,4rem)-8rem)] lg:min-h-[36rem]"
         )}
       >
         {viewMode === "participation" ? (

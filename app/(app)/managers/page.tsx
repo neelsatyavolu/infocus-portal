@@ -40,11 +40,11 @@ function roleSummary(isProducer: boolean, roles: ManagerAreaId[]) {
 /** Always open for everyone: a plain section with a real h2, under the areas list. */
 function HowManagerRolesWork() {
   return (
-    <section aria-labelledby="how-managers-work" className="rounded-xl bg-card p-4 md:p-6 xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)]">
+    <section aria-labelledby="how-managers-work" className="rounded-xl bg-card p-4 md:p-6">
       <h2 id="how-managers-work" className="text-[17px] font-semibold tracking-[-0.01em]">
         How manager roles work
       </h2>
-      <ol className="mt-4 grid gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-1 xl:gap-5">
+      <ol className="mt-4 grid gap-4 md:grid-cols-3 md:gap-6">
         {HOW_IT_WORKS.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex gap-3">
             <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -88,7 +88,7 @@ export default async function ManagersPage() {
         description={roleSummary(isProducer, roles)}
       />
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="space-y-4">
         <section aria-labelledby="manager-areas" className="@container">
           <h2 id="manager-areas" className="sr-only">
             Areas

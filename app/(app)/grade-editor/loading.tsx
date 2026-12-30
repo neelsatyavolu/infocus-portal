@@ -8,9 +8,9 @@ const ACTIONS = ["sm:w-[8.5rem]", "sm:w-[6.25rem]", "sm:w-[11.5rem]", "sm:w-[9.5
 /** Grade Editor route skeleton: section tabs, title, and one work panel (toolbar, then the table or, below lg, the row list). */
 export default function Loading() {
   return (
-    <LoadingRegion label="Loading Grade Editor" className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+    <LoadingRegion label="Loading Grade Editor" className="grid min-w-0 grid-cols-1 gap-4">
       <GradesTabsSkeleton count={6} />
-      <div className="flex min-w-0 flex-col gap-5 lg:h-[calc(100dvh-var(--app-header-h,4rem)-8rem)] lg:min-h-[36rem] xl:h-[calc(100dvh-var(--app-header-h,4rem)-4rem)]">
+      <div className="flex min-w-0 flex-col gap-5 lg:h-[calc(100dvh-var(--app-header-h,4rem)-8rem)] lg:min-h-[36rem]">
         <GradesHeaderSkeleton compact lines={1} className="max-xl:[&>div:first-child]:basis-full">
           <div className="grid grid-cols-2 gap-2 max-sm:w-full sm:flex">
             {ACTIONS.map((width) => (

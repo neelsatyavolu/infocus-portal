@@ -8,7 +8,7 @@ import { useGlide } from "@/components/kit/motion";
 import { centerInStrip } from "@/components/kit/roving";
 import { Skeleton } from "@/components/kit/skeleton";
 import { CountBadge } from "@/components/kit/status-tag";
-import { SECTION_RAIL, tabItemClass } from "@/components/kit/tab-styles";
+import { SECTION_TABS, tabItemClass } from "@/components/kit/tab-styles";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import type { FilterValue } from "./request-view";
@@ -21,9 +21,7 @@ const FILTERS = [
   { value: "all", label: "All" }
 ] as const;
 
-/** Producers get a status rail. Students already have their package stages on the left. */
 export function RequestToolbar({
-  rail,
   counts,
   filter,
   onFilterChange,
@@ -33,7 +31,6 @@ export function RequestToolbar({
   howId,
   onToggleHow
 }: {
-  rail: boolean;
   counts: Record<FilterValue, number> | null;
   filter: FilterValue;
   onFilterChange: (value: FilterValue) => void;
@@ -58,18 +55,11 @@ export function RequestToolbar({
       role="group"
       aria-label="Extension request filters"
       aria-busy={busy || undefined}
-      className={cn(
-        "relative flex min-w-0 items-center gap-2",
-        rail && "xl:sticky xl:top-[calc(var(--app-header-h,0px)+2rem)] xl:flex-col xl:items-stretch xl:self-start"
-      )}
+      className="relative flex min-w-0 items-center gap-2"
     >
       <div
         ref={strip}
-        className={cn(
-          SECTION_RAIL,
-          "flex-1 xl:static xl:self-stretch",
-          !rail && "xl:flex-row xl:overflow-x-auto"
-        )}
+        className={cn("glide mr-auto", SECTION_TABS)}
       >
         {counts ? FILTERS.map(({ value, label }) => {
           const active = filter === value;
@@ -83,7 +73,7 @@ export function RequestToolbar({
               onClick={() => onFilterChange(value)}
               title={needsYou ? "Pending requests waiting on your agreement or vote" : undefined}
               data-on={active ? "" : undefined}
-              className={cn(tabItemClass(active, "rail"), rail ? "xl:justify-between" : "xl:w-auto")}
+              className={tabItemClass(active, "section")}
             >
               {label}
               <CountBadge count={counts[value]} showZero tone={active ? "onBrand" : needsYou ? "warning" : "neutral"} />
@@ -94,14 +84,14 @@ export function RequestToolbar({
         )}
       </div>
       <IconButton {...howProps} label="How it works" icon={Info} size="touch" className="md:hidden" />
-      <Button type="button" variant="ghost" className={cn("hidden shrink-0 md:inline-flex", rail && "xl:justify-start xl:px-2.5")} {...howProps}>
+      <Button type="button" variant="ghost" className="hidden shrink-0 md:inline-flex" {...howProps}>
         <Info aria-hidden />
         How it works
       </Button>
       {showKeyHint && (
         <KeyHints
           items={[{ keys: ["J", "K"], label: "Move between requests" }]}
-          className={cn("lg:hidden xl:flex", rail && "xl:px-2.5")}
+          className="lg:hidden xl:flex"
         />
       )}
       {busy && (

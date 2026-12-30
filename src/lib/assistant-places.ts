@@ -34,7 +34,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "announcements",
     label: "Announcements",
     href: "/announcements",
-    hint: "More, under Class",
+    hint: "Sidebar (More on phones), under Class",
     aliases: ["announcement", "bulletin"],
     audiences: ALL
   },
@@ -42,7 +42,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "dashboard",
     label: "Home",
     href: "/dashboard",
-    hint: "Home in the main navigation",
+    hint: "Home in the sidebar (tabs on phones)",
     aliases: ["dashboard", "packages", "my packages"],
     audiences: ["member"]
   },
@@ -58,7 +58,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "grades",
     label: "Grades",
     href: "/grades",
-    hint: "Grades in the main navigation or More",
+    hint: "Grades in the sidebar (More on phones)",
     aliases: ["grade", "my grades", "all grades"],
     audiences: STUDENT_GRADES
   },
@@ -82,7 +82,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "drive",
     label: "InFocus Drive",
     href: "https://drive.infocusportal.com",
-    hint: "More, under Tools",
+    hint: "Sidebar (More on phones), under Tools",
     aliases: ["drive", "nas", "files"],
     audiences: ALL,
     external: true,
@@ -92,7 +92,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "teleprompter",
     label: "Teleprompter",
     href: teleprompterAppOrigin(),
-    hint: "More, under Tools",
+    hint: "Sidebar (More on phones), under Tools",
     aliases: ["prompter", "script"],
     audiences: ALL,
     external: true
@@ -141,7 +141,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "livestreams",
     label: "Livestream Tracker",
     href: "/livestreams",
-    hint: "More → Production → Livestream Tracker",
+    hint: "Sidebar (More on phones), under Production",
     aliases: ["livestream", "live stream", "tracker"],
     audiences: ALL
   },
@@ -149,7 +149,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "managers",
     label: "Managers",
     href: "/managers",
-    hint: "More, under Class",
+    hint: "Sidebar (More on phones), under Class",
     aliases: ["manager", "equipment manager", "livestream manager", "website manager", "social media manager"],
     audiences: ALL
   },
@@ -157,7 +157,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "ideas",
     label: "Ideas",
     href: "/ideas",
-    hint: "More, under Class",
+    hint: "Sidebar (More on phones), under Class",
     aliases: ["idea", "story ideas", "package ideas", "pitch ideas", "suggested ideas", "bay area news"],
     audiences: ALL
   },
@@ -165,7 +165,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "coverage",
     label: "Coverage Map",
     href: "/coverage",
-    hint: "More, under Producing",
+    hint: "Sidebar (More on phones), under Producing",
     aliases: ["coverage", "coverage map", "coverage gaps", "what we covered", "what are we missing", "campus groups"],
     audiences: PRODUCERS
   },
@@ -181,7 +181,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "groups",
     label: "Groups",
     href: "/groups",
-    hint: "Groups in the main navigation. Open a package to review its stages.",
+    hint: "Groups in the sidebar (tabs on phones). Open a package to review its stages.",
     aliases: ["group", "tiles", "pitch", "review"],
     audiences: PRODUCERS
   },
@@ -189,7 +189,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "members",
     label: "Members",
     href: "/members",
-    hint: "More → People (under Producing)",
+    hint: "People in the sidebar (More on phones), under Producing",
     aliases: ["member notes", "people", "notes"],
     audiences: PRODUCERS
   },
@@ -197,7 +197,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "package-progress",
     label: "Package Cycle",
     href: "/package-progress",
-    hint: "More, under Producing",
+    hint: "Sidebar (More on phones), under Producing",
     aliases: ["roster", "package cycle roster"],
     audiences: PRODUCERS
   },
@@ -221,7 +221,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "grade-editor",
     label: "Grade Editor",
     href: "/grade-editor",
-    hint: "More, under Producing",
+    hint: "Sidebar (More on phones), under Producing",
     aliases: ["gradebook", "scores", "grading", "grades"],
     audiences: EXECS
   },
@@ -229,7 +229,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "the-show",
     label: "The Show",
     href: "/show-roles",
-    hint: "The Show in the main navigation",
+    hint: "The Show in the sidebar (tabs on phones)",
     aliases: ["show roles", "rundown"],
     audiences: PRODUCERS
   },
@@ -237,7 +237,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "participation",
     label: "Participation",
     href: "/grade-editor?view=participation",
-    hint: "More → Grade Editor, then the Participation tab",
+    hint: "Grade Editor in the sidebar, then the Participation tab",
     aliases: ["class participation"],
     audiences: EXECS
   },
@@ -245,7 +245,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "class-board",
     label: "Class Board",
     href: "/class-board",
-    hint: "More, under Class",
+    hint: "Sidebar (More on phones), under Class",
     aliases: ["class board", "master dashboard", "classroom display"],
     audiences: ALL
   },
@@ -253,7 +253,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "extension-requests",
     label: "Extension Requests",
     href: "/extension-requests",
-    hint: "Students: My package, then Extension requests in the stage bar. Producers: More, under Producing",
+    hint: "Students: My package, then Extension requests in the stage bar. Producers: sidebar (More on phones), under Producing",
     aliases: ["extension", "extensions"],
     audiences: ALL
   },
@@ -261,7 +261,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "submitted",
     label: "Submitted",
     href: "/announcements/submitted",
-    hint: "More → Announcements, then the Submitted tab",
+    hint: "Announcements in the sidebar (More on phones), then the Submitted tab",
     aliases: ["submitted announcements"],
     audiences: ALL
   },
@@ -269,7 +269,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "pa-script",
     label: "PA script",
     href: "/announcements/pa",
-    hint: "More → Announcements, then the PA tab",
+    hint: "Announcements in the sidebar (More on phones), then the PA tab",
     aliases: ["next pa", "pa announcement", "pa announcements"],
     audiences: ALL
   },
@@ -277,7 +277,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "admin",
     label: "Admin Dashboard",
     href: "/admin",
-    hint: "More, at the bottom. Tabs: Overview (access requests), People, School year, System",
+    hint: "Bottom of the sidebar (More on phones). Tabs: Overview (access requests), People, School year, System",
     aliases: ["admin", "accounts", "access requests"],
     audiences: EXECS
   },
@@ -285,7 +285,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "settings",
     label: "Settings",
     href: "/settings",
-    hint: "More, at the bottom (Notifications, Appearance & playback, Profile, Apps & links)",
+    hint: "Bottom of the sidebar (More on phones) (Notifications, Appearance & playback, Profile, Apps & links)",
     aliases: ["notifications", "account", "appearance", "playback", "theme", "light mode", "profile"],
     audiences: ALL
   },
@@ -293,7 +293,7 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "passwords",
     label: "Passwords",
     href: "/passwords",
-    hint: "Account menu (your picture, top right) → Passwords. Producers, and anyone a login was shared with",
+    hint: "Account menu (your name in the sidebar, your picture on phones) → Passwords. Producers, and anyone a login was shared with",
     aliases: ["password", "logins", "shared logins"],
     audiences: ALL
   },

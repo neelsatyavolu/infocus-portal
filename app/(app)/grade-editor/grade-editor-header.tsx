@@ -148,8 +148,8 @@ export function GradeEditorHeader({
   return (
     <PageHeader
       size="compact"
-      // Four actions need the width: under the title until the rail layout.
-      className="max-xl:[&>div:first-child]:basis-full"
+      // Four actions need the width: under the title until the page is wide.
+      className="max-2xl:[&>div:first-child]:basis-full"
       status={status}
       title={title}
       description={description}

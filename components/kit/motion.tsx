@@ -24,11 +24,16 @@ export function canAnimate(): boolean {
 // useLayoutEffect warns while server rendering; the server has nothing to move.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** How far along the spring is, `ms` after it started. */
-function springAt(ms: number) {
-  const at = Math.min(1, Math.max(0, ms / SPRING_MS)) * (SPRING_POINTS.length - 1);
-  const index = Math.min(SPRING_POINTS.length - 2, Math.floor(at));
-  return SPRING_POINTS[index] + (SPRING_POINTS[index + 1] - SPRING_POINTS[index]) * (at - index);
+/** The highlight's slide: starts and stops from rest and never passes its target. */
+const GLIDE_POINTS = [0, 0.0446, 0.1443, 0.2642, 0.3833, 0.4909, 0.5828, 0.6586, 0.7197, 0.7681, 0.8059, 0.8705, 0.9182, 0.9497, 0.9694, 0.9826, 0.992, 0.9975, 1];
+const GLIDE = `linear(${GLIDE_POINTS.join(", ")})`;
+const GLIDE_MS = 280;
+
+/** How far along the slide is, `ms` after it started. */
+function glideAt(ms: number) {
+  const at = Math.min(1, Math.max(0, ms / GLIDE_MS)) * (GLIDE_POINTS.length - 1);
+  const index = Math.min(GLIDE_POINTS.length - 2, Math.floor(at));
+  return GLIDE_POINTS[index] + (GLIDE_POINTS[index + 1] - GLIDE_POINTS[index]) * (at - index);
 }
 
 type Box = { x: number; y: number; width: number; height: number };
@@ -41,7 +46,8 @@ function boxIn(strip: HTMLElement, item: HTMLElement): Box {
 /**
  * One highlight that travels: the `[data-on]` child's `::before` starts where the last one is on
  * screen right now, so a quick second click carries on instead of jumping back. Put the ref and
- * the `glide` class on the row, and `data-on` on the current child.
+ * the `glide` class on the row, and `data-on` on the current child. For switches inside a page;
+ * navigation uses the `settle` class instead (no hook), which changes shade in place.
  */
 export function useGlide<T extends HTMLElement>(shared?: RefObject<T | null>): RefObject<T | null> {
   const own = useRef<T>(null);
@@ -61,7 +67,7 @@ export function useGlide<T extends HTMLElement>(shared?: RefObject<T | null>): R
     last.current = { el: on, from: to, to, start: 0 };
     if (!before || !to.width || !before.to.width || !canAnimate()) return;
     const now = performance.now();
-    const travelled = before.start ? springAt(now - before.start) : 1;
+    const travelled = before.start ? glideAt(now - before.start) : 1;
     const mix = (a: number, b: number) => a + (b - a) * travelled;
     const from = {
       x: mix(before.from.x, before.to.x),
@@ -75,7 +81,7 @@ export function useGlide<T extends HTMLElement>(shared?: RefObject<T | null>): R
         { translate: `${from.x - to.x}px ${from.y - to.y}px`, width: `${from.width}px`, height: `${from.height}px` },
         { translate: "0px 0px", width: `${to.width}px`, height: `${to.height}px` }
       ],
-      { duration: SPRING_MS, easing: SPRING, pseudoElement: "::before" }
+      { duration: GLIDE_MS, easing: GLIDE, pseudoElement: "::before" }
     );
   });
   return ref;

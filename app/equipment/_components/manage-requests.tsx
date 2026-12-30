@@ -325,7 +325,6 @@ export function ManageRequests({
       )}
       {showPhoneDetail && selected && (canApprove(selected) || canDeny(selected)) ? (
         <StickyActionBar
-          reserveLauncher={false}
           className={`lg:hidden ${ABOVE_PHONE_TABBAR}`}
           // A failed decision also shows beside the buttons, in case the request's alert is scrolled away.
           status={selectedError ? <StatusLine status={{ type: "error", text: selectedError }} /> : undefined}

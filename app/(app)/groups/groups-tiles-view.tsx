@@ -78,7 +78,7 @@ export function NoGroupsState({ cycleNumber }: { cycleNumber: number }) {
 }
 
 /**
- * The Tiles view: "Needs you" first, then the viewer's own groups, then a folded "Other groups".
+ * The Tiles view: "Needs you" first, then the viewer's own groups, then "Other groups", which folds.
  * Sections that end up empty are left out; filter-empty and cycle-empty states say what to do.
  */
 export function GroupsTilesView({

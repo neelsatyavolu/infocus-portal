@@ -35,6 +35,7 @@ export function ListDetail({
   breakpoint = "lg",
   variant = "split",
   stickyList = true,
+  fillDetail = false,
   className
 }: {
   list: ReactNode;
@@ -47,6 +48,8 @@ export function ListDetail({
   breakpoint?: "md" | "lg";
   variant?: "split" | "card";
   stickyList?: boolean;
+  /** From lg the detail is at least as tall as the list: give it a `grow` child that uses the room. */
+  fillDetail?: boolean;
   className?: string;
 }) {
   const lg = breakpoint === "lg";
@@ -71,7 +74,7 @@ export function ListDetail({
       >
         {list}
       </FillViewport>
-      <div className={cn("min-w-0", !showDetailOnPhone && (lg ? "max-lg:hidden" : "max-md:hidden"))}>
+      <div className={cn("min-w-0", fillDetail && "lg:flex lg:flex-col lg:self-stretch", !showDetailOnPhone && (lg ? "max-lg:hidden" : "max-md:hidden"))}>
         {onBack ? (
           <div className={cn("mb-3", lg ? "lg:hidden" : "md:hidden", card && "mb-0 border-b border-border px-2 py-1")}>
             <button

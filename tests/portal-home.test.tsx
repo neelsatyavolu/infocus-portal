@@ -6,7 +6,8 @@ import { ExecutiveReviewPanel } from "@/components/home/executive-review-panel";
 import { ExecutiveWeekPanel } from "@/components/home/executive-week-panel";
 import { PackageStageNav } from "@/components/package-cycle/package-stage-nav";
 import { PhoneTabBar } from "@/components/shell/phone-tab-bar";
-import { AppTopBar } from "@/components/shell/app-top-bar";
+import { AppSidebar } from "@/components/shell/app-sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import type { DashboardUpNext } from "@/src/server/dashboard-data";
 
 vi.mock("next/navigation", async (importOriginal) => ({
@@ -32,23 +33,30 @@ function home(upNext: DashboardUpNext | null) {
 }
 
 describe("Portal Home", () => {
-  it("lays out the desktop Groups count after its label", () => {
+  it("lists every section in the sidebar and marks the current page once", () => {
     const html = renderToStaticMarkup(
-      <AppTopBar
-        navigation={{
-          tabs: [{ id: "groups", href: "/groups", label: "Groups" }],
-          pathname: "/dashboard", onMeetHost: false,
-          signals: { groups: { count: 5, label: "5 groups need you", dotTone: "new" } },
-          sections: [{ label: "footer", items: [{ id: "settings", href: "/settings", label: "Settings" }] }]
-        }}
-        crumbs={[]} onLinkClick={() => {}} pending={false} showSearch onSearch={() => {}} account={null}
-      />
+      <TooltipProvider>
+        <AppSidebar
+          navigation={{
+            tabs: [{ id: "groups", href: "/groups", label: "Groups" }],
+            pathname: "/groups", onMeetHost: false,
+            signals: { groups: { count: 5, label: "5 groups need you", dotTone: "new" } },
+            sections: [
+              { label: "Producing", items: [{ id: "groups", href: "/groups", label: "Groups" }, { id: "people", href: "/members", label: "People" }] },
+              { label: "footer", items: [{ id: "settings", href: "/settings", label: "Settings" }] }
+            ]
+          }}
+          onSearch={() => {}} account={null}
+        />
+      </TooltipProvider>
     );
-    expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>More/);
-    expect(html).not.toContain('aria-controls="app-sidebar"');
+    expect(html).toContain("Producing");
+    expect(html).not.toContain(">footer<");
+    for (const href of ["/groups", "/members", "/settings"]) expect(html).toContain(`href="${href}"`);
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     const tab = html.match(/<a [^>]*href="\/groups"[^>]*>.*?<\/a>/)?.[0] ?? "";
+    expect(tab).toContain('aria-current="page"');
     expect(tab).toMatch(/Groups.*>5<\/span>/);
-    expect(tab).not.toContain("absolute");
     expect(tab).toContain("5 groups need you");
   });
 

@@ -101,35 +101,22 @@ function useToastsAboveBar(barRef: RefObject<HTMLElement | null>) {
   }, [barRef]);
 }
 
-type BarFit = {
-  /** Bottom room (px) the page must add on phones so its end scrolls clear of the bar. */
-  room: number;
-  /** Whether the shell shows its ✱ launcher, so the bar keeps a gutter for it. */
-  launcher: boolean;
-};
-
 /**
- * Measures the phone bar against the shell. The shell pads the bottom of the page for its ✱
- * launcher only when it shows one (app-shell `hasFloatingButton`); the launcher has the bar's
- * bottom offset and height, so that padding covers the bar too. In the iOS app and on sample
- * accounts there is no launcher and the padding is 1.5rem, so the page adds the difference and
- * the bar drops the launcher's gutter. From md the bar is static: no room, gutter irrelevant.
+ * Bottom room (px) the page must add on phones so its end scrolls clear of the fixed bar, beyond
+ * the shell's own bottom padding. From md the bar is static and needs none.
  */
-function useBarFit(barRef: RefObject<HTMLElement | null>): BarFit {
-  const [fit, setFit] = useState<BarFit>({ room: 0, launcher: true });
+function useBarRoom(barRef: RefObject<HTMLElement | null>): number {
+  const [room, setRoom] = useState(0);
   useEffect(() => {
     const bar = barRef.current;
     const main = bar?.closest("main");
     if (!bar || !main) return;
     const media = window.matchMedia(PHONE_QUERY);
     const measure = () => {
-      let next: BarFit = { room: 0, launcher: true };
-      if (media.matches) {
-        const barTop = Number.parseFloat(getComputedStyle(bar).bottom) + bar.offsetHeight;
-        const padding = Number.parseFloat(getComputedStyle(main).paddingBottom);
-        next = { room: Math.max(0, Math.ceil(barTop + BAR_CLEARANCE_PX - padding)), launcher: padding >= barTop };
-      }
-      setFit((current) => (current.room === next.room && current.launcher === next.launcher ? current : next));
+      if (!media.matches) return setRoom(0);
+      const barTop = Number.parseFloat(getComputedStyle(bar).bottom) + bar.offsetHeight;
+      const padding = Number.parseFloat(getComputedStyle(main).paddingBottom);
+      setRoom(Math.max(0, Math.ceil(barTop + BAR_CLEARANCE_PX - padding)));
     };
     // One frame later, so the shell's tab-bar height (set in the same commit) is in place.
     const frame = window.requestAnimationFrame(measure);
@@ -141,7 +128,7 @@ function useBarFit(barRef: RefObject<HTMLElement | null>): BarFit {
       window.removeEventListener("resize", measure);
     };
   }, [barRef]);
-  return fit;
+  return room;
 }
 
 /**
@@ -187,10 +174,9 @@ function StageStatus({ items }: { items: StageStatusItem[] }) {
 
 /**
  * The download row. From md it sits above the preview; on phones the same element becomes a
- * 48px bar fixed above the tab bar, level with the ✱ button and clear of it (when the shell shows
- * one), with a jump button that flips between the preview and the fields. It is a size container,
+ * 48px bar fixed above the tab bar, with a jump button that flips between the preview and the fields. It is a size container,
  * so labels can shorten (`@min-[19rem]:`) when the bar is narrow. `onBarRoomChange` gets the
- * bottom room the page must add on phones (see useBarFit).
+ * bottom room the page must add on phones (see useBarRoom).
  */
 function StageActions({
   frameRef,
@@ -204,14 +190,13 @@ function StageActions({
   const previewOnScreen = useMostlyVisible(frameRef);
   const barRef = useRef<HTMLDivElement>(null);
   useToastsAboveBar(barRef);
-  const { room, launcher } = useBarFit(barRef);
+  const room = useBarRoom(barRef);
   useEffect(() => onBarRoomChange(room), [room, onBarRoomChange]);
   return (
     <div
       ref={barRef}
       className={cn(
-        "max-md:pointer-events-none max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(var(--phone-tabbar-h,0px)+max(1.25rem,env(safe-area-inset-bottom)))] max-md:z-30 max-md:pl-4",
-        launcher ? "max-md:pr-[calc(max(1.25rem,env(safe-area-inset-right))+3.5rem)]" : "max-md:pr-4"
+        "max-md:pointer-events-none max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(var(--phone-tabbar-h,0px)+max(1.25rem,env(safe-area-inset-bottom)))] max-md:z-30 max-md:px-4"
       )}
     >
       <div

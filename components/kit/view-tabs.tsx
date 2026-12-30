@@ -2,11 +2,10 @@
 
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { useMediaQuery } from "@/components/kit/remembered-state";
 import { useGlide } from "@/components/kit/motion";
 import { centerInStrip, rovingIndex } from "@/components/kit/roving";
 import { CountBadge, StatusDot, type CountBadgeTone, type StatusDotTone } from "@/components/kit/status-tag";
-import { SECTION_RAIL, TAB_LIST_CLASS, tabItemClass, type TabSize } from "@/components/kit/tab-styles";
+import { SECTION_TABS, TAB_LIST_CLASS, tabItemClass, type TabSize } from "@/components/kit/tab-styles";
 import { cn } from "@/src/lib/utils";
 
 export type ViewTabItem<T extends string> = {
@@ -30,7 +29,7 @@ export function viewTabIds(prefix: string, value: string) {
 }
 
 /**
- * In-page views share the rail style of the shell’s HubTabs when size is rail, but
+ * In-page views share the look of the shell’s HubTabs when size is section, but
  * switch local state instead of routes: role=tablist, ←/→/Home/End, the active tab scrolled into
  * view on phones, and an optional count or dot per tab. Pair with ViewTabPanel (same idPrefix).
  */
@@ -49,12 +48,10 @@ export function ViewTabs<T extends string>({
   ariaLabel: string;
   /** Connects tabs to ViewTabPanels. Defaults to a generated id (then panels can't link). */
   idPrefix?: string;
-  /** Rail sections use a horizontal strip below the desktop breakpoint. */
+  /** `section`: the page's main views, the same strip as HubTabs. */
   size?: TabSize;
   className?: string;
 }) {
-  const desktop = useMediaQuery("(min-width: 80rem)");
-  const vertical = size === "rail" && desktop;
   const generated = useId();
   const prefix = idPrefix ?? generated;
   const strip = useGlide<HTMLDivElement>();
@@ -64,30 +61,17 @@ export function ViewTabs<T extends string>({
   // With no match, the first enabled tab takes the tab stop so the strip stays reachable.
   const tabStop = selectedIndex >= 0 ? selectedIndex : Math.max(0, items.findIndex((item) => !item.disabled));
 
-  // Only re-center after selection or orientation changes.
+  // Only re-center after the selection changes.
   useEffect(() => {
-    if (!vertical) centerInStrip(strip.current, refs.current[selectedIndex] ?? null);
-  }, [selectedIndex, vertical, strip]);
-
-  // A sticky rail can switch pages from far down a list. Only reset on an accepted
-  // tab change, so in-page jumps and cancelled grade edits keep their position.
-  const requested = useRef<T | null>(null);
-  useEffect(() => {
-    if (requested.current === value) strip.current?.closest("main")?.scrollIntoView({ block: "start" });
-    requested.current = null;
-  }, [value, strip]);
-
-  function select(next: T) {
-    requested.current = vertical && next !== value ? next : null;
-    onChange(next);
-  }
+    centerInStrip(strip.current, refs.current[selectedIndex] ?? null);
+  }, [selectedIndex, strip]);
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const next = rovingIndex(index, event.key, items.map((item) => Boolean(item.disabled)));
     if (next === null) return;
     event.preventDefault();
     refs.current[next]?.focus();
-    select(items[next].value);
+    onChange(items[next].value);
   }
 
   return (
@@ -95,8 +79,7 @@ export function ViewTabs<T extends string>({
       ref={strip}
       role="tablist"
       aria-label={ariaLabel}
-      aria-orientation={size === "rail" ? (vertical ? "vertical" : "horizontal") : undefined}
-      className={cn(size === "rail" ? SECTION_RAIL : TAB_LIST_CLASS, className)}
+      className={cn(size === "section" ? cn("glide", SECTION_TABS) : TAB_LIST_CLASS, className)}
     >
       {items.map((item, index) => {
         const active = item.value === value;
@@ -117,7 +100,7 @@ export function ViewTabs<T extends string>({
             tabIndex={index === tabStop ? 0 : -1}
             disabled={item.disabled}
             title={item.title}
-            onClick={() => select(item.value)}
+            onClick={() => onChange(item.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={tabItemClass(active, size)}
           >

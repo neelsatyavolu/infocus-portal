@@ -1,6 +1,6 @@
 # Teleprompter
 
-Host: `teleprompter.infocusportal.com` (also linked from More → Tools). The Show's **Open script** / **Create script** opens it for that show date.
+Host: `teleprompter.infocusportal.com` (also in the sidebar under **Tools**). The Show's **Open script** / **Create script** opens it for that show date.
 
 Signed-in members with access to the InFocus workspace can create, edit, and run scripts.
 

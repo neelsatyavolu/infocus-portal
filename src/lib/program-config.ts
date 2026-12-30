@@ -108,8 +108,9 @@ const classBreakSchema = z.object({
 export type ClassBreak = z.infer<typeof classBreakSchema>;
 
 /** A part of the config that falls back to its default on its own, so one bad value can't reset the rest. */
-function lenient<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, fallback: T) {
-  return z.unknown().transform((value): T => {
+function lenient<T>(schema: z.ZodType<T>, fallback: T) {
+  // optional(): without it a config saved before this setting existed would be rejected whole.
+  return z.unknown().optional().transform((value): T => {
     const parsed = schema.safeParse(value ?? undefined);
     return parsed.success ? parsed.data : fallback;
   });
@@ -119,7 +120,7 @@ export const programConfigSchema = z.object({
   schoolYears: z.array(schoolYearSchema).min(1).max(12).default([...DEFAULT_SCHOOL_YEARS]),
   calendarSync: calendarSyncSchema.nullable().default(null),
   /** The Show's crew roles and backup count (Edit roles on The Show). Unreadable values fall back to the defaults. */
-  showRoles: z.unknown().transform(normalizeShowRolesConfig),
+  showRoles: z.unknown().optional().transform(normalizeShowRolesConfig),
   /** Execs paused the story-ideas lookup on /ideas: the job skips new sets until resumed. */
   ideasPaused: z.boolean().default(false),
   /** Admin → Skip Stage 2 (super admin): packages go from Stage 1 straight to the executives. */

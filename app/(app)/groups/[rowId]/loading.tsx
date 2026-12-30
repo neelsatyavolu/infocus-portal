@@ -15,11 +15,11 @@ export default function GroupStageLoading() {
   const pathname = usePathname();
   const initial = /\/initial-stage-[123]$/.test(pathname ?? "");
   return (
-    <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr]">
-      <PageHeadSkeleton eyebrow back packageTitle lines={2} phoneLines={3} className="xl:col-start-2" />
+    <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6">
+      <PageHeadSkeleton eyebrow back packageTitle lines={2} phoneLines={3} />
       <div
         aria-hidden
-        className="grid min-w-0 grid-cols-5 gap-1 rounded-xl bg-card p-1.5 xl:col-start-1 xl:mt-2 xl:row-span-2 xl:row-start-1 xl:grid-cols-1"
+        className="grid min-w-0 grid-cols-5 gap-1 rounded-xl bg-card p-1.5"
       >
         {Array.from({ length: 5 }, (_, index) => (
           <div key={index} className="flex min-h-[60px] min-w-0 flex-col justify-center gap-2 px-1 sm:px-3">
@@ -28,7 +28,7 @@ export default function GroupStageLoading() {
           </div>
         ))}
       </div>
-      <div className="min-w-0 space-y-4 xl:col-start-2">
+      <div className="min-w-0 space-y-4">
         {initial ? <Skeleton className="h-control w-80 max-w-full rounded-md" /> : null}
         <StageWorkspaceSkeleton embedded />
       </div>

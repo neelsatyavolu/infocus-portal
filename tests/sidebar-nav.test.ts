@@ -10,7 +10,6 @@ import {
   buildHubTabs,
   buildNavSignals,
   buildMainTabs,
-  buildOverflowTabs,
   buildPhoneTabs,
   buildSidebarNav,
   currentPackageStage,
@@ -19,7 +18,6 @@ import {
   isInHub,
   isPackageRoute,
   moreSections,
-  sectionShortcuts,
   isWideRoute,
   moreTabSignal,
   myPackageHref,
@@ -206,7 +204,7 @@ describe("buildHubTabs", () => {
   });
 });
 
-describe("More menu and section shortcuts", () => {
+describe("More menu", () => {
   it("offers all remaining destinations exactly once across desktop and phone", () => {
     for (const viewer of [student, associate, executive, { ...associate, showCycleTabs: true }]) {
       const sections = buildSidebarNav(viewer);
@@ -217,18 +215,6 @@ describe("More menu and section shortcuts", () => {
         expect(ids.sort()).toEqual(sections.flatMap((group) => group.items.map((item) => item.id)).sort());
       }
     }
-  });
-
-  it("uses the same permissions for the extra vertical links as the main navigation", () => {
-    const shortcuts = (path: string, viewer: SidebarNavContext) =>
-      sectionShortcuts(path, buildSidebarNav(viewer)).map((item) => item.id);
-    expect(shortcuts("/editing", executive)).toContain("teleprompter");
-    expect(shortcuts("/publishing-queue/story", executive)).toContain("livestreams");
-    // Groups has its own Tiles/Progress controls; related pages live in the top bar and More.
-    expect(shortcuts("/groups", executive)).toEqual([]);
-    expect(shortcuts("/initial-cut", student)).toEqual(["ideas", "drive", "grades"]);
-    expect(shortcuts("/dashboard", executive)).toEqual([]);
-    expect(shortcuts("/master-calendar", { ...student, sampleOnly: true })).toEqual([]);
   });
 });
 
@@ -306,19 +292,6 @@ describe("buildMainTabs", () => {
     ]);
     expect(buildMainTabs(executive).map((tab) => tab.id)).toEqual(["dashboard", "groups", "show", "calendar", "grade-editor"]);
     expect(buildMainTabs({ ...student, sampleOnly: true })).toEqual([]);
-  });
-});
-
-describe("buildOverflowTabs", () => {
-  it("offers every other in-app page after the main tabs, never Admin, Settings or other hosts", () => {
-    const main = buildMainTabs(executive);
-    const extra = buildOverflowTabs(executive, main).map((tab) => tab.id);
-    expect(extra.slice(0, 3)).toEqual(["package-progress", "people", "extension-requests"]);
-    expect(extra).not.toEqual(expect.arrayContaining(["admin"]));
-    for (const id of ["dashboard", "groups", "settings", "meetings", "drive", "teleprompter", "applications"]) {
-      expect(extra).not.toContain(id);
-    }
-    expect(buildOverflowTabs({ ...student, sampleOnly: true }, [])).toEqual([]);
   });
 });
 

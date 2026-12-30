@@ -52,7 +52,7 @@ function plural(count: number, one: string, many: string) {
 function IdeaSection({ category, ideas }: { category: IdeaCategory; ideas: IdeaSuggestion[] }) {
   const titleId = `ideas-${category}-title`;
   return (
-    <section id={`ideas-${category}`} aria-labelledby={titleId} className="scroll-mt-[calc(var(--app-header-h,0px)+5.5rem)] lg:scroll-mt-22 xl:scroll-mt-8">
+    <section id={`ideas-${category}`} aria-labelledby={titleId} className="scroll-mt-[calc(var(--app-header-h,0px)+5.5rem)] lg:scroll-mt-22">
       <SectionHeader
         id={titleId}
         title={<span className="text-xl">{IDEA_CATEGORY_LABELS[category]}</span>}
@@ -99,7 +99,7 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
 
   const grouped = sections.length > 1;
   return (
-    <div className={cn("route-enter min-w-0", grouped && "grid items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]")}>
+    <div className={cn("route-enter min-w-0", grouped && "grid grid-cols-1 items-start gap-6")}>
       {grouped && (
         <SectionLinks
           label="Idea categories"

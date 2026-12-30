@@ -32,9 +32,12 @@ export const AutoGrowTextarea = forwardRef<HTMLTextAreaElement, AutoGrowTextarea
   const fit = useCallback(() => {
     const element = innerRef.current;
     if (!element) return;
+    // Measured without flex-grow: a field stretched to fill its card would only ever get taller.
+    element.style.flexGrow = "0";
     element.style.height = "auto";
     const border = element.offsetHeight - element.clientHeight;
     element.style.height = `${element.scrollHeight + border}px`;
+    element.style.flexGrow = "";
   }, []);
 
   useLayoutEffect(() => {

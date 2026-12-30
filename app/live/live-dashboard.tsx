@@ -488,9 +488,9 @@ export function LiveDashboard({ canRotateKey, signedIn }: { canRotateKey: boolea
         ) : null}
 
         {showTabs ? (
-          <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-6">
+          <div className="grid grid-cols-1 min-w-0 items-start gap-4">
             <ViewTabs
-              size="rail"
+              size="section"
               className="max-md:hidden"
               ariaLabel="Dashboard tab"
               idPrefix={TAB_ID_PREFIX}

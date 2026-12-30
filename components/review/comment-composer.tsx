@@ -18,13 +18,6 @@ import { cn } from "@/src/lib/utils";
  */
 const DOCKED_CLASS =
   "max-lg:portrait:sticky max-lg:portrait:bottom-[max(var(--review-vv-bottom,0px),var(--phone-tabbar-h,0px))] max-lg:portrait:z-[46] max-lg:portrait:pb-[max(0.5rem,calc(env(safe-area-inset-bottom)_-_var(--phone-tabbar-h,0px)))]";
-/**
- * Keeps the composer clear of the floating ✱ Assistant button (48px, 20px from the corner): the
- * whole docked composer below the split, and the Send row in the desktop split, where the panel
- * ends 24px above the bottom of the screen.
- */
-const LAUNCHER_GUTTER_CLASS = "max-lg:portrait:pr-[3.75rem]";
-const LAUNCHER_ROW_GUTTER_CLASS = "lg:pr-12";
 const TAG_CLASS =
   "inline-flex h-6 min-w-0 shrink-0 items-center gap-1.5 text-[13px] text-muted-foreground";
 /** "Enter Send · Shift Enter New line" needs about this much room beside the tag and Send. */
@@ -45,7 +38,6 @@ type ComposerProps = {
   primary: boolean;
   /** Touch layout: one row, icon Send, no keyboard hints. */
   touch: boolean;
-  avoidLauncher: boolean;
 };
 
 function ContextTag({ isImageReview, pin, playhead }: Pick<ComposerProps, "isImageReview" | "pin" | "playhead">) {
@@ -72,7 +64,7 @@ function ContextTag({ isImageReview, pin, playhead }: Pick<ComposerProps, "isIma
  * panel is wide enough) and Send. Touch: one row with an icon Send; the tag shows while writing.
  */
 export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(function CommentComposer(
-  { kind, isImageReview, pin, playhead, value, onChange, onSend, sending, primary, touch, avoidLauncher },
+  { kind, isImageReview, pin, playhead, value, onChange, onSend, sending, primary, touch },
   ref
 ) {
   const timeline = kind === "timeline";
@@ -125,8 +117,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
       className={cn(
         "group/composer shrink-0 rounded-b-xl bg-card",
         touch ? "px-4 py-2" : "space-y-2 px-4 pb-4 pt-3",
-        DOCKED_CLASS,
-        avoidLauncher && LAUNCHER_GUTTER_CLASS
+        DOCKED_CLASS
       )}
     >
       {touch && timeline ? (
@@ -135,7 +126,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
         </div>
       ) : null}
       {touch ? (
-        <div className={cn("flex items-end gap-2", avoidLauncher && LAUNCHER_ROW_GUTTER_CLASS)}>
+        <div className="flex items-end gap-2">
           {textarea}
           <Button
             type="button"
@@ -152,7 +143,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
       ) : (
         <>
           {textarea}
-          <div className={cn("@container flex min-h-9 items-center gap-3", avoidLauncher && LAUNCHER_ROW_GUTTER_CLASS)}>
+          <div className="@container flex min-h-9 items-center gap-3">
             {timeline ? (
               <>
                 <ContextTag isImageReview={isImageReview} pin={pin} playhead={playhead} />
@@ -189,7 +180,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
 /** Shown instead of the composer when this viewer can't comment. Not docked. */
 export function ComposerClosed({ isGuest }: { isGuest: boolean }) {
   return (
-    <p className={cn("flex shrink-0 items-center gap-2 px-4 pb-4 pt-3 text-[13px] text-muted-foreground", !isGuest && "lg:pr-16")}>
+    <p className="flex shrink-0 items-center gap-2 px-4 pb-4 pt-3 text-[13px] text-muted-foreground">
       <Lock className="h-4 w-4 shrink-0" aria-hidden />
       {isGuest ? "This link is view-only." : "Associate review closes after Stage 1."}
     </p>

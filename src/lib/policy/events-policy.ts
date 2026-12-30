@@ -25,7 +25,7 @@ const thanksgivingContestSchema = z
     /** End of the harvest hour window. Must be at least one hour after `harvestHourFrom`. */
     harvestHourTo: instant.default("2026-11-05T20:00:00-08:00")
   })
-  .default({});
+  .prefault({});
 
 /** The Christmas catching contest. Its year is the year of `closesAt`. */
 const christmasContestSchema = z
@@ -41,7 +41,7 @@ const christmasContestSchema = z
     /** How many days the prize extension is. */
     prizeDays: z.number().int().min(1).max(14).default(1)
   })
-  .default({});
+  .prefault({});
 
 /**
  * One-time events that change every year: Spirit Week, the holiday contests and the
@@ -67,7 +67,7 @@ export const eventsPolicySchema = z
         /** The night rally day (it gets its own filmers), or null for none. */
         nightRallyDate: dateKey.nullable().default("2026-10-07")
       })
-      .default({}),
+      .prefault({}),
     /**
      * Interview days a new producer application round starts with: each date (YYYY-MM-DD) and how
      * many interview slots it has. Each round can still change its own slots in its settings.
@@ -89,9 +89,9 @@ export const eventsPolicySchema = z
         thanksgiving: thanksgivingContestSchema,
         christmas: christmasContestSchema
       })
-      .default({})
+      .prefault({})
   })
-  .default({});
+  .prefault({});
 
 export type EventsPolicy = z.infer<typeof eventsPolicySchema>;
 export type ThanksgivingContestPolicy = EventsPolicy["contests"]["thanksgiving"];

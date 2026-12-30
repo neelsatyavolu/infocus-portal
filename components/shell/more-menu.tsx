@@ -12,8 +12,6 @@ import { cn } from "@/src/lib/utils";
 
 export type PortalNavigation = {
   tabs: SidebarNavItem[];
-  /** Desktop only: more tabs the top bar shows while it has room (AppTopBar). */
-  overflowTabs?: SidebarNavItem[];
   sections: SidebarNavSection[];
   signals: NavSignals;
   pathname: string;

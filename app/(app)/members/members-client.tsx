@@ -356,6 +356,7 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
       ) : (
         <ListDetail
           listWidth="22rem"
+          fillDetail
           showDetailOnPhone={phone.open && Boolean(selected)}
           list={
             <MemberList
@@ -377,7 +378,7 @@ export default function MembersClient({ initialData }: { initialData: MembersPay
           detail={
             // Nobody listed: the roster's own empty row says why, so this side stays empty.
             selected ? (
-              <div ref={phoneDetailRef} className="min-w-0 scroll-mt-24 space-y-3">
+              <div ref={phoneDetailRef} className="flex min-w-0 grow scroll-mt-24 flex-col gap-3">
                 <div className="flex items-center justify-between gap-2 lg:hidden">
                   <Button type="button" variant="ghost" className="-ml-2 px-2" onClick={closePhoneDetail}>
                     <ArrowLeft aria-hidden />

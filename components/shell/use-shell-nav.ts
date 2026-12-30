@@ -14,10 +14,8 @@ import {
   buildHubTabs,
   buildNavSignals,
   buildMainTabs,
-  buildOverflowTabs,
   buildSidebarNav,
   isPackageRoute,
-  sectionShortcuts,
   myPackageHref,
   navStatusPartsFor
 } from "@/src/lib/sidebar-nav";
@@ -68,7 +66,6 @@ export function useShellNav({
   );
   const sections = useMemo(() => buildSidebarNav(navContext), [navContext]);
   const mainTabs = useMemo(() => (chrome ? buildMainTabs(navContext) : []), [chrome, navContext]);
-  const overflowTabs = useMemo(() => (chrome ? buildOverflowTabs(navContext, mainTabs) : []), [chrome, navContext, mainTabs]);
   const phoneTabs = mainTabs.slice(0, 4);
   const gradesSeenAt = useGradesSeen({
     email,
@@ -80,7 +77,6 @@ export function useShellNav({
     () => buildNavSignals(status, { gradesSeenAt, now: new Date(), showExtensionRequests: !isProducer }),
     [status, gradesSeenAt, isProducer]
   );
-  const shortcuts = chrome && !sampleOnly ? sectionShortcuts(pathname, sections) : [];
   const hubTabs: HubTabWithStatus[] | null = chrome ? buildHubTabs(navContext, pathname) : null;
 
   return {
@@ -89,10 +85,8 @@ export function useShellNav({
     unlocked,
     sections,
     mainTabs,
-    overflowTabs,
     phoneTabs,
     signals,
-    shortcuts,
     hubTabs,
     // Only where the sidebar shows the student package screens (students, producers on a roster).
     cycleCard: chrome && showCycleTabs && !sampleOnly ? buildCycleCard(pkg, new Date()) : null,

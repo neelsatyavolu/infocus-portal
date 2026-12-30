@@ -6,7 +6,7 @@ import { Alert } from "@/components/kit/alert";
 import { PanelHeader } from "@/components/kit/panel";
 import { SegmentedControl as KitSegmentedControl } from "@/components/kit/segmented-control";
 import { CountBadge, StatusTag } from "@/components/kit/status-tag";
-import { SECTION_RAIL, tabItemClass } from "@/components/kit/tab-styles";
+import { SECTION_TABS, tabItemClass } from "@/components/kit/tab-styles";
 import { PageHeader } from "@/components/page-header";
 import { cn } from "@/src/lib/utils";
 import { SmoothHeight } from "@/components/public-entry/motion";
@@ -82,18 +82,13 @@ function NavStatus({ status }: { status: SettingsNavStatus }) {
   const alert = status.tone === "warn" || status.tone === "danger";
   return (
     <>
-      <span className="hidden max-w-full xl:inline-flex">
-        <StatusTag size="sm" tone={status.tone} wrap>
-          {status.label}
-        </StatusTag>
-      </span>
       {alert ? (
         <AlertTriangle
           aria-hidden
-          className={cn("size-4 shrink-0 xl:hidden", status.tone === "danger" ? "text-danger" : "text-warning")}
+          className={cn("size-4 shrink-0", status.tone === "danger" ? "text-danger" : "text-warning")}
         />
       ) : null}
-      <span className="sr-only xl:hidden">{status.label}</span>
+      <span className="sr-only">{status.label}</span>
     </>
   );
 }
@@ -102,7 +97,7 @@ function NavStatus({ status }: { status: SettingsNavStatus }) {
 export function SectionLinks({ nav, label }: { nav: SettingsNavItem[]; label: string }) {
   const [active, setActive] = useActiveSection(nav.map((item) => item.id).join("|"));
   return (
-    <nav aria-label={label} className={cn(SECTION_RAIL, "max-xl:sticky max-xl:top-[calc(var(--app-header-h,0px)+1.5rem)] max-xl:z-20")}>
+    <nav aria-label={label} className={cn("settle sticky top-[calc(var(--app-header-h,0px)+1.5rem)] z-20", SECTION_TABS)}>
       {nav.map(({ icon: Icon, ...item }) => {
         const current = active === item.id;
         return (
@@ -112,10 +107,10 @@ export function SectionLinks({ nav, label }: { nav: SettingsNavItem[]; label: st
             onClick={() => setActive(item.id)}
             aria-current={current ? "location" : undefined}
             data-on={current ? "" : undefined}
-            className={cn(tabItemClass(current, "rail"), item.tone === "danger" && !current && "text-danger")}
+            className={cn(tabItemClass(current, "section"), item.tone === "danger" && !current && "text-danger")}
           >
             {Icon && <Icon className="hidden size-4 shrink-0 xl:block" aria-hidden />}
-            <span className="min-w-0 xl:flex-1">{item.label}</span>
+            <span className="min-w-0">{item.label}</span>
             {item.status ? <NavStatus status={item.status} /> : null}
             {item.badge ? <CountBadge count={item.badge} tone={current ? "onBrand" : "neutral"} /> : null}
           </a>
@@ -135,7 +130,7 @@ export function SettingsLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="route-enter grid w-full items-start gap-6 xl:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="route-enter grid grid-cols-1 w-full items-start gap-6">
       <SectionLinks nav={nav} label="Settings sections" />
       <div className="@container min-w-0 space-y-12">
         {header}

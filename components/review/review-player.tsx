@@ -93,7 +93,6 @@ export function ReviewPlayer({
   version,
   title,
   isImageReview,
-  avoidLauncher,
   playback,
   timelineDuration,
   timeline,
@@ -112,7 +111,6 @@ export function ReviewPlayer({
   title: string;
   isImageReview: boolean;
   /** The app shell's floating ✱ button is on this page. */
-  avoidLauncher: boolean;
   playback: ReviewPlayback;
   timelineDuration: number;
   timeline: CommentThread[];
@@ -273,7 +271,7 @@ export function ReviewPlayer({
           />
 
           {/* On a tablet the controls end up beside the floating ✱ button: stop short of it. */}
-          <div className={cn("mt-1 flex items-center gap-1 sm:gap-2", avoidLauncher && "md:max-lg:pr-12")}>
+          <div className="mt-1 flex items-center gap-1 sm:gap-2">
             <Button
               type="button"
               variant="ghost"

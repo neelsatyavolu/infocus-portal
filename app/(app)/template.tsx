@@ -1,5 +1,5 @@
-import { PageSlide } from "@/components/shell/page-slide";
+import { PageEnter } from "@/components/shell/page-enter";
 
 export default function AppTemplate({ children }: { children: React.ReactNode }) {
-  return <PageSlide>{children}</PageSlide>;
+  return <PageEnter>{children}</PageEnter>;
 }

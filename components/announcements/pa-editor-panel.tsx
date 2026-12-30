@@ -159,7 +159,7 @@ export function PaEditorPanel({
       />
 
       {canEdit ? (
-        <div className="sticky bottom-[calc(var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-t border-border bg-card rounded-b-xl px-4 py-3 md:px-6 lg:bottom-0">
+        <div className="sticky bottom-[calc(var(--phone-tabbar-h,0px)+env(safe-area-inset-bottom))] z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-t border-border bg-card rounded-b-xl px-4 py-3 md:px-6 lg:bottom-0 lg:max-xl:pr-18">
           {failed ? (
             <InlineError className="min-w-0 flex-[1_1_14rem]">{failed.message}</InlineError>
           ) : (

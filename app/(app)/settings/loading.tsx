@@ -2,7 +2,7 @@ import { LoadingRegion, PageHeaderSkeleton, Skeleton } from "@/components/kit/sk
 import { SettingsGrid, SettingsPanel } from "@/components/settings-layout";
 import { ChannelCardSkeleton, ChannelGrid } from "./channel-card";
 
-const RAIL_WIDTHS = ["w-24", "w-36", "w-16", "w-28", "w-24", "w-24", "w-12"];
+const TAB_WIDTHS = ["w-24", "w-36", "w-16", "w-28", "w-24", "w-24", "w-12"];
 
 function SectionHeadSkeleton() {
   return (
@@ -14,7 +14,7 @@ function SectionHeadSkeleton() {
 }
 
 /**
- * Settings while it loads: the title, the section rail (a strip on phones), and the first panels.
+ * Settings while it loads: the title, the section tabs, and the first panels.
  * The frame repeats SettingsLayout's classes (rendering SettingsLayout here would play its
  * entrance animation twice); the panels are the real SettingsPanel and SettingsGrid.
  */
@@ -22,16 +22,9 @@ export default function Loading() {
   return (
     <LoadingRegion label="Loading settings" className="w-full">
       <div className="grid grid-cols-1 items-start gap-6">
-        <div aria-hidden className="flex h-11 items-center gap-6 overflow-hidden rounded-lg bg-fill px-4 xl:hidden">
-          {RAIL_WIDTHS.map((width, index) => (
+        <div aria-hidden className="flex h-11 w-fit max-w-full items-center gap-6 overflow-hidden rounded-lg bg-fill px-4 max-md:h-12">
+          {TAB_WIDTHS.map((width, index) => (
             <Skeleton key={index} className={`h-3.5 shrink-0 ${width}`} />
-          ))}
-        </div>
-        <div aria-hidden className="hidden space-y-0.5 xl:block">
-          {RAIL_WIDTHS.map((width, index) => (
-            <div key={index} className="flex h-9 items-center px-2.5">
-              <Skeleton className={`h-3.5 ${width}`} />
-            </div>
           ))}
         </div>
         <div className="@container min-w-0 space-y-12">

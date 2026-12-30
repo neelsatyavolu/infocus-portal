@@ -481,8 +481,9 @@ video {
 .settle > *::before { opacity: 0; scale: 0.96; transition: opacity 180ms ease-out, scale 280ms ease-out; }
 .settle > [data-on]::before { opacity: 1; scale: 1; }
 
-.card-enter,
-.route-enter { animation: rise-in var(--dur-spring) var(--spring) backwards; }
+.card-enter { animation: rise-in var(--dur-spring) var(--spring) backwards; }
+/* Content taking over from its loading outline: a fade in place. PageEnter moves the page itself. */
+.route-enter { animation: tab-in 180ms ease; }
 
 /* Menus grow from the control that opened them. */
 .pop-motion[data-state="open"] { animation: pop-in 260ms var(--spring); transform-origin: var(--pop-origin, top); }

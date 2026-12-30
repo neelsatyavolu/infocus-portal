@@ -34,7 +34,7 @@ server component.
    package stage bar and the page inside one container, `mx-auto w-full max-w-[80rem]`. Wide
    routes use the full main width instead; the shell decides with `isWideRoute(pathname)` in
    `src/lib/sidebar-nav.ts`. The wide routes are `/projects/*`,
-   `/master-calendar` (and Cycle Dates), `/grade-editor`, `/class-board` and `/teleprompter`. **Pages never add their own outer `mx-auto max-w-*`
+   `/class-board` and `/teleprompter`. **Pages never add their own outer `mx-auto max-w-*`
    wrapper**; remove the ones that exist. Inner reading widths for prose are fine. Everything on
    a page shares the same left and right edges.
 2. **Matched controls.** Controls in one row share one height (`h-control` by default, `h-control-sm` small)
@@ -557,7 +557,7 @@ Sticky panes sit below `--app-header-h` (falls back to 0).
 - **Toasts** (`ui/sonner.tsx`): brand-styled (Lexend, float plane, 12px radius). To lift them
   above a bottom bar, set `--toast-offset-bottom` or `--toast-offset-right` on `<html>`.
 - **UploadProgressToast** (`components/upload-progress-toast.tsx`): same props as before. It sits
-  in the bottom-right corner, uses kit tags, counts and bars, and announces only "N of M uploaded"
+  above the ✱ button, uses kit tags, counts and bars, and announces only "N of M uploaded"
   changes to screen readers (not every percent).
 
 ---

@@ -280,9 +280,12 @@ export function AppShell({
                 route.isClassBoard
                   ? "flex min-h-0 flex-col overflow-hidden"
                   : cn(
-                      "px-4 md:px-6 lg:pb-6",
+                      "px-4 md:px-6",
                       christmas && seasonalGoodies ? "pt-8" : "pt-4 md:pt-6",
-                      "pb-[calc(1.5rem+var(--phone-tabbar-h,0px))]"
+                      "pb-[calc(1.5rem+var(--phone-tabbar-h,0px))]",
+                      // Room to scroll the end of the page clear of the floating ✱ button. Video review
+                      // fits the window and keeps its own gutter beside Send.
+                      hasAssistant && !route.isReviewRoute ? "lg:pb-24" : "lg:pb-6"
                     )
               )}
             >

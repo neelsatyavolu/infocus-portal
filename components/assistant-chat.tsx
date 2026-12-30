@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ASSISTANT_SLOTS } from "@/components/assistant/assistant-slot";
+import { ASSISTANT_SLOT_ID } from "@/components/assistant/assistant-slot";
 import { CountBadge, StatusDot } from "@/components/kit/status-tag";
 import type { AssistantAudience } from "@/src/lib/assistant-access";
 import { cn } from "@/src/lib/utils";
@@ -23,11 +23,12 @@ function preloadAssistantPanel() {
   });
 }
 
-function useLauncherSlot() {
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
+/** Below 1024px the button sits in the top bar's slot; from there it floats, so this is null. Undefined until known. */
+function useBarSlot() {
+  const [slot, setSlot] = useState<HTMLElement | null | undefined>(undefined);
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
-    const place = () => setSlot(document.getElementById(desktop.matches ? ASSISTANT_SLOTS.sidebar : ASSISTANT_SLOTS.bar));
+    const place = () => setSlot(desktop.matches ? null : document.getElementById(ASSISTANT_SLOT_ID));
     place();
     desktop.addEventListener("change", place);
     return () => desktop.removeEventListener("change", place);
@@ -36,8 +37,10 @@ function useLauncherSlot() {
 }
 
 /**
- * Assistant and Messages: the ✱ button in the navigation (AssistantSlot) and the panel it opens in
- * the bottom-right corner. The button never floats over the page, so bars and docks need no gap for it.
+ * Assistant and Messages: the ✱ button and the panel it opens in the bottom-right corner. From
+ * 1024px the button is a circle floating in that corner, and the page leaves room for it: bottom
+ * padding in app-shell.tsx, and right gutters on bars that stick to the bottom (StickyActionBar,
+ * the PA script, the review composer, the upload toast). Below that it is in the top bar.
  */
 export function AssistantChat({
   canMutate = false,
@@ -54,7 +57,7 @@ export function AssistantChat({
   const [assistantNews, setAssistantNews] = useState(false);
   // While Messages is on screen its inbox poll already reports the unread count.
   const messagesPollingRef = useRef(false);
-  const slot = useLauncherSlot();
+  const slot = useBarSlot();
   const launcherRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
 
@@ -116,38 +119,47 @@ export function AssistantChat({
     .filter(Boolean)
     .join(", ");
 
+  const floating = slot === null;
+  const launcher = (
+    <button
+      ref={launcherRef}
+      type="button"
+      onClick={() => {
+        setPanelMounted(true);
+        setOpen((current) => !current);
+      }}
+      onPointerEnter={preloadAssistantPanel}
+      onFocus={preloadAssistantPanel}
+      aria-label={label}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-controls={open ? PANEL_ID : undefined}
+      title="Assistant and Messages"
+      className={cn(
+        "grid place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        floating
+          ? "fixed bottom-5 right-5 z-50 size-12 rounded-full bg-primary text-primary-foreground shadow-float transition-[scale,opacity,visibility] duration-200 ease-out focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:scale-105 motion-safe:active:scale-95"
+          : "relative size-full rounded-md text-foreground transition-colors hover:bg-well",
+        // The open panel covers the corner, so the circle steps aside until it closes.
+        open && (floating ? "invisible scale-75 opacity-0" : "bg-selected hover:bg-selected")
+      )}
+    >
+      <span aria-hidden className={cn("leading-none", floating ? "text-[22px]" : "text-[20px]")}>✱</span>
+      {unread > 0 ? (
+        <CountBadge
+          count={unread}
+          tone="brand"
+          className={cn("absolute", floating ? "-right-1 -top-1 bg-accent text-accent-foreground ring-2 ring-background" : "right-0 top-0")}
+        />
+      ) : assistantNews ? (
+        <StatusDot size={8} className={cn("absolute", floating ? "right-0 top-0 ring-2 ring-background" : "right-1.5 top-1.5")} />
+      ) : null}
+    </button>
+  );
+
   return (
     <>
-      {slot ? createPortal(
-        <button
-          ref={launcherRef}
-          type="button"
-          onClick={() => {
-            setPanelMounted(true);
-            setOpen((current) => !current);
-          }}
-          onPointerEnter={preloadAssistantPanel}
-          onFocus={preloadAssistantPanel}
-          aria-label={label}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={open ? PANEL_ID : undefined}
-          title="Assistant and Messages"
-          className={cn(
-            "relative flex size-full items-center justify-center gap-2 rounded-md text-sm font-medium tracking-[-0.01em] text-foreground transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:text-subtle lg:hover:text-foreground xl:justify-start xl:px-2",
-            open && "bg-selected hover:bg-selected"
-          )}
-        >
-          <span aria-hidden className="grid size-[17px] shrink-0 place-items-center text-[20px] leading-none">✱</span>
-          <span aria-hidden className="max-xl:hidden">Assistant</span>
-          {unread > 0 ? (
-            <CountBadge count={unread} tone="brand" className="max-xl:absolute max-xl:right-0 max-xl:top-0 xl:ml-auto" />
-          ) : assistantNews ? (
-            <StatusDot size={8} className="max-xl:absolute max-xl:right-1.5 max-xl:top-1.5 xl:ml-auto" />
-          ) : null}
-        </button>,
-        slot
-      ) : null}
+      {slot ? createPortal(launcher, slot) : slot === null ? launcher : null}
 
       {panelMounted ? (
         <AssistantPanel

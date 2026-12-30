@@ -323,19 +323,12 @@ describe("isWideRoute", () => {
     for (const path of [
       "/projects/p1",
       "/projects/p1/review/m1",
-      "/master-calendar",
-      "/master-calendar/2026-10",
-      "/grade-editor",
       "/class-board",
       "/teleprompter",
       "/teleprompter/run"
     ]) {
       expect(isWideRoute(path), path).toBe(true);
     }
-  });
-
-  it("gives every tab of a hub the same width, so the tab bar never jumps", () => {
-    expect(isWideRoute("/package-cycles")).toBe(true);
   });
 
   it("keeps standard pages in the content column", () => {
@@ -350,6 +343,10 @@ describe("isWideRoute", () => {
       "/brainstorming",
       "/members",
       "/participation",
+      "/grade-editor",
+      "/master-calendar",
+      "/master-calendar/2026-10",
+      "/package-cycles",
       "/show-roles",
       "/editing",
       "/publishing-queue",
@@ -366,9 +363,8 @@ describe("isWideRoute", () => {
   });
 
   it("compares whole segments, not string prefixes", () => {
-    expect(isWideRoute("/master-calendar-x")).toBe(false);
-    expect(isWideRoute("/grade-editors")).toBe(false);
-    expect(isWideRoute("/package-cycles-old")).toBe(false);
+    expect(isWideRoute("/class-board-x")).toBe(false);
+    expect(isWideRoute("/teleprompters")).toBe(false);
   });
 });
 

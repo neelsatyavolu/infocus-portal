@@ -77,7 +77,7 @@ export function AppTopBar({
                   <Kbd className="hidden md:inline-flex">⌘K</Kbd>
                 </button>
               ) : null}
-              {showSearch ? <AssistantSlot place="bar" /> : null}
+              {showSearch ? <AssistantSlot /> : null}
               {account}
             </div>
           </div>

@@ -2,7 +2,7 @@
 
 The Portal uses your device’s theme by default. Change it in Settings → Appearance & playback → Theme.
 
-On a computer, navigation is a sidebar on the left with every page you can open, in groups: your main pages first, then **Producing**, **Class**, **Production** and **Tools**. Search is at the top. **Assistant**, **Admin Dashboard** (if you have it), **Settings** and your name are at the bottom. Between 1024 and 1280px wide the sidebar shows icons only; point at one to see its name. On a short window the list scrolls. The current page is shaded.
+On a computer, navigation is a sidebar on the left with every page you can open, in groups: your main pages first, then **Producing**, **Class**, **Production** and **Tools**. Search is at the top. **Admin Dashboard** (if you have it), **Settings** and your name are at the bottom. Between 1024 and 1280px wide the sidebar shows icons only; point at one to see its name. On a short window the list scrolls. The current page is shaded.
 
 On phones and tablets under 1024px, a top bar holds the logo, search, the ✱ assistant and your picture, and the first four tabs appear along the bottom. **More** opens a menu above the button with the rest. Producers who have a My package tab can find Calendar in More. The iPhone app has its own navigation. Project pages also show a folder list on the left.
 
@@ -76,7 +76,7 @@ In the icon-only sidebar and on phones, icons carry the count or dot. On phones,
 
 ## Portal assistant
 
-Everyone signed in gets **Assistant** (✱), at the bottom of the sidebar or in the top bar on phones and tablets. It opens a popup in the bottom-right corner (a full-screen sheet on phones) with **Assistant** (chatbot) and **Messages** (group and direct chat). Unread messages show on the ✱. Ask “where is Groups?” (or another tab or package) and a **Take me there** card can open that page. Reporters cannot look up grades or producer-only surfaces. Associates cannot look up grades. Bare video review and the Class Board hide it so it does not cover the screen.
+Everyone signed in gets **Assistant** (✱), a round button in the bottom-right corner (in the top bar on phones and tablets). It opens a popup in the bottom-right corner (a full-screen sheet on phones) with **Assistant** (chatbot) and **Messages** (group and direct chat). Unread messages show on the ✱. Ask “where is Groups?” (or another tab or package) and a **Take me there** card can open that page. Reporters cannot look up grades or producer-only surfaces. Associates cannot look up grades. Bare video review and the Class Board hide it so it does not cover the screen.
 
 ## Other routes
 

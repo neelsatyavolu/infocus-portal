@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import { BrandWordmark } from "@/components/brand-wordmark";
-import { AssistantSlot } from "@/components/assistant/assistant-slot";
 import { Kbd } from "@/components/kit/kbd";
 import type { PortalNavigation } from "@/components/shell/more-menu";
 import { isNavItemActive, NAV_ICONS } from "@/components/shell/nav-items";
@@ -69,7 +68,7 @@ function SidebarItem({ item, active, signal }: { item: SidebarNavItem; active: b
  */
 export function AppSidebar({ navigation, onSearch, account }: {
   navigation: PortalNavigation;
-  /** Leave out to hide search and the assistant. */
+  /** Leave out to hide search. */
   onSearch?: () => void;
   account: ReactNode;
 }) {
@@ -134,10 +133,7 @@ export function AppSidebar({ navigation, onSearch, account }: {
         ))}
       </nav>
       <div className="shrink-0 space-y-1 border-t border-border p-3">
-        <div className="space-y-px">
-          {onSearch ? <AssistantSlot place="sidebar" /> : null}
-          {footer ? items(footer.items) : null}
-        </div>
+        {footer ? items(footer.items) : null}
         {account}
       </div>
     </aside>

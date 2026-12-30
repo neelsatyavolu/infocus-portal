@@ -383,7 +383,7 @@ Menus and dialogs may use one soft shadow, `0 12px 40px rgb(0 0 0 / .18)`, becau
 ### Motion in software
 - Anything that travels or changes size takes the spring at 420ms. Color takes 150ms.
 - **One highlight glides** between tabs and segments inside a page, with no overshoot (280ms). Navigation changes shade in place.
-- **Pages arrive from the side they are on.** Dialogs rise into place, and disclosures unfold while what is below slides.
+- **Pages fade in with a 6px rise** (220ms, no overshoot) and never move sideways. Dialogs rise into place, and disclosures unfold while what is below slides.
 - **Lists cascade once:** a few pixels each, about 28ms apart, for the first 12 rows. A removed row leaves, then the rest close the gap. Re-sorted rows slide to their new places.
 - **The lens ring** is the only thing that moves while work runs: uploads, renders, exports and full-page loads.
 - Animate transforms, opacity and clipping where possible. Never delay input, and don't animate while someone scrolls or holds a key.
@@ -640,7 +640,7 @@ Seasonal themes change only `--accent`, `--brand-fill` and `--brand-red`.
 
 ### Motion
 
-`--spring` at 420ms for transforms and size, 150ms ease for color. `components/kit/motion.tsx` has the gliding highlight, the one-time list cascade and unfolding disclosures, and `components/kit/lens-ring.tsx` the progress ring. Pages slide in from their side (`components/shell/page-slide.tsx`). Below 1024px they only fade, because pages there have fixed bottom bars. Reduced motion turns all of it off.
+`--spring` at 420ms for transforms and size, 150ms ease for color. `components/kit/motion.tsx` has the gliding highlight, the one-time list cascade and unfolding disclosures, and `components/kit/lens-ring.tsx` the progress ring. Pages fade in with a 6px rise (`components/shell/page-enter.tsx`). Below 1024px they only fade, because pages there have fixed bottom bars. Reduced motion turns all of it off.
 
 ### Emails and livestream graphics
 

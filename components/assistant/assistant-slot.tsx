@@ -1,6 +1,6 @@
-/** Where the ✱ goes: the top bar below 1024px, the sidebar from there. Both hold its room while it loads. */
-export const ASSISTANT_SLOTS = { bar: "assistant-slot-bar", sidebar: "assistant-slot-sidebar" } as const;
+export const ASSISTANT_SLOT_ID = "assistant-slot-bar";
 
-export function AssistantSlot({ place }: { place: keyof typeof ASSISTANT_SLOTS }) {
-  return <div id={ASSISTANT_SLOTS[place]} className={place === "bar" ? "size-10 shrink-0" : "h-8"} />;
+/** Where the ✱ goes in the top bar (below 1024px). Holds its room while the button loads. */
+export function AssistantSlot() {
+  return <div id={ASSISTANT_SLOT_ID} className="size-10 shrink-0" />;
 }

@@ -248,7 +248,7 @@ export function moreSections(sections: SidebarNavSection[], tabs: SidebarNavItem
 }
 
 /** Workspaces and tools that use the whole main width instead of the standard content column. */
-const WIDE_SECTIONS = new Set(["master-calendar", "grade-editor", "class-board", "teleprompter"]);
+const WIDE_SECTIONS = new Set(["class-board", "teleprompter"]);
 
 function isWideSection(segments: string[]) {
   const [first] = segments;
@@ -257,20 +257,12 @@ function isWideSection(segments: string[]) {
   return WIDE_SECTIONS.has(first);
 }
 
-/** Every page of a hub that holds a wide page is wide too, so the hub's tab bar never jumps. */
-const WIDE_HUB_PAGES: HubPage[] = Object.values(HUBS).flatMap((hub) =>
-  hub.some((page) => isWideSection(pathSegments(page.href))) ? hub : []
-);
-
 /**
  * The shell's content column: standard pages sit in one centred column (`max-w-[80rem]`);
  * these routes use the full main width. Compared by path segment, never by string prefix.
  */
 export function isWideRoute(pathname: string) {
-  const segments = pathSegments(pathname);
-  if (isWideSection(segments)) return true;
-  const normalized = `/${segments.join("/")}`;
-  return WIDE_HUB_PAGES.some((page) => pageMatches({ ...page, exact: false }, normalized));
+  return isWideSection(pathSegments(pathname));
 }
 
 /** The student package pages that share the stage bar. */

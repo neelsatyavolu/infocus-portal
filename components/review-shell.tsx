@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Eye, MessageSquare } from "lucide-react";
 import { isTypingTarget } from "@/components/kit/hotkeys";
@@ -115,6 +115,7 @@ function buildVersionActivity(
  */
 export function ReviewShell({ data, guestToken, isGuest = false, allowComment = true, isInitialCut = false }: ReviewShellProps) {
   const router = useRouter();
+  const isBareReview = useSearchParams().get("bare") === "1";
   const signedIn = !guestToken;
   const touch = useMediaQuery("(pointer: coarse)", false);
 
@@ -451,6 +452,7 @@ export function ReviewShell({ data, guestToken, isGuest = false, allowComment = 
       sending={generalTab ? submittingGeneral : submittingComment}
       primary={!headerHasPrimary && !gradesInPanel}
       touch={touch}
+      besideAssistant={signedIn && !isBareReview}
     />
   ) : (
     <ComposerClosed isGuest={isGuest} />

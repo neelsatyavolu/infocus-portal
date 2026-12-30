@@ -7,7 +7,7 @@ import { cn } from "@/src/lib/utils";
  * - Phones and tablets: fixed to the bottom, above the phone tab bar (`--phone-tabbar-h`) and
  *   the safe area. A spacer of the same height keeps the end of the page reachable.
  * - From `inlineFrom` up: `mode="inline"` sits in the page flow; `mode="sticky"` sticks to the
- *   bottom of its scroll container.
+ *   bottom of its scroll container, with a right gutter for the floating ✱ button.
  * The status slot (left) holds a SaveState or a short reason the primary is disabled.
  */
 export function StickyActionBar({
@@ -40,8 +40,8 @@ export function StickyActionBar({
             : "lg:static lg:z-auto lg:border-t-0 lg:bg-transparent lg:p-0",
           mode === "sticky" &&
             (md
-              ? "md:sticky md:bottom-4 md:rounded-xl md:bg-popover md:px-4 md:py-3 md:shadow-float"
-              : "lg:sticky lg:bottom-4 lg:rounded-xl lg:bg-popover lg:px-4 lg:py-3 lg:shadow-float"),
+              ? "md:sticky md:bottom-4 md:rounded-xl md:bg-popover md:px-4 md:py-3 md:shadow-float lg:pr-18"
+              : "lg:sticky lg:bottom-4 lg:rounded-xl lg:bg-popover lg:py-3 lg:pl-4 lg:pr-18 lg:shadow-float"),
           className
         )}
       >

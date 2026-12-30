@@ -18,6 +18,8 @@ import { cn } from "@/src/lib/utils";
  */
 const DOCKED_CLASS =
   "max-lg:portrait:sticky max-lg:portrait:bottom-[max(var(--review-vv-bottom,0px),var(--phone-tabbar-h,0px))] max-lg:portrait:z-[46] max-lg:portrait:pb-[max(0.5rem,calc(env(safe-area-inset-bottom)_-_var(--phone-tabbar-h,0px)))]";
+/** Keeps Send clear of the floating ✱ button, where the shell shows one. */
+const ASSISTANT_GUTTER = "lg:pr-12";
 const TAG_CLASS =
   "inline-flex h-6 min-w-0 shrink-0 items-center gap-1.5 text-[13px] text-muted-foreground";
 /** "Enter Send · Shift Enter New line" needs about this much room beside the tag and Send. */
@@ -28,6 +30,8 @@ const TOUCH_MAX_HEIGHT_PX = 4 * 20 + 18;
 type ComposerProps = {
   kind: "timeline" | "general";
   isImageReview: boolean;
+  /** The page shows the floating ✱ button. */
+  besideAssistant?: boolean;
   pin: { xPct: number; yPct: number } | null;
   playhead: ValueStore<number>;
   value: string;
@@ -64,7 +68,7 @@ function ContextTag({ isImageReview, pin, playhead }: Pick<ComposerProps, "isIma
  * panel is wide enough) and Send. Touch: one row with an icon Send; the tag shows while writing.
  */
 export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(function CommentComposer(
-  { kind, isImageReview, pin, playhead, value, onChange, onSend, sending, primary, touch },
+  { kind, isImageReview, pin, playhead, value, onChange, onSend, sending, primary, touch, besideAssistant },
   ref
 ) {
   const timeline = kind === "timeline";
@@ -126,7 +130,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
         </div>
       ) : null}
       {touch ? (
-        <div className="flex items-end gap-2">
+        <div className={cn("flex items-end gap-2", besideAssistant && ASSISTANT_GUTTER)}>
           {textarea}
           <Button
             type="button"
@@ -143,7 +147,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
       ) : (
         <>
           {textarea}
-          <div className="@container flex min-h-9 items-center gap-3">
+          <div className={cn("@container flex min-h-9 items-center gap-3", besideAssistant && ASSISTANT_GUTTER)}>
             {timeline ? (
               <>
                 <ContextTag isImageReview={isImageReview} pin={pin} playhead={playhead} />
@@ -180,7 +184,7 @@ export const CommentComposer = forwardRef<HTMLTextAreaElement, ComposerProps>(fu
 /** Shown instead of the composer when this viewer can't comment. Not docked. */
 export function ComposerClosed({ isGuest }: { isGuest: boolean }) {
   return (
-    <p className="flex shrink-0 items-center gap-2 px-4 pb-4 pt-3 text-[13px] text-muted-foreground">
+    <p className={cn("flex shrink-0 items-center gap-2 px-4 pb-4 pt-3 text-[13px] text-muted-foreground", !isGuest && "lg:pr-16")}>
       <Lock className="h-4 w-4 shrink-0" aria-hidden />
       {isGuest ? "This link is view-only." : "Associate review closes after Stage 1."}
     </p>

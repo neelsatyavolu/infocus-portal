@@ -675,7 +675,7 @@ export default function TeleprompterClient() {
         }}
       />
 
-      {/* On <body>: the page sits in an animated wrapper (PageSlide) that is its own stacking
+      {/* On <body>: the page sits in an animated wrapper (PageEnter) that is its own stacking
           context, which kept full-screen run mode under the teleprompter header. */}
       {runModeOpen && activeDoc
         ? createPortal(

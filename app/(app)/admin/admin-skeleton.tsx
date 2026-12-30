@@ -6,7 +6,7 @@ export function AdminSkeleton() {
     <LoadingRegion label="Loading Admin" className="grid grid-cols-1 items-start gap-6">
       <div aria-hidden="true" className="flex gap-2 overflow-hidden">
         {["w-20", "w-14", "w-20", "w-16"].map((width, index) => (
-          <Skeleton key={index} className={`h-10 ${width}`} />
+          <Skeleton key={index} className={`h-11 ${width} max-md:h-12`} />
         ))}
       </div>
       <div className="@container min-w-0 space-y-8">

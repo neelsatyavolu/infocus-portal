@@ -7,7 +7,7 @@ import { CardGridSkeleton, LoadingRegion, Skeleton } from "@/components/kit/skel
 export default function IdeasLoading() {
   return (
     <LoadingRegion className="grid grid-cols-1 items-start gap-6">
-      <Skeleton className="h-12 rounded-md" />
+      <Skeleton className="h-11 w-96 max-w-full rounded-lg max-md:h-12" />
       <div className="min-w-0 space-y-6">
         <div aria-hidden className="flex flex-wrap items-end gap-x-6 gap-y-4">
           <div className="min-w-0 flex-[1_1_320px] space-y-2.5">

@@ -34,4 +34,4 @@ Page views are counted without cookies by Vercel Analytics and by n3el analytics
 - Adding a person in Admin (**Add person** at the top of Admin → Overview or People) does not put them on a package roster. Use Package Cycle for that.
 - Uploading a Final Cut does not put the package on air. A producer must **Send to queue**, or click **Don't queue** to keep it off the queue on purpose.
 - Members (`/members`, **People** in the sidebar) is producer notes, not the account list. Accounts live in Admin → People.
-- The Portal assistant (✱, at the bottom of the sidebar (in the top bar on phones and tablets)) is for everyone signed in. It reads `docs/knowledge/`. Reporters do not get producer lookups; associates do not get grades.
+- The Portal assistant (✱, a round button in the bottom-right corner, or in the top bar on phones and tablets) is for everyone signed in. It reads `docs/knowledge/`. Reporters do not get producer lookups; associates do not get grades.

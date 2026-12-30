@@ -16,16 +16,13 @@ import { cn } from "@/src/lib/utils";
  * They follow the real grids (grades-layout.ts), so nothing jumps when the grades arrive.
  */
 
-/** The section tabs: one strip below xl, a rail of rows from xl. */
+/** The section tabs: one strip above the page. */
 export function GradesTabsSkeleton({ count = 2 }: { count?: number } = {}) {
   return (
-    <div aria-hidden className="min-w-0">
-      <Skeleton className={cn("h-12 max-w-full rounded-lg sm:h-11 xl:hidden", count > 2 ? "w-[36.5rem]" : "w-[12.25rem]")} />
-      <div className="space-y-0.5 max-xl:hidden">
-        {Array.from({ length: count }, (_, index) => (
-          <Skeleton key={index} className="h-9 rounded-md" />
-        ))}
-      </div>
+    <div aria-hidden className="flex h-11 w-fit max-w-full items-center gap-7 overflow-hidden rounded-lg bg-fill px-5 max-md:h-12">
+      {Array.from({ length: count }, (_, index) => (
+        <Skeleton key={index} className="h-3.5 w-20 shrink-0" />
+      ))}
     </div>
   );
 }

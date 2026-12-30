@@ -1,16 +1,56 @@
-# InFocus Design System — 2026
+# InFocus Design System — 2027
 
-The visual language of InFocus, Palo Alto High School's student broadcast network: the 2026 logo, colors, type, shapes, motion, and every on-air graphic built from them. Use this to make anything new (a graphic, a thumbnail, a slide, a web page) look like it belongs.
+The visual language of InFocus, Palo Alto High School's student broadcast network: the logo, colors, type, shapes, motion, and every on-air graphic built from them. Use this to make anything new (a graphic, a thumbnail, a slide, a web page) look like it belongs.
 
 **Where to look:**
+- The idea and what changed: just below
 - Brand basics (everyone): sections 1–5 and 9
 - On-air graphics: sections 6–8
 - Websites and apps: section 10
 - Slides: section 11
 - Documents, email, social, and posters: section 12
 - Copy-paste tokens: section 13
+- Moving the Portal over: section 14
 
-All files live in `Show Resources/InFocus 2026 Package`. The single design source for the on-air graphics is `_Working Files/Graphics Source/graphics.html`; every number below comes from it.
+On-air files live in `Show Resources/InFocus 2026 Package`. Their design source is `_Working Files/Graphics Source/graphics.html`.
+
+> **Status (Dec 30, 2026):** this document describes the new look for software, social, email, documents, and the lower and dual thirds. **The other show graphics and the slides keep the 2026 look**: announcements, TV standby, Follow InFocus, intro, outro, virtual sets, and every deck theme. The lower and dual third templates (Premiere, Resolve, the automatic editor and the staff clips) were rebuilt to match on Dec 30, 2026. The Portal, Drive and Post Maker still use the previous look until each is rebuilt. The previous version is in this file's git history.
+
+**Which rules apply**
+
+| Making | Follow |
+|---|---|
+| Portal, Drive, websites, email, documents, social, thumbnails | The new rules in sections 2–5, then 10 or 12 |
+| Lower thirds, dual thirds | The new rules in sections 2–5, with sizes in section 6 |
+| Announcements, standby, Follow InFocus, intro, outro | Section 6 as written, plus "The 2026 broadcast style" in section 4 |
+| Slides, posters, set TVs | Section 11 or 12 as written, plus "The 2026 broadcast style" in section 4 |
+
+## The idea: focus
+
+A camera picks one thing to be sharp and lets the rest fall back. InFocus graphics and screens do the same. The story, the person or the next task is the loudest thing in view, and everything around it is quiet: flat neutral planes, one typeface, few lines, and a small amount of green.
+
+| Choice | InFocus |
+|---|---|
+| Seen first | On air, the person or footage. In the Portal, what needs you next. |
+| Neutrals | Ink and Soft White, with a very faint green cast |
+| Typeface | Lexend |
+| Accent | InFocus Green. Section 2 lists what may use it. |
+| Motif | The lens ring from the logo. It shows progress and loading. |
+| Cards | Borderless planes, a small step lighter or darker than the page |
+| Density | Medium in the Portal, high in Drive and editing tools, low on infocusnews.tv |
+| Signature movement | The lens turns into focus when the mark appears |
+
+### What stayed and what changed
+
+| Stayed | Changed |
+|---|---|
+| The logo, every logo file and all logo rules | Square corners became one rounded outline per object |
+| All show graphics except lower and dual thirds, and all slides | Lower and dual thirds only on air |
+| Every brand hex: Ink, InFocus Green, Green on Dark, Record Red, Soft White, Mist | Main buttons are Ink or Soft White, and green is kept for a short list |
+| Lexend, with Geist Mono for timecodes and codes | Sentence case everywhere: no caps labels, no wide tracking |
+| The Ink tile, name plate and green role strip | The three read as one object, and the role is larger |
+| The ±30° lens turn | One spring for movement in software, and one plain wipe for nameplates |
+| Flat color: no gradients, shadows or glass | Borders and rules are mostly gone, and space does the separating |
 
 ---
 
@@ -25,7 +65,7 @@ The wordmark is **infocus** in heavy, rounded geometric lowercase:
 
 The icon on its own (ring + aperture + arcs + red dot) is the mark for small and square spaces.
 
-The icon carries the system: it sits in the square Ink **tile** at the end of every nameplate, the **red dot** is the "live" accent, and the **aperture** is the outro's closing move.
+The icon carries the system: it sits in the Ink **tile** at the end of every nameplate, its **ring** shows progress and loading in software, the **red dot** means "live", and the **aperture** is the outro's closing move.
 
 ### Files (`01 Logos`)
 | File | Use |
@@ -46,6 +86,7 @@ Every "white" version of the logo (white wordmark, on-black, mono-white, white i
 - **Clear space:** keep empty space around the logo at least the diameter of the red dot on every side.
 - **Minimum size:** wordmark 120 px wide on screen (0.75 in in print). Below that, use the icon.
 - **Don't** recolor the parts, swap the red dot for another color, stretch, rotate, add shadows/outlines/glows, rebuild the lettering in another font, or put the color wordmark on mid-tone or busy backgrounds. Use the white or mono version there.
+- The logo keeps its own geometry. Rounding the plate around it never changes the mark.
 - Old logos (`Branding & Design/Old Logos`, `Show Resources/Old Graphics`) are retired.
 
 ---
@@ -54,80 +95,123 @@ Every "white" version of the logo (white wordmark, on-black, mono-white, white i
 
 | Token | Hex | Role |
 |---|---|---|
-| **Ink** | `#0F110F` | Primary dark. Plates, cards, TV standby, the "f"/"cus" of the logo. Use instead of pure black. |
-| **InFocus Green** | `#0B6E3E` | Primary brand color. Role strips, panels, the logo's "in" and ring. Carries Soft White text. |
-| **Green on Dark** | `#2BB36E` | Brighter green for *text and small marks on Ink*: kickers, bullets, URLs. Never a large fill. |
-| **Record Red** | `#EE3A2A` | Accent only: the record dot and small "live" markers. Never text, never large areas. |
-| **Soft White** | `#ECEFEA` | Every "white" on dark: names, titles, primary text, and the white parts of the logo. Never pure `#FFFFFF` for text or the logo. Pure white is still fine as a *background* (light pages, the white card behind a QR code). |
+| **Ink** | `#0F110F` | Primary dark: plates, cards, TV standby, main buttons on light, the "f"/"cus" of the logo. Use instead of pure black. |
+| **InFocus Green** | `#0B6E3E` | The brand color and the accent on light backgrounds. On air it fills the role strip. Carries Soft White text. |
+| **Green on Dark** | `#2BB36E` | The same accent for *text and small marks on Ink*. Never a large fill. |
+| **Record Red** | `#EE3A2A` | The dot in the logo, and a dot that means live or recording. Never text, never an area. |
+| **Soft White** | `#ECEFEA` | Every "white" on dark: names, titles, main buttons, and the white parts of the logo. Never pure `#FFFFFF` for text or the logo. Pure white is still fine as a *background* (light cards, the white card behind a QR code). |
 | **Mist** | `#DCE2DE` | Secondary text on dark: announcement points, taglines. |
 | Dot (unlit) | `#2E1412` | Only in the outro, the record dot before it lights. |
 
-**Balance:** mostly Ink, a band of Green, one touch of Red. If red is in more than one spot on screen, it's too much.
-**Contrast:** Soft White on Ink (about 16:1) and on InFocus Green (about 5.5:1) both pass WCAG AA for text. Don't put Green-on-Dark text on InFocus Green.
+**Ink is the main action.** The most important button is Ink on light and Soft White on dark.
+
+**Green is rare.** These are the only things that may use it:
+
+1. The logo.
+2. On air, on slides and on thumbnails: the green strip, panel or band, labels, URLs and bullet dots that sections 6, 11 and 12 describe.
+3. In software: links, the focus ring, controls that are on or checked, and the lens ring while something loads or progresses.
+4. In print and social: the section label and the @infocusnews handle.
+5. State, with a word beside it: "Approved", "Saved".
+
+If two green things are in view, check that both are on this list.
+
+**Red is rarer.** It appears in the logo, and in one more dot per view when something is live or recording. The announcement and slide header bands keep their red dot.
+
+**Contrast:** Soft White on Ink (about 16:1) and on InFocus Green (about 5.5:1) both pass WCAG AA for text. Don't put Green on Dark text on InFocus Green.
 **Errors and delete buttons** don't use Record Red. Interfaces use the separate Danger colors in section 10.
 
 ---
 
 ## 3. Typography
 
-**Lexend** is the brand typeface (`02 Fonts`: Regular 400, Medium 500, SemiBold 600, Bold 700): every name, title, label and sentence. It's the only typeface in the on-air graphics.
+**Lexend** is the brand typeface (`02 Fonts`): every name, title, label and sentence. Use three weights: Regular 400, Medium 500 and SemiBold 600. Bold 700 is only for the labels on announcements and slides. Hierarchy comes from size first, then weight.
 
-**Geist Mono** is the one allowed companion, for *data only* in software (the portal, teleprompter, dashboards): timecodes, timers, counts that change live, IDs and codes. Lexend's digits are all different widths and it has no tabular-figures option, so changing numbers set in Lexend shift side to side. See section 10 for exactly where each one goes. Install it on every editing computer first; the `Install … Graphics` files inside the InFocus 2026 Package folder do it for you.
+**Geist Mono** is the one companion. Use it for text people read digit by digit or watch change: timecodes, running timers, number columns that must line up, IDs and codes. Lexend's digits are all different widths and the font has no tabular-figures option, so a running clock set in Lexend shifts side to side. Dates, times and counts that sit still are Lexend.
+
+Install both fonts on every editing computer first; the `Install … Graphics` files inside the InFocus 2026 Package folder do it for you.
 
 | Use | Weight | Style |
 |---|---|---|
-| Names, headline titles | SemiBold 600 | Tight tracking (−1 to −2%), sentence or title case |
-| Roles, labels, kickers | Medium 500 / Bold 700 | **ALL CAPS**, wide tracking (+11% roles, +18% kickers) |
-| Body, bullet points, handles | Regular 400 / Medium 500 | Normal tracking |
-| URLs | SemiBold 600 | +6% tracking, Green on Dark |
+| Names, headline titles | SemiBold 600 | Tight tracking (−1 to −2%), sentence case; names as the person writes them |
+| Roles, section labels | Medium 500 | Sentence case, normal tracking |
+| Body, points, handles | Regular 400 / Medium 500 | Normal tracking |
+| URLs | SemiBold 600 | Normal tracking, Green on Dark on Ink |
 
-Keep it to two weights per graphic. Don't use italics, underlines, or all-caps for names.
+- Sentence case, with no all-caps labels and no wide letterspacing. Announcements and slides are the exception: their labels stay in spaced caps. Abbreviations stay as they are (PA, ASB, LIVE).
+- One loudest thing per view: a name, a title or a number.
+- Two weights per graphic. No italics or underlines, except a link's underline.
 
 ---
 
 ## 4. Shape language
 
-- **Square corners.** Nameplates, plates, panels and cards have **square corners** everywhere: on air, on the web, on slides and on thumbnails. (Until Sept 2026 the plates had one curved corner. It was dropped because a single rounded edge looked odd.) The only round shapes are the logo itself and small dots: the record dot, bullets and status dots.
-- **The tile.** A square Ink tile holds the icon at the inner end of every nameplate.
-- **Stacked bars.** Ink plate on top (name), InFocus Green strip below (role), always the same width. The width is set by whichever text is longer.
-- **Flat color.** No gradients, bevels, drop shadows, or glass. Depth comes from the footage, not the graphic.
+- **One outline per object.** A nameplate is a single rounded shape. The tile, plate and strip inside it meet in straight edges and share its outer corners, so no piece has its own rounding. Never round only one corner.
+- **Corners grow with size.** Each kind of thing has one radius:
+
+| Thing | On screen (web and app) | On a 1920 × 1080 frame |
+|---|---|---|
+| Buttons, fields, menu items | 8px (10px on phones) | – |
+| Wells, menus, thumbnails in a list | 12px | – |
+| Cards, lower and dual thirds | 14px | 20px |
+| Dialogs, sheets, large panels, photos | 20px | 28px |
+| Tags, chips, avatars, dots, switches | Round | Round |
+
+- **Nested corners.** A shape inside another uses the outer radius minus the gap between them.
+- **The tile.** An Ink tile holds the icon at the inner end of every nameplate.
+- **Flat color.** No gradients, bevels, drop shadows or glass. Depth comes from the footage on air and from plane steps on screen. Menus and dialogs that float over content are the one exception in software (section 10).
+- **Space before lines.** Separate things with space first and a plane step second. Use a rule only between rows of the same list.
 - **Safe areas.** Lower-third graphics sit on the title-safe line (bottom edge at y = 972 in 1080p), 150 px in from the side.
+
+### The 2026 broadcast style
+
+Announcements, Follow InFocus, slides and posters keep these rules:
+- Plates, panels and cards have **square corners**. The QR card keeps its 14 px corners.
+- Kickers and labels are **ALL CAPS** with +11% tracking (labels) or +18% (kickers).
+- The header band has a red dot, a kicker, the wordmark and a 3 px rule.
+- Pieces wipe open one after another, on the broadcast curves in section 5.
 
 ---
 
 ## 5. Motion
 
-Everything builds *in pieces*, not as one block: the container opens, then the text arrives. The exit is roughly the entrance in reverse, and a little faster.
+Things move from where they were to where they are, so the motion says what happened. Movement comes first, and a fade only softens it.
 
-| Easing | Curve | Use |
+| Curve | Value | Use |
 |---|---|---|
-| Ease out | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances: fast start, soft landing |
-| Ease in | `cubic-bezier(0.7, 0, 0.84, 0)` | Exits |
-| Ease in-out | `cubic-bezier(0.65, 0, 0.35, 1)` | Full-frame moves, fades, dissolves |
-| Back out | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Tiny pops only (the red dot) |
+| **The spring** | `--spring` in section 13, 420 ms. Software only. | Anything that travels, turns or changes size. It passes its target by about 1.5% and settles. |
+| Leave | `cubic-bezier(0.7, 0, 0.84, 0)`: 130–220 ms on screen | Exits. Leaving is quicker than arriving. |
+| Dissolve | `cubic-bezier(0.65, 0, 0.35, 1)` | Full-frame fades on air and between slides |
+| Plain ease | `ease`, 150 ms | Color changes. Color never springs. |
 
-- **The icon turns.** Whenever the mark appears or leaves, it rotates ±30° and scales to 80–86%, as if a lens were focusing.
-- **Wipes, not slides.** Bars reveal with a clip/wipe from the tile outward. They don't fly in from off-screen.
-- Nothing bounces except the red dot. No spins, no blur-in, no typewriter text.
-- Entrances take about 1.0 s, with the pieces landing one after another (tile, then plate, strip, name and role) so each step reads. Exits take about 0.7 s. Leave on-screen time to the editor. The templates keep their in/out timing however long the clip is stretched.
+Announcements, Follow InFocus, the outro and slides keep the **2026 broadcast curves**: ease out `cubic-bezier(0.16, 1, 0.3, 1)` for entrances, ease in `cubic-bezier(0.7, 0, 0.84, 0)` for exits, ease in-out `cubic-bezier(0.65, 0, 0.35, 1)` for full-frame moves, and back out `cubic-bezier(0.34, 1.56, 0.64, 1)` for the red dot's pop.
+
+**Lower and dual thirds are plainer than everything else:** one wipe in, one wipe out, and a text fade (section 6).
+
+- **The lens turns.** Whenever the mark appears or leaves on its own, it rotates ±30° and scales from 80–86%, as if a lens were focusing. Nothing else rotates, and it doesn't turn inside a nameplate.
+- **Things come from somewhere.** A nameplate opens from its tile side, a menu grows from its button, and a page arrives from the side it is on. Nothing flies in from off-screen.
+- **On air,** announcements and Follow InFocus build in pieces, about 1.0 s in and 0.7 s out. Leave on-screen time to the editor. The templates keep their in/out timing however long the clip is stretched.
+- **Numbers roll** in the direction they changed.
+- Apart from the red dot's pop, no bounces. No spins, blur-ins, typewriter text or idle loops. A live dot may fade in and out slowly.
 
 ---
 
 ## 6. On-air graphics
 
-All are 1920 × 1080. MOGRT (Premiere) and `.drfx` (DaVinci Resolve) versions match the rendered ProRes versions.
+All are 1920 × 1080. MOGRT (Premiere) and `.drfx` (DaVinci Resolve) versions match the rendered ProRes versions. Overall sizes and positions match the previous package, so existing timelines and switcher setups keep working.
 
 ### Lower third (`05 Lower Thirds`)
-- Ink tile (126 px, icon inside) + Ink name plate (81 px tall) + Green role strip (45 px tall). All corners square.
-- Name: Lexend SemiBold 45 px, Soft White. Role: Medium 20.8 px, ALL CAPS, +11% tracking.
+- One rounded object, 126 px tall with a 20 px outer radius: Ink tile (126 px, icon inside), Ink name plate (76 px tall) and InFocus Green role strip (50 px tall).
+- Name: Lexend SemiBold 45 px, Soft White. Role: Medium 26 px, sentence case, Soft White. Both start on the same left edge.
+- The plate and strip share one width, set by whichever text is longer.
 - Bottom-left: 150 px from the left, bottom edge on y = 972.
-- **In:** the tile opens from its center, then the icon turns into place, the plate wipes out, the name rises in, and the strip and role follow. **Out** is the reverse, ending with the icon turning away and the tile closing.
-- **Length:** 5.3 s from open to close by default: about 1.0 s in, 3.5 s readable, and 0.7 s out. The templates can be stretched, and the in and out keep their timing.
+- **In (0.5 s):** the whole plate wipes open from its tile side in one move on `cubic-bezier(0.16, 1, 0.3, 1)`, and the name and role fade in where they sit. **Out (0.4 s):** the text fades and the plate wipes closed the same way.
+- **Keep it basic.** No logo turn, bounce, overshoot, or text that slides. The outline stays rounded at every frame.
+- **Length:** 5.3 s from open to close by default: 0.5 s in, 4.4 s held, and 0.4 s out. The templates can be stretched, and the in and out keep their timing.
 - A ready-made transparent clip for everyone on staff is in `Roster (ProRes)`.
 
 ### Dual third (`06 Dual Thirds`)
 - Two lower thirds, the right one mirrored (tile on the outside), each 290 px in from its edge so it sits under its anchor.
-- Both plates share one width (the wider of the two) so the pair looks balanced. Same timing and 5.3 s default length as the lower third.
+- Both share one width (the wider of the two) so the pair looks balanced. Same timing and 5.3 s default length as the lower third.
 
 ### Announcement (`07 Announcements`)
 - A full-frame Ink card, made to be seen on the set TVs (about 58% size), so the type is large.
@@ -146,14 +230,14 @@ All are 1920 × 1080. MOGRT (Premiere) and `.drfx` (DaVinci Resolve) versions ma
   - Instagram + YouTube **@infocusnews**
   - TikTok + X **@palyinfocus**
   - Web **infocusnews.tv**
-- Transparent ProRes 4444, 7 s. It opens exactly like a lower third (logo square, then the plate and a green strip wipe out), then the logo column and green panel unroll down together as one block while the handles land. The exit is the reverse: the column and panel roll up together, the strip and plate wipe back, and the square closes on the logo. The column and panel always share one bottom edge, so the card never shows stepped shapes.
+- Transparent ProRes 4444, 7 s. It opens in square pieces, with its own motion (logo square, then the plate and a green strip wipe out), then the logo column and green panel unroll down together as one block while the handles land. The exit is the reverse: the column and panel roll up together, the strip and plate wipe back, and the square closes on the logo. The column and panel always share one bottom edge, so the card never shows stepped shapes.
 
 ### Intro (`03 Intro & Outro`)
 - 13.8 s, 1080p. A fast, music-cut montage of our own footage (spirit week, packages, drone, class photos) that lands on the 2026 wordmark on the music hit. It holds the logo, then fades to black over the last 0.5 s as the music ends, so the switcher cuts from black to the studio.
 
 ### Outro (`03 Intro & Outro`)
 - On black: the Soft White wordmark (1180 px wide) reveals left to right with the original InFocus outro music, and the red dot lights on the music's peak (1.32 s).
-- Below it: "Palo Alto High School's Student Broadcast Network" (Regular 32 px, Mist) and **infocusnews.tv** (SemiBold 38 px, Green on Dark). The legal line "© 2026 InFocus and Palo Alto High School" sits on title-safe.
+- Below it: "Palo Alto High School's Student Broadcast Network" (Regular 32 px, Mist) and **infocusnews.tv** (SemiBold 38 px, Green on Dark). The legal line "© 2027 InFocus and Palo Alto High School" sits on title-safe.
 - **Ending:** the dot fades fully out, the frame closes like an aperture into the "o", then fades to black.
 
 ---
@@ -186,129 +270,146 @@ Show frame rate is 29.97 fps (59.94 for studio recordings).
 
 ## 9. Making something new
 
-1. Start from Ink, add one Green element, and use Red only once (or not at all).
-2. Use Lexend, with SemiBold for the main line and CAPS Medium for labels.
-3. Keep containers square. On screens, everyday controls can use one small, consistent radius (6px; see section 10), but never a single curved corner.
-4. Animate it in pieces with the easings above, and turn the icon when it appears.
-5. Check it on the actual footage or set, and at the size it'll really be seen (a TV on set is about half size).
-6. For show graphics, edit `graphics.html` and re-run the render scripts rather than editing renders by hand. See the package README.
+1. Decide the one thing people should see first, and make it the largest.
+2. Start from Ink or a light page. Add one green element from the list in section 2. Red is already in the logo.
+3. Use Lexend in sentence case: SemiBold for the main line, Medium for labels, Regular for the rest.
+4. Draw each object as one rounded outline, with the radius for its size (section 4). For slides and the show graphics that keep the 2026 look, use square plates instead.
+5. Separate with space. Add a line only if the space isn't enough.
+6. Animate it from where it comes from, on the spring, and turn the lens when the mark appears.
+7. Check it on the actual footage or set, and at the size it'll really be seen (a TV on set is about half size).
+8. For show graphics, edit `graphics.html` and re-run the render scripts rather than editing renders by hand. See the package README.
 
 ---
 
 ## 10. Web and interfaces (InFocus Portal, InFocus Drive, infocusnews.tv, dashboards)
 
-The colors, type, and flat style apply exactly as written above. The shape and motion rules were made for 1080p broadcast graphics, so on a screen people *use* they become **accents**, not something copied onto every element. The CSS in section 13 is the starting point for any new site.
+### Planes and color
 
-### Surfaces and color
-
-The Portal follows the device's light or dark setting by default (System). Settings → Appearance can pin Light or Dark.
+Light and dark are both designed, and the app follows the device by default. Settings can pin either one.
 
 | Role | Dark | Light |
 |---|---|---|
-| Page background | Ink `#0F110F` | Mist 20 `#F4F6F5` |
-| Card / panel | Ink 2 `#1A1D1A` | White `#FFFFFF` |
-| Hover / raised fill | Ink 3 `#252925` | `#E9EEEB` |
-| Lines and borders | `#2B302B` | `#D5DCD7` |
+| Page | Ink `#0F110F` | `#F4F6F4` |
+| Card / panel | `#191C19` | White `#FFFFFF` |
+| Well (inside a card), row hover | `#232723` | `#EDF0EE` |
+| Selected, pressed | `#2D322D` | `#E1E6E2` |
+| Menu, dialog | `#1F231F` | White `#FFFFFF` |
+| Row divider | `#2B302B` | `#E1E6E2` |
+| Field and checkbox border | `#6B726D` | `#7F8782` |
 | Primary text | Soft White `#ECEFEA` | Ink `#0F110F` |
-| Secondary text | Mist `#DCE2DE` | `#4B524D` |
-| Muted text (metadata, placeholders) | `#A3ABA6` | `#535A55` |
-| Primary fill (buttons, active state, header band) | InFocus Green `#0B6E3E` + Soft White text | InFocus Green `#0B6E3E` + Soft White text |
-| Green text, links, icons, small marks | Green on Dark `#2BB36E` | InFocus Green `#0B6E3E` |
-| Focus ring | Green on Dark `#2BB36E` | InFocus Green `#0B6E3E` |
-| Warning (UI only) | Amber `#F2A516` | `#B45309` |
-| Record Red | `#EE3A2A`, dot only | `#EE3A2A`, dot only |
+| Secondary text | `#C3CAC5` | `#4B524D` |
+| Muted text (metadata, placeholders) | `#A3ABA6` | `#5A615C` |
+| **Main button** | Soft White `#ECEFEA`, Ink text | Ink `#0F110F`, Soft White text |
+| **Accent** (links, focus, on, the ring) | Green on Dark `#2BB36E` | InFocus Green `#0B6E3E` |
+| Warning | `#F2A516` | `#B45309` |
+| Record Red | `#EE3A2A`, live dot only | `#EE3A2A`, live dot only |
 
-- Green on Dark is only for text and small marks. It is never a button fill. Never put it on InFocus Green.
-- Record Red is only a tiny marker, like a "LIVE" dot or a new-item dot. Never use it for buttons, errors, or big areas.
-- A tint (the color at 10–18% opacity) is fine for a selected row or a success banner background.
+- Cards are borderless. The step between planes separates them.
+- Green, amber and Danger mark state: a small icon or dot beside a word. They don't fill rows, cards or banners.
+- The page header is plain: a title on the page, one line of context under it. The Ink plate with a green strip is an on-air graphic and no longer appears as a web header.
 
-### Danger colors (errors, destructive actions, warning badges)
+### Danger colors (errors, destructive actions)
 Record Red is a *brand* color and stays reserved for the dot. For "something is wrong / this will delete something", interfaces use a separate **Danger** set: a cooler crimson that reads as an alert, not as InFocus branding.
 
 | Token | Hex | Use |
 |---|---|---|
-| **Danger** | `#C21F3A` | Destructive buttons (Delete, Remove, Revoke) with Soft White text, error text and icons on light backgrounds, danger badge fill, error input borders |
-| **Danger on Dark** | `#FF7A8A` | Error text, icons and borders on Ink backgrounds |
-| **Danger tint (light)** | `#FDECEE` | Background of error banners/alerts on light pages |
-| **Danger tint (dark)** | `#3A1218` | Background of error banners/alerts on Ink pages |
+| **Danger** | `#C21F3A` | The final Delete / Remove / Revoke button with Soft White text; error text, icons and input borders on light |
+| **Danger on Dark** | `#FF7A8A` | Error text, icons and borders on Ink |
+| **Danger tint (light)** | `#FDECEE` | Hover on a quiet delete button, light |
+| **Danger tint (dark)** | `#3A1218` | Hover on a quiet delete button, dark |
 
 All pass WCAG AA contrast: Soft White on Danger is about 5.1:1, Danger on white about 5.9:1, and Danger on Dark on Ink about 7.6:1.
 
-- **Destructive buttons:** use a Danger fill with Soft White text only for the final "are you sure?" confirm. Everywhere else, use a quiet button (Danger text, no fill) so pages aren't full of red.
-- **Errors:** always pair the color with an icon and words ("Couldn't save: …"). Never rely on color alone.
-- **Badges** ("Overdue", "Missing", "Failed"): use the Danger fill with Soft White text, or the tint background with Danger text. Keep them small.
+- **Destructive buttons:** use a Danger fill only for the final "are you sure?" confirm. Everywhere else, use a quiet button with Danger text.
+- **Errors:** pair the color with an icon and words that say what happened and what to try ("Couldn't save. Check your connection and try again."). Never rely on color alone.
 - Don't put Danger and Record Red next to each other, and don't use Danger for anything decorative.
 
-### Type on the web
-- **Lexend** for everything people *read*: headings in SemiBold, body in Regular, and labels and eyebrow text in ALL CAPS Medium with wide tracking (+11–18%).
-- **Geist Mono for data that must line up or updates live:**
-  - timecodes and durations (`00:12:48:15`, `4:32`)
-  - countdowns and timers, including the teleprompter's clock, elapsed time and word/line counters
-  - live counts and numbers in table columns
-  - IDs, codes and file names (`EP-0925`, checkout codes)
-- Always turn on tabular figures (`font-variant-numeric: tabular-nums`).
-- **The teleprompter script itself stays in Lexend.** Lexend was designed for reading ease, and that's exactly what a prompter needs. Only its numbers and timers are mono.
-- **Static numbers inside sentences or headings stay Lexend** ("5 announcements", "Class of 2027"). Use mono only when the number is data to scan, compare or watch tick.
-- Match Geist Mono's size so its lowercase letters line up with Lexend's (usually about 0.9× the Lexend size). Use Regular or Medium, and never Mono for headings or buttons.
-- Anything else, like a third font, a serif, or a different mono, is off-brand.
+### Type
 
-| Style | Size / line height | Weight | Tracking |
-|---|---|---|---|
-| Display (landing hero) | 48–56px / 1.05 | SemiBold 600 | −2% |
-| H1 (page title) | 32–36px / 1.1 | SemiBold 600 | −2% |
-| H2 (section) | 24–28px / 1.15 | SemiBold 600 | −1% |
-| H3 (card title) | 18–20px / 1.25 | SemiBold 600 | −1% |
-| Body | 15–16px / 1.5 (14px in dense tools) | Regular 400 | 0 |
-| Small / metadata | 13px / 1.4 | Regular 400 | 0 |
-| Label, eyebrow, table header, tag | 11–12px / 1.2, ALL CAPS | Medium 500 | +11% (labels) to +18% (eyebrows) |
-| Data | 0.9× neighbouring size | Geist Mono 400/500 | 0, tabular |
+| Style | Web size / line height | iPhone | Weight | Tracking |
+|---|---|---|---|---|
+| Display (infocusnews.tv hero) | 48–64px / 1.05 | 36–40 | SemiBold 600 | −2% |
+| Page title | 28–32px / 1.15 | 26–28 | SemiBold 600 | −2% |
+| Section title | 18–20px / 1.3 | 18–20 | SemiBold 600 | −1% |
+| Row title, button | 14–15px / 1.4 | 16 | Medium 500 | 0 |
+| Body | 15–16px / 1.55 (14px in dense tools) | 16 | Regular 400 | 0 |
+| Label, caption, table header, tag | 12.5–13px / 1.4 | 13 | Regular 400 / Medium 500 | 0 |
+| Data | 0.93× neighboring size | 0.93× | Geist Mono 400/500 | 0, tabular |
 
-Keep lines of body text under about 70 characters. Use sentence case for headings, buttons, and menu items.
+**Geist Mono** is for:
+- timecodes and durations (`00:12:48:15`, `4:32`)
+- running timers, including the teleprompter's clock, elapsed time and word/line counters
+- numbers in table columns people compare
+- IDs, checkout codes, commands and file names (`EP-0925`)
+
+Everything else is Lexend, including dates ("Fri, Dec 4"), counts beside a heading, and numbers in sentences. **The teleprompter script stays in Lexend**, which was designed for reading ease. A big number that rolls may be Lexend if each digit sits in a fixed-width cell.
+
+Keep lines of body text under about 70 characters.
 
 ### Spacing and layout
 - Use a 4px base: 4, 8, 12, 16, 24, 32, 48, 64, 96.
-- Page gutter: 16px on phones, 24px from 768px. Keep content at a maximum of about 1280px wide (about 720px for reading pages).
-- Card padding is 16–24px. Put 16–24px between cards and 32–48px between sections.
-- Breakpoints: 640, 768, 1024 (sidebar appears), 1280.
-- Design at phone width first. Wide tables scroll inside their own container, never the whole page.
-
-### Corners
-- **Plates are square.** Hero/header banners, section title bars, featured cards and panels have square corners. No single curved corner, and no big rounded plates.
-- **Everyday UI uses one small radius: 6px** (4px for tiny tags). That covers buttons, text fields, dropdowns, checkboxes, tables, tags, tooltips, modals and small list cards.
-- Never round all four corners into a pill or blob. Circles are only for avatars, status dots, spinners, and toggle switches.
-- **The web nameplate:** a page header is a square Ink 2 plate with a 4px InFocus Green strip along the bottom. It's the lower third, flattened: an eyebrow, a SemiBold headline, and at most one line of Mist text.
+- Things in a group are 4–12px apart, groups are 24–32px apart, and page sections are 48px apart. Groups must sit clearly further apart than the things inside them.
+- Card padding is 20–24px (16px on phones). Cards are 16px apart.
+- Page gutter: 20px on phones, 24px from 768px. Content is at most about 1240px wide (about 720px for reading pages).
+- Sections are as tall as their content. Cards in a row end together or don't share a row.
+- Breakpoints: 640, 768, 1024 (sidebar appears), 1280. Design at phone width first. Wide tables scroll inside their own container, never the whole page.
 
 ### Components
 
 | Component | Recipe |
 |---|---|
-| **Primary button** | 36px tall (32 small, 40 large), 16px side padding, 6px radius, Lexend Medium 14px, InFocus Green fill, Soft White text. Hover `#0E7D47` (light `#085A32`). One per view. |
-| **Secondary / outline / ghost** | Same size. Outline: 1px line, transparent fill, Ink 3 on hover. Ghost: no border. |
-| **Quiet destructive** | Outline style with Danger text; tint on hover. |
+| **Main button** | 38px tall (32 small, 44 on touch), 16px side padding, 8px radius, Medium 14px. Ink on light, Soft White on dark. One per view, labeled with a verb. |
+| **Secondary button** | Same size, well fill, primary text. No border. |
+| **Quiet button** | No fill until hover, then the well color. |
+| **Quiet destructive** | Quiet button with Danger text. |
 | **Destructive confirm** | Danger fill, Soft White text. Only inside the "are you sure?" step. |
-| **Text field / select** | 36px tall, 6px radius, 1px field border (`#6B726D` dark / `#7F8782` light), transparent fill, 16px text on phones (prevents iOS zoom). Focus: 2px Green on Dark ring. Error: Danger border, and a message below with an icon. |
-| **Card** | Ink 2 on Ink (White on Mist 20 in light), 1px line, 6px radius, no shadow. |
-| **Table** | Header row in label style (caps, muted). 1px row lines, no zebra stripes. Numbers right-aligned in Geist Mono. The row hover is the Ink 3 fill. |
-| **Tag / badge** | 4px radius, 2px × 8px padding, label style 11px. Success: green tint + Green on Dark text. Warning: amber tint + amber. Danger: Danger tint + Danger text. Neutral: Ink 2 + Mist. |
-| **Tabs / nav** | Active item: InFocus Green fill with Soft White text (6px radius, like every other item) or a 2px green underline. Inactive items use muted text, with Ink 3 on hover. |
-| **Alert / banner** | Tint background, a 1px line in the same hue, an icon, and plain words. |
-| **Dialog** | Ink 2 panel, 6px radius, black scrim at 60% (no blur), title in H3 style. The primary action goes on the right. |
-| **Tooltip / menu** | Ink 2 with a 1px line, 6px radius, 13px text. |
-| **Empty state** | The icon (monochrome, 48–64px), one SemiBold line, one Mist line, and one primary button. |
-| **Loading** | Skeleton blocks in Ink 3 pulsing opacity, or a spinner. Turning the icon (±30°) is allowed for a full-page load. |
-| **LIVE / recording** | An Ink tag with the one Record Red dot, and the word LIVE in label style. |
+| **Text field / select** | 40px tall (44 on touch), 8px radius, 1px field border, card fill, 16px text on phones (prevents iOS zoom). Focus: 2px accent ring. Error: Danger border, and a message below with an icon. |
+| **Card** | Card plane, 14px radius, no border, no shadow. Don't put a card inside a card; use a well. |
+| **List row** | 52–60px, Medium title over a muted caption, state at the right. Hover is a well with an 8px radius. |
+| **Table** | Sentence-case muted headers, row dividers only, no zebra stripes. Compared numbers right-aligned in Geist Mono. |
+| **State** | A 7px dot or 16px icon in the state color, then a word in primary text: "Due Friday", "Approved", "Behind". No filled badges. |
+| **Tag / chip** | Round, well fill, 13px, 4px × 10px padding. For categories and filters. |
+| **Navigation** | Sidebar: the current item sits on the "selected" plane with primary text. One highlight glides between items. Icons are 17px outline with a 1.6 stroke. |
+| **Tabs / segments** | A well with a raised highlight that glides to the current one. |
+| **Switch / checkbox** | Accent when on. Off is the field border color. |
+| **Dialog** | 20px radius, scrim at 50% (no blur), section-title heading, main button at the right. Becomes a bottom sheet on phones. |
+| **Menu / tooltip** | 12px radius, 6px padding, items at 8px radius. Grows from the control that opened it. |
+| **Empty state** | One line and at most one button. |
+| **Loading** | Skeleton in the shape of what's coming. When there is nothing to outline, the lens ring closes around as it loads. |
+| **LIVE / recording** | The one Record Red dot, then "LIVE" or a running timecode. |
 
-### Motion on the web
-- Use the same easing curves (section 5), but shorter: 150–300ms for UI, and up to about 600ms for a hero entrance.
-- Entrances are an 8px rise plus a fade on ease out. Things never fly in from off-screen.
-- The icon turn (±30°) is for the logo only, like a loading state or page intro. Don't rotate other UI.
-- Respect "reduce motion" settings.
+Menus and dialogs may use one soft shadow, `0 12px 40px rgb(0 0 0 / .18)`, because they float over other content. Nothing else has a shadow.
+
+### Motion in software
+- Anything that travels or changes size takes the spring at 420ms. Color takes 150ms.
+- **One highlight glides** between nav items, tabs and segments.
+- **Pages arrive from the side they are on.** Dialogs rise into place, and disclosures unfold while what is below slides.
+- **Lists cascade once:** a few pixels each, about 28ms apart, for the first 12 rows. A removed row leaves, then the rest close the gap. Re-sorted rows slide to their new places.
+- **The lens ring** is the only thing that moves while work runs: uploads, renders, exports and full-page loads.
+- Animate transforms, opacity and clipping where possible. Never delay input, and don't animate while someone scrolls or holds a key.
+- Reserve space for late content so nothing shifts under the pointer.
+- With Reduce Motion on, everything appears in its final place.
+
+### Icons and pictures
+- One outline icon set at 16–17px with a 1.5–1.75 stroke. Color only for state.
+- Main actions have a word beside the icon. An icon stands alone only when it is universal (search, close, more) or has a tooltip.
+- Pictures are real: our footage, our photos, episode frames, people's faces. No filler art and no emoji.
+
+### Voice
+Short and plain. Buttons are verbs ("Submit cut", "Add anchor"). Leave a missing fact out instead of printing "Unknown" or "None set".
+
+### iPhone
+- The same system, larger and closer to the thumb. The gutter is 20pt and touch targets are at least 44pt.
+- Bars are opaque, with no system glass. Dialogs become sheets.
+- The main button sits at the bottom, above the keyboard.
+- Text follows the system text size. Check the largest sizes too.
+- Swipe-back always works. Returning to a tab finds it as it was left.
 
 ### Accessibility
-- Text contrast must pass WCAG AA: 4.5:1 for body text and 3:1 for large text. Every *text* pairing in this document passes when used as described.
-- The plain line color (`#2B302B` / `#D5DCD7`) is only for decorative dividers and card edges. Borders that show where a control is (text fields, checkboxes) need 3:1: use `#6B726D` on dark and `#7F8782` on light.
-- Every control needs a visible focus ring. Touch targets are at least 40px (44px is better).
-- Status is never color alone: use an icon, a word, or both.
+- Text contrast passes WCAG AA: 4.5:1 for body text and 3:1 for large text.
+- The row divider color is decoration only. Borders that show where a control is need 3:1, so fields and checkboxes keep their border.
+- Every control has a visible focus ring. Touch targets are at least 44px.
+- Status is never color alone.
 
 ---
 
@@ -352,9 +453,9 @@ Use this section for class decks, pitch decks, info-night slides, and anything s
 8. **Closing:** the same as the title slide, with the Soft White wordmark and **infocusnews.tv**.
 
 ### Charts on slides and dashboards
-- Series colors, in order: Green on Dark `#2BB36E` (on light, InFocus Green `#0B6E3E`), Mist `#DCE2DE` (on light, `#8F9892`), deep green `#08492A` (on light, `#7FC9A2`), then Amber `#F2A516` only to highlight one thing.
+- On dashboards, chart labels are sentence case. Series colors, in order: Green on Dark `#2BB36E` (on light, InFocus Green `#0B6E3E`), Mist `#DCE2DE` (on light, `#8F9892`), deep green `#08492A` (on light, `#7FC9A2`), then Amber `#F2A516` only to highlight one thing.
 - Never use Record Red. Use Danger only for a value that's actually bad.
-- Draw flat: no 3D, no gradients, no shadows. Use thin Ink 3 gridlines or none.
+- Draw flat: no 3D, no gradients, no shadows. Use thin `#252925` gridlines or none.
 - Label values and series directly instead of using a legend where you can. Axis labels are in label style; numbers are in Geist Mono.
 
 ### Animation
@@ -365,22 +466,22 @@ Use a dissolve (ease in-out) or a wipe between slides. Build bullets in one at a
 ## 12. Documents, print, email, and social
 
 ### Documents (Google Docs, PDFs, handouts, rubrics)
-- Use the white page (light look). Put the color wordmark top-left at 1.25–1.5in wide, with clear space around it.
-- Title: Lexend SemiBold 24–28pt, Ink. Headings: SemiBold 14–18pt, Ink. Labels and table headers: Medium 9pt ALL CAPS, InFocus Green, +11%. Body: Regular 10.5–11pt with 1.4 line spacing, `#0F110F` or `#4B524D`.
-- Tables use thin `#D5DCD7` rules and no fills, except an optional Mist 20 header row.
-- Accents: one InFocus Green rule or band. Red appears only as the logo's dot.
+- Use the white page. Put the color wordmark top-left at 1.25–1.5in wide, with clear space around it.
+- Title: Lexend SemiBold 26–30pt, Ink. Headings: SemiBold 14–16pt, Ink. Labels and table headers: Medium 9.5pt, `#4B524D`, sentence case. Body: Regular 10.5–11pt with 1.45 line spacing.
+- Tables use thin `#E1E6E2` row rules and no fills or vertical lines.
+- Green appears in the logo and links only.
 - For print, don't flood pages with Ink backgrounds. Use White with Ink text.
 
 ### Email
 - Email clients can't load CSS variables, so use literal hexes. Use the font stack `Lexend, 'Helvetica Neue', Arial, sans-serif`.
-- Layout: a 600px column. Use either an Ink background with an Ink 2 card, or white with Ink text. Put a 4px InFocus Green band under the header, which holds the wordmark (the white (Soft White) wordmark on Ink, the color wordmark on white).
-- Buttons are InFocus Green with Soft White text (`#ECEFEA`) and a 6px radius (never pills). Labels are ALL CAPS with +11% tracking.
-- No gradients, no shadows, no italics.
+- Layout: a 600px column on `#F4F6F4`, with a white card at a 14px radius. The color wordmark sits above the card. No header band.
+- One button: Ink `#0F110F` with Soft White text (`#ECEFEA`) and an 8px radius. Links are InFocus Green.
+- The first line says what happened or what to do. Sentence case throughout.
 - The email signature logo is in `Branding & Design/Email Signature`.
 
 ### Social and thumbnails
-- **YouTube thumbnail (1280 × 720):** a real frame from the package, with a square Ink plate in the lower-left that has a green strip. The plate holds a headline of 3–5 words in Lexend SemiBold, at least 96px. Put the icon tile in one corner. Only one red dot, if any.
-- **Instagram post (1080 × 1350) and story (1080 × 1920):** Warm White (`#FAF7F0`) by default, with the kicker and color wordmark over a thin rule and a footer with the source and @infocusnews. The full rules are in `docs/SOCIAL-MEDIA-DESIGN.md`; the Portal's Instagram Post Maker follows them. Keep text out of the top and bottom 250px on stories (UI overlaps there). Handles: **@infocusnews** (Instagram, YouTube), **@palyinfocus** (TikTok, X), and **infocusnews.tv**.
+- **YouTube thumbnail (1280 × 720):** a real frame from the package with a rounded plate in the lower-left: Ink, 28px radius, with a green strip along the bottom inside the same outline. The plate holds a headline of 3–5 words in Lexend SemiBold, at least 96px, and the icon.
+- **Instagram post (1080 × 1350) and story (1080 × 1920):** Warm White (`#FAF7F0`) by default. The full rules are in `docs/SOCIAL-MEDIA-DESIGN.md`; the Portal's Instagram Post Maker still draws the previous look. Keep text out of the top and bottom 250px on stories (UI overlaps there). Handles: **@infocusnews** (Instagram, YouTube), **@palyinfocus** (TikTok, X), and **infocusnews.tv**.
 - **Profile pictures:** `Icon/infocus-channel-avatar-1800.png` only.
 
 ### Signage, posters, and the set TVs
@@ -391,146 +492,164 @@ Use a dissolve (ease in-out) or a wipe between slides. Build bullets in one at a
 
 ## 13. Token reference
 
-Copy this into any new web project. The values match InFocus Portal and InFocus Drive exactly.
+Copy this into any new web project. The Portal and Drive don't use these values yet (section 14).
 
 ```css
-/* Fonts: https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap */
+/* Fonts: https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap */
 :root {
-  /* Brand */
-  --ink: #0F110F;            /* Ink */
-  --green: #0B6E3E;          /* InFocus Green: fills, Soft White text on it */
-  --green-hover: #0E7D47;
-  --green-on-dark: #2BB36E;  /* text and small marks on Ink */
-  --record-red: #EE3A2A;     /* the dot only */
-  --mist: #DCE2DE;
+  /* Brand (same in both themes) */
+  --ink: #0F110F;
   --soft-white: #ECEFEA;     /* every "white" on dark: text and logo, never #FFFFFF */
-  --on-brand: #ECEFEA;
+  --green: #0B6E3E;          /* InFocus Green */
+  --green-on-dark: #2BB36E;  /* text and small marks on Ink */
+  --record-red: #EE3A2A;     /* the live dot only */
+  --mist: #DCE2DE;
 
-  /* Danger */
-  --danger: #C21F3A;
-  --danger-text: #FF7A8A;
-  --danger-tint: #3A1218;
+  /* Planes (light) */
+  --page: #F4F6F4;
+  --card: #FFFFFF;
+  --well: #EDF0EE;
+  --selected: #E1E6E2;
+  --float: #FFFFFF;
+  --divider: #E1E6E2;
+  --field: #7F8782;
 
-  /* Surfaces (dark) */
-  --bg: #0F110F;
-  --surface: #1A1D1A;
-  --surface-hover: #252925;
-  --line: #2B302B;
-  --text: #ECEFEA;
-  --text-2: #DCE2DE;
-  --text-muted: #A3ABA6;
-  --accent-text: #2BB36E;    /* green text */
-  --focus: #2BB36E;
-  --warning: #F2A516;
+  /* Text */
+  --text: #0F110F;
+  --text-2: #4B524D;
+  --muted: #5A615C;
+
+  /* Actions and state */
+  --action: #0F110F;
+  --on-action: #ECEFEA;
+  --accent: #0B6E3E;         /* links, focus, on, the ring */
+  --warning: #B45309;
+  --danger: #C21F3A;         /* fill, with Soft White text */
+  --danger-text: #C21F3A;
+  --danger-tint: #FDECEE;
 
   /* Type */
   --font-sans: "Lexend", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
 
   /* Shape */
-  --radius: 6px;
-  --radius-sm: 4px;          /* plates and panels are square (no radius) */
+  --r-control: 8px;
+  --r-well: 12px;
+  --r-card: 14px;
+  --r-sheet: 20px;
+  --r-round: 999px;
+  --shadow-float: 0 12px 40px rgb(0 0 0 / .18);  /* menus and dialogs only */
 
   /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-back-out: cubic-bezier(0.34, 1.56, 0.64, 1); /* the red dot only */
-  --duration: 200ms;
+  --dur-spring: 420ms;
+  --spring: linear(0, 0.0503, 0.1665, 0.3098, 0.4554, 0.5889, 0.7032, 0.796, 0.868, 0.9213, 0.9591, 0.9846, 1.0005, 1.0096, 1.014, 1.0152, 1.0145, 1.0127, 1.0105, 1.0083, 1.0063, 1.0046, 1.0031, 1.002, 1.0012, 1.0006, 1.0002, 1, 1);
+  --leave: cubic-bezier(0.7, 0, 0.84, 0);
+  --dur-leave: 180ms;
+  --dur-color: 150ms;
 }
 
-.light {
-  --bg: #F4F6F5;
-  --surface: #FFFFFF;
-  --surface-hover: #E9EEEB;
-  --line: #D5DCD7;
-  --text: #0F110F;
-  --text-2: #4B524D;
-  --text-muted: #535A55;
-  --accent-text: #0B6E3E;
-  --focus: #0B6E3E;
-  --green-hover: #085A32;
-  --danger-text: #C21F3A;
-  --danger-tint: #FDECEE;
-  --warning: #B45309;
+.dark {
+  --page: #0F110F;
+  --card: #191C19;
+  --well: #232723;
+  --selected: #2D322D;
+  --float: #1F231F;
+  --divider: #2B302B;
+  --field: #6B726D;
+  --text: #ECEFEA;
+  --text-2: #C3CAC5;
+  --muted: #A3ABA6;
+  --action: #ECEFEA;
+  --on-action: #0F110F;
+  --accent: #2BB36E;
+  --warning: #F2A516;
+  --danger-text: #FF7A8A;
+  --danger-tint: #3A1218;
 }
 
-body { background: var(--bg); color: var(--text); font: 400 15px/1.5 var(--font-sans); }
-.plate { background: var(--surface); border-bottom: 4px solid var(--green); } /* square corners */
-.eyebrow { font: 500 12px/1.2 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--accent-text); }
-.btn-primary { background: var(--green); color: var(--on-brand); border-radius: var(--radius); height: 36px; padding: 0 16px; font-weight: 500; }
-.data { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--record-red); }
+body { background: var(--page); color: var(--text); font: 400 15px/1.55 var(--font-sans); }
+.card { background: var(--card); border-radius: var(--r-card); padding: 24px; }
+.btn { height: 38px; padding: 0 16px; border: 0; border-radius: var(--r-control); font: 500 14px/1 var(--font-sans); background: var(--well); color: var(--text); }
+.btn-main { background: var(--action); color: var(--on-action); }
+.data { font-family: var(--font-mono); font-size: .93em; font-variant-numeric: tabular-nums; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--record-red); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ```
 
-**Tailwind:** map these to theme colors (`ink`, `green`, `green-on-dark`, `mist`, `danger`, …). Set every `radius` step to 6px, and set the `shadow` scale to none. Use `font-sans` for Lexend and `font-mono` for Geist Mono.
+**Tailwind:** map these to theme colors, map `rounded-md` to 8px, `rounded-lg` to 12px, `rounded-xl` to 14px and `rounded-2xl` to 20px, and leave only one shadow, for menus and dialogs.
 
 ### Quick check
-If a screen or slide has any of the following, it's drifting from the brand:
-- a single rounded corner, or big rounded plates and panels
+This is for software, social, email, documents and nameplates. Slides and the other show graphics follow sections 6 and 11. If something has any of the following, it's drifting from the brand:
+- a green main button, or green on something that isn't on the list in section 2
+- all-caps labels or wide letterspacing
+- one rounded corner, or pieces of one object rounded separately
+- boxes with borders inside boxes with borders
 - pure `#FFFFFF` text or logo on dark (use Soft White `#ECEFEA`)
-- more than one spot of red
-- gradients or drop shadows
-- pill-shaped buttons
+- red anywhere except the logo and one live dot
+- gradients, glass, or a shadow on something that isn't floating
 - italics
 - any font other than Lexend (plus Geist Mono for data)
+- a big empty area nobody would have drawn on purpose
+
+### Before calling it done
+- [ ] Looked at it at 1440, 1000 and 390 wide, in light and dark. On air, looked at it over real footage.
+- [ ] No odd empty space, cut-off names, or text touching an edge
+- [ ] Empty, loading, error, signed-out and very long content all look designed
+- [ ] Keyboard only, visible focus, large text and Reduce Motion all work
+- [ ] Watched the motion as a recording: no flashes, jumps or doubled content
+- [ ] Every feature from the old version is still there
 
 ---
 
-## 14. InFocus Portal implementation
+## 14. Moving the Portal over
 
-How sections 2–5, 10 and 13 map to the Portal's code. Tokens live in `app/globals.css`; fonts load in `app/layout.tsx`; shared components are in `components/ui/`.
+The Portal still runs the previous system: the theme follows the device by default (System), Settings → Appearance can pin Light or Dark (`<html class="light">` / `dark`), and page swaps (`.route-fade`) are a 150ms opacity-only fade. This maps its code to the new one. Tokens live in `app/globals.css`, fonts load in `app/layout.tsx`, and shared components are in `components/ui/`. Work in this order: tokens, motion helpers, shared components, then screens.
 
 ### Color tokens
 
-The theme follows the device by default (System); Settings → Appearance can pin Light or Dark (`<html class="light">` / `dark`). Tokens marked "flips" change value in Light.
+| CSS token today | Today | New |
+|---|---|---|
+| `--background` | Ink / light Mist | `--page` values |
+| `--card`, `--ink-2…4` | Raised Ink surfaces with lines | `--card`, `--well`, `--selected`; card borders removed |
+| `--primary` | InFocus Green, Soft White text | `--action`: Ink on light, Soft White on dark |
+| `--primary-foreground` | Soft White | `--on-action` |
+| `--brand-fill` | Active nav, header bands, buttons | Kept for on-air previews only. Active nav uses `--selected`. |
+| `--brand-green` | Text, links, icons, marks, focus | `--accent`, limited to the list in section 2 |
+| `--brand-red` | Rec dot | Unchanged |
+| `--foreground`, `--on-brand`, `--soft-white` | Soft White | Unchanged |
+| `--mist`, `--ink-text` | Secondary text | `--text-2` |
+| `--danger`, `--danger-text`, `--danger-tint` | Danger set | Unchanged values; tints only on hover |
 
-| Brand color | CSS token | Tailwind class | Notes |
-|---|---|---|---|
-| Ink `#0F110F` | `--background` (dark), `--ink` (flips) | `bg-background`, `bg-[var(--ink)]` | Page canvas. `--card` / `--ink-2…4` are slightly raised Ink surfaces and lines. |
-| InFocus Green `#0B6E3E` | `--primary`, `--brand-fill` | `bg-primary text-primary-foreground`, `bg-[var(--brand-fill)] text-[var(--on-brand)]` | Primary buttons, active states, header bands. Always Soft White text. Hover `--brand-fill-hover`. |
-| Green on Dark `#2BB36E` | `--brand-green` (flips to `#0B6E3E` in light) | `text-brand-green`, `text-[var(--brand-green)]` | Text, links, icons, small marks, focus ring. Low-opacity tints (`/10`) are fine; never a solid large fill. |
-| Record Red `#EE3A2A` | `--brand-red` | `rec-dot rec-dot-red`, `bg-[var(--brand-red)]` on a dot | The rec dot and tiny LIVE markers only. `.status-live` is an Ink tag with the red dot. |
-| Soft White `#ECEFEA` | `--foreground` (dark), `--on-brand`, `--soft-white` | `text-foreground`, `text-soft-white`, `text-[var(--on-brand)]` | Primary text on dark and on green/Danger fills. Don't use `text-white` or `#fff`. |
-| Mist `#DCE2DE` | `--mist`, `--ink-text` (flips) | `text-[var(--ink-text)]`, `text-muted-foreground` (dimmer) | Secondary text on dark. |
-| Danger `#C21F3A` | `--danger`, `--destructive` | `bg-destructive text-destructive-foreground`, `bg-danger-fill` | Destructive fills with Soft White text. |
-| Danger on Dark `#FF7A8A` | `--danger-text` (flips to `#C21F3A`) | `text-danger`, `border-danger` | Error text, icons, borders. |
-| Danger tints `#3A1218` / `#FDECEE` | `--danger-tint` (flips) | `bg-danger-tint` | Error banner backgrounds. |
+`bg-primary` changes meaning from green to ink, so check each use. Links, checked controls and progress bars that used `primary` need `accent` instead.
 
-Light theme: background is a very light Mist (`hsl(141 12% 96%)`), cards are white, text is Ink, and primary stays InFocus Green with Soft White text.
+### Type and shape
 
-### Type
-
-- `font-sans` and `font-display` are **Lexend** (400/500/600/700, `next/font/google`). `font-mono` and `.timecode` are **Geist Mono**, for data only (section 10), with `tabular-nums`.
-- `.display-xl/lg/md/sm`: Lexend SemiBold, tight tracking, no italics, no forced caps.
-- `.eyebrow`: ALL CAPS Medium, +18% tracking, Green on Dark. Labels and badges: ALL CAPS Medium, +11% tracking.
-
-### Shape
-
-- One small radius everywhere: every Tailwind radius (`rounded-md` … `rounded-3xl`) resolves to **6px**, `rounded-sm` to 4px. `rounded-full` is only for true circles (avatars, dots, spinners, switches, progress bars).
-- Plates are square: `.brand-hero-panel` / `.brand-hero-gradient` page heroes are square Ink plates with a 4px InFocus Green strip below (the lower third, flattened). The active sidebar item uses the normal 6px radius. (The `.arc-corner` classes were removed in Sept 2026.)
-- Flat color: every `shadow-*` / `drop-shadow-*` utility is flattened to nothing in the theme. There are no gradients and no glass (`backdrop-blur`). The legacy `.brand-gradient-*` and `.av-*` classes are now flat brand tones.
+- `font-sans` and `font-display` stay **Lexend**; drop the 700 weight. `font-mono` and `.timecode` stay **Geist Mono**. Move static dates and counts from mono to Lexend.
+- `.eyebrow`, labels and badges: remove `uppercase` and the +11% / +18% tracking.
+- Radius: replace the single 6px override with the scale in section 13.
+- `.brand-hero-panel` / `.brand-hero-gradient` become a plain page title. Delete the classes once nothing uses them.
+- Filled badges become a dot or icon plus a word.
+- Shadows stay flattened, except `--shadow-float` on menus and dialogs.
 
 ### Buttons
 
-| Variant | Use |
+| Variant | New look |
 |---|---|
-| `default` | Primary action: InFocus Green, Soft White text |
+| `default` | Ink on light, Soft White on dark |
+| `secondary`, `outline` | Well fill, no border. The two become the same button. |
+| `ghost` | No fill until hover |
+| `link` | Accent text |
 | `destructive` | Solid Danger. Only for the final "are you sure?" confirm |
-| `destructive-quiet` | Danger text, no fill. Delete/Remove/Revoke everywhere else |
-| `outline` / `secondary` / `ghost` / `link` | Everything else (`link` is Green on Dark) |
+| `destructive-quiet` | Danger text, no fill |
 
 ### Motion
 
-The Tailwind defaults are the brand curves: `--default-transition-timing-function` is ease out `cubic-bezier(0.16, 1, 0.3, 1)` at 200ms, and `ease-in`, `ease-out`, `ease-in-out` are the section 5 curves. Card and route entrances run 280ms ease out; the Portal page swap (`.route-fade`) is a 150ms opacity-only fade. The rec dot fades in and out and never glows. Reduced motion disables the entrances and the dot animation.
+Replace the default timing function with `--spring` at 420ms for transforms and size, and a 150ms ease for color. The sidebar and tabs get one gliding highlight. Page changes slide from the side they are on instead of the current fade. The rec dot fades in and out and never glows. Reduced motion turns all of it off.
 
-### Emails
+### Emails and livestream graphics
 
-`src/lib/email-layout.ts` uses literal hexes (email clients don't support CSS variables), with the same roles as above, a Lexend font stack, and InFocus Green buttons with Soft White text (`#ECEFEA`).
-
-### Livestream graphics
-
-`components/live/live.css` draws the OBS overlays and livestream dashboard graphics on a 1920 × 1080 stage, following sections 4–6: square Ink plates, one green strip, the icon tile, Soft White text, flat color. The livestream wordmark and icon (`public/live/`) are the Soft White versions.
+- `src/lib/email-layout.ts` uses literal hexes (email clients don't support CSS variables). Change it to the email recipe in section 12.
+- `components/live/live.css` draws the OBS overlays and livestream graphics on a 1920 × 1080 stage. Only its lower thirds change, together with the on-air templates so the stream and the show match. Its other graphics stay as they are. The wordmark and icon in `public/live/` stay.
 
 ### Not covered
 

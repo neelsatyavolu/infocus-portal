@@ -294,7 +294,7 @@ function cycleOps(cycleNumber: Prisma.IntFilter): ResetOp[] {
  * - grades (with history), extensions, notes (per-cycle producer notes), cycles (focus and dates).
  * - livestreams: the semester's started livestreams (crews, sign-ups, hours) and Grade Editor
  *   livestream scores; participation: participation days and grade requests in the semester's dates.
- * Always: every student's final grade is saved first (or the finalized ones kept) for 14 days
+ * Always: every student's final grade is saved first (or the finalized ones kept) for a while
  * (src/server/semester-grades.ts), and resetting semester 1 turns on semester 2's cycles;
  * resetting semester 2 goes back to semester 1.
  * Members, general producer notes and the publishing queue stay.

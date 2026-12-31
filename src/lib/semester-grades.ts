@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { pacificYear } from "@/src/lib/season-window";
+import { pacificDay, pacificYear } from "@/src/lib/season-window";
 
 /**
  * A semester's final grades, saved when an exec finalizes them (Grade Editor) or, if nobody did,
  * when the semester is reset. While the semester is finalized and not yet reset, every grade edit
- * is locked. After the reset the saved grades stay for SEMESTER_GRADES_KEEP_DAYS, then go.
+ * is locked. After the reset the saved grades stay until semesterGradesExpiry, then go.
  * Stored on ProgramSetting.config.semesterGrades (src/lib/program-config.ts).
  */
 export const SEMESTER_GRADES_KEEP_DAYS = 14;
@@ -33,7 +33,7 @@ export const semesterGradesSchema = z.object({
   finalizedAt: z.string().nullable(),
   /** ISO time the semester was reset; null until then. */
   resetAt: z.string().nullable(),
-  /** ISO time the saved grades go away (reset + 14 days); null until the reset. */
+  /** ISO time the saved grades go away (semesterGradesExpiry); null until the reset. */
   expiresAt: z.string().nullable(),
   cycles: z.array(z.object({ cycleNumber: z.number().int(), focus: z.string() })),
   students: z.array(studentSchema)
@@ -42,7 +42,7 @@ export const semesterGradesSchema = z.object({
 export type SemesterGrades = z.infer<typeof semesterGradesSchema>;
 export type SemesterGradeStudent = z.infer<typeof studentSchema>;
 
-/** Saved grades anyone may still see: finalized or reset, and not past their 14 days. */
+/** Saved grades anyone may still see: finalized or reset, and not expired. */
 export function semesterGradesVisible(grades: SemesterGrades | null, now = new Date()): grades is SemesterGrades {
   if (!grades) return false;
   if (grades.expiresAt && Date.parse(grades.expiresAt) <= now.getTime()) return false;
@@ -54,8 +54,17 @@ export function semesterGradesLocked(grades: SemesterGrades | null) {
   return Boolean(grades?.finalizedAt && !grades.resetAt);
 }
 
-export function semesterGradesExpiry(resetAt: Date) {
-  return new Date(resetAt.getTime() + SEMESTER_GRADES_KEEP_DAYS * 24 * 60 * 60 * 1000);
+/**
+ * When a reset semester's saved grades go: 14 days after the reset, and semester 1's never before
+ * the end of January 13 (Pacific).
+ */
+export function semesterGradesExpiry(term: 1 | 2, resetAt: Date) {
+  const keepDays = new Date(resetAt.getTime() + SEMESTER_GRADES_KEEP_DAYS * 24 * 60 * 60 * 1000);
+  if (term === 2) return keepDays;
+  const [year, month] = pacificDay(resetAt).split("-").map(Number);
+  // January is always PST. A reset in the fall or December counts toward the next January.
+  const afterJanuary13 = new Date(`${month > 6 ? year + 1 : year}-01-14T00:00:00-08:00`);
+  return keepDays > afterJanuary13 ? keepDays : afterJanuary13;
 }
 
 /** One student's saved grade, for their home page. */
@@ -67,7 +76,7 @@ export type SemesterFinalGrade = {
   expiresAt: string | null;
 };
 
-/** Null once a new year starts (Pacific): Semester 1's grade leaves Home on January 1, even inside its 14 days. */
+/** Null once a new year starts (Pacific): Semester 1's grade leaves Home on January 1, even while execs keep the saved grades. */
 export function semesterFinalGradeFor(grades: SemesterGrades | null, userId: string, now = new Date()): SemesterFinalGrade | null {
   if (!semesterGradesVisible(grades, now)) return null;
   if (pacificYear(now) > pacificYear(new Date(grades.savedAt))) return null;

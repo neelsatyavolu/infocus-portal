@@ -17,7 +17,7 @@ export const SEMESTER_RESET_CATEGORY_INFO: Record<SemesterResetCategory, { label
   },
   grades: {
     label: "Grades",
-    detail: "Package grades and grade history. Each student's final grade is saved for 14 days either way."
+    detail: "Package grades and grade history. Each student's final grade is saved either way."
   },
   extensions: {
     label: "Extension requests",

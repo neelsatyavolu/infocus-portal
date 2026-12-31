@@ -38,6 +38,7 @@ vi.mock("@/src/lib/prisma", () => ({
 
 import {
   assertGradesUnlocked,
+  getSemesterGrades,
   purgeExpiredSemesterGrades,
   semesterGradesForReset,
   setSemesterGradesFinalized
@@ -75,13 +76,21 @@ describe("saved semester grades", () => {
     expect(semesterGradesLocked(null)).toBe(false);
   });
 
-  it("shows them until 14 days after the reset", () => {
+  it("keeps semester 1's through January 13 (Pacific)", () => {
     const resetAt = new Date("2026-12-15T00:00:00.000Z");
-    const expiresAt = semesterGradesExpiry(resetAt).toISOString();
-    expect(expiresAt).toBe("2026-12-29T00:00:00.000Z");
+    const expiresAt = semesterGradesExpiry(1, resetAt).toISOString();
+    expect(expiresAt).toBe("2027-01-14T08:00:00.000Z");
     const reset = saved({ resetAt: resetAt.toISOString(), expiresAt });
-    expect(semesterGradesVisible(reset, new Date("2026-12-28T23:59:00.000Z"))).toBe(true);
-    expect(semesterGradesVisible(reset, new Date("2026-12-29T00:00:00.000Z"))).toBe(false);
+    expect(semesterGradesVisible(reset, new Date("2027-01-13T23:59:59-08:00"))).toBe(true);
+    expect(semesterGradesVisible(reset, new Date("2027-01-14T00:00:00-08:00"))).toBe(false);
+  });
+
+  it("never keeps semester 1's for less than 14 days when the reset is late", () => {
+    expect(semesterGradesExpiry(1, new Date("2027-01-05T00:00:00.000Z")).toISOString()).toBe("2027-01-19T00:00:00.000Z");
+  });
+
+  it("keeps semester 2's for 14 days after the reset", () => {
+    expect(semesterGradesExpiry(2, new Date("2027-06-01T00:00:00.000Z")).toISOString()).toBe("2027-06-15T00:00:00.000Z");
   });
 
   it("gives a student only their own grade", () => {
@@ -142,11 +151,11 @@ describe("finalizing", () => {
     expect(mocks.updateProgramConfig).toHaveBeenCalledWith({ semesterGrades: null });
   });
 
-  it("keeps the finalized grades through the reset, with 14 days on them", async () => {
+  it("keeps the finalized grades through the reset, to January 13", async () => {
     mocks.config.semesterGrades = saved();
     const kept = await semesterGradesForReset(1, new Date("2026-12-15T00:00:00.000Z"));
     expect(mocks.buildGradeSummary).not.toHaveBeenCalled();
-    expect(kept).toMatchObject({ finalizedAt: saved().finalizedAt, expiresAt: "2026-12-29T00:00:00.000Z" });
+    expect(kept).toMatchObject({ finalizedAt: saved().finalizedAt, expiresAt: "2027-01-14T08:00:00.000Z" });
   });
 
   it("saves grades at the reset when nobody finalized them", async () => {
@@ -160,10 +169,13 @@ describe("finalizing", () => {
     await expect(setSemesterGradesFinalized(false)).rejects.toThrow(/reset/);
   });
 
-  it("purges them once their 14 days are up", async () => {
+  it("purges them after January 13, even when they were saved with the old 14-day date", async () => {
     mocks.config.semesterGrades = saved({ resetAt: "2026-12-15T00:00:00.000Z", expiresAt: "2026-12-29T00:00:00.000Z" });
-    expect(await purgeExpiredSemesterGrades(new Date("2026-12-28T00:00:00.000Z"))).toBe(false);
-    expect(await purgeExpiredSemesterGrades(new Date("2026-12-29T00:00:01.000Z"))).toBe(true);
+    expect((await getSemesterGrades())?.expiresAt).toBe("2027-01-14T08:00:00.000Z");
+    expect(await purgeExpiredSemesterGrades(new Date("2026-12-30T00:00:00.000Z"))).toBe(false);
+    expect(await purgeExpiredSemesterGrades(new Date("2027-01-13T23:59:59-08:00"))).toBe(false);
+    expect(mocks.updateProgramConfig).not.toHaveBeenCalled();
+    expect(await purgeExpiredSemesterGrades(new Date("2027-01-14T00:00:01-08:00"))).toBe(true);
     expect(mocks.updateProgramConfig).toHaveBeenCalledWith({ semesterGrades: null });
   });
 });

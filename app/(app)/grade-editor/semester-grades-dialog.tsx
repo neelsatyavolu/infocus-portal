@@ -74,8 +74,8 @@ function savedLine(saved: SemesterGrades) {
 
 /**
  * Grade Editor → S1 grades: the Finalized switch (saves every student's final grade, counting the
- * portfolio as full marks, and locks every grade edit) and the saved grades, kept 14 days after
- * the semester reset, with a CSV download.
+ * portfolio as full marks, and locks every grade edit) and the saved grades, kept for a while
+ * after the semester reset (semesterGradesExpiry), with a CSV download.
  */
 export function SemesterGradesButton() {
   const [state, setState] = useState<SemesterState | null>(null);

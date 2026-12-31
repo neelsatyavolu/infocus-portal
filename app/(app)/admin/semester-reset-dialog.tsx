@@ -264,7 +264,7 @@ function SemesterResetBody({
               summary && effective.has("packages")
                 ? `${plural(summary.packagesKept, "package")} with an unaired Final Cut, on the Publishing Queue`
                 : "Packages with a Final Cut, on the Publishing Queue",
-              `Each student's final grade, saved for 14 days (Grade Editor → S${term} grades; students see theirs on Home)`,
+              `Each student's final grade, saved ${term === 1 ? "through January 13" : "for 14 days"} (Grade Editor → S${term} grades; students see theirs on Home)`,
               "Members, general producer notes, the calendar and upcoming livestreams"
             ].map((item) => (
               <li key={item} className="flex gap-2 text-[13px] leading-snug text-muted-foreground">

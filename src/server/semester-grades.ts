@@ -95,8 +95,11 @@ export async function buildSemesterGrades(now = new Date()): Promise<SemesterGra
   };
 }
 
-export async function getSemesterGrades() {
-  return (await getProgramConfig()).semesterGrades;
+/** The expiry is worked out from the reset, so grades saved under an older rule follow the current one. */
+export async function getSemesterGrades(): Promise<SemesterGrades | null> {
+  const saved = (await getProgramConfig()).semesterGrades;
+  if (!saved?.resetAt) return saved;
+  return { ...saved, expiresAt: semesterGradesExpiry(saved.term, new Date(saved.resetAt)).toISOString() };
 }
 
 /**
@@ -127,12 +130,12 @@ export async function assertGradesUnlocked() {
 
 /**
  * The saved grades a semester reset keeps: the finalized ones when an exec finalized this
- * semester, otherwise saved now. Kept 14 days from the reset.
+ * semester, otherwise saved now. Kept until semesterGradesExpiry.
  */
 export async function semesterGradesForReset(term: 1 | 2, resetAt: Date): Promise<SemesterGrades> {
   const current = await getSemesterGrades();
   const base = current?.finalizedAt && !current.resetAt && current.term === term ? current : await buildSemesterGrades(resetAt);
-  return { ...base, term, resetAt: resetAt.toISOString(), expiresAt: semesterGradesExpiry(resetAt).toISOString() };
+  return { ...base, term, resetAt: resetAt.toISOString(), expiresAt: semesterGradesExpiry(term, resetAt).toISOString() };
 }
 
 /** The signed-in student's saved final grade, while it is visible. */
@@ -140,7 +143,7 @@ export async function getSemesterFinalGrade(userId: string, now = new Date()) {
   return semesterFinalGradeFor(await getSemesterGrades(), userId, now);
 }
 
-/** Daily: removes saved grades whose 14 days are up. */
+/** Daily: removes saved grades once they expire. */
 export async function purgeExpiredSemesterGrades(now = new Date()) {
   const current = await getSemesterGrades();
   if (!current?.expiresAt || Date.parse(current.expiresAt) > now.getTime()) return false;

@@ -43,7 +43,7 @@ export function ApplicationsShell({
             <div
               className={cn(
                 "mx-auto flex h-14 w-full min-w-0 items-center gap-3",
-                onReview ? "max-w-[100rem]" : "max-w-[60rem]",
+                onReview ? "max-w-[100rem]" : "max-w-[80rem]",
               )}
             >
               <div className="flex min-w-0 shrink-0 items-center gap-3">
@@ -103,7 +103,7 @@ export function ApplicationsShell({
           <div
             className={cn(
               "mx-auto w-full min-w-0",
-              onReview ? "max-w-[100rem]" : "max-w-[60rem]",
+              onReview ? "max-w-[100rem]" : "max-w-[80rem]",
             )}
           >
             {children}

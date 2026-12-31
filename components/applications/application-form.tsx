@@ -39,8 +39,21 @@ export function ApplicationForm({ view }: { view: MyApplicationView }) {
   return <EditableApplication view={view} />;
 }
 
-/** `intro` is how to fill it in, so it goes once the application is sent. */
-function Header({ view, status, intro = true }: { view: MyApplicationView; status?: React.ReactNode; intro?: boolean }) {
+/** The round's intro (what the job is, how to apply): paragraphs side by side on wide screens, so it stays short. */
+function About({ intro }: { intro: string }) {
+  const paragraphs = intro.split(/\n\s*\n/).filter((text) => text.trim());
+  return (
+    <div className={cn("grid gap-x-10 gap-y-5", paragraphs.length > 1 && "md:grid-cols-2")}>
+      {paragraphs.map((text, index) => (
+        <p key={index} className="whitespace-pre-line text-[15px] leading-relaxed text-subtle">
+          {text.trim()}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function Header({ view, status, description }: { view: MyApplicationView; status?: React.ReactNode; description?: React.ReactNode }) {
   const { round } = view;
   return (
     <PageHeader
@@ -52,7 +65,7 @@ function Header({ view, status, intro = true }: { view: MyApplicationView; statu
         </>
       }
       title={round.title}
-      description={intro && round.intro ? <p className="whitespace-pre-line">{round.intro}</p> : undefined}
+      description={description}
     />
   );
 }
@@ -80,7 +93,6 @@ function ReadOnlyApplication({ view }: { view: MyApplicationView }) {
     <div className="space-y-5">
       <Header
         view={view}
-        intro={application?.status !== "SUBMITTED"}
         status={
           application?.status === "SUBMITTED" ? (
             <StatusTag tone="success">Submitted</StatusTag>
@@ -121,6 +133,12 @@ function ReadOnlyApplication({ view }: { view: MyApplicationView }) {
           {application ? "Your draft was not submitted." : "You didn't start this application."}
         </Alert>
       )}
+      {/* How to apply, so it goes once the application is sent. */}
+      {round.intro.trim() && application?.status !== "SUBMITTED" ? (
+        <Panel title="About" titleAs="h2">
+          <About intro={round.intro} />
+        </Panel>
+      ) : null}
       {application ? (
         <section className="rounded-xl bg-card p-4 md:p-6">
           <ApplicationSummary answers={application.answers} config={round.config} videoUrl={view.videoUrl} />
@@ -139,10 +157,16 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
   const router = useRouter();
   const { round, window: win } = view;
   const config = round.config;
-  const STEPS = useMemo(() => applicationSteps(config.kind), [config.kind]);
+  const hasIntro = Boolean(round.intro.trim());
+  // About comes first and has no number: it's something to read, not a section to fill in.
+  const STEPS = useMemo(
+    () => [...(hasIntro ? [{ key: "about" as const, label: "About" }] : []), ...applicationSteps(config.kind)],
+    [config.kind, hasIntro]
+  );
   const [answers, setAnswers] = useState<ApplicationAnswers>(view.application?.answers ?? EMPTY_ANSWERS);
   const [attested, setAttested] = useState(view.application?.attested ?? false);
-  const [step, setStep] = useState(0);
+  // First visit opens About; coming back to a draft opens its first section.
+  const [step, setStep] = useState(hasIntro && view.application ? 1 : 0);
   const [saveState, setSaveState] = useState<SaveStateValue>(view.application ? "saved" : "idle");
   const [submitting, setSubmitting] = useState(false);
   const [left, setLeft] = useState(() => countdown(win.deadline));
@@ -249,17 +273,23 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
             <SaveState state={saveState} />
           </>
         }
+        description={
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <span className="text-muted-foreground">
+              Due <span className="font-medium text-foreground">{formatPacific(win.deadline)}</span>
+            </span>
+            {left ? <StatusTag tone={left.includes("day") ? "neutral" : "warning"}>{left}</StatusTag> : null}
+          </span>
+        }
       />
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-muted-foreground">
-          Due <span className="font-medium text-foreground">{formatPacific(win.deadline)}</span>
-        </p>
-        {left ? <StatusTag tone={left.includes("day") ? "neutral" : "warning"}>{left}</StatusTag> : null}
-      </div>
 
-      <nav ref={stepsRef} aria-label="Application sections" className="glide grid grid-cols-2 gap-1 rounded-lg bg-fill p-1 [--glide-bg:var(--raised)] sm:grid-cols-[repeat(5,auto)]">
+      <nav ref={stepsRef} aria-label="Application sections" className={cn(
+          "glide grid grid-cols-2 gap-1 rounded-lg bg-fill p-1 [--glide-bg:var(--raised)]",
+          hasIntro ? "lg:grid-cols-[repeat(6,auto)] sm:max-lg:grid-cols-3" : "sm:grid-cols-[repeat(5,auto)]"
+        )}
+      >
         {STEPS.map((item, index) => {
-          const issues = item.key === "review" ? 0 : problemsBySection(item.key);
+          const issues = item.key === "review" || item.key === "about" ? 0 : problemsBySection(item.key);
           return (
             <button
               key={item.key}
@@ -268,11 +298,14 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
               aria-current={index === step ? "step" : undefined}
               data-on={index === step ? "" : undefined}
               className={cn(
-                "flex min-h-11 items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors max-sm:last:col-span-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex min-h-11 items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                !hasIntro && "max-sm:last:col-span-2",
                 index === step ? "text-foreground" : "text-subtle hover:text-foreground"
               )}
             >
-              <span className="text-[13px] font-normal text-muted-foreground">{index + 1}</span>
+              {item.key === "about" ? null : (
+                <span className="text-[13px] font-normal text-muted-foreground">{hasIntro ? index : index + 1}</span>
+              )}
               <span className="flex min-w-0 flex-1 flex-col gap-x-2 leading-tight sm:flex-row sm:items-center sm:justify-between">
                 {item.label}
                 {issues > 0 && index !== step ? <span className="shrink-0 text-[13px] font-normal text-muted-foreground">{issues} left</span> : null}
@@ -285,6 +318,7 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
       <Panel title={current.label} titleAs="h2">
         <SmoothHeight>
         <div key={current.key} className="route-enter">
+        {current.key === "about" ? <About intro={round.intro} /> : null}
         {current.key === "choices" ? <ChoicesStep answers={answers} config={config} title={round.title} deadline={win.deadline} onChange={patch} /> : null}
         {current.key === "roles" ? (
           <RolesStep answers={answers} config={config} onChange={patch} onPickPositions={() => go(STEPS.findIndex((item) => item.key === "choices"))} />

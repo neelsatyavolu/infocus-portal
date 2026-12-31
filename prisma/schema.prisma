@@ -2672,6 +2672,9 @@ model Application {
   aiReadAt         DateTime?
   /// Pangram AI-writing scores per answer over 100 words: { [answerKey]: { hash, words, fractionAi, ... } }. Reviewers only.
   aiDetection      Json?
+  /// Producer rounds: when and how much was typed in the short answers (never which keys), as
+  /// { [session.from]: TypingBatch } (src/lib/applications/typing-log.ts). Reviewers only; big, so omit it from lists.
+  typingLog        Json?
   /// AI summaries of the applicant's interview answers, per question asked (from pasted transcripts).
   interviewAnswers Json?
   /// Each exec's 0–100 grade of the rough-cut feedback quality: { [userId]: { score, at } }.

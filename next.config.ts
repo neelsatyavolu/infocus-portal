@@ -45,6 +45,11 @@ const nextConfig: NextConfig = {
         maxAsyncRequests: Infinity
       };
     }
+    // The applications' grammar checker only runs in the browser: keep it and its 20 MB dictionary
+    // out of the Worker bundle.
+    if (isServer) {
+      config.resolve.alias = { ...config.resolve.alias, "harper.js$": false, "harper.js/slimBinary$": false };
+    }
     // src/lib/prisma.ts reaches client bundles through shared libs; keep `pg` out of the browser.
     if (!isServer) {
       config.plugins.push(

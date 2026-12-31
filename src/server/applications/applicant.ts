@@ -1,9 +1,10 @@
-import type { Application, ApplicationRound, Prisma } from "@prisma/client";
+import type { Application as ApplicationRow, ApplicationRound, Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { answersSchema, cleanAnswers, parseAnswers, validateForSubmit, type ApplicationAnswers } from "@/src/lib/applications/answers";
 import { applicantConfig, parseApplicationConfig } from "@/src/lib/applications/config";
 import { isReleased, windowState } from "@/src/lib/applications/desk";
 import { numberedSlots, slotDay, slotLabel } from "@/src/lib/applications/interviews";
+import { typingBatchEntry, type TypingBatch } from "@/src/lib/applications/typing-log";
 import { applicationVideoDir, isOwnVideoPath, VIDEO_MAX_BYTES, videoExtension } from "@/src/lib/applications/video";
 import { nasMintUploadSession } from "@/src/lib/nas-storage";
 import { prisma } from "@/src/lib/prisma";
@@ -18,6 +19,12 @@ import { applicationVideoUrl } from "@/src/server/applications/video";
  * The hidden Test Student applies like any student, but its applications are tagged Mock too.
  * Students see a published round as soon as it's published; they can apply once it opens.
  */
+
+/** The typing log is big and never goes back to applicants, so nothing here loads it. */
+type Application = Omit<ApplicationRow, "typingLog">;
+const WITHOUT_LOG = { typingLog: true } as const;
+/** Far above any real applicant's log (about 100 KB); stops a script from filling the row. */
+const TYPING_LOG_MAX_BYTES = 3_000_000;
 
 /** Test copies tagged Mock: reviewers' previews and the Test Student's applications. */
 function isTestCopy(viewer: ApplicationsViewer) {
@@ -45,7 +52,7 @@ function releasedDecision(round: ApplicationRound, application: Application) {
 export async function getApplicantHome(viewer: ApplicationsViewer) {
   const [rounds, mine] = await Promise.all([
     prisma.applicationRound.findMany({ where: { status: { not: "DRAFT" } }, orderBy: { dueAt: "desc" } }),
-    prisma.application.findMany({ where: { userId: viewer.userId }, include: { round: true } })
+    prisma.application.findMany({ where: { userId: viewer.userId }, include: { round: true }, omit: WITHOUT_LOG })
   ]);
   const byRound = new Map(mine.map((application) => [application.roundId, application]));
   const shown = new Map<string, ApplicationRound>();
@@ -78,7 +85,7 @@ export async function getApplicantHome(viewer: ApplicationsViewer) {
 
 export async function getMyApplication(viewer: ApplicationsViewer, roundId: string) {
   const round = await getRoundOrThrow(roundId);
-  const application = await prisma.application.findUnique({ where: { roundId_userId: { roundId, userId: viewer.userId } } });
+  const application = await prisma.application.findUnique({ where: { roundId_userId: { roundId, userId: viewer.userId } }, omit: WITHOUT_LOG });
   if (!viewer.isReviewer && !application && round.status !== "PUBLISHED") {
     throw new Error("NOT_FOUND");
   }
@@ -116,7 +123,7 @@ export type MyApplicationView = Awaited<ReturnType<typeof getMyApplication>>;
 
 async function loadForEdit(viewer: ApplicationsViewer, roundId: string) {
   const round = await getRoundOrThrow(roundId);
-  const application = await prisma.application.findUnique({ where: { roundId_userId: { roundId, userId: viewer.userId } } });
+  const application = await prisma.application.findUnique({ where: { roundId_userId: { roundId, userId: viewer.userId } }, omit: WITHOUT_LOG });
   if (!viewer.isReviewer && !application && round.status === "DRAFT") throw new Error("NOT_FOUND");
   const window = { ...editWindow(viewer, round, application), released: Boolean(round.releaseAt) && !viewer.isReviewer };
   return { round, application, window };
@@ -158,7 +165,21 @@ export async function startVideoUpload(viewer: ApplicationsViewer, roundId: stri
   return { provider: session.provider, path: session.path, token: session.token, uploadUrl: session.uploadUrl, expiresAt: session.expiresAt };
 }
 
-export async function saveDraft(viewer: ApplicationsViewer, roundId: string, input: { answers?: unknown; attested: boolean }) {
+type DraftInput = { answers?: unknown; attested: boolean; typing?: TypingBatch };
+
+/** Adds a batch to a draft's typing log: one atomic jsonb merge, so two tabs can't overwrite each other. */
+async function appendTyping(applicationId: string, typing: TypingBatch | undefined) {
+  if (!typing) return;
+  const patch = JSON.stringify(typingBatchEntry(typing));
+  await prisma.$executeRaw`UPDATE "applications" SET "typingLog" = COALESCE("typingLog", '{}'::jsonb) || ${patch}::jsonb WHERE "id" = ${applicationId} AND "status" = 'DRAFT' AND octet_length(COALESCE("typingLog"::text, '')) < ${TYPING_LOG_MAX_BYTES}`;
+}
+
+/** The first batch, when the application row is being created with it. */
+function firstTyping(typing: TypingBatch | undefined) {
+  return typing ? { typingLog: typingBatchEntry(typing) as unknown as Prisma.InputJsonValue } : {};
+}
+
+export async function saveDraft(viewer: ApplicationsViewer, roundId: string, input: DraftInput) {
   const { round, application, window } = await loadForEdit(viewer, roundId);
   if (!window.canEdit) throw new Error(cannotEdit(window));
   if (application?.status === "SUBMITTED") throw new Error("Your application is submitted. Unsubmit it to make changes.");
@@ -167,18 +188,19 @@ export async function saveDraft(viewer: ApplicationsViewer, roundId: string, inp
   const data = { answers: answers as unknown as Prisma.InputJsonValue, attested: input.attested };
   if (!application) {
     const created = await prisma.application.create({
-      data: { roundId: round.id, userId: viewer.userId, isMock: isTestCopy(viewer), ...data },
+      data: { roundId: round.id, userId: viewer.userId, isMock: isTestCopy(viewer), ...data, ...firstTyping(input.typing) },
       select: { updatedAt: true }
     });
     return { updatedAt: created.updatedAt.toISOString() };
   }
+  await appendTyping(application.id, input.typing);
   // Only ever overwrite a draft: a late autosave from another tab must not touch a submitted copy.
   const { count } = await prisma.application.updateMany({ where: { id: application.id, status: "DRAFT" }, data });
   if (count === 0) throw new Error("Your application is submitted. Unsubmit it to make changes.");
   return { updatedAt: new Date().toISOString() };
 }
 
-export async function submitApplication(viewer: ApplicationsViewer, roundId: string, input: { answers?: unknown; attested: boolean }) {
+export async function submitApplication(viewer: ApplicationsViewer, roundId: string, input: DraftInput) {
   const { round, application, window } = await loadForEdit(viewer, roundId);
   if (!window.canEdit) throw new Error(cannotEdit(window));
   if (application?.status === "SUBMITTED") throw new Error("Your application is already submitted.");
@@ -195,11 +217,12 @@ export async function submitApplication(viewer: ApplicationsViewer, roundId: str
   };
   let saved;
   if (application) {
+    await appendTyping(application.id, input.typing);
     const { count } = await prisma.application.updateMany({ where: { id: application.id, status: "DRAFT" }, data });
     if (count === 0) throw new Error("Your application is already submitted.");
-    saved = await prisma.application.findUniqueOrThrow({ where: { id: application.id } });
+    saved = await prisma.application.findUniqueOrThrow({ where: { id: application.id }, omit: WITHOUT_LOG });
   } else {
-    saved = await prisma.application.create({ data: { roundId: round.id, userId: viewer.userId, isMock: isTestCopy(viewer), ...data, version: 1 } });
+    saved = await prisma.application.create({ data: { roundId: round.id, userId: viewer.userId, isMock: isTestCopy(viewer), ...data, ...firstTyping(input.typing), version: 1 } });
   }
   await audit(round.id, saved.id, viewer.userId, "application.submit", { version: saved.version });
   if (!saved.isMock) await queueAiDetection(saved.id);

@@ -16,6 +16,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { EMPTY_ANSWERS } from "@/src/lib/applications/answers";
 import { applicantConfig, DEFAULT_APPLICATION_CONFIG } from "@/src/lib/applications/config";
 import { numberedSlots } from "@/src/lib/applications/interviews";
+import { createTypingRecorder } from "@/src/lib/applications/typing-log";
+import { summarizeTyping } from "@/src/lib/applications/typing-summary";
 import type { ApplicationDetail, RoundOverview } from "@/src/server/applications/review";
 
 // The applications shell provides TooltipProvider (IconButton needs it); render the same way.
@@ -37,6 +39,8 @@ describe("applications pages render", () => {
     expect(answersHtml).toContain("Question 3");
     expect(answersHtml).toContain("zero-AI policy");
     expect(render(<AnswersStep answers={answers} config={{ ...config, aiPolicy: "" }} onChange={noop} />)).not.toContain("AI policy");
+    expect(answersHtml).not.toContain("pasting is turned off");
+    expect(render(<AnswersStep answers={answers} config={config} typing={createTypingRecorder()} onChange={noop} />)).toContain("pasting is turned off");
     const cut = render(<CutStep roundId="r1" hasRoughCut answers={answers} config={config} onChange={noop} />);
     expect(cut).toContain("Continue the review");
     expect(cut).toContain("1 note");
@@ -110,6 +114,7 @@ describe("applications pages render", () => {
       aiDetection: {
         answer1: { hash: "h", words: 140, fractionAi: 0.82, fractionAiAssisted: 0.05, fractionHuman: 0.13, headline: "AI Generated", checkedAt: "2026-11-12T00:00:00.000Z" }
       },
+      typing: { answer1: summarizeTyping([{ session: "session-one", from: 0, start: Date.UTC(2026, 10, 11), events: [[0, 0, "b", 500, 0, 0], [900, 0, "t", 6, 0, 6]] }], 0, "A plan") },
       interview: { answers: [{ key: "why", question: "Why producer?", summary: "Wants to help first-year reporters." }, { key: null, question: "Favorite camera?", summary: "The FX3." }], model: "m", at: "2026-11-12T00:00:00.000Z" },
       overviewNote: "Strong, a few issues",
       interviewSlot: "Thu, Mar 4 · Slot 1",
@@ -133,6 +138,8 @@ describe("applications pages render", () => {
     expect(html).toContain("Interview Thu, Mar 4 · Slot 1");
     expect(html).toContain("Strong, a few issues");
     expect(html).toContain("82% AI");
+    expect(html).toContain("Check typing");
+    expect(html).toContain("Tried to paste or drop text 1 time");
     expect(html).toContain("Check AI writing");
   });
 });

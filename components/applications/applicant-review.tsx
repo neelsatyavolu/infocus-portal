@@ -49,7 +49,7 @@ export function ApplicantReview({ detail }: { detail: ApplicationDetail }) {
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-4">
           <Panel title="Application">
-            <ApplicationSummary answers={application.answers} config={config} videoUrl={application.videoUrl} hideCut aiDetection={detail.aiDetection} />
+            <ApplicationSummary answers={application.answers} config={config} videoUrl={application.videoUrl} hideCut aiDetection={detail.aiDetection} typing={detail.typing} />
           </Panel>
           {manager ? null : <InterviewGuidePanel detail={detail} />}
           {manager ? null : (

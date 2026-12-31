@@ -21,6 +21,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { applicationSteps, EMPTY_ANSWERS, validateForSubmit, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
+import { createTypingRecorder } from "@/src/lib/applications/typing-log";
 import { countdown, formatPacific } from "@/src/lib/applications/format";
 import { canAnimate, useGlide } from "@/components/kit/motion";
 import { SmoothHeight } from "@/components/public-entry/motion";
@@ -170,6 +171,7 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
   const [saveState, setSaveState] = useState<SaveStateValue>(view.application ? "saved" : "idle");
   const [submitting, setSubmitting] = useState(false);
   const [left, setLeft] = useState(() => countdown(win.deadline));
+  const [typing] = useState(() => createTypingRecorder());
   const dirty = useRef(false);
   const inFlight = useRef<Promise<void> | null>(null);
   const stepsRef = useGlide<HTMLElement>();
@@ -183,8 +185,12 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
     if (!dirty.current) return;
     dirty.current = false;
     setSaveState("saving");
-    const run = send(`/api/applications/rounds/${round.id}/mine`, "PUT", latest.current)
-      .then(() => setSaveState(dirty.current ? "dirty" : "saved"))
+    const batch = typing.pending();
+    const run = send(`/api/applications/rounds/${round.id}/mine`, "PUT", { ...latest.current, typing: batch })
+      .then(() => {
+        typing.sent(batch);
+        setSaveState(dirty.current ? "dirty" : "saved");
+      })
       .catch((error: unknown) => {
         dirty.current = true;
         setSaveState("error");
@@ -195,7 +201,7 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
       });
     inFlight.current = run;
     await run;
-  }, [round.id]);
+  }, [round.id, typing]);
 
   const markDirty = useCallback(() => {
     dirty.current = true;
@@ -242,7 +248,9 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
     try {
       dirty.current = false;
       if (inFlight.current) await inFlight.current;
-      await send(`/api/applications/rounds/${round.id}/mine`, "POST", { action: "submit", answers, attested });
+      const batch = typing.pending();
+      await send(`/api/applications/rounds/${round.id}/mine`, "POST", { action: "submit", answers, attested, typing: batch });
+      typing.sent(batch);
       toast.success("Application submitted.");
       router.refresh();
     } catch (error) {
@@ -324,7 +332,18 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
           <RolesStep answers={answers} config={config} onChange={patch} onPickPositions={() => go(STEPS.findIndex((item) => item.key === "choices"))} />
         ) : null}
         {current.key === "facts" ? <FactsStep answers={answers} config={config} applicantName={view.applicantName} onChange={patch} /> : null}
-        {current.key === "answers" ? <AnswersStep answers={answers} config={config} onChange={patch} /> : null}
+        {current.key === "answers" ? (
+          <AnswersStep
+            answers={answers}
+            config={config}
+            typing={config.kind === "manager" ? undefined : typing}
+            onBlockedPaste={() => {
+              markDirty();
+              void flush();
+            }}
+            onChange={patch}
+          />
+        ) : null}
         {current.key === "video" ? <VideoStep roundId={round.id} answers={answers} config={config} savedUrl={savedVideoUrl} onChange={patch} /> : null}
         {current.key === "cut" ? <CutStep roundId={round.id} hasRoughCut={round.hasRoughCut} answers={answers} config={config} onChange={patch} /> : null}
         {current.key === "review" ? (

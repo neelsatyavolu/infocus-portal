@@ -1,14 +1,15 @@
 import { z } from "zod";
 import { handleRouteError } from "@/src/lib/api-errors";
+import { typingBatchSchema } from "@/src/lib/applications/typing-log";
 import { ok } from "@/src/lib/http";
 import { getApplicationsViewer } from "@/src/server/applications/access";
 import { saveDraft, submitApplication, unsubmitApplication } from "@/src/server/applications/applicant";
 
 type Context = { params: Promise<{ roundId: string }> };
 
-const draftSchema = z.object({ answers: z.unknown(), attested: z.boolean() });
+const draftSchema = z.object({ answers: z.unknown(), attested: z.boolean(), typing: typingBatchSchema.optional() });
 const actionSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("submit"), answers: z.unknown(), attested: z.boolean() }),
+  draftSchema.extend({ action: z.literal("submit") }),
   z.object({ action: z.literal("unsubmit") })
 ]);
 

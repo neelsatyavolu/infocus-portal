@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { AiDetectionTag } from "@/components/applications/ai-detection-tag";
+import { TypingRecord, TypingTag } from "@/components/applications/typing-record";
 import { Button } from "@/components/ui/button";
 import { positionAnswerKey, type AiDetectionMap } from "@/src/lib/applications/ai-detection";
 import { ANSWER_FIELDS, asksAvailability, chosenPositions, countWords, formatTimestamp, NO_SECOND_CHOICE, positionAnswer, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
 import type { ApplicantConfig } from "@/src/lib/applications/config";
+import type { TypingSummary } from "@/src/lib/applications/typing-summary";
 import { formatVideoLength } from "@/src/lib/applications/video";
 
 type Props = {
@@ -22,19 +24,23 @@ type Props = {
   hideCut?: boolean;
   /** Reviewers only: Pangram AI-writing scores per answer key, shown as a tag on each answer. */
   aiDetection?: AiDetectionMap;
+  /** Reviewers only: how each short answer was typed, by answer field. */
+  typing?: TypingMap;
 };
+
+type TypingMap = Record<string, TypingSummary | null>;
 
 const empty = <span className="text-muted-foreground">Not answered</span>;
 const ENROLLING_LABEL: Record<Exclude<ApplicationAnswers["enrollingNextYear"], "">, string> = { yes: "Yes", maybe: "Maybe", no: "No" };
 
 /** An application, read-only, in the order the applicant filled it in. */
-export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, onSeek, hideNotes = false, hideCut = false, aiDetection = {} }: Props) {
+export function ApplicationSummary({ answers, config, videoUrl = null, onEdit, onSeek, hideNotes = false, hideCut = false, aiDetection = {}, typing = {} }: Props) {
   if (config.kind === "manager") return <ManagerSummary answers={answers} config={config} onEdit={onEdit} aiDetection={aiDetection} />;
   return (
     <div className="space-y-6">
       <FactsSummary answers={answers} config={config} manager={false} onEdit={onEdit} />
 
-      <ShortAnswers answers={answers} config={config} onEdit={onEdit} aiDetection={aiDetection} />
+      <ShortAnswers answers={answers} config={config} onEdit={onEdit} aiDetection={aiDetection} typing={typing} />
 
       <SummarySection title="Video" section="video" onEdit={onEdit}>
         {answers.video ? (
@@ -171,13 +177,13 @@ function FactsSummary({ answers, config, manager, onEdit }: { answers: Applicati
   );
 }
 
-function ShortAnswers({ answers, config, onEdit, aiDetection }: { answers: ApplicationAnswers; config: Props["config"] } & EditProp & DetectionProp) {
+function ShortAnswers({ answers, config, onEdit, aiDetection, typing = {} }: { answers: ApplicationAnswers; config: Props["config"]; typing?: TypingMap } & EditProp & DetectionProp) {
   return (
     <SummarySection title={config.questions.length > 1 ? "Short answers" : "Short answer"} section="answers" onEdit={onEdit}>
       <div className="space-y-5">
         {config.questions.map((question, index) => {
           const field = ANSWER_FIELDS[index]!;
-          return <Prose key={index} label={question.prompt} value={answers[field]} max={question.maxWords} detection={aiDetection[field]} />;
+          return <Prose key={index} label={question.prompt} value={answers[field]} max={question.maxWords} detection={aiDetection[field]} typing={typing[field]} />;
         })}
       </div>
     </SummarySection>
@@ -220,12 +226,13 @@ function Item({ label, wide = false, children }: { label: string; wide?: boolean
   );
 }
 
-function Prose({ label, value, max, detection }: { label: string; value: string; max: number; detection?: AiDetectionMap[string] }) {
+function Prose({ label, value, max, detection, typing }: { label: string; value: string; max: number; detection?: AiDetectionMap[string]; typing?: TypingSummary | null }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">{label}</p>
         <span className="flex shrink-0 items-center gap-2">
+          <TypingTag typing={typing} />
           <AiDetectionTag entry={detection} />
           <span className="text-[13px] text-muted-foreground">
             {countWords(value)} / {max}
@@ -233,6 +240,7 @@ function Prose({ label, value, max, detection }: { label: string; value: string;
         </span>
       </div>
       <p className="max-w-[95ch] whitespace-pre-line break-words text-sm leading-relaxed">{value || empty}</p>
+      <TypingRecord typing={typing} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { choiceTitles, parseAnswers } from "@/src/lib/applications/answers";
+import { ANSWER_FIELDS, choiceTitles, parseAnswers } from "@/src/lib/applications/answers";
 import { interviewGuide, parseInterviewAnswers } from "@/src/lib/applications/interview";
 import { parseFeedbackGrades } from "@/src/server/applications/interview";
 import { myOverviewNote } from "@/src/server/applications/overview-note";
@@ -7,6 +7,8 @@ import { numberedSlots, slotLabel } from "@/src/lib/applications/interviews";
 import { parseApplicationConfig } from "@/src/lib/applications/config";
 import { isReleased, normalizePicks, pickReasonProblems, picksProblems, relativeStandings, tallyPicks, tallyVotes, type AiScores } from "@/src/lib/applications/desk";
 import { detectableAnswers } from "@/src/lib/applications/ai-detection";
+import { parseTypingLog } from "@/src/lib/applications/typing-log";
+import { summarizeTyping } from "@/src/lib/applications/typing-summary";
 import { prisma } from "@/src/lib/prisma";
 import { currentAiDetection } from "@/src/server/applications/ai-detection";
 import { applicationVideoUrl } from "@/src/server/applications/video";
@@ -31,7 +33,8 @@ async function loadPool(roundId: string) {
   return prisma.application.findMany({
     where: { roundId },
     orderBy: [{ submittedAt: "asc" }, { createdAt: "asc" }],
-    include: { user: { select: { name: true, email: true } }, votes: { select: { voterId: true, optionKey: true } }, _count: { select: { notes: true } } }
+    include: { user: { select: { name: true, email: true } }, votes: { select: { voterId: true, optionKey: true } }, _count: { select: { notes: true } } },
+    omit: { typingLog: true }
   });
 }
 
@@ -213,6 +216,12 @@ export async function getApplicationDetail(viewer: ApplicationsViewer, roundId: 
     })(),
     /** Pangram AI-writing scores per answer key, only where the answer hasn't changed since. */
     aiDetection: currentAiDetection(application.aiDetection, detectableAnswers(answers, config)),
+    /** How each short answer was typed (producer rounds). Made-up mock applicants never typed anything. */
+    typing: (() => {
+      if (config.kind === "manager" || !application.userId) return {};
+      const log = parseTypingLog(application.typingLog);
+      return Object.fromEntries(config.questions.map((_, index) => [ANSWER_FIELDS[index]!, summarizeTyping(log, index, answers[ANSWER_FIELDS[index]!])]));
+    })(),
     ai: (() => {
       const read = parseAiRead(application.aiRead);
       return read ? { ...read, readAt: application.aiReadAt?.toISOString() ?? null, standing } : null;

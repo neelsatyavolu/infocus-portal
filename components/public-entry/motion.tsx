@@ -114,13 +114,15 @@ export function useRowMotion<T extends HTMLElement>(): RefObject<T | null> {
     const key = rows.map((row) => of.get(row) ?? (of.set(row, ids.current.next), ids.current.next++)).join();
     const before = seen.current;
     const tops = new Map<Element, number>(rows.map((row) => [row, row.offsetTop]));
+    // How far a move that is still running has left to go, so a second change carries on from there.
+    const leftToGo = (row: HTMLElement) => parseFloat(getComputedStyle(row).translate.split(" ")[1] ?? "0") || 0;
     seen.current = { key, tops };
     if (!before || before.key === key || !before.tops.size || !canAnimate()) return;
     for (const row of rows) {
       const from = before.tops.get(row);
       if (from === undefined) row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" });
       else if (from !== row.offsetTop)
-        row.animate([{ translate: `0 ${from - row.offsetTop}px` }, { translate: "0 0" }], { duration: SPRING_MS, easing: SPRING });
+        row.animate([{ translate: `0 ${from + leftToGo(row) - row.offsetTop}px` }, { translate: "0 0" }], { duration: SPRING_MS, easing: SPRING });
     }
   });
   return ref;

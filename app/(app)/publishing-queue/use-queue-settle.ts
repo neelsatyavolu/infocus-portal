@@ -26,6 +26,7 @@ function delta(from: Point | undefined, to: Point | undefined): Point {
  */
 export function useQueueSettle(listRef: RefObject<HTMLElement | null>, order: string) {
   const before = useRef<Map<string, Point> | null>(null);
+  const running = useRef<Animation[]>([]);
 
   function capture(dropped?: { id: string; left: number; top: number }) {
     const list = listRef.current;
@@ -43,6 +44,9 @@ export function useQueueSettle(listRef: RefObject<HTMLElement | null>, order: st
     const from = before.current;
     before.current = null;
     if (!list || !from || !canAnimate()) return;
+    // `from` already includes a move that was still running; stop it so `to` is the real new place.
+    running.current.forEach((animation) => animation.cancel());
+    running.current = [];
     // Read every place before starting any movement, so no measurement sees a moving row.
     const to = measure(list);
     for (const element of list.querySelectorAll<HTMLElement>("[data-settle]")) {
@@ -53,7 +57,9 @@ export function useQueueSettle(listRef: RefObject<HTMLElement | null>, order: st
       const x = from.has(element.id) ? own.x - shared.x : 0;
       const y = from.has(element.id) ? own.y - shared.y : 0;
       if (Math.abs(x) < 1 && Math.abs(y) < 1) continue;
-      element.animate([{ translate: `${x}px ${y}px` }, { translate: "0px 0px" }], { duration: SPRING_MS, easing: SPRING });
+      running.current.push(
+        element.animate([{ translate: `${x}px ${y}px` }, { translate: "0px 0px" }], { duration: SPRING_MS, easing: SPRING })
+      );
       // Above the shows it passes over.
       show?.animate([{ zIndex: 1 }, { zIndex: 1 }], { duration: SPRING_MS });
     }

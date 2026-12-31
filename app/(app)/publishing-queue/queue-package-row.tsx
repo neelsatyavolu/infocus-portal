@@ -225,7 +225,7 @@ export function QueuePackageRow({
       className={cn(
         ROW_BOX,
         FOCUS_TARGET,
-        "relative grid h-full scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 transition-[opacity,box-shadow]",
+        "relative grid h-full scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 transition-opacity",
         dragging && "opacity-50",
         highlighted && "ring-2 ring-accent",
         dropTarget &&

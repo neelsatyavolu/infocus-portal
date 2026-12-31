@@ -9,7 +9,7 @@ import { Panel } from "@/components/kit/panel";
 import { useRememberedState } from "@/components/kit/remembered-state";
 import type { SaveStateValue } from "@/components/kit/status-tag";
 import { Button } from "@/components/ui/button";
-import { RevealValue } from "@/components/kit/motion";
+import { canAnimate, RevealValue } from "@/components/kit/motion";
 import { cn } from "@/src/lib/utils";
 import { mergeAssignableProducerOptions } from "@/src/lib/package-producer-assignment";
 import type { RosterCellContext } from "./roster-cells";
@@ -178,7 +178,7 @@ export default function PackageProgressClient({
     const field = document.querySelector<HTMLElement>(`[data-row-key="${focusKey}"] [data-topic-field]`);
     if (!field) return;
     focusKeyRef.current = null;
-    field.scrollIntoView({ block: "center", behavior: "smooth" });
+    field.scrollIntoView({ block: "center", behavior: canAnimate() ? "smooth" : "auto" });
     field.focus({ preventScroll: true });
   });
 

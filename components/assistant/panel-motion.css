@@ -1,7 +1,7 @@
-/* The panel rises into place and drops away; the phone sheet comes up from the bottom edge. */
-.assistant-motion { --off: 0 16px; }
-.assistant-motion[data-sheet="true"] { --off: 0 40px; }
-.assistant-motion[data-state="open"] { animation: assistant-open 280ms var(--settle); }
-.assistant-motion[data-state="closed"] { animation: assistant-close 160ms var(--ease-in-out) forwards; }
-@keyframes assistant-open { from { opacity: 0; translate: var(--off); } to { opacity: 1; translate: 0 0; } }
-@keyframes assistant-close { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: var(--off); } }
+/* The panel rises into place and drops away; the phone sheet comes up solid from the bottom edge. */
+.assistant-motion[data-state="open"] { animation: assistant-open var(--dur-spring) var(--spring); }
+.assistant-motion[data-state="closed"] { animation: assistant-close 160ms var(--leave) forwards; }
+.assistant-motion[data-sheet="true"][data-state="open"] { animation: from-bottom var(--dur-spring) var(--settle); }
+.assistant-motion[data-sheet="true"][data-state="closed"] { animation: to-bottom var(--dur-leave) var(--leave) forwards; }
+@keyframes assistant-open { from { opacity: 0; translate: 0 16px; } 35% { opacity: 1; } }
+@keyframes assistant-close { to { opacity: 0; translate: 0 16px; } }

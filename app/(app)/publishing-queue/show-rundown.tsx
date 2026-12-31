@@ -143,7 +143,7 @@ function ShowRow({
       tabIndex={-1}
       {...dropProps}
       className={cn(
-        "relative grid scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-lg px-2.5 py-3 outline-none transition-[background-color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-ring md:px-4 @min-[54rem]:grid-cols-[13rem_minmax(0,1fr)_auto]",
+        "relative grid scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-lg px-2.5 py-3 outline-none transition-[background-color,opacity] focus-visible:ring-2 focus-visible:ring-ring md:px-4 @min-[54rem]:grid-cols-[13rem_minmax(0,1fr)_auto]",
         dropHere && "bg-selected",
         dragActive && !accepting && "opacity-60",
         highlighted && !dropHere && "ring-2 ring-accent"

@@ -141,7 +141,7 @@ export function AssistantChat({
           ? "fixed bottom-5 right-5 z-50 size-12 rounded-full bg-primary text-primary-foreground shadow-float transition-[scale,opacity,visibility] duration-200 ease-out focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:scale-105 motion-safe:active:scale-95"
           : "relative size-full rounded-md text-foreground transition-colors hover:bg-well",
         // The open panel covers the corner, so the circle steps aside until it closes.
-        open && (floating ? "invisible scale-75 opacity-0" : "bg-selected hover:bg-selected")
+        open && (floating ? "invisible scale-95 opacity-0" : "bg-selected hover:bg-selected")
       )}
     >
       <span aria-hidden className={cn("leading-none", floating ? "text-[22px]" : "text-[20px]")}>✱</span>

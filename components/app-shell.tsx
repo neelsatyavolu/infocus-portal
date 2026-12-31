@@ -239,7 +239,7 @@ export function AppShell({
         ) : null}
         <div
           className={cn(
-            route.hideChrome ? "h-full min-h-0 min-w-0" : "min-h-screen min-w-0 lg:h-screen lg:flex-1 lg:overflow-y-auto lg:overscroll-y-none",
+            route.hideChrome ? "h-full min-h-0 min-w-0" : "min-h-screen min-w-0 lg:h-screen lg:flex-1 lg:overflow-y-auto lg:overscroll-y-none lg:[scrollbar-gutter:stable]",
             route.isBareReview && "max-xl:overflow-y-auto"
           )}
         >

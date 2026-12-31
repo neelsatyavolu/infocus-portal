@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type Dispatch, type SetStateAction } from "react";
-import { leave } from "@/components/kit/motion";
+import { leave, slideRest } from "@/components/kit/motion";
 import type { ConfirmAction, MediaTileItem } from "@/components/project-assets/types";
 
 function labelFor(mediaIds: string[]) {
@@ -59,8 +59,10 @@ export function useAssetDelete({
         return leave(node, { fold: node?.tagName === "LI" });
       })
     );
-    setItems((current) => current.filter((item) => !mediaIds.includes(item.id)));
-    setSelectedIds((current) => current.filter((id) => !mediaIds.includes(id)));
+    slideRest("[data-media-id]", () => {
+      setItems((current) => current.filter((item) => !mediaIds.includes(item.id)));
+      setSelectedIds((current) => current.filter((id) => !mediaIds.includes(id)));
+    });
     refresh();
   }
 

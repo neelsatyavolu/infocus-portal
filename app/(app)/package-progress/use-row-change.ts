@@ -1,17 +1,15 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { canAnimate, SPRING_MS } from "@/components/kit/motion";
+import { canAnimate, FOLD_MS, SPRING, SPRING_MS } from "@/components/kit/motion";
 import type { RosterEntry } from "./roster-list";
 
 type Snapshot = { entries: RosterEntry[]; keys: string; totalCount: number; view: string; loading: boolean };
 
-const SETTLE = "cubic-bezier(0.22, 1, 0.36, 1)";
-
 /** A new row rises into place. */
 export function animateArrival(row: HTMLLIElement | null) {
   if (!row || !canAnimate()) return;
-  row.animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: SPRING_MS, easing: SETTLE });
+  row.animate([{ opacity: 0, translate: "0 10px" }, { opacity: 1, offset: 0.35 }, { opacity: 1, translate: "0 0" }], { duration: SPRING_MS, easing: SPRING });
 }
 
 /**
@@ -53,7 +51,7 @@ export function useRowChange({ entries, totalCount, loading, view }: Omit<Snapsh
         { height, paddingTop, paddingBottom, opacity: 1, overflow: "hidden" },
         { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0, overflow: "hidden" }
       ],
-      { duration: SPRING_MS, easing: SETTLE, fill: "forwards" }
+      { duration: FOLD_MS, easing: "ease-out", fill: "forwards" }
     );
     animation.onfinish = clear;
     return () => animation.cancel();

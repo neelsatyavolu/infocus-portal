@@ -128,7 +128,7 @@ export default function LivePinGate({ signedIn }: { signedIn: boolean }) {
               onClick={() => press(key)}
               disabled={pending}
               className={cn(
-                "h-14 rounded-md bg-fill font-semibold text-foreground transition-[transform,background-color] hover:bg-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] disabled:opacity-60",
+                "h-14 rounded-md bg-fill font-semibold text-foreground transition-[scale,background-color] hover:bg-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] disabled:opacity-60",
                 SHORT_SCREEN,
                 key === "clear" || key === "back" ? "text-sm" : "text-2xl"
               )}

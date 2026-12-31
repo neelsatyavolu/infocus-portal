@@ -47,7 +47,7 @@ export function ProgressEdge({ value, label }: { value: number; label: string })
       aria-valuenow={clamped}
       className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden"
     >
-      <div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${clamped}%` }} />
+      <div className="size-full bg-accent transition-[translate] duration-[420ms] ease-[var(--unfold)]" style={{ translate: `${clamped - 100}%` }} />
     </div>
   );
 }

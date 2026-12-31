@@ -66,7 +66,7 @@ export function ProgressBar({
         className={cn("block w-full overflow-hidden rounded-full bg-well", size === "xs" ? "h-1" : "h-1.5")}
       >
         {percent !== null ? (
-          <span className={cn("block h-full rounded-full transition-[width] duration-[420ms] ease-spring", fill)} style={{ width: `${percent}%` }} />
+          <span className={cn("block size-full rounded-full transition-[translate] duration-[420ms] ease-[var(--unfold)]", fill)} style={{ translate: `${percent - 100}%` }} />
         ) : null}
       </span>
       {caption || showValue ? (

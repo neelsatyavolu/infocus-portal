@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { applicationSteps, EMPTY_ANSWERS, validateForSubmit, type ApplicationAnswers, type SectionKey } from "@/src/lib/applications/answers";
 import { countdown, formatPacific } from "@/src/lib/applications/format";
-import { useGlide } from "@/components/kit/motion";
+import { canAnimate, useGlide } from "@/components/kit/motion";
 import { SmoothHeight } from "@/components/public-entry/motion";
 import { cn } from "@/src/lib/utils";
 import type { MyApplicationView } from "@/src/server/applications/applicant";
@@ -234,7 +234,7 @@ function EditableApplication({ view }: { view: MyApplicationView }) {
   function go(next: number) {
     void flush();
     setStep(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: canAnimate() ? "smooth" : "auto" });
   }
 
   async function submit() {

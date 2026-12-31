@@ -272,7 +272,7 @@ export const AssetCard = memo(function AssetCard({
         if (shouldOpenReview(event)) actions.openReview(item.reviewHref);
       }}
       className={cn(
-        "group relative flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl bg-card transition-[background-color,box-shadow,opacity,scale]",
+        "group relative flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl bg-card transition-[background-color,opacity,scale]",
         dragging ? "scale-[0.985] opacity-60" : selected ? "ring-2 ring-accent" : "hover:bg-well"
       )}
     >

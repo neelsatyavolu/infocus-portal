@@ -61,7 +61,7 @@ export function useTileFlip<T extends HTMLElement>(selector = "[data-flip]") {
       if (!was) {
         // Panels slide in on their own; tiles that join pop in.
         if (before.size > 0 && !el.dataset.state) {
-          el.animate([{ opacity: 0, scale: 0.94 }, { opacity: 1, offset: 0.5 }, { opacity: 1, scale: 1 }], { duration: SPRING_MS, easing: SPRING });
+          el.animate([{ opacity: 0, scale: 0.95 }, { opacity: 1, offset: 0.35 }, { opacity: 1, scale: 1 }], { duration: SPRING_MS, easing: SPRING });
         }
         continue;
       }

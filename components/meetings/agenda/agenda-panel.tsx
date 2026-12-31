@@ -42,7 +42,7 @@ function Progress({ done, total }: { done: number; total: number }) {
         aria-valuemax={total}
         aria-valuenow={done}
       >
-        <div className="h-full rounded-full bg-accent transition-[width] duration-[420ms] ease-spring" style={{ width: total ? `${(done / total) * 100}%` : "0%" }} />
+        <div className="size-full rounded-full bg-accent transition-[translate] duration-[420ms] ease-[var(--unfold)]" style={{ translate: total ? `${(done / total) * 100 - 100}%` : "-100%" }} />
       </div>
     </div>
   );

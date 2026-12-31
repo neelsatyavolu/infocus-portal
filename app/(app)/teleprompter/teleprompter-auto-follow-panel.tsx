@@ -149,8 +149,8 @@ export function AutoFollowOverlay({ status, onCancel }: { status: ListenerStatus
       {status?.phase === "loading" ? (
         <div className="h-3 w-full max-w-xl overflow-hidden rounded-full bg-[#2D322D]" aria-hidden>
           <div
-            className={cn("h-full bg-[#F2A516] transition-[width] duration-300", progress === null && "w-1/3 animate-pulse")}
-            style={progress === null ? undefined : { width: `${Math.round(progress * 100)}%` }}
+            className={cn("h-full bg-[#F2A516]", progress === null ? "w-1/3 animate-pulse" : "w-full transition-[translate] duration-[420ms] ease-[var(--unfold)]")}
+            style={progress === null ? undefined : { translate: `${Math.round(progress * 100) - 100}%` }}
           />
         </div>
       ) : null}
@@ -188,8 +188,8 @@ function LevelMeter({ levelRef }: { levelRef: RefObject<ListenerLevel | null> })
     <div className="mt-3">
       <div className="relative h-2 overflow-hidden rounded-full bg-[#2D322D]" aria-hidden>
         <div
-          className={cn("h-full transition-[width] duration-100", level?.speaking ? "bg-[#2BB36E]" : "bg-[#6b736e]")}
-          style={{ width: `${level ? meterPercent(level.db) : 0}%` }}
+          className={cn("size-full transition-[translate] duration-100", level?.speaking ? "bg-[#2BB36E]" : "bg-[#6b736e]")}
+          style={{ translate: `${(level ? meterPercent(level.db) : 0) - 100}%` }}
         />
         {level ? <div className="absolute inset-y-0 w-px bg-soft-white" style={{ left: `${meterPercent(level.thresholdDb)}%` }} /> : null}
       </div>

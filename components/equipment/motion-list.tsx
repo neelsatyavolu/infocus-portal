@@ -1,9 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { canAnimate, Reveal, SPRING, SPRING_MS } from "@/components/kit/motion";
-
-const LEAVE_MS = 200;
+import { canAnimate, FOLD_MS, Reveal, SPRING, SPRING_MS } from "@/components/kit/motion";
 
 type Row<T> = { id: string; item: T; leaving: boolean };
 
@@ -29,7 +27,7 @@ function MotionRow({ enter, leaving, onGone, children }: { enter: boolean; leavi
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !enterOnMount || !canAnimate()) return;
-    const into = el.animate([{ height: "0px", opacity: 0 }, { height: `${el.offsetHeight}px`, opacity: 1 }], { duration: SPRING_MS, easing: SPRING });
+    const into = el.animate([{ height: "0px", opacity: 0 }, { opacity: 1, offset: 0.35 }, { height: `${el.offsetHeight}px`, opacity: 1 }], { duration: SPRING_MS, easing: SPRING });
     return () => into.cancel();
   }, [enterOnMount]);
   useLayoutEffect(() => {
@@ -39,7 +37,7 @@ function MotionRow({ enter, leaving, onGone, children }: { enter: boolean; leavi
       gone.current();
       return;
     }
-    const out = el.animate([{ height: `${el.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0 }], { duration: LEAVE_MS, easing: "ease-in-out", fill: "forwards" });
+    const out = el.animate([{ height: `${el.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0 }], { duration: FOLD_MS, easing: "ease-out", fill: "forwards" });
     out.onfinish = () => gone.current();
     return () => out.cancel();
   }, [leaving]);

@@ -49,7 +49,7 @@ export function VideoSeekBar({ time, duration, buffered, chapters, onSeek }: {
         aria-valuetext={`${chapterTime(time)} of ${chapterTime(duration)}`}
         className="peer absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-default"
       />
-      <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-soft-white/20 transition-[height] group-hover/seek:h-1.5">
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-soft-white/20 transition-transform duration-[420ms] ease-spring group-hover/seek:scale-y-150">
         {buffered.map((span) => (
           <div
             key={span.startPct}

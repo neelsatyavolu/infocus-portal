@@ -1,5 +1,6 @@
 "use client";
 
+import { flushSync } from "react-dom";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 // Movement for the whole Portal (DESIGN.md §10). Everything here does nothing under Reduce Motion,
@@ -12,6 +13,8 @@ const SPRING_POINTS = [
 ];
 export const SPRING = `linear(${SPRING_POINTS.join(", ")})`;
 export const SPRING_MS = 420;
+/** --dur-fold: closing and leaving take half as long as arriving. */
+export const FOLD_MS = 200;
 
 export function canAnimate(): boolean {
   return (
@@ -94,8 +97,8 @@ export function useCascade<T extends HTMLElement>(key: unknown): RefObject<T | n
     if (!ref.current || !canAnimate()) return;
     [...ref.current.children].slice(0, 12).forEach((el, index) =>
       el.animate(
-        [{ opacity: 0, translate: "0 8px" }, { opacity: 1, offset: 0.5 }, { opacity: 1, translate: "0 0" }],
-        { duration: SPRING_MS, delay: index * 28, easing: SPRING, fill: "backwards" }
+        [{ opacity: 0, translate: "0 10px" }, { opacity: 1, offset: 0.35 }, { opacity: 1, translate: "0 0" }],
+        { duration: SPRING_MS, delay: index * 10, easing: SPRING, fill: "backwards" }
       )
     );
   }, [key]);
@@ -205,9 +208,38 @@ export async function leave(element: HTMLElement | null | undefined, { fold = tr
     ...(fold ? { height: "0px", minHeight: "0px", paddingTop: "0px", paddingBottom: "0px", marginTop: "0px" } : { scale: "0.97" })
   };
   const animation = element.animate([from, to], {
-    duration: fold ? 320 : 160,
-    easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+    duration: fold ? FOLD_MS : 160,
+    easing: fold ? "ease-out" : "cubic-bezier(0.4, 0, 1, 1)",
     fill: "forwards"
   });
   await animation.finished.catch(() => undefined);
+}
+
+const slides = new WeakMap<Element, Animation>();
+
+/**
+ * Applies `change` now, and slides whatever it moved from its old place to its new one. The first
+ * measurement includes a move that is still running, so an interrupted one carries on from there.
+ */
+export function slideRest(selector: string, change: () => void) {
+  if (!canAnimate()) {
+    change();
+    return;
+  }
+  const items = [...document.querySelectorAll<HTMLElement>(selector)];
+  const before = new Map(items.map((item) => [item, item.getBoundingClientRect()]));
+  flushSync(change);
+  // Stop a slide that is still running, so the new place is read without it.
+  items.forEach((item) => slides.get(item)?.cancel());
+  const moves = items.flatMap((item) => {
+    const from = before.get(item);
+    if (!from || !item.isConnected) return [];
+    const to = item.getBoundingClientRect();
+    const x = from.left - to.left;
+    const y = from.top - to.top;
+    return Math.abs(x) < 1 && Math.abs(y) < 1 ? [] : [{ item, x, y }];
+  });
+  for (const { item, x, y } of moves) {
+    slides.set(item, item.animate([{ translate: `${x}px ${y}px` }, { translate: "0px 0px" }], { duration: SPRING_MS, easing: SPRING }));
+  }
 }

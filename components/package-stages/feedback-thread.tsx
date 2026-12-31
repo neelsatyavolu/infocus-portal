@@ -77,7 +77,7 @@ export function FeedbackNotes({
             const resolved = Boolean(comment.resolvedAt);
             const folded = foldFrom !== undefined && index >= foldFrom;
             return (
-              <li key={comment.id} className={cn(NOTE_FOLD, folded && "max-xl:invisible max-xl:grid-rows-[0fr] max-xl:opacity-0")}>
+              <li key={comment.id} className={cn(NOTE_FOLD, folded && "max-xl:duration-200 max-xl:invisible max-xl:grid-rows-[0fr] max-xl:opacity-0")}>
                 <div className="min-h-0 min-w-0 overflow-hidden">
                   <div className={cn("min-w-0 rounded-lg bg-well px-3 pb-3 pt-1.5", index > 0 && "mt-2")}>
                     <div className="flex min-h-8 min-w-0 items-center gap-2">

@@ -10,7 +10,7 @@ import { SegmentedControl } from "@/components/kit/segmented-control";
 import { Sheet } from "@/components/kit/sheet";
 import { ListSkeleton } from "@/components/kit/skeleton";
 import { StatusTag } from "@/components/kit/status-tag";
-import { Reveal, SPRING_MS } from "@/components/kit/motion";
+import { FOLD_MS, Reveal } from "@/components/kit/motion";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { MissingPayload, MissingPerson, MissingStatus } from "./grade-editor-types";
@@ -96,7 +96,7 @@ export function MissingGradesSheet({
     setTimeout(() => {
       toggleExcluded(userId);
       setLeaving((current) => current.filter((id) => id !== userId));
-    }, SPRING_MS);
+    }, FOLD_MS);
   }
 
   const groups = useMemo(() => (data ? groupByCycle(data, excludedIds) : []), [data, excludedIds]);

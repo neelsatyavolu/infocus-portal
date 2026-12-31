@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Circle } from "lucide-react";
 import { ProgressBar } from "@/components/kit/progress";
-import { SPRING, SPRING_MS, canAnimate } from "@/components/kit/motion";
+import { FOLD_MS, SPRING, SPRING_MS, canAnimate } from "@/components/kit/motion";
 import { StatusTag } from "@/components/kit/status-tag";
 import { pctOf } from "@/components/grades/grade-math";
 import type { Totals } from "@/components/grades/grades-types";
@@ -157,9 +157,11 @@ export function ClampText({ text, lines = 3, className }: { text: string; lines?
     const from = heightBefore.current;
     heightBefore.current = null;
     if (!element || from === null || !canAnimate()) return;
+    // A toggle halfway: stop the old move first, or the new height would be read from it.
+    element.getAnimations().forEach((animation) => animation.cancel());
     element.animate([{ height: `${from}px`, overflow: "hidden" }, { height: `${element.offsetHeight}px`, overflow: "hidden" }], {
-      duration: SPRING_MS,
-      easing: SPRING
+      duration: open ? SPRING_MS : FOLD_MS,
+      easing: open ? SPRING : "ease-out"
     });
   }, [open]);
 

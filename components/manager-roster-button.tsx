@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Users } from "lucide-react";
 import { toast } from "sonner";
 import { Alert } from "@/components/kit/alert";
-import { Reveal, SPRING_MS } from "@/components/kit/motion";
+import { FOLD_MS, Reveal } from "@/components/kit/motion";
 import { ListSkeleton } from "@/components/kit/skeleton";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -62,7 +62,7 @@ export function ManagerRosterButton({ endpoint, noun, title, description, size =
       setSelected("");
       if (remove) {
         setLeavingId(userId);
-        await new Promise((resolve) => setTimeout(resolve, SPRING_MS));
+        await new Promise((resolve) => setTimeout(resolve, FOLD_MS));
       }
       await load();
       toast.success(remove ? "Manager removed." : "Manager added.");

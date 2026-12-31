@@ -383,12 +383,15 @@ Menus and dialogs may use one soft shadow, `0 12px 40px rgb(0 0 0 / .18)`, becau
 ### Motion in software
 - Anything that travels or changes size takes the spring at 420ms. Color takes 150ms.
 - **One highlight glides** between tabs and segments inside a page, with no overshoot (280ms). Navigation changes shade in place.
-- **Pages fade in with a 6px rise** (220ms, no overshoot) and never move sideways. Dialogs rise into place, and disclosures unfold while what is below slides.
-- **Lists cascade once:** a few pixels each, about 28ms apart, for the first 12 rows. A removed row leaves, then the rest close the gap. Re-sorted rows slide to their new places.
+- **Pages fade in with a 6px rise** (220ms, no overshoot) and never move sideways. Dialogs rise 10px into place, and disclosures unfold while what is below slides. Closing takes 200ms.
+- **Small and solid:** an entrance starts at most 16px away and no smaller than 95%, and is fully opaque in the first third of the move. Sheets come from their own edge, solid.
+- **Lists cascade once:** 10px each, 10ms apart, for the first 12 rows. A removed row leaves, then the rest close the gap. Re-sorted rows slide to their new places.
 - **The lens ring** is the only thing that moves while work runs: uploads, renders, exports and full-page loads.
-- Animate transforms, opacity and clipping where possible. Never delay input, and don't animate while someone scrolls or holds a key.
+- Animate `translate`, `scale`, opacity and clipping, not width, height or shadows. A section that opens and a row that leaves may animate height. Progress bars slide a full-width fill. Never delay input, and don't animate while someone scrolls or holds a key.
 - Reserve space for late content so nothing shifts under the pointer.
-- With Reduce Motion on, everything appears in its final place.
+- **Interrupted moves carry on** from where things are on screen.
+- Nothing loops except loading outlines (opacity 1 to 0.55 over 1.6s), loading bars, the lens ring and a live dot.
+- With Reduce Motion on, everything appears in its final place, and scripted scrolling jumps.
 
 ### Icons and pictures
 - One outline icon set at 16–17px with a 1.5–1.75 stroke. Color only for state.

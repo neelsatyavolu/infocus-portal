@@ -377,7 +377,7 @@ export function ProjectAssetsPanel({
             aria-valuenow={Math.round(usedPct)}
             className="h-1 overflow-hidden rounded-full bg-well"
           >
-            <div className="h-full rounded-full bg-accent transition-[width] duration-[420ms] ease-spring" style={{ width: `${usedPct}%` }} />
+            <div className="size-full rounded-full bg-accent transition-[translate] duration-[420ms] ease-[var(--unfold)]" style={{ translate: `${usedPct - 100}%` }} />
           </div>
         ) : (
           <Skeleton className={cn("h-1 w-full rounded-full", storage.state === "failed" && "motion-safe:animate-none")} />

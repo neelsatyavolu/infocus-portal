@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { InlineError } from "@/components/kit/alert";
-import { canAnimate, RevealValue, SPRING, SPRING_MS } from "@/components/kit/motion";
+import { canAnimate, FOLD_MS, RevealValue, SPRING, SPRING_MS } from "@/components/kit/motion";
 import { Spinner } from "@/components/kit/spinner";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,8 +46,8 @@ function foldRow(row: HTMLLIElement, direction: "in" | "out") {
   const shut = { height: "0px", paddingTop: "0px", opacity: 0, overflow: "hidden" };
   const full = { height: `${row.offsetHeight}px`, paddingTop: getComputedStyle(row).paddingTop, opacity: 1, overflow: "hidden" };
   return row.animate(direction === "in" ? [shut, full] : [full, shut], {
-    duration: SPRING_MS,
-    easing: SPRING,
+    duration: direction === "in" ? SPRING_MS : FOLD_MS,
+    easing: direction === "in" ? SPRING : "ease-out",
     fill: direction === "out" ? "forwards" : "none"
   });
 }

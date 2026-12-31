@@ -5,6 +5,7 @@ import { Download, MessageSquare, Upload } from "lucide-react";
 import { EmptyState } from "@/components/kit/empty-state";
 import { ActionMenu } from "@/components/kit/menu";
 import { FilterChips } from "@/components/kit/filter-chips";
+import { canAnimate } from "@/components/kit/motion";
 import { Spinner } from "@/components/kit/spinner";
 import { StatusDot } from "@/components/kit/status-tag";
 import { ViewTabs, viewTabIds } from "@/components/kit/view-tabs";
@@ -182,7 +183,7 @@ export function CommentsPanel({
       // The list is still catching up with a filter change; try again when it has.
       return;
     }
-    card?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    card?.scrollIntoView({ behavior: canAnimate() ? "smooth" : "auto", block: "nearest" });
     setPendingScrollId(null);
   }, [cardRefs, deferredFilter, filter, general, pendingScrollId, setPendingScrollId, tab, timeline]);
 

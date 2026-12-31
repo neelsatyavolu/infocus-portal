@@ -17,7 +17,7 @@ const TooltipContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "pop-motion z-50 max-w-xs rounded-md bg-primary px-2.5 py-1.5 text-[13px] leading-snug text-primary-foreground [--pop-origin:var(--radix-tooltip-content-transform-origin)] data-[state=delayed-open]:animate-[pop-in_260ms_var(--spring)]",
+        "pop-motion z-50 max-w-xs rounded-md bg-primary px-2.5 py-1.5 text-[13px] leading-snug text-primary-foreground [--pop-origin:var(--radix-tooltip-content-transform-origin)] data-[state=delayed-open]:animate-[pop-in_var(--dur-spring)_var(--spring)]",
         className
       )}
       {...props}

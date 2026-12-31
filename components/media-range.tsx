@@ -29,7 +29,7 @@ export function MediaRange({ value, max, step, label, onChange, className, buffe
         aria-label={label}
         className="peer absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none opacity-0"
       />
-      <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-foreground/15 transition-[height] group-hover/range:h-1.5">
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-foreground/15 transition-transform duration-[420ms] ease-spring group-hover/range:scale-y-150">
         {buffered?.map((span) => (
           <div
             key={span.startPct}

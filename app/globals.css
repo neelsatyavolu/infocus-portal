@@ -69,6 +69,7 @@
   /* Motion */
   --dur-spring: 420ms;
   --dur-leave: 180ms;
+  --dur-fold: 200ms;
   --spring: linear(0, 0.0503, 0.1665, 0.3098, 0.4554, 0.5889, 0.7032, 0.796, 0.868, 0.9213, 0.9591, 0.9846, 1.0005, 1.0096, 1.014, 1.0152, 1.0145, 1.0127, 1.0105, 1.0083, 1.0063, 1.0046, 1.0031, 1.002, 1.0012, 1.0006, 1.0002, 1, 1);
   --leave: cubic-bezier(0.4, 0, 1, 1);
   --unfold: cubic-bezier(0.4, 0, 0.2, 1);   /* sections start and stop at rest */
@@ -303,6 +304,8 @@
   --ease-spring: linear(0, 0.0503, 0.1665, 0.3098, 0.4554, 0.5889, 0.7032, 0.796, 0.868, 0.9213, 0.9591, 0.9846, 1.0005, 1.0096, 1.014, 1.0152, 1.0145, 1.0127, 1.0105, 1.0083, 1.0063, 1.0046, 1.0031, 1.002, 1.0012, 1.0006, 1.0002, 1, 1);
   /* Color is the common case: a plain 150ms ease. Movement asks for ease-spring. */
   --default-transition-duration: 150ms;
+  /* Loading outlines breathe slowly. */
+  --animate-pulse: loading-breathe 1.6s ease-in-out infinite;
   --default-transition-timing-function: ease;
 }
 
@@ -486,7 +489,7 @@ video {
 .route-enter { animation: tab-in 180ms ease; }
 
 /* Menus grow from the control that opened them. */
-.pop-motion[data-state="open"] { animation: pop-in 260ms var(--spring); transform-origin: var(--pop-origin, top); }
+.pop-motion[data-state="open"] { animation: pop-in var(--dur-spring) var(--spring); transform-origin: var(--pop-origin, top); }
 .pop-motion[data-state="closed"] { animation: pop-out 130ms var(--leave) forwards; transform-origin: var(--pop-origin, top); }
 
 /* Dialogs rise into place. They are centered with `translate`, so `transform` is free. */
@@ -513,30 +516,48 @@ video {
 [role="tabpanel"]:not([hidden]) { animation: tab-in 180ms ease; }
 @keyframes tab-in { from { opacity: 0.35; } }
 
-/* Disclosures unfold and what is below slides (Reveal). */
+/* Disclosures unfold and what is below slides (Reveal). They close in half the time. */
 .reveal {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows var(--dur-spring) var(--unfold), margin var(--dur-spring) var(--unfold), opacity 200ms ease;
+  transition: grid-template-rows var(--dur-fold) ease-out, margin var(--dur-fold) ease-out, opacity var(--dur-fold) ease-out;
 }
 /* Closed, it takes no room at all, even in a `space-y-*` stack. */
 .reveal:not([data-open]) { margin-block: 0; }
 .reveal > * { min-height: 0; overflow: hidden; }
-.reveal[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.reveal[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows var(--dur-spring) var(--unfold), margin var(--dur-spring) var(--unfold), opacity 200ms ease;
+}
 .reveal[data-settled] > * { overflow: visible; }
 
-@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } 50% { opacity: 1; } }
+/* Text is solid in the first third of a move, so it never slides half-transparent. */
+@keyframes rise-in { from { opacity: 0; translate: 0 10px; } 35% { opacity: 1; } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
-@keyframes pop-in { from { opacity: 0; transform: scale(0.94); } 50% { opacity: 1; } }
-@keyframes pop-out { to { opacity: 0; transform: scale(0.97); } }
-@keyframes dialog-in { from { opacity: 0; transform: translateY(20px) scale(0.98); } 40% { opacity: 1; } }
-@keyframes dialog-out { to { opacity: 0; transform: translateY(8px); } }
+@keyframes pop-in { from { opacity: 0; scale: 0.95; } 35% { opacity: 1; } }
+@keyframes pop-out { to { opacity: 0; scale: 0.97; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } 35% { opacity: 1; } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(10px); } }
 @keyframes from-right { from { transform: translateX(100%); } }
 @keyframes to-right { to { transform: translateX(100%); } }
 @keyframes from-bottom { from { transform: translateY(100%); } }
 @keyframes to-bottom { to { transform: translateY(100%); } }
+
+@keyframes loading-breathe { 50% { opacity: 0.55; } }
+
+/* Toasts (sonner): up a little and solid at once, older ones slide to make room, out to the side.
+   Sonner drops a toast 200ms after it is dismissed, so leaving has to fit in that. */
+.toaster li[data-sonner-toast][data-swiping="false"] {
+  transition: transform var(--dur-spring) var(--spring), height var(--dur-spring) var(--unfold), opacity 150ms ease;
+}
+.toaster li[data-sonner-toast][data-mounted="false"] { --y: translateY(14px) scale(0.97); }
+.toaster li[data-sonner-toast][data-removed="true"][data-swipe-out="false"]:is([data-front="true"], [data-expanded="true"]) {
+  --y: translateY(calc(var(--lift) * var(--offset))) translateX(32px);
+  transition: transform var(--dur-leave) var(--leave), opacity var(--dur-leave) var(--leave);
+}
 
 /* Indeterminate progress: a third-width bar sliding across its track. */
 @keyframes loading-bar {

@@ -149,8 +149,8 @@ export function MonthBoard({
             {/* Reveal's movement, but only in the agenda: in the grid these boxes disappear. */}
             <div
               className={cn(
-                "grid transition-[grid-template-rows,visibility] duration-[420ms] ease-[var(--unfold)] motion-reduce:transition-none @min-[50rem]:contents @min-[50rem]:visible",
-                earlierOpen ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+                "grid transition-[grid-template-rows,visibility] ease-[var(--unfold)] motion-reduce:transition-none @min-[50rem]:contents @min-[50rem]:visible",
+                earlierOpen ? "visible grid-rows-[1fr] duration-[420ms]" : "invisible grid-rows-[0fr] duration-200"
               )}
             >
               <div className="min-h-0 overflow-hidden @min-[50rem]:contents">

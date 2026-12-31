@@ -32,7 +32,7 @@ export function StoryFrame({ format, theme, showSafeZones, children }: { format:
     <div
       ref={frameRef}
       className={cn(
-        "relative mx-auto w-full min-w-[240px] overflow-hidden rounded-lg border border-border transition-[aspect-ratio,max-width] duration-[420ms] ease-spring",
+        "relative mx-auto w-full min-w-[240px] overflow-hidden rounded-lg border border-border",
         format === "story" ? "aspect-[9/16] max-w-[min(100%,calc((100dvh-15rem)*9/16))]" : "aspect-[4/5] max-w-[min(100%,calc((100dvh-15rem)*4/5))]"
       )}
       style={{ background: THEME_BACKGROUND[theme] }}

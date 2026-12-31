@@ -14,7 +14,7 @@ describe("season windows", () => {
       seasons: [
         { id: "halloween", start: "10-15", end: "10-31" },
         { id: "thanksgiving", start: "11-01", end: "11-30" },
-        { id: "christmas", start: "11-28", end: "12-31" }
+        { id: "christmas", start: "11-28", end: "12-27" }
       ],
       priority: ["christmas", "thanksgiving", "halloween"]
     });
@@ -33,7 +33,8 @@ describe("season windows", () => {
     expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 10, 27))).toBe("thanksgiving");
     expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 10, 28))).toBe("christmas");
     expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 10, 30))).toBe("christmas");
-    expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 11, 31))).toBe("christmas");
+    expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 11, 27))).toBe("christmas");
+    expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 11, 28))).toBeNull();
     expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 9, 15))).toBe("halloween");
     expect(activeSeason(SEASONS_PAYLOAD, new Date(2026, 9, 14))).toBeNull();
     expect(activeSeason(SEASONS_PAYLOAD, new Date(2027, 0, 1))).toBeNull();

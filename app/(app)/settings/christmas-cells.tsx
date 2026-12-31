@@ -55,7 +55,7 @@ export function ChristmasCells({ onSaved }: { onSaved: () => void }) {
           <SettingsCell
             inline
             title="Christmas"
-            description={`Lights, snow and visitors through Dec 31. ${gifts}, ${treats}.`}
+            description={`Lights, snow and visitors through Dec 27. ${gifts}, ${treats}.`}
             htmlFor="pref-christmas"
             className="min-h-16"
           >

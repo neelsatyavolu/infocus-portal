@@ -56,7 +56,7 @@ export function ChristmasWelcome({ onClosed }: { onClosed?: () => void }) {
         </div>
         <DialogHeader className="pr-0">
           <DialogTitle className="text-xl">Merry Christmas from InFocus</DialogTitle>
-          <DialogDescription>Through December 31, InFocus Portal is dressed for the holidays.</DialogDescription>
+          <DialogDescription>Through December 27, InFocus Portal is dressed for the holidays.</DialogDescription>
         </DialogHeader>
         <ul className="space-y-3 text-sm leading-normal">
           {WHAT_HAPPENS.map(([title, detail]) => (

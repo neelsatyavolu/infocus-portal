@@ -3,7 +3,7 @@ import { resolveSessionCookieDomain } from "@/src/lib/hosts";
 import { monthDay, type SeasonWindow } from "@/src/lib/season-window";
 
 /**
- * Christmas season: November 28 through December 31 (the viewer's local time) the Portal wears the
+ * Christmas season: November 28 through December 27 (the viewer's local time) the Portal wears the
  * InFocus Christmas 2026 Package (`<html class="christmas">`, globals.css: holly green, scarlet,
  * the Santa-hat logos in public/christmas/) and the signed-in shell is decorated: a string of
  * lights along the top, falling snow, a snowy hill with trees, and visitors (falling presents,
@@ -30,8 +30,10 @@ const THANKSGIVING_CLASS_NAME = "thanksgiving";
 const SEASON_MONTH = 11;
 /** The season opens on November 28 (0-based month 10), taking over the end of Thanksgiving. */
 const OPENS = { month: 10, day: 28 };
+/** The season's last day in December. */
+const LAST_DAY = 27;
 /** The same days as "MM-DD" bounds, for GET /api/public/seasons (src/lib/seasons.ts). */
-export const CHRISTMAS_WINDOW: SeasonWindow = { start: monthDay(OPENS.month, OPENS.day), end: monthDay(SEASON_MONTH, 31) };
+export const CHRISTMAS_WINDOW: SeasonWindow = { start: monthDay(OPENS.month, OPENS.day), end: monthDay(SEASON_MONTH, LAST_DAY) };
 
 export type ChristmasPrefs = {
   /** The viewer turned the season off in this browser. */
@@ -61,7 +63,7 @@ export const DEFAULT_CHRISTMAS_PREFS: ChristmasPrefs = {
 };
 
 export function isChristmasSeason(now: Date): boolean {
-  return now.getMonth() === SEASON_MONTH || (now.getMonth() === OPENS.month && now.getDate() >= OPENS.day);
+  return (now.getMonth() === SEASON_MONTH && now.getDate() <= LAST_DAY) || (now.getMonth() === OPENS.month && now.getDate() >= OPENS.day);
 }
 
 export function isChristmasEve(now: Date): boolean {
@@ -141,7 +143,7 @@ export function buildChristmasModeCookie(prefs: Pick<ChristmasPrefs, "off" | "pr
  * pages never flash another season. Same rule as isChristmasOn (the shared cookie's switches win over
  * localStorage's); while it is on, the other two seasons step aside.
  */
-export const CHRISTMAS_INIT_SCRIPT = `(function(){try{var p=null;try{p=JSON.parse(localStorage.getItem("${CHRISTMAS_STORAGE_KEY}")||"null")}catch(e){}var k=document.cookie.match(/(?:^|;\\s*)${CHRISTMAS_MODE_COOKIE}=([01])([01])(?:;|$)/);var off=k?k[1]==="1":!!(p&&p.off===true),pv=k?k[2]==="1":!!(p&&p.preview===true);if(off)return;var d=new Date(),m=d.getMonth();if(m!==${SEASON_MONTH}&&!(m===${OPENS.month}&&d.getDate()>=${OPENS.day})&&!pv)return;var c=document.documentElement.classList;c.add("${CHRISTMAS_CLASS}");c.remove("${THANKSGIVING_CLASS_NAME}");c.remove("${HALLOWEEN_CLASS}");}catch(e){}})();`;
+export const CHRISTMAS_INIT_SCRIPT = `(function(){try{var p=null;try{p=JSON.parse(localStorage.getItem("${CHRISTMAS_STORAGE_KEY}")||"null")}catch(e){}var k=document.cookie.match(/(?:^|;\\s*)${CHRISTMAS_MODE_COOKIE}=([01])([01])(?:;|$)/);var off=k?k[1]==="1":!!(p&&p.off===true),pv=k?k[2]==="1":!!(p&&p.preview===true);if(off)return;var d=new Date(),m=d.getMonth();if(!(m===${SEASON_MONTH}&&d.getDate()<=${LAST_DAY})&&!(m===${OPENS.month}&&d.getDate()>=${OPENS.day})&&!pv)return;var c=document.documentElement.classList;c.add("${CHRISTMAS_CLASS}");c.remove("${THANKSGIVING_CLASS_NAME}");c.remove("${HALLOWEEN_CLASS}");}catch(e){}})();`;
 
 /** Words typed outside a text box that set off a secret. */
 /** "delivery" summons Santa's big delivery, for super admins only (christmas-goodies.tsx checks). */

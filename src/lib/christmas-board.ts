@@ -56,7 +56,7 @@ export function christmasCarryOverKinds(carry: { gifts: number; treats: number }
 
 /**
  * Catches count only in season: from November 28 (Pacific, no slack, so a preview the day before never
- * scores) through January 1 (a day of slack at the end).
+ * scores) through December 28 (a day of slack at the end).
  */
 export function acceptsChristmasCatches(now: Date): boolean {
   return pacificDay(now).slice(5) !== "11-27" && inWindowPacific(CHRISTMAS_WINDOW, now, 1);

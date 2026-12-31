@@ -17,13 +17,14 @@ import {
 import { isThanksgivingSeason } from "@/src/lib/thanksgiving";
 
 describe("isChristmasSeason", () => {
-  it("runs from November 28 through December 31", () => {
+  it("runs from November 28 through December 27", () => {
     expect(isChristmasSeason(new Date(2026, 10, 27, 23, 59))).toBe(false);
     expect(isChristmasSeason(new Date(2026, 10, 28, 0, 0))).toBe(true);
     expect(isChristmasSeason(new Date(2026, 10, 30, 23, 59))).toBe(true);
     expect(isChristmasSeason(new Date(2026, 11, 1, 0, 0))).toBe(true);
     expect(isChristmasSeason(new Date(2026, 9, 29))).toBe(false);
-    expect(isChristmasSeason(new Date(2026, 11, 31, 23, 59))).toBe(true);
+    expect(isChristmasSeason(new Date(2026, 11, 27, 23, 59))).toBe(true);
+    expect(isChristmasSeason(new Date(2026, 11, 28, 0, 0))).toBe(false);
     expect(isChristmasSeason(new Date(2027, 0, 1, 0, 0))).toBe(false);
   });
 
@@ -158,6 +159,8 @@ describe("CHRISTMAS_INIT_SCRIPT", () => {
     expect(run(new Date(2026, 11, 5), null).has("christmas")).toBe(true);
     expect(run(new Date(2026, 11, 5), '{"off":true}').has("christmas")).toBe(false);
     expect(run(new Date(2026, 11, 5), "broken").has("christmas")).toBe(true);
+    expect(run(new Date(2026, 11, 27, 23, 59), null).has("christmas")).toBe(true);
+    expect(run(new Date(2026, 11, 28), null).has("christmas")).toBe(false);
     expect(run(new Date(2027, 0, 1), null).has("christmas")).toBe(false);
   });
 

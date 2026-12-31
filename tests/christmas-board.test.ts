@@ -152,11 +152,11 @@ describe("in-season acceptance (Pacific, a day of slack)", () => {
     expect(acceptsHalloweenCatches(at("2026-11-26T12:00:00-08:00"))).toBe(false);
   });
 
-  it("takes Christmas catches Nov 28 through Jan 1 only", () => {
+  it("takes Christmas catches Nov 28 through Dec 28 only", () => {
     expect(acceptsChristmasCatches(at("2026-11-26T12:00:00-08:00"))).toBe(false);
     expect(acceptsChristmasCatches(at("2026-11-27T23:59:00-08:00"))).toBe(false);
     expect(acceptsChristmasCatches(at("2026-11-28T00:00:00-08:00"))).toBe(true);
-    expect(acceptsChristmasCatches(at("2027-01-01T12:00:00-08:00"))).toBe(true);
-    expect(acceptsChristmasCatches(at("2027-01-02T00:00:00-08:00"))).toBe(false);
+    expect(acceptsChristmasCatches(at("2026-12-28T12:00:00-08:00"))).toBe(true);
+    expect(acceptsChristmasCatches(at("2026-12-29T00:00:00-08:00"))).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pacificYear } from "@/src/lib/season-window";
 
 /**
  * A semester's final grades, saved when an exec finalizes them (Grade Editor) or, if nobody did,
@@ -66,8 +67,10 @@ export type SemesterFinalGrade = {
   expiresAt: string | null;
 };
 
+/** Null once a new year starts (Pacific): Semester 1's grade leaves Home on January 1, even inside its 14 days. */
 export function semesterFinalGradeFor(grades: SemesterGrades | null, userId: string, now = new Date()): SemesterFinalGrade | null {
   if (!semesterGradesVisible(grades, now)) return null;
+  if (pacificYear(now) > pacificYear(new Date(grades.savedAt))) return null;
   const student = grades.students.find((entry) => entry.userId === userId);
   if (!student) return null;
   return {

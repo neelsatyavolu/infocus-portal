@@ -85,8 +85,18 @@ describe("saved semester grades", () => {
   });
 
   it("gives a student only their own grade", () => {
-    expect(semesterFinalGradeFor(saved(), "abby")).toMatchObject({ term: 1, percentage: 93.4, letter: "A" });
-    expect(semesterFinalGradeFor(saved(), "otto")).toBeNull();
+    const now = new Date("2026-12-20T12:00:00-08:00");
+    expect(semesterFinalGradeFor(saved(), "abby", now)).toMatchObject({ term: 1, percentage: 93.4, letter: "A" });
+    expect(semesterFinalGradeFor(saved(), "otto", now)).toBeNull();
+  });
+
+  it("takes the grade off students' Home on January 1 (Pacific), while execs keep the saved grades", () => {
+    const grades = saved({ savedAt: "2026-12-19T00:00:00.000Z", resetAt: "2026-12-20T00:00:00.000Z", expiresAt: "2027-01-03T00:00:00.000Z" });
+    const newYear = new Date("2027-01-01T00:00:00-08:00");
+    expect(semesterFinalGradeFor(grades, "abby", new Date("2026-12-31T23:59:59-08:00"))).not.toBeNull();
+    expect(semesterFinalGradeFor(grades, "abby", newYear)).toBeNull();
+    expect(semesterFinalGradeFor(saved({ savedAt: "2026-12-19T00:00:00.000Z" }), "abby", newYear)).toBeNull();
+    expect(semesterGradesVisible(grades, newYear)).toBe(true);
   });
 
   it("writes a CSV with one column per saved cycle", () => {

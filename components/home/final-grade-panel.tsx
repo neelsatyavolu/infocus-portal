@@ -31,7 +31,7 @@ function readSeen(key: string) {
 
 /**
  * Student Home: the semester's final grade once executives finalize it (Grade Editor), kept for
- * 14 days after the semester reset. The first time a student sees it, a popup says so.
+ * 14 days after the semester reset, or until January 1 if that comes first. The first time a student sees it, a popup says so.
  */
 export function FinalGradePanel({ grade }: { grade: SemesterFinalGrade }) {
   const key = seenKey(grade);

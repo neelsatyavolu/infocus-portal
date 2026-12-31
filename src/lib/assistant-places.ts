@@ -50,8 +50,8 @@ export const ASSISTANT_PLACES: readonly AssistantPlace[] = [
     id: "packages",
     label: "Home",
     href: "/dashboard",
-    hint: "Home → Projects",
-    aliases: ["dashboard", "packages", "projects", "workspace"],
+    hint: "Home in the sidebar (tabs on phones)",
+    aliases: ["dashboard", "packages"],
     audiences: PRODUCERS
   },
   {

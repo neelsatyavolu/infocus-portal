@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { type PlatformRole } from "@prisma/client";
 import { HomeHero, ShowLinks } from "@/components/home/home-hero";
+import { MyPackageStrip } from "@/components/home/my-package-strip";
 import { ProducerPackages } from "@/components/home/producer-packages";
 import { ExecutiveHome } from "@/components/home/executive-home";
 import { StudentHome } from "@/components/home/student-home";
@@ -143,29 +144,30 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const { userId, user, platformRole } = currentAppUser;
   const access = buildPlatformAccess(platformRole);
   // The App Review account sees its sample workspace's projects, not a (blank) student snapshot.
-  const isStudent = !access.canManageWorkspaces && !isAppReviewEmail(user.email);
+  const isReviewAccount = isAppReviewEmail(user.email);
+  const isStudent = !access.canManageWorkspaces && !isReviewAccount;
   // Executives, the adviser and super admin (the people Groups shows "Needs you" to) get their
-  // home above the projects. It loads first, in its own waves, so the two never compete for the
-  // Workers connection pool; the projects' loaders then reuse the cached cycles.
+  // own home. It loads first, in its own waves, so it never competes with the loaders below for
+  // the Workers connection pool; they then reuse the cached cycles.
   const now = new Date();
-  const executive = hasPlatformRole(platformRole, "EXECUTIVE_PRODUCER")
+  const executive = !isReviewAccount && hasPlatformRole(platformRole, "EXECUTIVE_PRODUCER")
     ? await loadExecutiveDashboard({ userId, role: platformRole }, now)
     : null;
   // Associate producers: their own groups and, like students, their grade estimate.
-  const isAssociate = !executive && access.canManageWorkspaces && !isAppReviewEmail(user.email);
+  const isAssociate = !executive && access.canManageWorkspaces && !isReviewAccount;
   const associateGroupsPromise = isAssociate ? loadProducerHomeGroups({ userId, role: platformRole }, now) : Promise.resolve(null);
   // The student snapshot and up next don't depend on workspaces, so start everything at once.
   const viewer = { userId, platformRole, email: user.email };
   const workspacesPromise = loadWorkspaces(viewer);
-  // Students see the snapshot instead of projects.
-  const selectedProjectsPromise = isStudent ? Promise.resolve(null) : loadSelectedWorkspaceProjects(viewer, workspaceId);
+  // Only the App Review account's Home lists projects.
+  const selectedProjectsPromise = isReviewAccount ? loadSelectedWorkspaceProjects(viewer, workspaceId) : Promise.resolve(null);
   const viewerName = userDisplayName(user) || user.name;
   const [workspaces, dashboardPanels, snapshot, selectedProjects, finalGrade, associateGroups, turnInClosing] = await Promise.all([
     workspacesPromise,
     fetchDashboardPanels({
       userId,
       userName: viewerName,
-      packageStatus: isAppReviewEmail(user.email) ? undefined : loadHomePackage(userId).catch(() => null),
+      packageStatus: isReviewAccount ? undefined : loadHomePackage(userId).catch(() => null),
       userEmail: user.email,
       workspaceIds: workspacesPromise.then((loaded) => loaded.map((workspace) => workspace.id))
     }),
@@ -201,6 +203,31 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     );
   }
 
+  // Producers: what waits on them, then their own package. Projects open from Groups and reviews.
+  if (!isReviewAccount) {
+    const myPackage = upNext ? <MyPackageStrip upNext={upNext} peopleLine={peopleLine ?? ""} /> : null;
+    return (
+      <>
+        {wrappedCard}
+        {executive ? (
+          <ExecutiveHome firstName={firstName} dashboard={executive} now={now} myPackage={myPackage} />
+        ) : (
+          <div className="space-y-4 [&>header]:mb-8">
+            <HomeHero now={now} firstName={firstName} actions={<ShowLinks />}>
+              <p>{upNext ? `Your package this cycle is ${upNext.groupTopic?.trim() || "untitled"}.` : "Shows Wed & Fri"}</p>
+            </HomeHero>
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.86fr)_minmax(21rem,1fr)]">
+              <ExecutiveReviewPanel rows={associateGroups?.reviewQueue ?? null} now={now} />
+              <GradePanel snapshot={snapshot} />
+            </div>
+            <ExecutiveOverviewPanel title="Your groups" overview={associateGroups?.overview ?? null} />
+            {myPackage}
+          </div>
+        )}
+      </>
+    );
+  }
+
   const selectedWorkspace = workspaces.find((workspace) => workspace.id === workspaceId) ?? workspaces[0] ?? null;
   const selectedWorkspaceRole = selectedWorkspace?.members[0]?.role;
   const sortValue = normalizeSort(sort);
@@ -215,51 +242,25 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     ? `${plural(projects.length, "project")} · ${plural(workspaces.length, "workspace")} · Shows Wed & Fri`
     : "Projects show here once you're added to a workspace.";
 
-  const producerPackages = (
-    <ProducerPackages
-      eyebrow={access.canManageWorkspaces ? "Packages" : "Dashboard"}
-      title={selectedWorkspace?.name ?? accountName}
-      description={description}
-      selectedWorkspace={selectedWorkspace ? { id: selectedWorkspace.id, name: selectedWorkspace.name } : null}
-      workspaces={workspaces.map((workspace) => ({ id: workspace.id, name: workspace.name }))}
-      projects={projects}
-      sort={sortValue}
-      view={normalizeView(view)}
-      canCreate={canCreate}
-      createHint={createHint}
-      canDelete={access.canManageWorkspaces}
-      upNext={upNext}
-      peopleLine={peopleLine}
-      activity={activity}
-      embedded={access.canManageWorkspaces}
-    />
-  );
-
-  const home = executive ? (
-    <ExecutiveHome firstName={firstName} dashboard={executive} now={now} projects={producerPackages} />
-  ) : access.canManageWorkspaces ? (
-    <div className="space-y-4 [&>header]:mb-8">
-      <HomeHero now={now} firstName={firstName} actions={<ShowLinks />}>
-        <p>{upNext ? `Your package this cycle is ${upNext.groupTopic?.trim() || "untitled"}.` : description}</p>
-      </HomeHero>
-      {isAssociate ? (
-        <>
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.86fr)_minmax(21rem,1fr)]">
-            <ExecutiveReviewPanel rows={associateGroups?.reviewQueue ?? null} now={now} />
-            <GradePanel snapshot={snapshot} />
-          </div>
-          <ExecutiveOverviewPanel title="Your groups" overview={associateGroups?.overview ?? null} />
-        </>
-      ) : null}
-      <div className="pt-8 first-of-type:pt-0">{producerPackages}</div>
-    </div>
-  ) : (
-    producerPackages
-  );
   return (
     <>
       {wrappedCard}
-      {home}
+      <ProducerPackages
+        eyebrow={access.canManageWorkspaces ? "Packages" : "Dashboard"}
+        title={selectedWorkspace?.name ?? accountName}
+        description={description}
+        selectedWorkspace={selectedWorkspace ? { id: selectedWorkspace.id, name: selectedWorkspace.name } : null}
+        workspaces={workspaces.map((workspace) => ({ id: workspace.id, name: workspace.name }))}
+        projects={projects}
+        sort={sortValue}
+        view={normalizeView(view)}
+        canCreate={canCreate}
+        createHint={createHint}
+        canDelete={access.canManageWorkspaces}
+        upNext={upNext}
+        peopleLine={peopleLine}
+        activity={activity}
+      />
     </>
   );
 }

@@ -24,12 +24,13 @@ export function ExecutiveHome({
   firstName,
   dashboard,
   now,
-  projects
+  myPackage
 }: {
   firstName: string | null;
   dashboard: ExecutiveDashboard;
   now: Date;
-  projects: ReactNode;
+  /** The viewer's own package, when they're on a roster. */
+  myPackage: ReactNode;
 }) {
   const today = pacificDateKey(now);
   const show = dashboard.showDays?.find((day) => day.kind === "SHOW");
@@ -59,10 +60,7 @@ export function ExecutiveHome({
       </div>
       <ExecutiveOverviewPanel overview={dashboard.overview} />
       <ExecutiveShowsPanel rows={dashboard.showDays} />
-
-      <section aria-labelledby="home-projects-heading" className="pt-8">
-        {projects}
-      </section>
+      {myPackage}
     </div>
   );
 }

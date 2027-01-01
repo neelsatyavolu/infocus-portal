@@ -1,0 +1,60 @@
+/* The home page's scroll reveals. They run on view timelines, so there is no script, and every
+   rule sits behind @supports and Reduce Motion: anywhere they can't run, the page is simply
+   finished. Ancestors must use overflow-clip, never overflow-hidden, which would become the
+   timeline's scroller and freeze the animation. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-reveal,
+    .home-pop,
+    .home-wipe,
+    .home-fill {
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: view();
+    }
+
+    /* Headings and panels: 16px up, solid in the first third. */
+    .home-reveal {
+      animation-name: home-rise;
+      animation-range: entry 0% entry 160px;
+    }
+
+    /* Small parts inside a panel, one after another. --i is the order. */
+    .home-pop {
+      animation-name: home-pop;
+      animation-range: entry calc(10px + var(--i, 0) * 15px) entry calc(80px + var(--i, 0) * 15px);
+    }
+
+    /* Edit tracks are laid down left to right. */
+    .home-wipe {
+      animation-name: home-wipe;
+      animation-range: entry calc(20px + var(--i, 0) * 10px) entry calc(220px + var(--i, 0) * 10px);
+    }
+
+    /* Progress bars slide a full-width fill. */
+    .home-fill {
+      animation-name: home-fill;
+      animation-range: entry calc(20px + var(--i, 0) * 10px) entry calc(220px + var(--i, 0) * 10px);
+    }
+  }
+
+  /* The stage bar: each segment fills while its own stage scrolls past. */
+  @supports (timeline-scope: --stage-pitch) {
+    .home-story { timeline-scope: --stage-pitch, --stage-contact, --stage-roll, --stage-initial, --stage-final; }
+
+    .home-stage-fill {
+      animation-name: home-fill;
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-range: cover 30% cover 75%;
+    }
+  }
+}
+
+@keyframes home-rise { from { opacity: 0; translate: 0 16px; } 35% { opacity: 1; } }
+@keyframes home-pop { from { opacity: 0; scale: 0.95; } 35% { opacity: 1; } }
+@keyframes home-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes home-fill { from { translate: -100% 0; } to { translate: 0 0; } }

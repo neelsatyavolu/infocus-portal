@@ -4,7 +4,15 @@
 
 Route: `/`.
 
-The public homepage introduces InFocus as Palo Alto High School’s student-run broadcast publication. **Open InFocus Portal** goes to Home after sign-in. **Equipment** opens checkout. Under **Quick links**, class members can open Master Calendar and anyone can submit an announcement. **Get the apps** lists the Mac and iPhone apps. **Inside the newsroom** explains production, editing, planning and announcements. **About** links to the public source code. Privacy and Support have a contents list on the left on wide screens and jump links above the text on phones.
+The public homepage explains what InFocus and the Portal are and shows each feature as you scroll. The buttons at the top are **Open InFocus Portal** (goes to Home after sign-in), **Equipment** (checkout) and **Master Calendar** (class members).
+
+- **Every story goes through five stages** follows one package through Pitch, Contact, A/B-roll, Initial Cut and Final Cut. The bar under the header fills as you scroll, and each stage in it is a link.
+- **Then we put on the show** covers the Master Calendar, Teleprompter, automatic editing, livestreams and announcements. Anyone can press **Submit an announcement** there.
+- **It's also a class** covers grades, extensions, equipment, messages, meetings, the assistant and the smaller tools.
+- **Get the apps** lists the Mac and iPhone apps.
+- **About**, at the end, says who built the Portal and links to the public source code.
+
+The screens on the page are drawings with made-up names and stories. With Reduce Motion on, or in a browser without scroll animations, everything is simply in place. Privacy and Support have a contents list on the left on wide screens and jump links above the text on phones.
 
 ## Home
 

@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { HubTabs } from "@/components/hub-tabs";
 import { ViewTabs } from "@/components/kit/view-tabs";
 import { PublicFrame, EntryHeading } from "@/components/public-entry/public-frame";
-import { HomeHero, GetAroundSection } from "@/components/public-marketing/home-sections";
+import { ClassSection } from "@/components/public-marketing/home-class";
+import { AboutSection, AppsSection, HomeHero } from "@/components/public-marketing/home-sections";
+import { ShowSection } from "@/components/public-marketing/home-show";
+import { StorySection } from "@/components/public-marketing/home-story";
 import { AdminHeader } from "@/app/(app)/admin/admin-header";
 import { SectionLinks, SettingsLayout } from "@/components/settings-layout";
 
@@ -46,10 +49,25 @@ describe("Portal section navigation", () => {
     );
     expect(entry).toContain(">Sign in</h1>");
     expect(entry).toContain(">Continue</button>");
-    const home = renderToStaticMarkup(<><HomeHero /><GetAroundSection /></>);
+    const home = renderToStaticMarkup(<><HomeHero /><ShowSection /></>);
     for (const href of ["/dashboard", "/master-calendar", "/submit-announcement"]) {
       expect(home).toContain(`href="${href}"`);
     }
+  });
+
+  it("ends the home page with About and points every stage link at a section on the page", () => {
+    const html = renderToStaticMarkup(
+      <><HomeHero /><StorySection /><ShowSection /><ClassSection /><AppsSection /><AboutSection /></>
+    );
+    const stageLinks = [...html.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+    expect(stageLinks).toEqual(["pitch", "contact", "roll", "initial", "final"]);
+    for (const id of stageLinks) {
+      expect(html).toContain(`id="${id}"`);
+      expect(html).toContain(`view-timeline-name:--stage-${id}`);
+      expect(html).toContain(`animation-timeline:--stage-${id}`);
+    }
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect([...html.matchAll(/<section id="([^"]+)"/g)].at(-1)?.[1]).toBe("about");
   });
 
   it("names each active admin workspace in its page heading", () => {

@@ -2,14 +2,6 @@ import { IPHONE_APPS_RELEASED, NEWS_IPHONE_APP_URL, PORTAL_IPHONE_APP_URL } from
 import { equipmentAppOrigin } from "@/src/lib/hosts";
 import { MAC_APP_DOWNLOAD_URL } from "@/src/lib/mac-app-bridge";
 
-export type QuickLink = {
-  key: string;
-  label: string;
-  hint: string;
-  href: string;
-  prefetch?: boolean;
-};
-
 /**
  * The hero's Equipment button (beside "Open InFocus Portal", as the user asked). Built per
  * request so it follows the environment: the equipment host in production, /equipment locally.
@@ -18,63 +10,49 @@ export function homeEquipmentHref(): string {
   return process.env.NODE_ENV === "production" ? equipmentAppOrigin() : "/equipment";
 }
 
-/** The other public-facing shortcuts, first in the "Get around" list. */
-export const homeQuickLinks: readonly QuickLink[] = [
-  {
-    key: "master-calendar",
-    label: "Master Calendar",
-    hint: "Show days, anchors and PA announcers. For class members.",
-    href: "/master-calendar",
-    prefetch: false
-  },
-  {
-    key: "submit-announcement",
-    label: "Submit an announcement",
-    hint: "Open to anyone. InFocus reviews every request.",
-    href: "/submit-announcement"
-  }
-];
+/** The five stages of a package, in order. `id` is the section's anchor and its timeline name. */
+export const homeStages = [
+  { id: "pitch", label: "Pitch" },
+  { id: "contact", label: "Contact" },
+  { id: "roll", label: "A/B-roll" },
+  { id: "initial", label: "Initial Cut" },
+  { id: "final", label: "Final Cut" }
+] as const;
+
+export type HomeStageId = (typeof homeStages)[number]["id"];
+
+/** Features that need a sentence, not a picture. */
+export const homeExtras = [
+  { title: "Cycle Dates", description: "When every stage is due, and how many days you have left." },
+  { title: "Class Board", description: "A race between all the packages, up on the classroom TV." },
+  { title: "Package of the Cycle", description: "Executive producers vote, and it has to be unanimous." },
+  { title: "Notifications", description: "An email or a push when something is waiting on you." },
+  { title: "Managers", description: "Students who run equipment, livestreams, the website or social media." },
+  { title: "Applications", description: "Where you apply to be a producer or a manager." },
+  { title: "Member notes", description: "Producers keep notes on how everyone is doing each cycle." },
+  { title: "Wrapped", description: "Your first semester in slides, like Spotify Wrapped." }
+] as const;
 
 export const homeApps = [
   {
     title: "InFocus for Mac",
-    description: "Portal in its own window, with InFocus Drive in Finder.",
+    description: "The Portal in its own window, with InFocus Drive in Finder.",
     href: MAC_APP_DOWNLOAD_URL,
     action: "Download",
     released: true
   },
   {
     title: "InFocus Portal for iPhone",
-    description: "Packages, calendar, grades and messages on your phone.",
+    description: "Packages, the calendar, grades and messages on your phone.",
     href: PORTAL_IPHONE_APP_URL,
     action: "App Store",
     released: IPHONE_APPS_RELEASED
   },
   {
     title: "InFocus News for iPhone",
-    description: "Every show and story, and live games.",
+    description: "For everyone else. Watch every show and story, and live games.",
     href: NEWS_IPHONE_APP_URL,
     action: "App Store",
     released: IPHONE_APPS_RELEASED
-  }
-] as const;
-
-/** What the Portal does, one line each. */
-export const homePillars = [
-  {
-    title: "Story production",
-    description: "Take a video report from pitch to final edit, with every version kept."
-  },
-  {
-    title: "Editorial feedback",
-    description: "Producers leave notes pinned to moments in the video, and approvals and grades follow."
-  },
-  {
-    title: "Broadcast planning",
-    description: "Show schedules, story assignments and show roles in one place."
-  },
-  {
-    title: "Announcements",
-    description: "Anyone at school can submit an announcement for an InFocus broadcast."
   }
 ] as const;

@@ -1,19 +1,25 @@
 import type { Metadata } from "next";
-import { AboutSection, GetAroundSection, HomeHero, NewsroomSection } from "@/components/public-marketing/home-sections";
+import "@/components/public-marketing/home.css";
+import { ClassSection } from "@/components/public-marketing/home-class";
+import { AboutSection, AppsSection, HomeHero } from "@/components/public-marketing/home-sections";
+import { ShowSection } from "@/components/public-marketing/home-show";
+import { StorySection } from "@/components/public-marketing/home-story";
 import { MarketingPage } from "@/components/public-marketing/marketing-page";
 
 export const metadata: Metadata = {
   description:
-    "InFocus is Palo Alto High School's student-run broadcast publication. InFocus Portal is our newsroom's production workspace."
+    "InFocus is Palo Alto High School's student-run broadcast. The InFocus Portal is the website we use to run it, from the first pitch to show day."
 };
 
 export default function HomePage() {
   return (
     <MarketingPage active="home">
-      <div className="space-y-12 md:space-y-16">
+      <div className="space-y-16 md:space-y-24">
         <HomeHero />
-        <GetAroundSection />
-        <NewsroomSection />
+        <StorySection />
+        <ShowSection />
+        <ClassSection />
+        <AppsSection />
         <AboutSection />
       </div>
     </MarketingPage>

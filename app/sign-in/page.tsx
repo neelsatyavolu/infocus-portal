@@ -6,7 +6,7 @@ import { ASSISTANT_PLACES } from "@/src/lib/assistant-places";
 import { getSessionUser, hasGoogleOAuthConfig, sanitizeReturnTo } from "@/src/lib/auth";
 import {
   canBypassHubMaintenance,
-  HUB_MAINTENANCE_MODE
+  isHubClosed
 } from "@/src/lib/maintenance";
 import { getPlatformRoleForEmail } from "@/src/lib/platform-admin";
 import { signInPageTitle } from "@/src/lib/sign-in-title";
@@ -39,7 +39,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   const safeReturnTo = sanitizeReturnTo(returnTo);
 
   if (session) {
-    if (HUB_MAINTENANCE_MODE) {
+    if (isHubClosed()) {
       const role = await getPlatformRoleForEmail(session.email);
       if (!canBypassHubMaintenance(role, session.email)) {
         redirect("/maintenance" as never);

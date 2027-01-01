@@ -14,7 +14,7 @@ import { hasSharedVaultEntries } from "@/src/server/password-vault";
 import { hasTeleprompterKioskCookie } from "@/src/server/teleprompter-access";
 import {
   canBypassHubMaintenance,
-  HUB_MAINTENANCE_MODE
+  isHubClosed
 } from "@/src/lib/maintenance";
 import { getPlatformRoleForEmail, hasPlatformRole } from "@/src/lib/platform-admin";
 import { userDisplayName } from "@/src/lib/user-display";
@@ -98,7 +98,7 @@ async function loadShell(userId: string, surface: string) {
   const canViewAs = canControlViewAs(realSession?.email);
 
   if (
-    HUB_MAINTENANCE_MODE &&
+    isHubClosed() &&
     !canBypassHubMaintenance(platformRole, user.email) &&
     !canBypassHubMaintenance(realRole, realSession?.email)
   ) {

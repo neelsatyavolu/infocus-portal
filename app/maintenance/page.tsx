@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { KeyValueList } from "@/components/kit/key-value";
 import { ENTRY_FOOTER_CONTROL, EntryPanel } from "@/components/public-entry/entry-panel";
 import { EntryHeading, PublicFrame } from "@/components/public-entry/public-frame";
@@ -6,13 +7,17 @@ import { getSessionUser } from "@/src/lib/auth";
 import {
   HUB_MAINTENANCE_BODY,
   HUB_MAINTENANCE_ETA,
-  HUB_MAINTENANCE_TITLE
+  HUB_MAINTENANCE_TITLE,
+  isHubClosed
 } from "@/src/lib/maintenance";
 
-export const metadata: Metadata = { title: "Maintenance" };
+export const metadata: Metadata = { title: "Temporarily closed" };
 
 export default async function MaintenancePage() {
   const session = await getSessionUser();
+  if (!isHubClosed()) {
+    redirect("/dashboard");
+  }
 
   return (
     <PublicFrame width="narrow" intro={
@@ -35,9 +40,8 @@ export default async function MaintenancePage() {
         <KeyValueList
           layout="stacked"
           items={[
-            { label: "Estimated return", value: <span className="font-semibold">{HUB_MAINTENANCE_ETA}</span> },
-            { label: "What’s coming", value: "The same Portal, with everything where you left it." },
-            { label: "Access", value: "Producers keep full access during the move." }
+            { label: "Reopens", value: <span className="font-semibold">{HUB_MAINTENANCE_ETA}</span> },
+            { label: "Access", value: "Producers have full access during the closure." }
           ]}
         />
       </EntryPanel>

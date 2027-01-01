@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { FileText } from "lucide-react";
 import { Bar, Chapter, Done, FeatureText, order, Screen } from "@/components/public-marketing/home-parts";
+import { BikeScene, LunchScene, RobotScene, TheatreScene } from "@/components/public-marketing/home-scenes";
 import { homeStages, type HomeStageId } from "@/components/public-marketing/home-content";
 import { cn } from "@/src/lib/utils";
 
@@ -47,10 +48,10 @@ const NOTES = [
 ] as const;
 
 const QUEUE = [
-  { show: "This Wednesday", title: "The new bike route" },
-  { show: "This Friday", title: "Six weeks, one robot" },
-  { show: "Next Wednesday", title: "Should lunch be longer?" },
-  { show: "Next Friday", title: "Opening night" }
+  { show: "This Wednesday", title: "The new bike route", Picture: BikeScene },
+  { show: "This Friday", title: "Six weeks, one robot", Picture: RobotScene },
+  { show: "Next Wednesday", title: "Should lunch be longer?", Picture: LunchScene },
+  { show: "Next Friday", title: "Opening night", Picture: TheatreScene }
 ] as const;
 
 /** The bar under the header: where this story is, filling as you scroll. Each stage is a link. */
@@ -210,10 +211,11 @@ function FinalScreen() {
     <Screen label="The next four shows, each with a finished package assigned to it" className={cn(PANEL, "grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4")}>
       {QUEUE.map((slot, index) => (
         <div key={slot.show} className="home-pop overflow-clip rounded-lg bg-well" style={order(index)}>
-          <div className="flex aspect-video items-end bg-[#0F110F] p-3 md:p-4">
-            <p className="text-balance text-base font-semibold leading-tight text-[#ECEFEA] md:text-xl">{slot.title}</p>
+          <slot.Picture />
+          <div className="p-3 md:p-4">
+            <p className="text-[13px] text-muted-foreground">{slot.show}</p>
+            <p className="mt-0.5 font-medium leading-snug text-foreground">{slot.title}</p>
           </div>
-          <p className="px-3 py-2.5 text-[13px] text-subtle md:px-4">{slot.show}</p>
         </div>
       ))}
     </Screen>

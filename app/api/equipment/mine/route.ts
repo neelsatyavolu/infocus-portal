@@ -6,7 +6,7 @@ import { loadMyEquipment } from "@/src/server/equipment-mine";
 /** The InFocus iPhone app: gear the signed-in person has out or on hold, and their requests. */
 export async function GET() {
   try {
-    const userId = await requireUserId();
+    const userId = await requireUserId({ whileClosed: true });
     const user = await syncUserProfile(userId);
     return ok(await loadMyEquipment(user.email ?? ""));
   } catch (error) {

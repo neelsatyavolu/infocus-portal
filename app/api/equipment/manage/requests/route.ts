@@ -16,7 +16,7 @@ const bodySchema = z.object({
 });
 
 async function requireManager() {
-  const userId = await requireUserId();
+  const userId = await requireUserId({ whileClosed: true });
   const user = await syncUserProfile(userId);
   const access = await getPlatformAccess(user.email);
   await requireEquipmentManagerAccess(user.id, access.role);

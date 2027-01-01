@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { canBypassHubMaintenance, HUB_MAINTENANCE_ETA, isHubClosed } from "@/src/lib/maintenance";
+import { canBypassHubMaintenance } from "@/src/lib/maintenance";
+import { HUB_MAINTENANCE_ETA, isHubClosed } from "@/src/lib/portal-closure";
 
 afterEach(() => vi.unstubAllEnvs());
 

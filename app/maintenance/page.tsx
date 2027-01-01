@@ -9,7 +9,7 @@ import {
   HUB_MAINTENANCE_ETA,
   HUB_MAINTENANCE_TITLE,
   isHubClosed
-} from "@/src/lib/maintenance";
+} from "@/src/lib/portal-closure";
 
 export const metadata: Metadata = { title: "Temporarily closed" };
 

@@ -4,10 +4,8 @@ import { Alert } from "@/components/kit/alert";
 import { EntryHeading, PublicFrame } from "@/components/public-entry/public-frame";
 import { ASSISTANT_PLACES } from "@/src/lib/assistant-places";
 import { getSessionUser, hasGoogleOAuthConfig, sanitizeReturnTo } from "@/src/lib/auth";
-import {
-  canBypassHubMaintenance,
-  isHubClosed
-} from "@/src/lib/maintenance";
+import { canBypassHubMaintenance } from "@/src/lib/maintenance";
+import { isHubClosed } from "@/src/lib/portal-closure";
 import { getPlatformRoleForEmail } from "@/src/lib/platform-admin";
 import { signInPageTitle } from "@/src/lib/sign-in-title";
 import { SignInMethods } from "./sign-in-methods";

@@ -1,4 +1,4 @@
-import { getSessionUser } from "@/src/lib/auth";
+import { assertPortalOpen, getSessionUser } from "@/src/lib/auth";
 import { getPlatformRoleForEmail } from "@/src/lib/platform-admin";
 
 export async function getCurrentAppUser() {
@@ -7,6 +7,7 @@ export async function getCurrentAppUser() {
   if (!session?.userId) {
     throw new Error("UNAUTHORIZED");
   }
+  await assertPortalOpen();
 
   const platformRole = await getPlatformRoleForEmail(session.email);
 

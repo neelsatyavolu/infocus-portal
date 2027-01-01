@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Manage equipment" };
 export default async function EquipmentManagePage() {
   let userId: string | null = null;
   try {
-    userId = await requireUserId();
+    userId = await requireUserId({ whileClosed: true });
   } catch {
     userId = null;
   }

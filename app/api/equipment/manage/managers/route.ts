@@ -13,7 +13,7 @@ const bodySchema = z.object({
 
 export async function GET() {
   try {
-    const userId = await requireUserId();
+    const userId = await requireUserId({ whileClosed: true });
     const user = await syncUserProfile(userId);
     const access = await getPlatformAccess(user.email);
     await requireEquipmentManagerAccess(user.id, access.role);
@@ -38,7 +38,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const userId = await requireUserId();
+    const userId = await requireUserId({ whileClosed: true });
     const user = await syncUserProfile(userId);
     const access = await getPlatformAccess(user.email);
 
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const userId = await requireUserId();
+    const userId = await requireUserId({ whileClosed: true });
     const user = await syncUserProfile(userId);
     const access = await getPlatformAccess(user.email);
 

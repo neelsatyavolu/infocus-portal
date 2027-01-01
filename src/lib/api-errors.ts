@@ -1,7 +1,13 @@
 import { fail } from "@/src/lib/http";
+import { HUB_CLOSED_NOTICE, HUB_MAINTENANCE_ETA, isHubClosedRedirect } from "@/src/lib/portal-closure";
 
 export function handleRouteError(error: unknown) {
   if (error instanceof Error) {
+    // Older iPhone apps show only the message, so it says when the Portal reopens.
+    if (isHubClosedRedirect(error)) {
+      return fail(`The InFocus Portal is closed until ${HUB_MAINTENANCE_ETA}.`, 403, HUB_CLOSED_NOTICE);
+    }
+
     if (error.message === "UNAUTHORIZED") {
       return fail("Unauthorized", 401);
     }

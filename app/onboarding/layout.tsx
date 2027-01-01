@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/src/lib/auth";
-import {
-  canBypassHubMaintenance,
-  isHubClosed
-} from "@/src/lib/maintenance";
+import { canBypassHubMaintenance } from "@/src/lib/maintenance";
+import { isHubClosed } from "@/src/lib/portal-closure";
 import { getPlatformRoleForEmail } from "@/src/lib/platform-admin";
 
 export const metadata: Metadata = { title: "Welcome" };

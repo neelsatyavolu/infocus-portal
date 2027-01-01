@@ -103,7 +103,7 @@ Everyone signed in gets **Assistant** (✱), a round button in the bottom-right 
 | `/sign-in` | Not signed in. After sign-in you go back to the page you asked for, or the dashboard |
 | `/onboarding` | First sign-in, until you finish it (see `notifications.md`) |
 | `/access-denied` | Your email is not on Portal (request access here), or you opened a producer-only page like `/passwords` |
-| `/maintenance` | The closed page. Students are sent here while the Portal is closed; associate producers and up keep full access. It shows why, when the Portal reopens, and a **Sign out** button. The Portal is closed to students until **Thursday, January 7, 2027 at 9:00 AM Pacific** while the Producer Team revises the Class Rules and Course Guide, then reopens by itself. After that this page goes to Home |
+| `/maintenance` | The closed page. Students are sent here while the Portal is closed; associate producers and up keep full access. It shows why, when the Portal reopens, and a **Sign out** button. The Portal is closed to students until **Thursday, January 7, 2027 at 9:00 AM Pacific** while the Producer Team revises the Class Rules and Course Guide, then reopens by itself. After that this page goes to Home. The iPhone app and every Portal API are closed to students for the same time; Applications and Equipment stay open |
 
 Old addresses that forward: `/workspaces` → `/dashboard`, `/extensions` → `/extension-requests`, `/activity` → `/settings`. `/workflow` and `/security` are leftover pages from an older design. Nothing in Portal links to them, and they need sign-in.
 

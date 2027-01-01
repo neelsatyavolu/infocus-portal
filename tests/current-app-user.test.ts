@@ -4,6 +4,7 @@ const getSessionUser = vi.fn();
 const getPlatformRoleForEmail = vi.fn();
 
 vi.mock("@/src/lib/auth", () => ({
+  assertPortalOpen: async () => undefined,
   getSessionUser
 }));
 

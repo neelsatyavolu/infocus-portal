@@ -8,7 +8,7 @@ export async function GET() {
   try {
     let userId: string;
     try {
-      userId = await requireUserId();
+      userId = await requireUserId({ whileClosed: true });
     } catch (error) {
       if (error instanceof Error && error.message === "UNAUTHORIZED") {
         return ok({ signedIn: false, canManage: false });

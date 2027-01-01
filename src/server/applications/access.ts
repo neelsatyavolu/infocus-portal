@@ -27,7 +27,7 @@ export function reviewerRole(role: PlatformRole | null) {
 }
 
 export async function getApplicationsViewer(): Promise<ApplicationsViewer> {
-  const userId = await requireUserId();
+  const userId = await requireUserId({ whileClosed: true });
   const user = await syncUserProfile(userId);
   const { role } = await getPlatformAccess(user.email);
   return {

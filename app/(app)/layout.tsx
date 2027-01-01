@@ -12,16 +12,14 @@ import { getClassPolicy } from "@/src/server/class-policy";
 import { startInitialNavStatus } from "@/src/server/nav-status";
 import { hasSharedVaultEntries } from "@/src/server/password-vault";
 import { hasTeleprompterKioskCookie } from "@/src/server/teleprompter-access";
-import {
-  canBypassHubMaintenance,
-  isHubClosed
-} from "@/src/lib/maintenance";
+import { canBypassHubMaintenance } from "@/src/lib/maintenance";
+import { isHubClosed } from "@/src/lib/portal-closure";
 import { getPlatformRoleForEmail, hasPlatformRole } from "@/src/lib/platform-admin";
 import { userDisplayName } from "@/src/lib/user-display";
 import { canControlViewAs } from "@/src/lib/view-as";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const userId = await requireUserId().catch(() => null);
+  const userId = await requireUserId({ whileClosed: true }).catch(() => null);
   const headerStore = await headers();
   const surface =
     (headerStore.get("x-infocus-surface") as "main" | "grades" | "teleprompter" | null) ??

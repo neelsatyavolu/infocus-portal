@@ -1,11 +1,14 @@
 import crypto from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { WorkspaceRole } from "@prisma/client";
 import { APP_SESSION_COOKIE_NAME } from "@/src/lib/auth-cookies";
 import { parseAppSessionToken, type SessionUser } from "@/src/lib/auth-edge";
 import { portalDomainOf, resolveSessionCookieDomain } from "@/src/lib/hosts";
-import { isEmailAllowedToUsePlatform, normalizeEmail } from "@/src/lib/platform-admin";
+import { canBypassHubMaintenance } from "@/src/lib/maintenance";
+import { getPlatformRoleForEmail, isEmailAllowedToUsePlatform, normalizeEmail } from "@/src/lib/platform-admin";
+import { HUB_CLOSED_PATH, isHubClosed } from "@/src/lib/portal-closure";
 import { prisma } from "@/src/lib/prisma";
 import {
   VIEW_AS_COOKIE_NAME,
@@ -415,13 +418,30 @@ async function assertPlatformAccess(email?: string | null) {
   }
 }
 
-export async function requireUserId() {
+/**
+ * While the Portal is closed (src/lib/portal-closure.ts), sends everyone but producers to
+ * /maintenance. Pages follow the redirect; handleRouteError answers APIs with the closed notice,
+ * which the iPhone app shows. A producer viewing as a student still gets in.
+ */
+export async function assertPortalOpen() {
+  if (!isHubClosed()) return;
+  const [session, real] = await Promise.all([getSessionUser(), getRealSessionUser()]);
+  for (const person of [session, real]) {
+    if (person && canBypassHubMaintenance(await getPlatformRoleForEmail(person.email), person.email)) return;
+  }
+  redirect(HUB_CLOSED_PATH);
+}
+
+/** `whileClosed`: for the places students keep using during a closure (Applications, Equipment). */
+export async function requireUserId({ whileClosed = false }: { whileClosed?: boolean } = {}) {
   const session = await getSessionUser();
   const userId = session?.userId;
 
   if (!userId) {
     throw new Error("UNAUTHORIZED");
   }
+
+  if (!whileClosed) await assertPortalOpen();
 
   return userId;
 }

@@ -1,6 +1,6 @@
 import { handleRouteError } from "@/src/lib/api-errors";
 import { isAppReviewEmail } from "@/src/lib/app-review";
-import { getSessionUser, syncUserProfile } from "@/src/lib/auth";
+import { assertPortalOpen, getSessionUser, syncUserProfile } from "@/src/lib/auth";
 import { fail, ok } from "@/src/lib/http";
 import { getPlatformAccess, normalizeEmail } from "@/src/lib/platform-admin";
 import { emptyNavStatus, loadNavStatus, parseNavStatusParts } from "@/src/server/nav-status";
@@ -16,6 +16,7 @@ export async function GET(request: Request) {
     if (!session?.userId) {
       throw new Error("UNAUTHORIZED");
     }
+    await assertPortalOpen();
     const parts = parseNavStatusParts(new URL(request.url).searchParams.get("parts"));
     if (!parts) {
       return fail("Unknown status part.", 400);

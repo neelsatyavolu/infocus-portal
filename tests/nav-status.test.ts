@@ -30,7 +30,7 @@ vi.mock("@/src/server/class-policy", async () => {
   const { DEFAULT_CLASS_POLICY } = await import("@/src/lib/class-policy");
   return { getClassPolicy: vi.fn().mockResolvedValue(DEFAULT_CLASS_POLICY) };
 });
-vi.mock("@/src/lib/auth", () => ({ getSessionUser: mocks.getSessionUser, syncUserProfile: mocks.syncUserProfile }));
+vi.mock("@/src/lib/auth", () => ({ assertPortalOpen: async () => undefined, getSessionUser: mocks.getSessionUser, syncUserProfile: mocks.syncUserProfile }));
 vi.mock("@/src/lib/prisma", () => ({ prisma: mocks.prisma }));
 vi.mock("@/src/lib/platform-admin", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/src/lib/platform-admin")>()),

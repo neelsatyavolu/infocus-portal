@@ -22,6 +22,7 @@ A few tools still open the matching Portal page inside the app: Final Cut gradin
 - **Sign in with your school account.** The app opens a browser sheet to approve Portal (`/app-sign-in`), the same hand-off as InFocus for Mac. Google doesn't allow its sign-in inside apps, which is why it uses a sheet.
 - **Notifications.** After the first sign-in the app asks to send notifications. You then get an iPhone notification for every email Portal sends you, under the same rules as the Mac app (see `notifications.md`). Tapping one opens its page in the app. Settings → Notifications → **iPhone app notifications** shows the status and has **Send test**.
 - **Sign out** stops notifications on that iPhone.
+- **While the Portal is closed** to students (`/maintenance`), the app shows the same notice and reopening time. The words and the time come from the Portal (`HUB_CLOSED_NOTICE` in `src/lib/portal-closure.ts`), and the app checks again by itself when the time comes, when it is opened and with **Check again**, so closing or reopening never needs an app release. Versions before 1.8.1 show a plainer message.
 
 Portal pages opened inside the app show without the website's sidebar, header, bottom tab bar, tabs at the top of a page and package stage bar (the app sets the `infocus_embedded` cookie). Links outside Portal open in a browser sheet. The source is in the `infocus-drive` repo, `ios/`.
 

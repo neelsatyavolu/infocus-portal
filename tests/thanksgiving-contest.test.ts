@@ -150,7 +150,7 @@ describe("loadHarvestContest", () => {
 
   it("is null until the reveal", async () => {
     mocks.contestFind.mockResolvedValue({ year: 2026, winnerUserIds: ["abby"], winningTotal: 40, grantIds: [], revealedAt: null });
-    await expect(loadHarvestContest()).resolves.toBeNull();
+    await expect(loadHarvestContest(REVEAL)).resolves.toBeNull();
   });
 
   it("names the winners and where each prize went", async () => {
@@ -158,7 +158,7 @@ describe("loadHarvestContest", () => {
     mocks.userFindMany.mockResolvedValue([{ id: "abby", name: "Abby Example", nickname: "Abby" }]);
     mocks.grantFindMany.mockResolvedValue([{ userId: "abby", progressRow: { groupTopic: "Robotics", members: [{ userId: "sage" }] } }]);
     mocks.rowFindMany.mockResolvedValue([{ members: [{ userId: "abby" }] }]);
-    await expect(loadHarvestContest()).resolves.toEqual({
+    await expect(loadHarvestContest(REVEAL)).resolves.toEqual({
       winners: [{ userId: "abby", name: "Abby", prize: { kind: "gifted", to: "Robotics" } }],
       total: 40
     });

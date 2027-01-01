@@ -146,7 +146,10 @@ describe("adjusted livestream credit", () => {
         ? [1, 2, 3].map(() => ({ managerUserId: "sage", hours: 2, startsAt: at }))
         : []
     );
+    // The roster counts this semester's events, so ask during theirs.
+    vi.useFakeTimers({ now: new Date("2026-10-01T12:00:00Z"), toFake: ["Date"] });
     const { data } = await (await GET()).json();
+    vi.useRealTimers();
     expect(data.rows[0]).toMatchObject({ isManager: true, managedEvents: 3, creditPercent: 75, points: 30 });
   });
   it("maps managed counts to points", () => {

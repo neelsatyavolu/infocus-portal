@@ -286,6 +286,7 @@ describe("semester reset", () => {
   });
 
   it("sends the semester's cycle folders and shows to the Drive Recycle bin after the database", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-20T20:00:00Z"), toFake: ["Date"] });
     await resetSemester({ term: 1, actorUserId: "admin" });
     expect(mocks.driveCleanup).toHaveBeenCalledWith({
       cycleNumbers: [1, 3],
@@ -299,6 +300,7 @@ describe("semester reset", () => {
     mocks.config.mockReturnValue({});
     const summary = await resetSemester({ term: 1, actorUserId: "admin" });
     expect(summary.driveFailed).toEqual(["InFocus Drive"]);
+    vi.useRealTimers();
   });
 
   it("previews the counts and says when the semester can't be reset yet", async () => {

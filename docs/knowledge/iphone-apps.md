@@ -56,7 +56,7 @@ The app reads `GET /api/public/shows`, `/api/public/shows/{date}/announcements` 
 
 The infocusnews.tv homepage embeds `/api/public/live/embed` from the Portal. It uses these same public feeds: the latest show is the default, and an active public YouTube livestream replaces it with a **LIVE NOW** heading. Live streams autoplay muted when selected (browsers usually block autoplay with sound); ordinary shows remain click-to-play. Scheduled streams and ended replays do not take over. While the page is visible, the player checks live status every minute and shows every five minutes; feed caching can add a short delay. When a successful live check finds no active stream, the player returns to the latest show without a manual WordPress edit. The embed needs no sign-in and exposes no YouTube credentials.
 
-Halloween 2026: the homepage embed nameplate uses Deep Pumpkin (`#B4440A`) to match the seasonal news-site design. Its original accent is InFocus Green (`#0B6E3E`); restore that value in `src/lib/homepage-player.ts` and the rendering assertion in `tests/homepage-player.test.ts` when the regular site design returns. Live-state warning colors and player switching are unchanged.
+The homepage embed nameplate has a 4px InFocus Green (`#0B6E3E`) strip, to match the section titles on infocusnews.tv. The embed has its own stylesheet (`src/lib/homepage-player.ts`), so a seasonal change on the news site has to be made, and undone, there too.
 
 ## Seasonal themes
 
